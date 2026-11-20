@@ -67,6 +67,17 @@
   static PtmFn s_ptm_n2 = [](int b)->const float*{ return RECT_16x32_IDEAL_KICK_EPS010[b]; };
   static PtmFn s_ptm_n3 = [](int b)->const float*{ return RECT_16x32_IDEAL_KICK_EPS010[b]; };
   static const float* s_site_ptm = RECT_16x32_IDEAL_KICK_EPS010_SITE_PTM;
+#elif defined(GRAPH_rect_11x11)
+  #include "rect_11x11.hpp"
+  #include "rect_11x11_ideal_kick_eps010_data.hpp"
+  #define GRID_TAG   "rect_11x11"
+  #define GRID_CLASS FlatRect11x11Grid
+  #define N_COLORS   4
+  static PtmFn s_ptm_nl = [](int b)->const float*{ return RECT_11X11_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n1 = [](int b)->const float*{ return RECT_11X11_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n2 = [](int b)->const float*{ return RECT_11X11_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n3 = [](int b)->const float*{ return RECT_11X11_IDEAL_KICK_EPS010[b]; };
+  static const float* s_site_ptm = RECT_11X11_IDEAL_KICK_EPS010_SITE_PTM;
 #elif defined(GRAPH_rect_17x32)
   #include "rect_17x32.hpp"
   #include "rect_17x32_ideal_kick_eps010_data.hpp"
