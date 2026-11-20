@@ -195,16 +195,23 @@ int main(int argc, char** argv) {
     GateOps gops0(handle0);
     auto meas0 = std::make_unique<Measures>(handle0, *ws0);
 
-    // Split centers: GPU0 = rows 0-4 (11×11 rows 0-4), GPU1 = rows 5-10
+    // Split centers: GPU0 = rows 0-5, GPU1 = rows 5-10 (row 5 is shared boundary)
+    // Row 5 goes to BOTH GPUs so n(v,t) spreads symmetrically into both halves.
     if (centers11.empty()) centers11.push_back(center);
     std::vector<int> centers0, centers1;
     for (int s : centers11) {
         int r = s / 11, c = s % 11;
-        if (r < 5)       centers0.push_back(r*11 + c);        // GPU0 local = same
-        else if (r < 11) centers1.push_back((r-5)*11 + c);    // GPU1 local row = r-5
+        if (r < 5) {
+            centers0.push_back(r*11 + c);              // rows 0-4: GPU0 only
+        } else if (r == 5) {
+            centers0.push_back(r*11 + c);              // row 5: GPU0 local site (same coords)
+            centers1.push_back((r-5)*11 + c);          // row 5: GPU1 ghost row local site
+        } else if (r < 11) {
+            centers1.push_back((r-5)*11 + c);          // rows 6-10: GPU1 only
+        }
     }
-    int center0 = centers0.empty() ? 2*11+5 : centers0[0];   // row 2, col 5 = 27
-    printf("[3GPU-11x11] GPU0: %zu centers (rows 0-4)  GPU1: %zu centers (rows 5-10)\n",
+    int center0 = centers0.empty() ? 2*11+5 : centers0[0];
+    printf("[3GPU-11x11] GPU0: %zu centers (rows 0-5)  GPU1: %zu centers (rows 5-10)\n",
            centers0.size(), centers1.size());
 
     // ── GPU 1 setup ───────────────────────────────────────────────────────────
@@ -420,6 +427,7 @@ int main(int argc, char** argv) {
 
         int chi_actual = 1;
         for (auto& b : grid0->bonds) chi_actual = std::max(chi_actual, b.chi);
+        for (auto& b : grid1->bonds) chi_actual = std::max(chi_actual, b.chi);
 
         double t = (now_ms() - t0) / 1000.0;
         printf("STEP %d  chi %d  bp2 %d/%.2e  bp0 %d/%.2e  bp1 %d/%.2e  t %.2f\n",
