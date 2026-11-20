@@ -92,9 +92,12 @@ int main(int argc, char** argv) {
     std::vector<int> centers16;  // multi-center list (0-based, 32x32)
     int   perturb_bond16 = -1;
     float perturb_J      = 0.8f;
+    float v_hop          = -1.0f; // lightcone allocation (disabled by default)
+    bool  gpu0_only      = false; // diagnostic: skip GPU1+GPU2, run GPU0 alone
 
     for (int i = 4; i < argc; i++) {
         std::string a = argv[i];
+        if (a == "--gpu0_only") { gpu0_only = true; continue; }
         if (a.substr(0,9) == "--center=") {
             // parse comma-separated 1-based site list
             centers16.clear();
@@ -113,6 +116,7 @@ int main(int argc, char** argv) {
             char* comma = strchr(p, ',');
             if (comma) perturb_J = atof(comma+1);
         }
+        if (a.substr(0,8) == "--v_hop=") v_hop = atof(argv[i]+8);
     }
 
     // Build perturbed PTM if requested
@@ -132,37 +136,45 @@ int main(int argc, char** argv) {
             else { bond9 = 527 + (rv - 16) * 32 + cv; }
         }
         s_perturb_bond_local = bond9;
-        // Build exact perturbed PTM: exp(-i*J_pert*eps*(XX+YY+ZZ))
-        // Reuse build_ptm computation inline (same as breaker.py)
-        // PTM elements for exp(-i*theta*(XX+YY+ZZ)), theta = J_pert * eps
-        float eps = 0.10f;
-        float th  = perturb_J * eps;
-        float c   = cosf(th), s_ = sinf(th);
-        float c2  = c*c, s2 = s_*s_, cs = c*s_;
-        // 16x16 PTM in Pauli basis {II,IX,IY,IZ,XI,...,ZZ}
-        // This is the exact same PTM as IDEAL_KICK_EPS010 but with J_pert instead of J=1
-        // For now use the breaker.py broken.json ptm_perturbed if available,
-        // otherwise fall back to rescaled PTM (accurate for small dJ)
-        const float* base = RECT_17X32_IDEAL_KICK_EPS010[bond9 >= 0 ? bond9 : 0];
-        s_perturb_ptm.assign(base, base + 256);
-        // Exact rescaling: theta_pert = J_pert * eps, theta_base = 1.0 * eps
-        // PTM(theta) = diag(1) + off-diag terms proportional to sin/cos(theta)
-        // Rescale: multiply each off-diagonal by sin(theta_pert)/sin(theta_base)
-        // and diagonal corrections by (cos(theta_pert)-1)/(cos(theta_base)-1)
-        float th0  = 1.0f * eps;  // base theta
-        float rat_sin = (fabsf(sinf(th0)) > 1e-8f) ? sinf(th)  / sinf(th0)  : 1.0f;
-        float rat_cos = (fabsf(cosf(th0)-1.0f) > 1e-8f) ? (cosf(th)-1.0f)/(cosf(th0)-1.0f) : 1.0f;
-        for (int ii = 0; ii < 16; ii++) {
-            for (int jj = 0; jj < 16; jj++) {
-                float v = s_perturb_ptm[ii*16+jj];
-                if (ii == jj) {
-                    // diagonal: 1 + (cos-1)*something → scale the deviation
-                    s_perturb_ptm[ii*16+jj] = 1.0f + (v - 1.0f) * rat_cos;
-                } else {
-                    s_perturb_ptm[ii*16+jj] = v * rat_sin;
-                }
-            }
-        }
+        // Build exact PTM for exp(-i*J_pert*eps*(XX+YY+ZZ)), theta = J_pert*eps.
+        // Structure from build_ptm.py analysis (same as main_pauli_sweep.cpp):
+        //   Fixed diagonal (II,XX,YY,ZZ): 1
+        //   Group A indices {1,2,4,7,8,11,13,14}: cos(th) diag, ±sin(th) off-diag
+        //   Group B indices {3,6,9,12}: cos²(th) diag, sin(2th)/2 cross, sin²(th) corner
+        const float eps = 0.10f;
+        const float th  = perturb_J * eps;
+        const float cn  = cosf(th), sn = sinf(th);
+        const float cn2 = cn*cn;
+        const float hs  = 0.5f * sinf(2.0f*th);
+        const float hv  = sn*sn;  // sin²(th) = (1-cos(2th))/2
+
+        s_perturb_ptm.assign(256, 0.0f);
+
+        // Fixed diagonal
+        s_perturb_ptm[ 0*16+ 0] =  1.0f;
+        s_perturb_ptm[ 5*16+ 5] =  1.0f;
+        s_perturb_ptm[10*16+10] =  1.0f;
+        s_perturb_ptm[15*16+15] =  1.0f;
+
+        // Group A: cos(th) diagonal, ±sin(th) off-diagonal pairs
+        s_perturb_ptm[ 1*16+ 1] =  cn;  s_perturb_ptm[ 1*16+11] =  sn;
+        s_perturb_ptm[11*16+11] =  cn;  s_perturb_ptm[11*16+ 1] = -sn;
+        s_perturb_ptm[ 2*16+ 2] =  cn;  s_perturb_ptm[ 2*16+ 7] = -sn;
+        s_perturb_ptm[ 7*16+ 7] =  cn;  s_perturb_ptm[ 7*16+ 2] =  sn;
+        s_perturb_ptm[ 4*16+ 4] =  cn;  s_perturb_ptm[ 4*16+14] =  sn;
+        s_perturb_ptm[14*16+14] =  cn;  s_perturb_ptm[14*16+ 4] = -sn;
+        s_perturb_ptm[ 8*16+ 8] =  cn;  s_perturb_ptm[ 8*16+13] = -sn;
+        s_perturb_ptm[13*16+13] =  cn;  s_perturb_ptm[13*16+ 8] =  sn;
+
+        // Group B: 4×4 block {3,6,9,12}
+        const int gb[4] = {3, 6, 9, 12};
+        for (int i=0; i<4; i++) s_perturb_ptm[gb[i]*16+gb[i]] = cn2;
+        s_perturb_ptm[ 3*16+ 6] =  hs;  s_perturb_ptm[ 6*16+ 3] = -hs;
+        s_perturb_ptm[ 3*16+ 9] = -hs;  s_perturb_ptm[ 9*16+ 3] =  hs;
+        s_perturb_ptm[ 6*16+12] =  hs;  s_perturb_ptm[12*16+ 6] = -hs;
+        s_perturb_ptm[ 9*16+12] = -hs;  s_perturb_ptm[12*16+ 9] =  hs;
+        s_perturb_ptm[ 3*16+12] =  hv;  s_perturb_ptm[12*16+ 3] =  hv;
+        s_perturb_ptm[ 6*16+ 9] =  hv;  s_perturb_ptm[ 9*16+ 6] =  hv;
         printf("[2GPU] Perturb bond %d (32x32) → bond %d (17x32)  J_pert=%.3f\n",
                perturb_bond16, bond9, perturb_J);
     }
@@ -191,6 +203,7 @@ int main(int argc, char** argv) {
     int center0 = centers0.empty() ? 8*32+16 : centers0[0];  // BP reference center (middle of GPU0)
     printf("[2GPU] GPU0: %zu centers (rows 0-15)  GPU1: %zu centers (rows 16-31)\n",
            centers0.size(), centers1.size());
+    if (v_hop > 0.0f) printf("[2GPU] Lightcone allocation: v_hop=%.4f  n_steps=%d\n", v_hop, n_steps);
 
     // ── GPU 1 setup ───────────────────────────────────────────────────────────
     HIP_CHECK(hipSetDevice(1));
@@ -210,6 +223,31 @@ int main(int argc, char** argv) {
     HIP_CHECK(hipSetDevice(2));
     auto grid2  = std::make_unique<FlatRect7x32Grid>(chi_max);
     auto ws2    = std::make_unique<Workspace>(chi_max, MAX_DEGREE);
+
+    // ── Lightcone allocation (applied before Workspace sizing) ────────────────
+    if (gpu0_only) {
+        // GPU0-only diagnostic: GPU1 and GPU2 bonds all chi_alloc=1 → trivial work.
+        // Boundary message injection is guarded by chi>1, so GPU0 BP runs isolated.
+        HIP_CHECK(hipSetDevice(1));
+        for (auto& b : grid1->bonds) b.chi_alloc = 1;
+        HIP_CHECK(hipSetDevice(2));
+        for (auto& b : grid2->bonds) b.chi_alloc = 1;
+        printf("[2GPU] --gpu0_only: GPU1+GPU2 chi_alloc=1, GPU0 runs isolated\n");
+    } else if (v_hop > 0.0f) {
+        // GPU0: apply lightcone from user scan centers
+        HIP_CHECK(hipSetDevice(0));
+        if (!centers0.empty())
+            grid0->apply_lightcone(centers0, n_steps, v_hop);
+        // GPU1: no scan centers in GPU1 territory → all chi_alloc=1
+        HIP_CHECK(hipSetDevice(1));
+        if (!centers1.empty())
+            grid1->apply_lightcone(centers1, n_steps, v_hop);
+        else
+            for (auto& b : grid1->bonds) b.chi_alloc = 1;
+        // GPU2 slice: no user scan centers → all chi_alloc=1
+        HIP_CHECK(hipSetDevice(2));
+        for (auto& b : grid2->bonds) b.chi_alloc = 1;
+    }
     rocblas_handle handle2; rocblas_create_handle(&handle2);
     auto meas2  = std::make_unique<Measures>(handle2, *ws2);
     auto state2 = std::make_unique<HeavyHexState>(static_cast<Grid&>(*grid2));
@@ -275,8 +313,11 @@ int main(int argc, char** argv) {
             };
 
             std::thread t0([&](){ run_trotter(0, *grid0, *state0, *ctx0, *ws0, ptm_gpu0); });
-            std::thread t1([&](){ run_trotter(1, *grid1, *state1, *ctx1, *ws1, ptm_gpu1); });
-            t0.join(); t1.join();
+            if (!gpu0_only) {
+                std::thread t1([&](){ run_trotter(1, *grid1, *state1, *ctx1, *ws1, ptm_gpu1); });
+                t1.join();
+            }
+            t0.join();
         }
 
         // Site kick
@@ -299,8 +340,11 @@ int main(int argc, char** argv) {
                 HIP_CHECK(hipFree(tmp));
             };
             std::thread tk0([&](){ do_kick(0, *grid0, state0->psi, gops0); });
-            std::thread tk1([&](){ do_kick(1, *grid1, state1->psi, gops1); });
-            tk0.join(); tk1.join();
+            if (!gpu0_only) {
+                std::thread tk1([&](){ do_kick(1, *grid1, state1->psi, gops1); });
+                tk1.join();
+            }
+            tk0.join();
         }
 
         // ── BP: 7×32 boundary slice on GPU2 ──────────────────────────────────────
@@ -349,9 +393,11 @@ int main(int argc, char** argv) {
         HIP_CHECK(hipDeviceSynchronize());
 
         // Step 2: BP on slice (GPU2) — exact boundary messages
+        if (!gpu0_only) {
         HIP_CHECK(hipSetDevice(2));
         meas2->autocorrelation_with_bp(*grid2, state2->psi, state2->messages,
             center2, bp_max, nullptr, nullptr, &bp2_sweeps, &bp2_delta, nullptr, nullptr);
+        }
 
         // Step 3: inject slice boundary messages → GPU0 and GPU1
         // Boundary: slice row 3 ↔ row 4 = split between GPU0 and GPU1 contributions
@@ -387,16 +433,20 @@ int main(int argc, char** argv) {
                     nullptr, nullptr);
                 rocblas_destroy_handle(h);
             });
-            std::thread tbp1([&](){
-                HIP_CHECK(hipSetDevice(1));
-                rocblas_handle h; rocblas_create_handle(&h);
-                Measures m(h, *ws1);
-                m.autocorrelation_with_bp(*grid1, state1->psi, state1->messages,
-                    center1 >= 0 ? center1 : 0, bp_max,
-                    nullptr, nullptr, &bp1_sweeps, &bp1_delta, nullptr, nullptr);
-                rocblas_destroy_handle(h);
-            });
-            tbp0.join(); tbp1.join();
+            if (gpu0_only) {
+                tbp0.join();
+            } else {
+                std::thread tbp1([&](){
+                    HIP_CHECK(hipSetDevice(1));
+                    rocblas_handle h; rocblas_create_handle(&h);
+                    Measures m(h, *ws1);
+                    m.autocorrelation_with_bp(*grid1, state1->psi, state1->messages,
+                        center1 >= 0 ? center1 : 0, bp_max,
+                        nullptr, nullptr, &bp1_sweeps, &bp1_delta, nullptr, nullptr);
+                    rocblas_destroy_handle(h);
+                });
+                tbp0.join(); tbp1.join();
+            }
         }
 
         // Actual chi
@@ -418,17 +468,20 @@ int main(int argc, char** argv) {
         HIP_CHECK(hipSetDevice(1));
         meas1->compute_pauli_profile(*grid1, state1->psi, nid1.data());
 
-        // Merged output: 512 sites total (32×32)
-        // Apply BP normalization correction: each 17×32 half uses N_half/N_full = 17/32
-        // of the full graph's Bethe partition function → values inflated by 16/9.
-        // Multiply by 17/32 to recover physically correct n(v,t).
+        // Merged output: 1024 sites (32×32).
+        // GPU0 covers rows 0-16 (17×32=544 sites); GPU1 covers rows 16-31 with
+        // row 0 as ghost (= 32×32 row 16, copied from GPU0 by P2P sync).
+        // Output: GPU0 rows 0-16 (sites 0-543) for 32×32 rows 0-16,
+        //         GPU1 rows 1-15 (sites 32-511) for 32×32 rows 17-31.
+        // GPU1 row 16 (sites 512-543) = non-existent 32×32 row 32 → skipped.
+        // Apply BP normalization correction: 17/32 per half-grid.
         // Note: for δlnT detection this cancels in base/pert ratio — not strictly needed.
         const float norm = (float)RECT_17X32_NY / 32.0f;  // 17/32
         printf("PAULI_NL %d", step);
-        // GPU0 rows 0-15 (sites 0-511) → 32×32 rows 0-15
-        for (int i = 0; i < 512; i++) printf(" %.7f", nid0[i] * norm);
-        // GPU1 rows 1-16 (sites 32-543) → 32×32 rows 16-31 (skip row 0 = ghost)
-        for (int i = 32; i < grid1->n_sites; i++) printf(" %.7f", nid1[i] * norm);
+        // GPU0 rows 0-16 (sites 0-543) → 32×32 rows 0-16
+        for (int i = 0; i < grid0->n_sites; i++) printf(" %.7f", nid0[i] * norm);
+        // GPU1 rows 1-15 (sites 32-511) → 32×32 rows 17-31 (skip ghost row 0 and non-existent row 16)
+        for (int i = 32; i < 32 + 15 * 32; i++) printf(" %.7f", nid1[i] * norm);
         printf("\n");
     }
 
