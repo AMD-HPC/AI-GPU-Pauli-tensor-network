@@ -17,7 +17,7 @@ cd /scratch/MPF/CppSim
 
 BINARY="./main_pauli_sweep_2gpu_rect32x32"
 GRAPH="data/graphs/rect_32x32.json"
-CHI=30; STEPS=3; CUTOFF=1e-3; VHOP=0.9
+CHI=30; STEPS=3; CUTOFF=1e-3; VHOP=0.9; BP_MAX=300
 LOGDIR="logs/seismic_32x32/trial_${TRIAL}"
 mkdir -p $LOGDIR
 
@@ -29,7 +29,7 @@ PERTURB="${BOND},${J_PERT}"
 echo "================================================================"
 echo "=== Period-6 3-GPU 32x32 Seismic  Trial=$TRIAL  Bond=$BOND  J=$J_PERT ==="
 echo "================================================================"
-echo "Chi=$CHI  Steps=$STEPS  v_hop=$VHOP  Scan1=36c  Scan2=25c"
+echo "Chi=$CHI  Steps=$STEPS  v_hop=$VHOP  bp_max=$BP_MAX  Scan1=36c  Scan2=25c"
 echo ""
 
 run_scan() {
@@ -38,11 +38,13 @@ run_scan() {
     $BINARY $CHI $STEPS $CUTOFF \
         --center=$CENTERS \
         --v_hop=$VHOP \
+        --bp-max=$BP_MAX \
         > $LOGDIR/scan${SID}_base.log 2>&1
     echo "  base done"
     $BINARY $CHI $STEPS $CUTOFF \
         --center=$CENTERS \
         --v_hop=$VHOP \
+        --bp-max=$BP_MAX \
         --perturb-bond=$PERTURB \
         > $LOGDIR/scan${SID}_pert.log 2>&1
     echo "  pert done"

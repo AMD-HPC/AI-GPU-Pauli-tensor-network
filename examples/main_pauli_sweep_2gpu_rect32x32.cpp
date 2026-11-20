@@ -94,10 +94,12 @@ int main(int argc, char** argv) {
     float perturb_J      = 0.8f;
     float v_hop          = -1.0f; // lightcone allocation (disabled by default)
     bool  gpu0_only      = false; // diagnostic: skip GPU1+GPU2, run GPU0 alone
+    int   bp_max_arg     = 100;   // --bp-max=N
 
     for (int i = 4; i < argc; i++) {
         std::string a = argv[i];
         if (a == "--gpu0_only") { gpu0_only = true; continue; }
+        if (a.substr(0,9) == "--bp-max=") { bp_max_arg = atoi(argv[i]+9); continue; }
         if (a.substr(0,9) == "--center=") {
             // parse comma-separated 1-based site list
             centers16.clear();
@@ -287,7 +289,7 @@ int main(int argc, char** argv) {
 
     // Site kick PTM (same for all sites, uniform J=1)
     const float* site_ptm = s_site_ptm_ptr;
-    const int bp_max = 100;
+    const int bp_max = bp_max_arg;
 
     // ── Simulation loop ───────────────────────────────────────────────────────
     for (int step = 1; step <= n_steps; step++) {

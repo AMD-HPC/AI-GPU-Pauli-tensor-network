@@ -501,7 +501,7 @@ Single GPU, $v_{\rm hop}=0.9$ & 40 & \textbf{OOM} & — & — \\
 \bottomrule
 \end{tabular}
 \caption{Seismic performance on the $32\times32$ lattice (1024 qubits),
-period-6 scan~1 (18~centers), bond~200 broken ($\delta J=-0.20$).
+period-6 scan~1 (36~centers), bond~200 broken ($\delta J=-0.20$).
 The 3-GPU split enables $\chi=40$ where single-GPU strategies fail,
 and achieves a 9$\times$ wall-time speedup over single-GPU at $\chi=30$.}
 \label{tab:gpu_scaling}
@@ -510,7 +510,7 @@ and achieves a 9$\times$ wall-time speedup over single-GPU at $\chi=30$.}
 \paragraph{Chi-invariance of detection.}
 Table~\ref{tab:chi_invariance} shows the $\delta\!\ln T$ bond score for bond~200
 across all accessible chi values and strategies. The score is flat to within
-noise: $5.63\pm0.3$ for single-GPU and $1.42\pm0.03$ for 3-GPU across
+noise: $5.63\pm0.3$ for single-GPU and $1.42\pm0.03$ for 3-GPU across %TODO: 3-GPU value needs re-run
 $\chi=10,20,30,40$. Chi saturation at $\chi_{\rm eff}\approx28$ is observed
 at step~2 regardless of $\chi_{\rm max}$, confirming that the physical
 entanglement in a 3-cycle wavefront on a $32\times32$ lattice requires
@@ -524,7 +524,7 @@ only $\chi\approx28$.
 $\chi_{\rm max}$ & 10 & 20 & 30 & 40 \\
 \midrule
 Single GPU, $v_{\rm hop}=0.9$ & 5.81 & 5.94 & 5.92 & OOM \\
-3-GPU parallel & 1.48 & 1.42 & 1.42 & \textbf{1.42} \\
+3-GPU parallel & 1.48 & 1.42 & 1.42 & \textbf{1.42} \\ %TODO: re-run with fixed PTM binary (buggy runs pre-2026-11-19)
 \bottomrule
 \end{tabular}
 \caption{$\delta\!\ln T$ bond score for bond~200 as a function of $\chi_{\rm max}$
