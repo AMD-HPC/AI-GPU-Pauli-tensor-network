@@ -31,6 +31,27 @@ __pycache__/
 /*.png
 /*.gif
 
+# Simulation output trees
+logs/
+papers/heavyhex/logs/
+
+# CodeQL security scan artifacts
+codeql_results/
+
+# Generated figure directories (not paper source)
+PaperFrontier/
+
+# Generated PTM data
+data/ptm_*.json
+
+# Binary submission archives
+papers/frontier/aaai/AuthorKit*.zip
+
+# Scratch files
+broken.json
+out2
+test.sh
+
 # Misc
 Thumbs.db
 out.err
