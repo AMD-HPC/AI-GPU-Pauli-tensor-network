@@ -108,6 +108,14 @@ main_pauli_sweep_rect17x32: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
 	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_rect_17x32 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
 	@echo "Built $@ (rect_17x32, 544 sites)"
 
+main_pauli_sweep_2gpu_rect16x16: $(SRC)/main_pauli_sweep_2gpu_rect16x16.cpp $(HEADERS) \
+	include/heavyhex.hpp include/heavyhex_physics.hpp \
+	include/trotter.hpp include/trotter_2gpu.hpp \
+	include/rect_9x16.hpp include/rect_9x16_ideal_kick_eps010_data.hpp \
+	include/rect_4x16.hpp include/rect_4x16_ideal_kick_eps010_data.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -o $@ $(SRC)/main_pauli_sweep_2gpu_rect16x16.cpp $(LIBS)
+	@echo "Built $@ (3-GPU 16x16 split, 256 qubits)"
+
 main_pauli_sweep_2gpu_rect11x11: $(SRC)/main_pauli_sweep_2gpu_rect11x11.cpp $(HEADERS) \
 	include/heavyhex.hpp include/heavyhex_physics.hpp \
 	include/trotter.hpp include/trotter_2gpu.hpp \
