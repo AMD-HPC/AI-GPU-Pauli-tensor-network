@@ -32,7 +32,11 @@ static constexpr int RECT_6X11_NY       = 6;
 
 struct FlatRect6x11Grid : public Grid {
 
-    explicit FlatRect6x11Grid(int chi_max_) : Grid(chi_max_, RECT_6X11_N_COLORS) {
+    // v_row_offset: global row of this grid's local row 0.
+    //   GPU0: v_row_offset=0  (local r=0 → global r=0, even → Color 2)
+    //   GPU1: v_row_offset=5  (local r=0 → global r=5, odd  → Color 3)
+    explicit FlatRect6x11Grid(int chi_max_, int v_row_offset = 0)
+        : Grid(chi_max_, RECT_6X11_N_COLORS) {
         n_sites = RECT_6X11_N_SITES;
         n_bonds = RECT_6X11_N_BONDS;
 
@@ -64,12 +68,15 @@ struct FlatRect6x11Grid : public Grid {
             }
         }
 
-        // Vertical bonds (color 2: even r-start, color 3: odd r-start)
+        // Vertical bonds: color determined by GLOBAL row parity so that
+        // GPU1 (v_row_offset=5) assigns Color 3 to its local r=0 bond,
+        // matching the full-grid ordering.
         for (int r = 0; r < RECT_6X11_NY-1; r++) {
             for (int c = 0; c < RECT_6X11_NX; c++) {
                 int u = r*RECT_6X11_NX + c;
                 int v = (r+1)*RECT_6X11_NX + c;
-                int color = (r % 2 == 0) ? 2 : 3;
+                int global_r = r + v_row_offset;
+                int color = (global_r % 2 == 0) ? 2 : 3;
                 _add_bond(bid, u, v, color);
                 bid++;
             }

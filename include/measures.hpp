@@ -1548,6 +1548,37 @@ struct Measures {
         return {n_sweeps, last_delta};
     }
 
+    /* Set norm_bp_msg for one bond direction from a device-side chi×chi diagonal matrix.
+     * Call after bp_converge_norm (which allocates) to override stub bond messages.
+     * dir=0 → msg_from_a, dir=1 → msg_from_b.  chi must match bond.chi. */
+    void set_norm_bp_msg(int bond_id, int dir, const Scalar* lam2_diag_device, int chi) {
+        int nm = (int)norm_bp_msg.size();
+        int idx = 2*bond_id + dir;
+        if (idx < 0 || idx >= nm) return;
+        size_t sz = (size_t)chi*chi*sizeof(Scalar);
+        if (norm_bp_msg_chi[idx] != chi) {
+            if (norm_bp_msg[idx]) HIP_CHECK(hipFree(norm_bp_msg[idx]));
+            HIP_CHECK(hipMalloc(&norm_bp_msg[idx], sz));
+            norm_bp_msg_chi[idx] = chi;
+        }
+        HIP_CHECK(hipMemcpy(norm_bp_msg[idx], lam2_diag_device, sz, hipMemcpyDeviceToDevice));
+    }
+
+    /* Returns the device pointer to norm_bp_msg[bond_id][dir] after bp_converge_norm.
+     * dir=0 → msg_from_a, dir=1 → msg_from_b.  nullptr if not yet allocated. */
+    Scalar* norm_bp_msg_ptr(int bond_id, int dir) {
+        int idx = 2*bond_id + dir;
+        if (idx < 0 || idx >= (int)norm_bp_msg.size()) return nullptr;
+        return norm_bp_msg[idx];
+    }
+
+    /* Runs exactly one sweep of Frobenius-norm BP update. Use after boundary exchange
+     * (with stubs set to chi_alloc=1 so their overridden messages are preserved).
+     * Returns max message change delta. */
+    float bp_norm_sweep_once(const Grid& grid, const std::vector<Scalar*>& psi) {
+        return bp_update_norm(grid, psi, norm_bp_msg);
+    }
+
     Scalar norm_sqr(
         const Grid& grid,
         const std::vector<Scalar*>& psi,
@@ -1867,9 +1898,10 @@ struct Measures {
     void compute_pauli_profile(
         const Grid& grid,
         const std::vector<Scalar*>& psi,
-        float* out_nid)   // [n_sites] normalized non-identity weight
+        float* out_nid,   // [n_sites] normalized non-identity weight
+        bool skip_bp_converge = false)  // set true after external boundary exchange
     {
-        bp_converge_norm(grid, psi, 100);
+        if (!skip_bp_converge) bp_converge_norm(grid, psi, 100);
 
         // Upload the 4 Pauli selector matrices (D×D diagonal, picks one component)
         const std::vector<Scalar> op_data[D] = {
