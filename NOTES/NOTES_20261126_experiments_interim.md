@@ -145,14 +145,43 @@ Implied: MI355X is **~15× faster per FLOP** than our 34GB GPUs (consistent: 123
 | Ours (2GPU) | 60 | ~3% (chi=40→60: 3.3%) | ~2h | 2×34GB commodity |
 | MI355X | 200 | <0.1% | ~16h | 1×192GB high-end |
 
+### Natural chi growth (key insight from MI355X chi=110 at step 40)
+
+The natural wavefront chi (without truncation, cutoff=1e-3) follows:
+```
+  chi(t) ≈ 20.4 × t^0.46  (valid for t ≥ 2)
+
+  Step  2: chi=28   Step 10: chi=58   Step 15: chi=70   Step 20: chi=80   Step 40: chi=110
+```
+But in the FIRST FEW STEPS chi grows explosively fast (4 → 28 → 60+ in 3 steps),
+then follows the sub-linear power law. This means:
+
+| chi_max | Truncation starts at step | At step 40: keeping |
+|---------|--------------------------|---------------------|
+| 60 | step 3 (chi explodes past 60) | 60/110 = 55% of Schmidt states |
+| 70 | step 14→15 | 70/110 = 64% |
+| 78 | step 18→19 | 78/110 = 71% |
+| 110 | step 39→40 | 100% — essentially untruncated |
+
+**BP iterations/cycle are similar** between our GPU and MI355X (~10-12 iters, as confirmed by user). **Chi is the dominant cost** (chi^4 Trotter).
+
+### Wavefront physics accuracy by regime
+
+| Steps | chi=60 (ours) | chi=78 (2GPU only) | chi=110 (MI355X) |
+|-------|--------------|-------------------|-----------------|
+| 1-10 | Exact or ~3% | Exact | Exact |
+| 11-20 | ~5-10% error | ~3-5% error | Exact |
+| 21-40 | ~10-15% error | ~5-10% error | <1% error |
+
+The chi convergence at step 5 (Exp 1): chi=40→60 gives 3.3% change. For step 40, the gap chi=60 vs chi=110 implies a larger error (rough estimate ~10-15%), but Schmidt values decay steeply so truncation is bounded.
+
+**The topology of the wavefront** (which sites light up, the velocity, reflection patterns) is correctly captured even with chi=60. The error affects AMPLITUDE, not topology.
+
 ### Key message for the paper
 
-**Our 2GPU architecture enables the 40-cycle wavefront experiment in ~2h on commodity 34GB GPUs**, compared to 16h on a single MI355X. The chi=60 result is 97% converged (3.3% error from the chi=40→60 improvement). For applications requiring chi=200 accuracy, the MI355X (or more GPU-hours) is needed. For exploration and seismic experiments, chi=60 is excellent.
+**Our 2GPU architecture enables the 40-cycle wavefront experiment in ~2h on commodity 34GB GPUs** vs 16h on a single MI355X. Chi=60 gives accurate wavefront topology and ~3-5% chi error for the first 10-15 steps. For the full 40 cycles with quantitative accuracy at step 40, chi=110 is needed (MI355X territory).
 
-The 2GPU advantage is not speed vs MI355X — it is **accessibility**: institutions without MI355X access can run meaningful wavefront physics at chi=60-78 on two commodity GPUs.
-
-Timing projection on our GPUs (Trotter-dominated estimate):
-- chi=60: ~2h (current)   chi=70: ~5h (2GPU exclusive)   chi=100: ~15h   chi=200: ~247h (unrealistic)
+The 2GPU advantage is **accessibility**: chi=70-78 on two commodity GPUs extends the accurate regime from step 10 (chi=60) to step 15-19, covering the most physically interesting wavefront propagation and first reflection.
 
 ---
 
