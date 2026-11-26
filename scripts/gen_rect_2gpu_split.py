@@ -1092,6 +1092,83 @@ def make_cpp(nx, ny, cut_row, eps, eps_tag):
     return sub(CPP_TMPL)
 
 # ─────────────────────────────────────────────────────────────────────────────
+# VRAM memory estimator
+# Calibrated from empirical data: 2GPU 6×11 on 34GB GPUs at chi=100:
+#   Workspace:   6444.9 MB  (scales ∝ chi²·n_bonds)
+#   BP scratch:  6400.0 MB  (scales ∝ chi²·n_bonds)
+#   P2P scratch: 1600.0 MB  (= D·chi⁴·sizeof, confirmed: 4·100⁴·4B = 1600 MB)
+#   Trotter buf:   20.2 MB  (scales ∝ chi·n_bonds, negligible)
+#   PSI buffers: D·n_deg4·chi⁴·sizeof  ← DOMINANT at high chi
+# Degree-4 count for 2GPU sub-grid (ny0×nx + stub row): (ny0-1)·(nx-2)
+# Degree-4 count for 1GPU full grid  (ny×nx):           (ny-2)·(nx-2)
+# ─────────────────────────────────────────────────────────────────────────────
+def mem_estimate(nx, ny, ny0, vram_gb=32, chi_max_max=200):
+    D = 4           # Pauli dimension
+    SZ = 4          # sizeof(Scalar) = float32 = 4 bytes
+    MB = 1024**2    # bytes per MB
+    GB = 1024       # MB per GB
+
+    # Calibration reference: 2GPU 6×11 at chi=100 (n_bonds_half=126)
+    CHI_REF = 100
+    N_BONDS_REF = 126  # 6×11 bonds (115) + stub bonds (11)
+    WS_REF  = 6444.9   # MB workspace at chi=100, n_bonds=126
+    BP_REF  = 6400.0   # MB BP scratch at chi=100, n_bonds=126
+    TR_REF  =   20.2   # MB Trotter buffers at chi=100, n_bonds=126
+
+    # Sub-grid counts
+    n_bonds_half = ny0*(nx-1) + (ny0-1)*nx + nx   # H + V + stub bonds in sub-grid
+    n_bonds_full = ny*(nx-1)  + (ny-1)*nx          # full grid bonds
+
+    # Degree-4 site counts (PSI dominant term)
+    n4_half = max(0, ny0-1) * max(0, nx-2)   # (ny0-2 interior + 1 cut_row inner) × (nx-2)
+    n4_full = max(0, ny-2)  * max(0, nx-2)   # interior of full grid
+
+    def fixed_mb(n_bonds, chi, with_p2p):
+        ws = WS_REF * (n_bonds / N_BONDS_REF) * (chi / CHI_REF)**2
+        bp = BP_REF * (n_bonds / N_BONDS_REF) * (chi / CHI_REF)**2
+        tr = TR_REF * (n_bonds / N_BONDS_REF) * (chi / CHI_REF)
+        p2p = D * chi**4 * SZ / MB if with_p2p else 0.0
+        return ws + bp + tr + p2p
+
+    def psi_mb(n4, chi):
+        return n4 * D * chi**4 * SZ / MB
+
+    print(f'\n── VRAM estimate: {ny}×{nx} grid, 2GPU split (sub-grid {ny0}×{nx}), target {vram_gb} GB ──')
+    print(f'  Degree-4 sites: {n4_half} (2GPU half)  {n4_full} (1GPU full)')
+    print(f'  Bonds: {n_bonds_half} (half)  {n_bonds_full} (full)')
+    print(f'  Formula: PSI=n4·D·chi⁴·4B  Fixed≈(WS+BP)∝chi²·n_bonds  P2P=D·chi⁴·4B')
+    print()
+    print(f'  {"chi":>5}  {"2GPU_PSI":>9}  {"2GPU_Fix":>9}  {"2GPU_Tot":>9}  '
+          f'{"1GPU_PSI":>9}  {"1GPU_Fix":>9}  {"1GPU_Tot":>9}  {"Status":>12}')
+    for chi in range(10, chi_max_max + 1, 10):
+        p2  = psi_mb(n4_half, chi)
+        f2  = fixed_mb(n_bonds_half, chi, with_p2p=True)
+        t2  = (p2 + f2) / GB
+        p1  = psi_mb(n4_full, chi)
+        f1  = fixed_mb(n_bonds_full, chi, with_p2p=False)
+        t1  = (p1 + f1) / GB
+        ok2 = t2 < vram_gb
+        ok1 = t1 < vram_gb
+        status = ('✓ both' if ok2 and ok1 else
+                  '✓ 2GPU only' if ok2 else
+                  '✗ OOM both')
+        print(f'  {chi:>5}  {p2/GB:>8.1f}G  {f2/GB:>8.1f}G  {t2:>8.1f}G  '
+              f'{p1/GB:>8.1f}G  {f1/GB:>8.1f}G  {t1:>8.1f}G  {status:>12}')
+    print()
+    # Find chi thresholds
+    for chi in range(1, chi_max_max + 1):
+        t2 = (psi_mb(n4_half, chi) + fixed_mb(n_bonds_half, chi, True)) / GB
+        t1 = (psi_mb(n4_full, chi) + fixed_mb(n_bonds_full, chi, False)) / GB
+        if t2 >= vram_gb:
+            print(f'  2GPU OOM threshold: chi ≥ {chi}  ({t2:.1f} GB > {vram_gb} GB)')
+            break
+    for chi in range(1, chi_max_max + 1):
+        t1 = (psi_mb(n4_full, chi) + fixed_mb(n_bonds_full, chi, False)) / GB
+        if t1 >= vram_gb:
+            print(f'  1GPU OOM threshold: chi ≥ {chi}  ({t1:.1f} GB > {vram_gb} GB)')
+            break
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Makefile snippet
 # ─────────────────────────────────────────────────────────────────────────────
 def make_makefile(ny, nx, ny0, eps_tag):
@@ -1142,13 +1219,17 @@ def run_build_ptm(graph_path, prefix, eps, eps_tag, out_path, force, dry_run):
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--nx',       type=int,   required=True, help='columns')
-    p.add_argument('--ny',       type=int,   required=True, help='rows (total grid)')
-    p.add_argument('--cut-row',  type=int,   default=None,
+    p.add_argument('--nx',           type=int,   required=True, help='columns')
+    p.add_argument('--ny',           type=int,   required=True, help='rows (total grid)')
+    p.add_argument('--cut-row',      type=int,   default=None,
                    help='split row (default: largest odd number ≤ NY//2)')
-    p.add_argument('--epsilon',  type=float, default=0.1,   help='Trotter epsilon')
-    p.add_argument('--force',    action='store_true',       help='overwrite existing files')
-    p.add_argument('--dry-run',  action='store_true',       help='print actions, no writes')
+    p.add_argument('--epsilon',      type=float, default=0.1,   help='Trotter epsilon')
+    p.add_argument('--force',        action='store_true',       help='overwrite existing files')
+    p.add_argument('--dry-run',      action='store_true',       help='print actions, no writes')
+    p.add_argument('--mem-estimate', action='store_true',
+                   help='print VRAM budget table and exit (no files written)')
+    p.add_argument('--vram',         type=float, default=32.0,
+                   help='GPU VRAM in GB for OOM threshold (default 32)')
     args = p.parse_args()
 
     NX, NY = args.nx, args.ny
@@ -1164,6 +1245,22 @@ def main():
         cut_row = cr if cr % 2 == 1 else cr - 1
         if cut_row < 1:
             sys.exit(f"ERROR: NY={NY} too small to find a valid odd cut_row. Use --ny >= 3.")
+
+    # Memory estimate mode: print table and exit
+    if args.mem_estimate:
+        # Need cut_row to determine ny0
+        cr = NY // 2
+        cr_for_est = cr if cr % 2 == 1 else cr - 1
+        ny0_est = (args.cut_row + 1) if args.cut_row else (cr_for_est + 1)
+        mem_estimate(NX, NY, ny0_est, vram_gb=args.vram)
+        return
+
+    # Orientation hint: cut has NX bonds. Warn if NX > NY (vertical cut would be cheaper).
+    if NX > NY:
+        print(f"WARNING: NX={NX} > NY={NY}. The cut boundary has NX={NX} bonds to sync per step.")
+        print(f"  Consider transposing: --nx {NY} --ny {NX} → cut has {NY} bonds (cheaper).")
+        print(f"  Rule: orient the grid so NX ≤ NY (fewer columns = fewer cut bonds).")
+        print()
 
     # Validate
     if cut_row % 2 == 0:
