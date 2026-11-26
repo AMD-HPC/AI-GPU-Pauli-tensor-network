@@ -1,5 +1,5 @@
 {
-  "comment": "6x11 rectangular grid (NX=11 cols, NY=6 rows), 66 sites, uniform J=1",
+  "comment": "6x11 rectangular grid (NX=11 cols, NY=6 rows), uniform J=1",
   "n_sites": 66,
   "edges": [
     {

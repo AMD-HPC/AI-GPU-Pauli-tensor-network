@@ -1,6 +1,13 @@
 /*
  * main_pauli_sweep_2gpu_rect32x32.cpp — 2-GPU split of 32×32 simulation.
  *
+ * LEGACY ARCHITECTURE (kept for reference — anomaly detection worked, wave dynamics incorrect):
+ *   - No ghost row (PSI at cut boundary is not Vidal-gauge correct)
+ *   - No PSI col-major slot swap (boff0↔boff1 ordering not corrected)
+ *   - No interleaved BP (cross-domain messages not propagated)
+ *   - Forward sync only (no reverse sync after cut bond gate)
+ * For correct physics use gen_rect_2gpu_split.py to generate a new binary.
+ *
  * Splits the 32×32 grid horizontally at row 16:
  *   GPU 0: rows 0-16  (17×32, row 16 = overlap row, owned by GPU 0)
  *   GPU 1: rows 0-16  (17×32, row 0 = ghost of 32×32 row 16, owned by GPU 0)
