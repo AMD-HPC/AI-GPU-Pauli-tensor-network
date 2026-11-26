@@ -52,6 +52,7 @@
 // 6×11 grid — used for both GPU0 (v_row_offset=0) and GPU1 (v_row_offset=5)
 #include "rect_6x11.hpp"
 #include "rect_6x11_ideal_kick_eps010_data.hpp"
+#include "permute_gpu.hpp"
 
 #include "heavyhex_physics.hpp"
 #include "workspace.hpp"
@@ -374,6 +375,21 @@ int main(int argc, char** argv) {
     auto meas1 = std::make_unique<Measures>(handle1, *ws1);
     printf("[2GPU-11x11] GPU1: 6×11 rows 5-10, v_row_offset=5, cut bond at boff1=60 (Color 3)\n");
 
+    // ── P2P scratch buffers for slot-swap during forward/reverse sync ─────────
+    // Size: largest possible PSI for one row5 site = D × chi_max^(MAX_DEGREE).
+    // Allocated once, reused every step, eliminates D2H→CPU transpose→H2D.
+    const size_t psi_scratch_elems = (size_t)D * chi_max * chi_max * chi_max * chi_max;
+    Scalar* scratch0 = nullptr;  // on GPU0: holds swapped PSI before writing to GPU0
+    Scalar* scratch1 = nullptr;  // on GPU1: holds swapped PSI before writing to GPU1
+    if (!gpu0_only) {
+        HIP_CHECK(hipSetDevice(0));
+        HIP_CHECK(hipMalloc(&scratch0, psi_scratch_elems * sizeof(Scalar)));
+        HIP_CHECK(hipSetDevice(1));
+        HIP_CHECK(hipMalloc(&scratch1, psi_scratch_elems * sizeof(Scalar)));
+        printf("[2GPU-11x11] P2P scratch: %.1f MB each GPU\n",
+               psi_scratch_elems * sizeof(Scalar) / 1e6);
+    }
+
     if (gpu0_only) {
         HIP_CHECK(hipSetDevice(1));
         for (auto& b : grid1->bonds) b.chi_alloc = 1;
@@ -533,7 +549,6 @@ int main(int argc, char** argv) {
             // Find the boff0 and stub slot indices per column (varies for boundary cols
             // that are degree-3 and lack one H bond), then apply the col-major swap.
             {
-                std::vector<Scalar> h_fw, h_fw2;
                 for (int col = 0; col < RECT_6X11_NX; col++) {
                     int s0 = 5*11 + col;
                     int s1 = 0*11 + col;
@@ -546,30 +561,24 @@ int main(int argc, char** argv) {
                         continue;
                     }
 
-                    // GPU0 row5 slot ordering: build chi array for degree-3 vs degree-4
+                    // P2P swap: GPU transpose on GPU0, then P2P copy to GPU1 (no host hop).
                     const Site& sv0 = grid0->sites[s0];
-                    int chis0[MAX_DEGREE]; int deg0=0;
+                    int chis0[MAX_DEGREE+1]; int deg0=0;
                     for (int d=0; d<MAX_DEGREE; d++)
                         if (sv0.bond_id[d]>=0) chis0[deg0++]=grid0->bonds[sv0.bond_id[d]].chi;
-                    // Find slot indices of boff0 and stub
+                    chis0[deg0] = D;
                     int slot_b0=-1, slot_st=-1;
                     for (int d=0; d<MAX_DEGREE; d++) {
                         if (sv0.bond_id[d]==104+col)        slot_b0=d;
                         if (sv0.bond_id[d]==STUB0_BASE+col) slot_st=d;
                     }
-                    h_fw.resize(sz); h_fw2.resize(sz);
+                    int ndim0 = deg0+1;
+                    int perm0[MAX_DEGREE+1];
+                    for (int i=0; i<ndim0; i++) perm0[i]=i;
+                    std::swap(perm0[slot_b0], perm0[slot_st]);
                     HIP_CHECK(hipSetDevice(0));
-                    HIP_CHECK(hipMemcpy(h_fw.data(), state0->psi[s0], sz*sizeof(Scalar), hipMemcpyDeviceToHost));
-                    if (deg0==4 && slot_b0==2 && slot_st==3) {
-                        swap_psi_dims23(h_fw.data(), h_fw2.data(), chis0[0],chis0[1],chis0[2],chis0[3]);
-                    } else if (deg0==3 && slot_b0==1 && slot_st==2) {
-                        swap_psi_dims12(h_fw.data(), h_fw2.data(), chis0[0],chis0[1],chis0[2]);
-                    } else {
-                        // Unexpected slot layout — no swap (safe fallback)
-                        h_fw2 = h_fw;
-                    }
-                    HIP_CHECK(hipSetDevice(1));
-                    HIP_CHECK(hipMemcpy(state1->psi[s1], h_fw2.data(), sz*sizeof(Scalar), hipMemcpyHostToDevice));
+                    gpu_tensor_permute(state0->psi[s0], scratch0, chis0, perm0, ndim0, (int)sz);
+                    HIP_CHECK(hipMemcpyPeer(state1->psi[s1], 1, scratch0, 0, sz*sizeof(Scalar)));
                 }
             }
 
@@ -632,36 +641,34 @@ int main(int argc, char** argv) {
             // GPU0 layout: [Hl, Hr, boff0,     stub      ]  (slot2=boff0, slot3=boff1)
             // Swapping dims 2↔3 corrects the ordering so GPU0 measurement sees the right indices.
             {
-                std::vector<Scalar> h_src, h_dst;
                 for (int col = 0; col < RECT_6X11_NX; col++) {
                     int s1 = 0*11 + col;
                     int s0 = 5*11 + col;
                     size_t sz = chi_sz(*grid1, s1);
                     if (sz <= (size_t)D) continue;
 
-                    // GPU1 local_row0 slot ordering: build chi array
+                    // P2P swap: GPU1 PSI[s1] → GPU0 PSI[s0] with col-major slot swap.
+                    // 1) P2P copy GPU1→scratch0 on GPU0 (no host hop).
+                    // 2) gpu_tensor_permute on GPU0 to swap the boff1↔boff0 slots.
                     const Site& sv1 = grid1->sites[s1];
-                    int chis1[MAX_DEGREE]; int deg1=0;
+                    int chis1[MAX_DEGREE+1]; int deg1=0;
                     for (int d=0; d<MAX_DEGREE; d++)
                         if (sv1.bond_id[d]>=0) chis1[deg1++]=grid1->bonds[sv1.bond_id[d]].chi;
-                    // Find slot indices of boff1_cut and boff0_stub
+                    chis1[deg1] = D;  // sigma is last dimension
                     int slot_b1=-1, slot_bs=-1;
                     for (int d=0; d<MAX_DEGREE; d++) {
                         if (sv1.bond_id[d]==60+col)         slot_b1=d;
                         if (sv1.bond_id[d]==STUB1_BASE+col) slot_bs=d;
                     }
-                    h_src.resize(sz); h_dst.resize(sz);
-                    HIP_CHECK(hipSetDevice(1));
-                    HIP_CHECK(hipMemcpy(h_src.data(), state1->psi[s1], sz*sizeof(Scalar), hipMemcpyDeviceToHost));
-                    if (deg1==4 && slot_b1==2 && slot_bs==3) {
-                        swap_psi_dims23(h_src.data(), h_dst.data(), chis1[0],chis1[1],chis1[2],chis1[3]);
-                    } else if (deg1==3 && slot_b1==1 && slot_bs==2) {
-                        swap_psi_dims12(h_src.data(), h_dst.data(), chis1[0],chis1[1],chis1[2]);
-                    } else {
-                        h_dst = h_src;
-                    }
+                    // perm: swap slot_b1 ↔ slot_bs, keep others fixed, sigma last
+                    int ndim1 = deg1+1;
+                    int perm1[MAX_DEGREE+1];
+                    for (int i=0; i<ndim1; i++) perm1[i]=i;
+                    std::swap(perm1[slot_b1], perm1[slot_bs]);
+
                     HIP_CHECK(hipSetDevice(0));
-                    HIP_CHECK(hipMemcpy(state0->psi[s0], h_dst.data(), sz*sizeof(Scalar), hipMemcpyHostToDevice));
+                    HIP_CHECK(hipMemcpyPeer(scratch0, 0, state1->psi[s1], 1, sz*sizeof(Scalar)));
+                    gpu_tensor_permute(scratch0, state0->psi[s0], chis1, perm1, ndim1, (int)sz);
                 }
             }
 
