@@ -1572,6 +1572,91 @@ struct Measures {
         return norm_bp_msg[idx];
     }
 
+    /* ── partial_log_ct ──────────────────────────────────────────────────
+     * Computes the partial Bethe log-C(t) contribution from this GPU's domain.
+     * Uses EXISTING norm_bp_msg (must be converged before calling — no new BP sweeps).
+     *
+     * Ownership scheme for 2-GPU split (generalizes to k GPUs):
+     *   Each GPU owns its upper cut row; lower cut row belongs to neighbor above.
+     *   Caller builds include_site / include_bond masks accordingly:
+     *     GPU0: include all real sites and bonds (skip ghost/stub)
+     *     GPU1: skip row0 sites (owned by GPU0) + skip row0 H bonds + skip boff1 + skip stub/ghost
+     *
+     * center_site: global site id of Z observable; -1 if not in this GPU's domain.
+     *
+     * Returns {log_mag, sign, valid} where:
+     *   log_mag = Σ_{v∈domain} log|vs_v| - Σ_{e∈domain} log|Z_e|
+     *   sign    = Π_{v∈domain} sign(vs_v) × Π_{e∈domain} sign(Z_e)
+     *
+     * Global C(t) = exp(log_mag0 + log_mag1) × sign0 × sign1
+     * This is EXACT at the Bethe level (same approximation as 1GPU autocorrelation).
+     */
+    struct PartialLogCt {
+        double log_mag = 0.0;
+        double sign    = 1.0;
+        bool   valid   = true;
+    };
+
+    PartialLogCt partial_log_ct(
+        const Grid& grid,
+        const std::vector<Scalar*>& psi,
+        int center_site,
+        const std::vector<bool>& incl_site,
+        const std::vector<bool>& incl_bond)
+    {
+        PartialLogCt r;
+        if (norm_bp_msg.empty()) return r;
+
+        // Upload D×D double operators: identity (non-center) and Z (center).
+        // Operators::I() = diag(1,1,1,1) for ρ_0=I (infinite temperature).
+        // Operators::Z() = diag(0,0,0,1) selects the ZZ Pauli component.
+        std::vector<double> I_d(D*D, 0.0), Z_d(D*D, 0.0);
+        for (int i = 0; i < D; i++) I_d[i*D+i] = 1.0;
+        Z_d[(D-1)*D+(D-1)] = 1.0;  // Z[3,3]=1 in Pauli basis {I,X,Y,Z}
+
+        double *d_I_op = nullptr, *d_Z_op = nullptr;
+        HIP_CHECK(hipMalloc(&d_I_op, D*D*sizeof(double)));
+        HIP_CHECK(hipMalloc(&d_Z_op, D*D*sizeof(double)));
+        HIP_CHECK(hipMemcpy(d_I_op, I_d.data(), D*D*sizeof(double), hipMemcpyHostToDevice));
+        HIP_CHECK(hipMemcpy(d_Z_op, Z_d.data(), D*D*sizeof(double), hipMemcpyHostToDevice));
+
+        // Site contributions: Σ_v log|vs_v|
+        for (const auto& site : grid.sites) {
+            if (site.id >= (int)incl_site.size() || !incl_site[site.id]) continue;
+            const double* op = (site.id == center_site) ? d_Z_op : d_I_op;
+            double vs = vertex_scalar_diag(handle, site, psi[site.id], grid,
+                                           norm_bp_msg, op, dbl_a, dbl_b);
+            if (!std::isfinite(vs) || vs == 0.0) { r.valid = false; break; }
+            r.sign    *= (vs > 0.0 ? 1.0 : -1.0);
+            r.log_mag += std::log(std::abs(vs));
+        }
+
+        // Bond edge corrections: -Σ_e log|Z_e|   (Z_e = dot of chi-vectors)
+        if (r.valid) {
+            for (const auto& bond : grid.bonds) {
+                if (bond.id >= (int)incl_bond.size() || !incl_bond[bond.id]) continue;
+                int chi = bond.chi;
+                if (chi <= 1) continue;
+                Scalar* ma_d = norm_bp_msg[bond.msg_from_a()];
+                Scalar* mb_d = norm_bp_msg[bond.msg_from_b()];
+                if (!ma_d || !mb_d) continue;
+                std::vector<Scalar> ma(chi), mb(chi);
+                HIP_CHECK(hipMemcpy(ma.data(), ma_d, chi*sizeof(Scalar), hipMemcpyDeviceToHost));
+                HIP_CHECK(hipMemcpy(mb.data(), mb_d, chi*sizeof(Scalar), hipMemcpyDeviceToHost));
+                double ze = 0.0;
+                for (int k = 0; k < chi; k++) ze += (double)ma[k] * mb[k];
+                if (std::abs(ze) > 1e-30) {
+                    r.sign    *= (ze > 0.0 ? 1.0 : -1.0);
+                    r.log_mag -= std::log(std::abs(ze));
+                }
+            }
+        }
+
+        HIP_CHECK(hipFree(d_I_op));
+        HIP_CHECK(hipFree(d_Z_op));
+        return r;
+    }
+
     /* Runs exactly one sweep of Frobenius-norm BP update. Use after boundary exchange
      * (with stubs set to chi_alloc=1 so their overridden messages are preserved).
      * Returns max message change delta. */

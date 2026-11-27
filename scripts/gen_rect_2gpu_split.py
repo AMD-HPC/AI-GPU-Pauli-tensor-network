@@ -600,6 +600,7 @@ int main(int argc, char** argv) {
     // ── Simulation loop ───────────────────────────────────────────────────────
     for (int step = 1; step <= n_steps; step++) {
         double t0 = now_ms();
+        float C_nl_val = 0.f;  // set after interleaved BP; printed after PAULI_NL
 
         auto chi_sz = [&](const Grid& g, int sid) -> size_t {
             size_t sz = D;
@@ -976,6 +977,36 @@ int main(int argc, char** argv) {
             for (int col=0; col<@@P@@NX; col++) grid1->bonds[STUB1_BASE+col].chi_alloc = chi_max;
         }
 
+        // ── C(t) via partial log-sum (ownership scheme) ──────────────────
+        // After interleaved BP, norm_bp_msg is at the global Bethe fixed point.
+        // GPU0 owns: sites rows 0..@@CUT@@ (incl. cut row @@CUT@@), H+V bonds within rows 0..@@CUT@@.
+        // GPU1 owns: sites rows @@CUT1@@..@@NYM1@@, cut bond (boff1), V+H bonds rows @@CUT1@@..@@NYM1@@.
+        // Skip ghost/stub bonds (not in global @@NY@@×@@NX@@ grid).
+        // Result is EXACT at Bethe level: same approximation as 1GPU autocorrelation.
+        if (!gpu0_only) {
+            // GPU0: include real sites (0..@@N_SITES@@-1) and real bonds (0..@@N_BONDS@@-1)
+            HIP_CHECK(hipSetDevice(0));
+            {
+                std::vector<bool> is(grid0->n_sites, false), ib(grid0->n_bonds, false);
+                for (int i = 0; i < @@N_SITES@@; i++) is[i] = true;   // real sites only
+                for (int i = 0; i < @@N_BONDS@@; i++) ib[i] = true;   // real bonds only (no stub)
+                auto p0 = meas0->partial_log_ct(*grid0, state0->psi, center0, is, ib);
+
+                // GPU1: skip row0 sites (owned by GPU0), skip row0 H bonds, skip stub bonds
+                HIP_CHECK(hipSetDevice(1));
+                std::vector<bool> is1(grid1->n_sites, false), ib1(grid1->n_bonds, false);
+                for (int i = @@NX@@; i < @@N_SITES@@; i++) is1[i] = true;    // skip local row0
+                for (int i = @@NX@@-1; i < @@N_BONDS@@; i++) ib1[i] = true;  // skip row0 H bonds (0..NX-2)
+                auto p1 = meas1->partial_log_ct(*grid1, state1->psi, -1, is1, ib1);
+
+                if (p0.valid && p1.valid) {
+                    double log_ct = p0.log_mag + p1.log_mag;
+                    double sign   = p0.sign    * p1.sign;
+                    C_nl_val = (float)(sign * std::exp(log_ct));
+                }
+            }
+        }
+
         // Zero ghost PSI before measurement: ghost sites must NOT contribute to total_w.
         if (!gpu0_only) {
             HIP_CHECK(hipSetDevice(0));
@@ -1007,6 +1038,8 @@ int main(int argc, char** argv) {
         if (!gpu0_only)
             for (int i = @@P@@NX; i < @@P@@N_SITES; i++) printf(" %.7f", nid1[i] * n1);
         printf("\n");
+        if (!gpu0_only)
+            printf("C_NL %d %+.6f\n", step, (double)C_nl_val);
     }
 
     return 0;
