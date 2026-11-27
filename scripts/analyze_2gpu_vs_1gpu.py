@@ -22,13 +22,19 @@ NX, NY = 11, 11
 LOG_ROOT = '/scratch/MPF/CppSim/logs'
 
 LOGS = {
+    ('1gpu', 10): f'{LOG_ROOT}/chi_sweep/1gpu_chi10_s40.log',
     ('1gpu', 20): f'{LOG_ROOT}/chi_sweep/1gpu_chi20_s40.log',
+    ('1gpu', 30): f'{LOG_ROOT}/chi_sweep/1gpu_chi30_s40.log',
     ('1gpu', 40): f'{LOG_ROOT}/chi_sweep/1gpu_chi40_s40.log',
-    ('1gpu', 60): f'{LOG_ROOT}/exp2_wavefront/1gpu_chi60_s40.log',
+    ('1gpu', 50): f'{LOG_ROOT}/chi_sweep/1gpu_chi50_s40.log',
+    ('1gpu', 60): f'{LOG_ROOT}/chi_sweep/1gpu_chi60_s40.log',
+    ('2gpu', 10): f'{LOG_ROOT}/chi_sweep/2gpu_chi10_s40.log',
     ('2gpu', 20): f'{LOG_ROOT}/chi_sweep/2gpu_chi20_s40.log',
+    ('2gpu', 30): f'{LOG_ROOT}/chi_sweep/2gpu_chi30_s40.log',
     ('2gpu', 40): f'{LOG_ROOT}/chi_sweep/2gpu_chi40_s40.log',
-    ('2gpu', 60): f'{LOG_ROOT}/exp2_wavefront/2gpu_chi60_s40.log',
-    ('2gpu', 70): f'{LOG_ROOT}/exp_ct70/2gpu_chi70_s40_bpmax200.log',
+    ('2gpu', 50): f'{LOG_ROOT}/chi_sweep/2gpu_chi50_s40.log',
+    ('2gpu', 60): f'{LOG_ROOT}/chi_sweep/2gpu_chi60_s40.log',
+    ('2gpu', 70): f'{LOG_ROOT}/exp_ct70/2gpu_chi70_s40_partial.log',  # steps 1-14, partial
 }
 
 def site_pos(r, c):
@@ -118,7 +124,7 @@ def main():
         print('=' * 65)
         print('CHI CONVERGENCE: n(v,t) change as chi increases (2GPU)')
         print('=' * 65)
-        chi_pairs = [(20, 40), (40, 60), (60, 70)]
+        chi_pairs = [(10, 20), (20, 30), (30, 40), (40, 50), (50, 60), (60, 70)]
         for c_lo, c_hi in chi_pairs:
             k_lo, k_hi = ('2gpu', c_lo), ('2gpu', c_hi)
             if k_lo not in data or k_hi not in data: continue
