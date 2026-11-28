@@ -1664,6 +1664,67 @@ struct Measures {
         return bp_update_norm(grid, psi, norm_bp_msg);
     }
 
+    /* ── Persistent gauge BP for distributed 2GPU synchronization ───────────
+     *
+     * These three functions implement idea 2: each GPU runs local gauge BP to
+     * convergence on a PERSISTENT bp_msg (not restarted from state->messages),
+     * the caller exchanges cut bond messages between GPU0 and GPU1, then re-runs.
+     * Repeating this loop synchronizes the gauge across the split boundary.
+     *
+     * Usage:
+     *   auto bpm = meas->alloc_gauge_bp(grid, state->messages);  // once per step
+     *   for (int outer = 0; outer < 20; outer++) {
+     *       auto [sw, dl] = meas->run_gauge_bp(grid, psi, bpm, 100);
+     *       // exchange bpm[cut_bond] via P2P between GPU0 and GPU1
+     *       if (dl < 1e-5f) break;
+     *   }
+     *   float ct = meas->ct_from_gauge_bp(grid, psi, bpm, center);
+     *   meas->free_gauge_bp(bpm);
+     */
+
+    // Allocate and warm-start bp_msg from state->messages. Caller owns memory.
+    std::vector<Scalar*> alloc_gauge_bp(const Grid& grid,
+                                         const std::vector<Scalar*>& messages) {
+        int nm = 2 * grid.n_bonds;
+        std::vector<Scalar*> bpm(nm, nullptr);
+        for (auto& bond : grid.bonds) {
+            for (int d = 0; d < 2; d++) {
+                int idx = (d == 0) ? bond.msg_from_a() : bond.msg_from_b();
+                int chi = bond.chi;
+                HIP_CHECK(hipMalloc(&bpm[idx], (size_t)chi * chi * sizeof(Scalar)));
+                HIP_CHECK(hipMemcpy(bpm[idx], messages[idx],
+                    (size_t)chi * chi * sizeof(Scalar), hipMemcpyDeviceToDevice));
+            }
+        }
+        return bpm;
+    }
+
+    // Run gauge BP on persistent bpm (updates bpm in-place). Returns {sweeps, delta}.
+    BpResult run_gauge_bp(const Grid& grid,
+                          const std::vector<Scalar*>& psi,
+                          std::vector<Scalar*>& bpm,
+                          int n_sweeps,
+                          int center_site = -1,
+                          float tol = 1e-5f) {
+        return bp_converge(grid, psi, bpm, n_sweeps, center_site, tol, 1.0f, nullptr);
+    }
+
+    // Compute C(t) from persistent bpm (does not modify bpm).
+    Scalar ct_from_gauge_bp(const Grid& grid,
+                             const std::vector<Scalar*>& psi,
+                             const std::vector<Scalar*>& bpm,
+                             int center_site) {
+        return bp_partitionfunction(handle, grid, psi, bpm,
+            Operators::Z(), center_site, ws.cv1, ws.cv2, false,
+            dbl_a, dbl_b, dbl_msg, nullptr);
+    }
+
+    // Free persistent bpm.
+    void free_gauge_bp(std::vector<Scalar*>& bpm) {
+        for (auto p : bpm) if (p) HIP_CHECK(hipFree(p));
+        bpm.clear();
+    }
+
     Scalar norm_sqr(
         const Grid& grid,
         const std::vector<Scalar*>& psi,

@@ -841,26 +841,88 @@ int main(int argc, char** argv) {
             }
         }
 
-        // ── BP ────────────────────────────────────────────────────────────────
+        // ── Distributed gauge BP (idea 2: persistent bp_msg + boundary exchange) ──
+        // Each GPU runs local gauge BP to convergence on a PERSISTENT bp_msg.
+        // After each local convergence, cut bond messages are exchanged between
+        // GPU0 and GPU1 (updating the stubs in bp_msg, NOT state->messages).
+        // The next local BP run starts from the exchanged bp_msg — genuinely
+        // iterative toward the global Bethe fixed point across the split boundary.
         int bp0_sweeps = 0, bp1_sweeps = 0;
-        float bp0_delta = 0.f, bp1_delta = 0.f;
+        float bp0_delta = 1e30f, bp1_delta = 1e30f;
         {
+            const int dist_outer = 20;
+
+            // Allocate persistent bp_msg on each GPU, warm-started from state->messages
             HIP_CHECK(hipSetDevice(0));
-            rocblas_handle h0; rocblas_create_handle(&h0);
-            Measures m0(h0, *ws0);
-            m0.autocorrelation_with_bp(*grid0, state0->psi, state0->messages,
-                center0, bp_max, nullptr, nullptr,
-                &bp0_sweeps, &bp0_delta, nullptr, nullptr);
-            rocblas_destroy_handle(h0);
-        }
-        if (!gpu0_only) {
-            HIP_CHECK(hipSetDevice(1));
-            rocblas_handle h1; rocblas_create_handle(&h1);
-            Measures m1(h1, *ws1);
-            m1.autocorrelation_with_bp(*grid1, state1->psi, state1->messages,
-                center1, bp_max, nullptr, nullptr,
-                &bp1_sweeps, &bp1_delta, nullptr, nullptr);
-            rocblas_destroy_handle(h1);
+            rocblas_handle hbp0; rocblas_create_handle(&hbp0);
+            Measures mbp0(hbp0, *ws0);
+            auto bpm0 = mbp0.alloc_gauge_bp(*grid0, state0->messages);
+
+            std::vector<Scalar*> bpm1;
+            rocblas_handle hbp1 = nullptr;
+            Measures* mbp1_ptr = nullptr;
+            if (!gpu0_only) {
+                HIP_CHECK(hipSetDevice(1));
+                rocblas_create_handle(&hbp1);
+                mbp1_ptr = new Measures(hbp1, *ws1);
+                bpm1 = mbp1_ptr->alloc_gauge_bp(*grid1, state1->messages);
+            }
+
+            for (int outer = 0; outer < dist_outer; outer++) {
+                // Run local BP on each GPU in parallel (persistent bpm, NOT restarting)
+                float d0 = 1e30f, d1 = 1e30f;
+                {
+                    std::thread t0_bp([&](){
+                        HIP_CHECK(hipSetDevice(0));
+                        auto r = mbp0.run_gauge_bp(*grid0, state0->psi, bpm0, bp_max, center0);
+                        bp0_sweeps = r.sweeps; d0 = bp0_delta = r.delta;
+                    });
+                    if (!gpu0_only) {
+                        std::thread t1_bp([&](){
+                            HIP_CHECK(hipSetDevice(1));
+                            auto r = mbp1_ptr->run_gauge_bp(*grid1, state1->psi, bpm1, bp_max, center1);
+                            bp1_sweeps = r.sweeps; d1 = bp1_delta = r.delta;
+                        });
+                        t1_bp.join();
+                    }
+                    t0_bp.join();
+                }
+
+                if (d0 < 1e-5f && (gpu0_only || d1 < 1e-5f)) break;
+
+                // Exchange cut bond messages IN bpm (not state->messages)
+                if (!gpu0_only) {
+                    for (int col = 0; col < @@P@@NX; col++) {
+                        int boff1 = @@BOFF1_BASE@@ + col;
+                        int stub0 = STUB0_BASE + col;
+                        int chi_b = grid1->bonds[boff1].chi;
+                        size_t sz = (size_t)chi_b * chi_b * sizeof(Scalar);
+                        // GPU1 bpm1[boff1] → GPU0 bpm0[stub0]
+                        HIP_CHECK(hipSetDevice(0));
+                        HIP_CHECK(hipMemcpyPeer(bpm0[2*stub0+1], 0, bpm1[2*boff1+1], 1, sz));
+                        // GPU0 bpm0[boff0] → GPU1 bpm1[stub1]
+                        int boff0 = @@BOFF0_BASE@@ + col;
+                        int stub1 = STUB1_BASE + col;
+                        int chi_a = grid0->bonds[boff0].chi;
+                        sz = (size_t)chi_a * chi_a * sizeof(Scalar);
+                        HIP_CHECK(hipSetDevice(1));
+                        HIP_CHECK(hipMemcpyPeer(bpm1[2*stub1], 1, bpm0[2*boff0], 0, sz));
+                    }
+                }
+            }
+
+            // C(t) from final converged bpm (used for C_NL output)
+            HIP_CHECK(hipSetDevice(0));
+            // (C_nl_val computed later via partial_log_ct using norm_bp_msg)
+
+            mbp0.free_gauge_bp(bpm0);
+            rocblas_destroy_handle(hbp0);
+            if (!gpu0_only && mbp1_ptr) {
+                HIP_CHECK(hipSetDevice(1));
+                mbp1_ptr->free_gauge_bp(bpm1);
+                rocblas_destroy_handle(hbp1);
+                delete mbp1_ptr;
+            }
         }
 
         // Re-inject after BP: autocorrelation_with_bp may update stub messages.
