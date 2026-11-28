@@ -1,0 +1,14 @@
+=== 2GPU chi=10 ===
+Done 2GPU chi=10  t=Fri Nov 27 19:31:21 UTC 2026
+=== 2GPU chi=20 ===
+Done 2GPU chi=20  t=Fri Nov 27 19:48:33 UTC 2026
+=== 2GPU chi=30 ===
+Done 2GPU chi=30  t=Fri Nov 27 20:29:12 UTC 2026
+=== 2GPU chi=40 ===
+Done 2GPU chi=40  t=Fri Nov 27 22:01:29 UTC 2026
+=== 2GPU chi=50 ===
+Done 2GPU chi=50  t=Sat Nov 28 00:37:14 UTC 2026
+=== 2GPU chi=60 ===
+Terminated
+Done 2GPU chi=60  t=Sat Nov 28 04:53:16 UTC 2026
+DONE_2GPU_SWEEP

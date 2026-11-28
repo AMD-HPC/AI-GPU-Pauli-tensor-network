@@ -1,0 +1,8 @@
+[FlatRect11x11Grid] 121 sites, 220 bonds, 4 colors, chi_max=100
+# main_pauli_sweep — rect_11x11
+# centers=60
+# chi=100  n_steps=3  cutoff=1e-03  center=60  Scalar=float (4 bytes/elem)  qr=householder  chol_reg=1e-08
+# STEP C_nl C_n1 C_n2 C_n3  chi  t(s)
+# PAULI_NL/N1/N2/N3 <step> <w_0> ... <w_{n_sites-1}>
+[HIP] out of memory at ./include/heavyhex_physics.hpp:128
+[Workspace] allocated 6444.9 MB (chi_max=100 m_max=1000001 n_max=400)

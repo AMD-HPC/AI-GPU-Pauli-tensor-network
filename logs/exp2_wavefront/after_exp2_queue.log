@@ -1,0 +1,21 @@
+[queue] Waiting for Exp2 PID 2568590...
+[queue] Exp2 done. Running Exp1 2GPU + Exp6 + Exp3 + Exp4 on GPU0+1 sequentially.
+=== 2GPU chi= ===
+Done 2GPU chi=
+=== 2GPU chi= ===
+Done 2GPU chi=
+=== 2GPU chi= ===
+Done 2GPU chi=
+=== 2GPU chi= ===
+Done 2GPU chi=
+=== Exp6: bp-il= ===
+Done bp-il=
+=== Exp6: bp-il= ===
+Done bp-il=
+=== Exp6: bp-il= ===
+Done bp-il=
+=== Exp3: seismic ===
+Done Exp3
+=== Exp4: 7x14 chi=60 ===
+=== Exp4: 7x14 chi=70 ===
+DONE_ALL_EXPERIMENTS

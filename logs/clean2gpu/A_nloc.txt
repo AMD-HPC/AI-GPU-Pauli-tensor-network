@@ -1,0 +1,37 @@
+1GPU: logs/clean2gpu/A_1gpu_chi60_s3.log
+2GPU: logs/clean2gpu/A_2gpu_chi60_s3.log
+11x11, GPU0 rows 0..4, cut row 5 (owned by GPU0, shown apart), GPU1 rows 6..10;  state NLOC;  floor 1e-06
+
+r = ln(n_2GPU/n_1GPU).  Columns: count  mean  median  std
+resid = std of r after subtracting one median per side (gpu0, cut, gpu1)
+glob  = std of r after subtracting one median for the whole lattice
+
+  t |           GPU0 side            |            cut row             |           GPU1 side            |  resid   glob      sum1     sum2
+-----------------------------------------------------------------------------------------------------------------------------------------
+  1 |    8  +0.0000  +0.0000  0.0000 |    4  +0.0000  +0.0000  0.0000 |    4  +0.0000  +0.0000  0.0000 | 0.0000 0.0000   1.24410  1.24410
+  2 |   28  -0.0000  -0.0000  0.0000 |    8  +0.0000  -0.0000  0.0000 |   23  +0.0000  +0.0000  0.0000 | 0.0000 0.0000   1.99424  1.99424
+  3 |   38  -0.0000  -0.0000  0.0001 |   11  -0.0000  -0.0000  0.0000 |   37  -0.0000  -0.0000  0.0000 | 0.0000 0.0000   2.88701  2.88701
+
+r vs log10 n_1GPU (pooled over cycles).  Same curve on both sides => the bias follows the wave, not the GPU.
+    log10 n1 |    GPU0: n  median |     cut: n  median |    GPU1: n  median
+[ -6.0, -5.5) |       4    -0.0000 |       0          — |       5    -0.0000
+[ -5.5, -5.0) |       8    -0.0001 |       1    -0.0000 |       6    -0.0000
+[ -5.0, -4.5) |       3    -0.0000 |       0          — |       5    -0.0000
+[ -4.5, -4.0) |      12    -0.0000 |       1    -0.0001 |       8    -0.0000
+[ -4.0, -3.5) |       3    -0.0000 |       2    +0.0000 |       4    -0.0000
+[ -3.5, -3.0) |      14    -0.0000 |       2    -0.0000 |       9    -0.0000
+[ -3.0, -2.5) |       8    -0.0000 |       1    +0.0000 |       9    -0.0000
+[ -2.5, -2.0) |       6    -0.0000 |       2    -0.0000 |       3    -0.0000
+[ -2.0, -1.5) |       7    -0.0000 |       3    +0.0000 |       7    +0.0000
+[ -1.5, -1.0) |       7    -0.0000 |       4    -0.0000 |       6    -0.0000
+[ -1.0, -0.5) |       2    -0.0000 |       4    -0.0000 |       2    -0.0000
+[ -0.5, +0.0) |       0          — |       3    +0.0000 |       0          —
+
+r vs wave age = t - t_arrival (n_1GPU > 0.0001), pooled over cycles.
+ age |    GPU0: n  median |     cut: n  median |    GPU1: n  median
+  -1 |       7    +0.0000 |       0          — |       5    +0.0000
+   0 |      23    -0.0000 |       9    +0.0000 |      21    -0.0000
+   1 |      16    -0.0000 |       8    -0.0000 |      15    -0.0000
+   2 |       8    -0.0000 |       4    -0.0000 |       4    -0.0000
+
+per-site rows written to logs/clean2gpu/A_nloc.csv

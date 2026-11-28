@@ -208,3 +208,25 @@ Based on sections 2 and 5, these statements are not supported:
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
+
+---
+
+## 8. Logs committed to git (force-added; `logs/` stays in `.gitignore`)
+
+| Directory | Content | Binary version |
+|-----------|---------|----------------|
+| `logs/clean2gpu/` | Runs A (χ=60, 3 steps), B (χ=40, 12 cycles), C (χ=10 and 20, 12 cycles), 1GPU and 2GPU; `*_nloc.csv/.txt/.png` from `analyze_2gpu_bias.py --state NLOC` | commit 8941bc7; has `PAULI_NLOC`, `FMEAN`, `C_NL` |
+| `logs/chi_sweep/` | χ=10..60, 40 cycles, 1GPU and 2GPU | 27 Nov binary: `PAULI_NL` and `C_NL` only. `2gpu_chi60_s40.log` is **incomplete** (stopped at step 37) |
+| `logs/exp0_validation/` | 26 Nov 1GPU/2GPU pairs, χ=20/60/100 | 26 Nov binary, `PAULI_NL` only; the χ=100 logs are out-of-memory failures |
+| `logs/exp2_wavefront/` | 2GPU χ=60, 40 cycles (complete); partial 1GPU χ=60 | 26 Nov binary, no `C_NL` |
+| `logs/exp_ct70/` | 2GPU χ=70, steps 1–14 (`_partial`) and the stopped bp-max=200 rerun | 27 Nov binary |
+| `logs/bp_fix/` | χ=10/40 BP experiments (bp-max 50000, persistent gauge BP) and the PNG plots | 28 Nov morning binaries |
+| `logs/bias_chi*.csv`, `logs/bias_exp0_chi60.txt` | Output of the first `analyze_2gpu_bias.py` pass on `PAULI_NL` | — |
+
+Reproduce the n_loc tables:
+```bash
+python3 -I scripts/analyze_2gpu_bias.py --state NLOC --floor 1e-6 \
+    --log1 logs/clean2gpu/B_1gpu_chi40_s12.log --log2 logs/clean2gpu/B_2gpu_chi40_s12.log \
+    --cycles 1 12 --csv out.csv --plot out.png
+```
+Only `logs/clean2gpu/` compares 1GPU and 2GPU from one source version.

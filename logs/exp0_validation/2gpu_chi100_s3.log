@@ -1,0 +1,15 @@
+[HIP] out of memory at ./include/heavyhex_physics.hpp:128
+[2GPU-11x11] chi=100  n_steps=3  cutoff=1e-03  centers=1
+[FlatRect6x11Grid] 66 sites, 115 bonds, 4 colors, chi_max=100
+[2GPU-11x11] GPU0: added 11 ghost row6 sites (GHOST0_BASE=66) → row5 is 4-leg
+[Workspace] allocated 6444.9 MB (chi_max=100 m_max=1000001 n_max=400)
+[Workspace] Trotter buffers: 20.2 MB (n_bonds=126 chi_max=100)
+[Measures] f64 BP scratch: 6400.0 MB (chi_max=100)
+[2GPU-11x11] GPU0: 1 centers (rows 0-5)  GPU1: 1 centers (rows 5-10)
+[FlatRect6x11Grid] 66 sites, 115 bonds, 4 colors, chi_max=100
+[2GPU-11x11] GPU1: added 11 ghost sites (GHOST1_BASE=66) → local row0 is 4-leg
+[Workspace] allocated 6444.9 MB (chi_max=100 m_max=1000001 n_max=400)
+[Workspace] Trotter buffers: 20.2 MB (n_bonds=126 chi_max=100)
+[Measures] f64 BP scratch: 6400.0 MB (chi_max=100)
+[2GPU-11x11] GPU1: 6×11 rows 5-10, v_row_offset=5, cut bond at boff1=60 (Color 3)
+[2GPU-11x11] P2P scratch: 1600.0 MB each GPU
