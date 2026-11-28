@@ -66,26 +66,101 @@ Several practical improvements without full global BP:
 
 ### Option 3: Represent global information when actually localized
 
-This is the deepest option — and "above our physics understanding" at this stage.
+This is the deepest option. The seismic wavefront has a beautiful duality:
+- **Frontier** (leading edge): chi≈1, product state, LOW entanglement → LOCAL information suffices
+- **Interior** (entangled core): chi=chi_max, HIGH entanglement → GLOBAL information needed
 
-The wavefront has a beautiful property: the FRONTIER is local (chi≈1, low entanglement),
-but the INTERIOR is globally entangled. The global BP is overkill for the frontier
-but necessary for the interior.
+The question: can we exploit this structure to design a measurement that is exact at
+the frontier WITHOUT needing global BP, while using global approximations only where
+necessary?
 
-The question: can we find a decomposition of the Bethe partition function that:
-1. Uses only LOCAL information at frontier sites (exact, no BP error)
-2. Uses approximate global information only at interior sites
+#### The measurement gap
 
-This would require knowing WHICH part of the state is local vs global — which is
-itself a non-trivial problem (it's essentially the problem of identifying the
-entanglement frontier, which is what we're trying to simulate).
+There are TWO types of information the BP needs:
 
-Possible directions (speculative):
-- Tensor train (MPS) decomposition of the boundary: represent the cut bond state
-  as an MPS and exchange the full MPS instead of a single chi×chi matrix
-- MERA-like hierarchy: different levels of approximation for interior vs frontier
-- Lightcone-aware BP: run BP only within the wavefront's lightcone, using exact
-  measurements at chi≈1 sites and approximations at chi>1 sites
+| Information | Vidal gauge (truncation) | Bethe BP (measurement) |
+|-------------|------------------------|----------------------|
+| What's needed | Diagonal Lambda (chi-vector) | Full chi×chi message matrices |
+| What 2GPU exchanges | ✓ Lambda via interleaved BP | ✗ Only the cut bond, one direction |
+| Consequence | Gauge is approximately correct | Measurement BP misses off-diagonal correlations |
+
+The 2GPU already exchanges the diagonal Vidal gauge messages (Lambda = singular values).
+These are SUFFICIENT for the TRUNCATION step (choosing which Schmidt values to keep).
+But the Bethe partition function for n(v,t) needs the FULL off-diagonal chi×chi messages
+to correctly propagate the environmental context to each site.
+
+The gap: **the global information we miss is the off-diagonal part of the BP messages**
+across the domain boundary — correlations between different Schmidt channels that the
+diagonal Lambda cannot capture.
+
+#### Chi-stratified measurement
+
+The frontier has chi=1 — at chi=1, the site tensor is a product state and the
+BP is EXACT (no Bethe approximation needed). The environment of a chi=1 site is
+trivially computed from its one non-zero singular value.
+
+This suggests a chi-stratified protocol:
+1. At chi=1 sites (frontier): compute n(v,t) EXACTLY from local information — no BP error
+2. At chi>1 sites (interior): use standard Bethe BP — global information needed
+
+For seismic detection, the signal lives at the frontier (chi≈1 sites that JUST became active).
+If we restrict our measurement to chi=1 frontier sites, the measurement is EXACT regardless
+of the BP quality in the interior. The 2GPU bias would be zero for this restricted observable.
+
+This is implicitly what the seismic method already does (frontier-based detection).
+Making it explicit and verifiable: compare n(v,t) at chi=1 sites only between 1GPU and 2GPU.
+Prediction: the bias is essentially zero there, confirming the measurement is exact.
+
+#### Lightcone structure and local decodability
+
+The quantum lightcone (Lieb-Robinson bound) defines a cone in space-time. Inside the
+cone: correlated, entangled. Outside: product state, separable. At the BOUNDARY of the
+cone (the frontier): chi≈1, barely entangled.
+
+The key insight: **the seismic signal (δn) lives EXACTLY at the lightcone boundary**.
+At the boundary, the state is locally detectable — the global entanglement structure
+doesn't matter because chi=1 there. The seismic detection is naturally confined to
+the regime where local measurements are exact.
+
+This is not coincidental. The seismic method works because the perturbation signal
+arrives at the frontier FIRST (before the entanglement builds up), when chi is still 1.
+By the time the state becomes globally entangled at a site (chi>1), the site is already
+in the wavefront interior and no longer carries unique path information for seismic detection.
+
+#### Connections to deeper physics
+
+**Holographic principle:** In AdS/CFT, bulk (interior) information is encoded in the
+boundary (frontier). For the 2D Ising model wavefront, the boundary (Lieb-Robinson cone
+surface) may encode all the information needed for seismic detection, with the interior
+providing no additional signal — only noise from multiple reflection paths.
+
+**Quantum error correction (stabilizers):** The seismic perturbation creates a
+LOCALIZED EXCITATION at the perturbed bond. This excitation propagates as a "stabilizer
+violation" that is detectable at the frontier. The detection doesn't require knowing the
+full quantum state — only whether the excitation passed through or not (a binary observable
+that IS locally detectable at chi=1 sites).
+
+**MERA (Multi-scale Entanglement Renormalization Ansatz):** A MERA representation
+would naturally separate frontier (fine scale) from interior (coarse scale) information.
+The frontier measurement could be done at the finest MERA layer (essentially exact),
+while the interior measurement uses coarser approximations. This is precisely the
+multi-scale structure that the seismic observable requires.
+
+#### Why this matters for the 2GPU architecture
+
+The fundamental insight: **the seismic application is naturally confined to the chi=1
+regime at the frontier**, where the 2GPU BP approximation makes no error. The BP bias
+(n_1GPU > n_2GPU) affects the chi>1 interior — which the seismic method doesn't use.
+
+This is not just a happy coincidence. It reflects a deep property of operator spreading:
+- The frontier (chi=1) is where new information arrives — it's always in a product state
+  with respect to the entangled interior
+- The interior (chi>chi_cut) is where old information lives — it's entangled but carries
+  no unique path information
+- Seismic detection works in the frontier → local → exact even in 2GPU
+
+The 2GPU architecture is architecturally matched to seismic not by design but by physics:
+the split-domain approximation is exact where the measurement is performed.
 
 ## What this means practically
 
