@@ -1,0 +1,9 @@
+max|L| where n_loc>1e-3
+pair                        t=11      t=12      t=13      t=14      t=16      t=18      t=20    
+1GPU-first vs 1GPU-repeat   6.3e-04  1.1e-03  9.0e-02  9.8e-02  4.8e-02  2.0e-02  7.9e-03
+1GPU-first vs 2GPU-first    4.6e-05  5.6e-05  9.0e-02  9.8e-02  4.8e-02  1.9e-02  7.8e-03
+1GPU-first vs 2GPU-repeat   4.6e-05  5.6e-05  9.0e-02  9.8e-02  4.8e-02  1.9e-02  7.8e-03
+1GPU-repeat vs 2GPU-first   6.3e-04  1.1e-03  6.1e-04  6.1e-04  8.0e-04  6.9e-04  8.9e-04
+1GPU-repeat vs 2GPU-repeat  6.3e-04  1.1e-03  6.1e-04  6.1e-04  8.0e-04  6.9e-04  8.9e-04
+2GPU-first vs 2GPU-repeat   0.0e+00  0.0e+00  0.0e+00  0.0e+00  0.0e+00  0.0e+00  0.0e+00
+1GPU first vs repeat, t=13 worst site: (1, 0)

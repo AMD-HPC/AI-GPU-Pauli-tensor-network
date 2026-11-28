@@ -2,6 +2,9 @@
 
 *From Dario's son to CF and Paolo. Reply to `NOTES_20261128_chi20_defect.md`.*
 
+> **Update (same day).** The cause of the 1GPU non-reproducibility (item 1) is found
+> and fixed: a data race in `fix_qr_sign_R`. See `NOTES_20261128_qr_race_fix.md`.
+
 ## Summary
 
 1. **The χ=20 defect is not a 2GPU effect. The 1GPU binary does not reproduce itself at
@@ -11,7 +14,7 @@
    identical runs. The 2GPU χ=20 run agrees with the most common 1GPU outcome.
    Cause not found; it looks like a race or uninitialized memory in the gate path.
 2. **2GPU C(t) is fixed.** `C_NL` now matches 1GPU to 1e-6 for steps 1–12 at χ=10 and
-   to 3e-6 for steps 1–10 at χ=40 (run still going). Two faults in `partial_log_ct`:
+   to 5e-6 for steps 1–12 at χ=40. Two faults in `partial_log_ct`:
    wrong per-site operator and wrong message set.
 3. Side checks: the GPU0 half is the one that broke the old C(t); the GPU1 66-site
    normalization check closes.
@@ -160,9 +163,11 @@ guessed. (`logs/chi20/plogct_2gpu_chi10_s12.log`.)
 | 8 | +0.297869 | +0.297871 | +2e-6 |
 | 9 | −0.261542 | −0.261545 | −3e-6 |
 | 10 | +0.236845 | +0.236848 | +3e-6 |
+| 11 | −0.218174 | −0.218178 | −4e-6 |
+| 12 | +0.202391 | +0.202396 | +5e-6 |
 
-CF's pass criterion (within 1e-4 for steps 1–12 at χ=10 and χ=40) is met at χ=10 and
-through step 10 at χ=40; steps 11–40 will be in the long-run note.
+CF's pass criterion (within 1e-4 for steps 1–12 at χ=10 and χ=40) is met. Steps 13–40
+will be in the long-run note.
 
 ### 3.5 Removed
 

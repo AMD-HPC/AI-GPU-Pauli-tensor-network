@@ -38,6 +38,16 @@
 #include <cassert>
 #include <algorithm>
 
+// Diagnostic helper: parse a comma-separated list of bond ids from an env var.
+static inline std::vector<int> gate_dbg_bond_list(const char* env_name) {
+    std::vector<int> v;
+    if (const char* e = getenv(env_name)) {
+        const char* p = e;
+        while (*p) { v.push_back(atoi(p)); while (*p && *p != ',') p++; if (*p == ',') p++; }
+    }
+    return v;
+}
+
 /* ── extract_diagonal ────────────────────────────────────────────────────────
  * Extracts diagonal of chi×chi matrix M into chi-vector d: d[i] = M[i + chi*i]. */
 __global__ void extract_diagonal(const Scalar* __restrict__ M, Scalar* d, int chi) {
@@ -131,13 +141,24 @@ __global__ void fix_qr_sign_Q(Scalar* Q, const Scalar* R, int m, int k) {
     if (R[col + (size_t)k * col] < 0.f)
         Q[row + (size_t)m * col] = -Q[row + (size_t)m * col];
 }
+// fix_qr_sign_R flips only the strictly-upper entries of rows with a negative
+// diagonal; the diagonal itself is left untouched so that every thread of the row
+// reads the same sign. fix_qr_sign_R_diag then makes the diagonal positive.
+// (Flipping the diagonal in the same kernel is a data race: threads of the same row
+// that run after the diagonal thread see a positive value and skip their flip.)
 __global__ void fix_qr_sign_R(Scalar* R, int k, int n) {
     // One thread per (row, col) in R[k×n] — only upper triangle matters
     int col = blockIdx.x;   // n columns
     int row = blockIdx.y * blockDim.x + threadIdx.x;  // k rows
-    if (col >= n || row >= k || row > col) return;
+    if (col >= n || row >= k || row >= col) return;
     if (R[row + (size_t)k * row] < 0.f)
         R[row + (size_t)k * col] = -R[row + (size_t)k * col];
+}
+__global__ void fix_qr_sign_R_diag(Scalar* R, int k) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= k) return;
+    Scalar d = R[i + (size_t)k * i];
+    if (d < 0.f) R[i + (size_t)k * i] = -d;
 }
 
 /* ── build_M_from_U ──────────────────────────────────────────────────────────
@@ -536,6 +557,7 @@ struct GateOps {
             fix_qr_sign_Q<<<bQ, threads, 0, rbstream>>>(Q, R, m, k);
             dim3 bR(n, (k + threads - 1) / threads);
             fix_qr_sign_R<<<bR, threads, 0, rbstream>>>(R, k, n);
+            fix_qr_sign_R_diag<<<(k + threads - 1) / threads, threads, 0, rbstream>>>(R, k);
             HIP_CHECK(hipStreamSynchronize(rbstream));
         }
     }
@@ -620,6 +642,29 @@ struct GateOps {
         int cd1=gate.dir_a_to_b, cd2=gate.dir_b_to_a;
         Bond& bond=grid.bonds[gate.bond_id];
 
+        // Diagnostic: GATE_CKSUM_BONDS=171 prints a checksum of every intermediate
+        // buffer of the gate on the listed bonds (inputs, absorbed tensors, QR factors,
+        // matrix before/after the gate). Adds stream syncs; off when the variable is unset.
+        static const std::vector<int> CKS_BONDS = gate_dbg_bond_list("GATE_CKSUM_BONDS");
+        const bool cks_on = !CKS_BONDS.empty() &&
+            std::find(CKS_BONDS.begin(), CKS_BONDS.end(), bond.id) != CKS_BONDS.end();
+        auto cks = [&](const char* name, const Scalar* buf, size_t n) {
+            if (!cks_on) return;
+            HIP_CHECK(hipStreamSynchronize(rbstream));
+            std::vector<Scalar> h(n);
+            HIP_CHECK(hipMemcpy(h.data(), buf, n*sizeof(Scalar), hipMemcpyDeviceToHost));
+            double sm=0, sq=0; for (auto x : h) { sm += (double)x; sq += (double)x*(double)x; }
+            fprintf(stderr, "[CKS] bond=%d %-6s n=%zu sum=%+.10e sumsq=%.10e\n", bond.id, name, n, sm, sq);
+        };
+        if (cks_on) {
+            size_t t1=D, t2=D;
+            for(int d=0;d<MAX_DEGREE;d++){
+                if(sv1.bond_id[d]>=0) t1*=frozen_chi[sv1.bond_id[d]];
+                if(sv2.bond_id[d]>=0) t2*=frozen_chi[sv2.bond_id[d]];
+            }
+            cks("psi1", psi_v1, t1); cks("psi2", psi_v2, t2);
+        }
+
         // ── Step 1+2: pseudo_sqrt then absorb — per site, not interleaved.
         // When env_messages_v (chi-vector) is provided, use it directly —
         // no extract_diagonal needed since messages_v IS the diagonal, and it
@@ -703,10 +748,14 @@ struct GateOps {
                     bond.id, bond.site_a, bond.site_b,
                     m1, n1, n1_frob, m2, n2, n2_frob);
         }
+        cks("cv1", ws.cv1, (size_t)m1*n1);
         int k1_out = adaptive_qr(ws.cv1,m1,n1,ws.Q1,ws.R1,ws.gram,ws.potrf_info,
                                  ws.chol_attempted,ws.chol_fallback,ws.chol_skipped);
+        cks("R1", ws.R1, (size_t)k1_out*n1);
+        cks("cv2", ws.cv2, (size_t)m2*n2);
         int k2_out = adaptive_qr(ws.cv2,m2,n2,ws.Q2,ws.R2,ws.gram,ws.potrf_info,
                                  ws.chol_attempted,ws.chol_fallback,ws.chol_skipped);
+        cks("R2", ws.R2, (size_t)k2_out*n2);
         k1=k1_out; k2=k2_out;
 
         // ── Step 5: Build RR4[k1D × k2D] via GPU GEMM ────────────────
@@ -726,6 +775,8 @@ struct GateOps {
         { int tot=(k1D*k2D+255)/256;
           apply_gate_to_RR4<<<tot,256,D*D*D*D*sizeof(Scalar),rbstream>>>(
               d_G,ws.RR4,ws.oR4,k1,k2,D); }
+        cks("RR4", ws.RR4, (size_t)k1D*k2D);
+        cks("oR4", ws.oR4, (size_t)k1D*k2D);
 
         // ── Step 7: SVD of oR4 [k1D × k2D] in Scalar precision ──────────
         // SVD follows the Scalar type (sgesvd in float, dgesvd in double). At
@@ -789,14 +840,7 @@ struct GateOps {
 
         // Diagnostic: SVD_DEBUG_BONDS=171,172 dumps the spectrum around the
         // truncation point for the listed bond ids (one line per gate on that bond).
-        static const std::vector<int> SVD_DBG_BONDS = [](){
-            std::vector<int> v;
-            if (const char* e = getenv("SVD_DEBUG_BONDS")) {
-                const char* p = e;
-                while (*p) { v.push_back(atoi(p)); while (*p && *p != ',') p++; if (*p == ',') p++; }
-            }
-            return v;
-        }();
+        static const std::vector<int> SVD_DBG_BONDS = gate_dbg_bond_list("SVD_DEBUG_BONDS");
         if (!SVD_DBG_BONDS.empty() &&
             std::find(SVD_DBG_BONDS.begin(), SVD_DBG_BONDS.end(), bond.id) != SVD_DBG_BONDS.end()) {
             int dev = -1; hipGetDevice(&dev);
