@@ -2045,7 +2045,9 @@ struct Measures {
         const Grid& grid,
         const std::vector<Scalar*>& psi,
         float* out_nid,   // [n_sites] normalized non-identity weight
-        bool skip_bp_converge = false)  // set true after external boundary exchange
+        bool skip_bp_converge = false,  // set true after external boundary exchange
+        float* out_nloc = nullptr,      // [n_sites] (w_X+w_Y+w_Z)/f_v: per-site ratio, no global sum
+        float* out_f = nullptr)         // [n_sites] f_v = w_I+w_X+w_Y+w_Z (local weight)
     {
         if (!skip_bp_converge) bp_converge_norm(grid, psi, 100);
 
@@ -2090,6 +2092,9 @@ struct Measures {
             float nid = 0.f;
             for (int d = 1; d < D; d++) nid += w[(size_t)s * D + d];  // X + Y + Z
             out_nid[s] = nid * inv;
+            float fs = w[(size_t)s * D + 0] + nid;
+            if (out_nloc) out_nloc[s] = (fs > 1e-30f) ? nid / fs : 0.f;
+            if (out_f)    out_f[s]    = fs;
         }
 
         for (int d = 0; d < D; d++) HIP_CHECK(hipFree(d_ops[d]));

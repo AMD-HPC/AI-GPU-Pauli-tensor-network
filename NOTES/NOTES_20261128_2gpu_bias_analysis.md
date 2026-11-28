@@ -1,5 +1,18 @@
 # 2GPU Bias Analysis — 2026-11-28
 
+> **CORRECTION (2026-11-28, later the same day).** Two things in this note were wrong:
+>
+> 1. **Sign.** The plots use `RdBu_r`, where red is *positive* ln(n_2GPU/n_1GPU). The
+>    logged share is **larger on 2GPU** (n_2GPU > n_1GPU, +4% to +6%), not smaller.
+>    The lines below have been corrected.
+> 2. **Cause.** The section "Source of the bias" blamed independent split-domain
+>    truncation. That is superseded: the difference is a per-half normalization factor
+>    in `compute_pauli_profile` (each half divides by its own `total_w`, then ×6/11).
+>    With the per-site ratio `n_loc` the difference disappears. See
+>    `NOTES_20261128_bias_scalar_results.md` and `NOTES_20261128_clean_2gpu_results.md`.
+>    The "α < 1, signal reduced" estimates further down follow from the wrong sign and
+>    wrong cause; ignore them.
+
 ## What we found
 
 ### C(t) vs n(v,t) behavior at chi=10
@@ -8,17 +21,17 @@
 |-----------|--------------------|-|
 | C(t) | WRONG sign (+0.504 vs expected -) | Gauge failure |
 | n(v,t) KL vs 1GPU | 2.4×10⁻⁶ | Essentially identical |
-| n(v,t) spatial ratio | Uniform ~-5-10% | Systematic under-bias |
+| n(v,t) spatial ratio | Uniform +4% to +6% (2GPU larger) | Systematic offset in the logged share |
 
 ### Spatial plot ln(n_2GPU / n_1GPU) for cycles 6-9
 
-**RED = n_1GPU > n_2GPU throughout the wavefront (uniform).**
+**RED = n_2GPU > n_1GPU throughout the wavefront (uniform).** (`RdBu_r`: red is positive.)
 
-The 2GPU systematically under-represents n(v,t) everywhere compared to 1GPU at chi=10:
+The 2GPU logged share is systematically larger than 1GPU everywhere at chi=10:
 - Not localized to the cut boundary
 - Not localized to the frontier
 - Present across all 4 cycles (6,7,8,9) equally
-- Magnitude: ~5-10% (ln-ratio ≈ -0.05 to -0.10)
+- Magnitude: ln-ratio ≈ +0.04 to +0.06
 - C(t) failure at step 9 adds NO additional spatial signature
 
 ---
@@ -27,7 +40,7 @@ The 2GPU systematically under-represents n(v,t) everywhere compared to 1GPU at c
 
 **Yes, at chi=10 — systematically, not randomly.**
 
-### Source of the bias
+### Source of the bias  — SUPERSEDED, see the correction at the top
 
 The 2GPU truncates each 6×11 half-domain INDEPENDENTLY at chi=10.
 The 1GPU truncates the full 11×11 state at chi=10.

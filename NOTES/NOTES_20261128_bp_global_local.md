@@ -1,5 +1,14 @@
 # Fundamental Limitation of Split-Domain BP — 2026-11-28
 
+> **CORRECTION (2026-11-28, later).** This note reasons from two inputs that turned out
+> to be wrong: (a) the ln(n_2GPU/n_1GPU) maps of `PAULI_NL`, whose offset is a per-half
+> normalization factor, and whose large corner values are near-zero tail sites printed
+> with `%.7f`; (b) the 2GPU `C_NL` sign flip, which is a fault of the C(t) calculation.
+> With n_loc the 2GPU wave matches 1GPU through 12 cycles at chi=10 and chi=40, so
+> "the wave needs global BP" and "reliable only for cycles 1-4" are **not supported**.
+> A real difference exists at chi=20 from cycle 5 (cause open). See
+> `NOTES_20261128_clean_2gpu_results.md`. The option 3 discussion is speculation.
+
 ## The core observation
 
 The spatial ratio ln(n_2GPU/n_1GPU) shows a precise temporal pattern:
@@ -150,7 +159,8 @@ multi-scale structure that the seismic observable requires.
 
 The fundamental insight: **the seismic application is naturally confined to the chi=1
 regime at the frontier**, where the 2GPU BP approximation makes no error. The BP bias
-(n_1GPU > n_2GPU) affects the chi>1 interior — which the seismic method doesn't use.
+(n_2GPU > n_1GPU in the logged share; later shown to be a per-half normalization
+factor, not a BP effect — see `NOTES_20261128_clean_2gpu_results.md`) is uniform across the wave.
 
 This is not just a happy coincidence. It reflects a deep property of operator spreading:
 - The frontier (chi=1) is where new information arrives — it's always in a product state

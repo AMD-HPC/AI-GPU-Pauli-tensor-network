@@ -14,7 +14,7 @@ The residual std after subtracting per-side medians is tiny across all chi.
 | 10  | +0.042     | +0.044     | 0.001     | ✓ 2 clean scalars |
 | 20  | +0.045     | +0.048     | 0.001–0.036 | Noisier at late cycles |
 | 40  | +0.056     | +0.056     | **0.0005**  | ✓ ~1 global scalar |
-| 60  | ~0.05      | ~0.05      | 0.027     | Mixed (different binary versions) |
+| 60  | —          | —          | —         | Not usable: logs from different binary versions |
 
 ## What this means
 
@@ -25,16 +25,20 @@ The residual std after subtracting per-side medians is tiny across all chi.
 2. **For seismic δlnT = ln(n_pert/n_base):** since both runs have the SAME per-side
    scalar bias, the scalar CANCELS EXACTLY in the ratio. δlnT is unaffected.
 
-3. **GPU0 ≈ GPU1 at chi=40.** The two scalars nearly merge at chi=40 — the bias
-   is essentially one global factor. At chi=10, GPU0 (owns the entangled cut row)
-   has a slightly larger bias than GPU1.
+3. **GPU0 ≈ GPU1 at chi=40.** The two scalars nearly merge at chi=40 by cycle 12.
+   At chi=10 and chi=20 GPU1 is slightly larger than GPU0 (0.044 vs 0.042; 0.048 vs
+   0.045).
 
-4. **Why GPU0 > GPU1 at low chi:** GPU0 owns the cut row (row5 = center, most
-   entangled). The normalization in compute_pauli_profile divides by total_w of
-   each half-grid. When f_u ≠ 1 (non-canonical gauge from truncation), this
-   creates a per-side scalar proportional to the deviation from canonical gauge.
-   GPU0's total_w is more perturbed than GPU1's because row5 (center) has the
-   highest entanglement.
+4. **The bias grows with chi** (0.042 → 0.045 → 0.056 at cycle 12). An earlier version
+   of this note explained a GPU0 > GPU1 ordering by "GPU0 owns the entangled cut row".
+   The table does not show that ordering, so the explanation is withdrawn. The FMEAN
+   diagnostic in `NOTES_20261128_clean_2gpu_results.md` measures the cause directly.
+
+5. **Sign:** r > 0 means n_2GPU > n_1GPU in the logged share.
+
+6. **The chi=60 row is not usable**: the two logs came from different binary versions
+   (the 2GPU log predates the C(t) changes). chi=20 has resid up to 0.036 at late
+   cycles, a real spatial component.
 
 ## The source of the bias (sibling's analysis)
 

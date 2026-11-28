@@ -42,7 +42,7 @@ def parse_pauli(path):
         return data
     with open(path) as f:
         for line in f:
-            if line.startswith('PAULI_NL'):
+            if line.startswith('PAULI_NL '):
                 parts = line.split()
                 step = int(parts[1])
                 data[step] = list(map(float, parts[2:]))

@@ -1082,13 +1082,17 @@ int main(int argc, char** argv) {
         }
 
         // Measure: skip bp_converge_norm (norm_bp_msg already converged + exchanged)
+        std::vector<float> nloc0(grid0->n_sites, 0.f), f0(grid0->n_sites, 0.f);
+        std::vector<float> nloc1(grid1->n_sites, 0.f), f1(grid1->n_sites, 0.f);
         HIP_CHECK(hipSetDevice(0));
         meas0->compute_pauli_profile(*grid0, state0->psi, nid0.data(),
-                                     /*skip_bp_converge=*/!gpu0_only);
+                                     /*skip_bp_converge=*/!gpu0_only,
+                                     nloc0.data(), f0.data());
         if (!gpu0_only) {
             HIP_CHECK(hipSetDevice(1));
             meas1->compute_pauli_profile(*grid1, state1->psi, nid1.data(),
-                                         /*skip_bp_converge=*/true);
+                                         /*skip_bp_converge=*/true,
+                                         nloc1.data(), f1.data());
         }
 
         // BP normalization: each GPU covers NY0 rows of NY total (shared boundary counts once).
@@ -1100,6 +1104,22 @@ int main(int argc, char** argv) {
         if (!gpu0_only)
             for (int i = @@P@@NX; i < @@P@@N_SITES; i++) printf(" %.7f", nid1[i] * n1);
         printf("\n");
+        // Per-site ratio n_loc(v) = (w_X+w_Y+w_Z)_v / f_v: same site order, no n_bp factor.
+        printf("PAULI_NLOC %d", step);
+        for (int i = 0; i < @@P@@N_SITES; i++) printf(" %.7e", nloc0[i]);
+        if (!gpu0_only)
+            for (int i = @@P@@NX; i < @@P@@N_SITES; i++) printf(" %.7e", nloc1[i]);
+        printf("\n");
+        // Mean local weight over real sites (no ghosts; GPU1 without its local row 0).
+        {
+            double s0 = 0.0, s1 = 0.0;
+            for (int i = 0; i < @@P@@N_SITES; i++) s0 += f0[i];
+            for (int i = @@P@@NX; i < @@P@@N_SITES; i++) s1 += f1[i];
+            printf("FMEAN %d gpu0 %.7e", step, s0 / @@P@@N_SITES);
+            if (!gpu0_only)
+                printf("  gpu1 %.7e", s1 / (@@P@@N_SITES - @@P@@NX));
+            printf("\n");
+        }
         if (!gpu0_only)
             printf("C_NL %d %+.6f\n", step, (double)C_nl_val);
     }

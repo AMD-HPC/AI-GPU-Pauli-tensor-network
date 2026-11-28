@@ -526,11 +526,21 @@ int main(int argc, char** argv) {
         // Pauli weights — active states only
         for (int g=0; g<4; g++) {
             if (!active[g]) continue;
+            std::vector<float> nloc(grid.n_sites), floc(grid.n_sites);
             meas[g]->compute_pauli_profile(static_cast<Grid&>(*grids[g]),
-                                            states[g]->psi, nid.data());
+                                            states[g]->psi, nid.data(), false,
+                                            nloc.data(), floc.data());
             printf("PAULI_%s %d", labels[g], step);
             for (int v=0; v<grid.n_sites; v++) printf(" %.7f", nid[v]);
             printf("\n");
+            // Per-site ratio (no global normalization); NL state prints as PAULI_NLOC.
+            printf("PAULI_%s%s %d", labels[g], (g==0) ? "OC" : "LOC", step);
+            for (int v=0; v<grid.n_sites; v++) printf(" %.7e", nloc[v]);
+            printf("\n");
+            double fsum = 0.0;
+            for (int v=0; v<grid.n_sites; v++) fsum += floc[v];
+            printf("FMEAN%s%s %d all %.7e\n", (g==0) ? "" : "_", (g==0) ? "" : labels[g],
+                   step, fsum / grid.n_sites);
         }
         // ── Message diagnostics ──────────────────────────────────────────
         if (step == diagnose_step && active[ref_g]) {

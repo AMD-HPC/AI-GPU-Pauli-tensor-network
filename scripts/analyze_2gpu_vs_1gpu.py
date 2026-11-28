@@ -48,7 +48,7 @@ def parse_log(path):
         return pauli, cnl
     with open(path) as f:
         for line in f:
-            if line.startswith('PAULI_NL'):
+            if line.startswith('PAULI_NL '):
                 p = line.split()
                 step = int(p[1])
                 pauli[step] = list(map(float, p[2:]))

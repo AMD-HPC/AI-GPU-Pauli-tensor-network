@@ -49,7 +49,7 @@ def parse_pauli(logfile, state='NL'):
     steps = {}
     with open(logfile) as f:
         for line in f:
-            if not line.startswith(key): continue
+            if not line.startswith(key + ' '): continue
             parts = line.split()
             t = int(parts[1])
             steps[t] = np.array([float(x) for x in parts[2:]])

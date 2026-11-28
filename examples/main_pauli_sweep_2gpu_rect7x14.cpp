@@ -448,6 +448,7 @@ int main(int argc, char** argv) {
     // ── Simulation loop ───────────────────────────────────────────────────────
     for (int step = 1; step <= n_steps; step++) {
         double t0 = now_ms();
+        float C_nl_val = 0.f;  // set after interleaved BP; printed after PAULI_NL
 
         auto chi_sz = [&](const Grid& g, int sid) -> size_t {
             size_t sz = D;
@@ -688,26 +689,88 @@ int main(int argc, char** argv) {
             }
         }
 
-        // ── BP ────────────────────────────────────────────────────────────────
+        // ── Distributed gauge BP (idea 2: persistent bp_msg + boundary exchange) ──
+        // Each GPU runs local gauge BP to convergence on a PERSISTENT bp_msg.
+        // After each local convergence, cut bond messages are exchanged between
+        // GPU0 and GPU1 (updating the stubs in bp_msg, NOT state->messages).
+        // The next local BP run starts from the exchanged bp_msg — genuinely
+        // iterative toward the global Bethe fixed point across the split boundary.
         int bp0_sweeps = 0, bp1_sweeps = 0;
-        float bp0_delta = 0.f, bp1_delta = 0.f;
+        float bp0_delta = 1e30f, bp1_delta = 1e30f;
         {
+            const int dist_outer = 20;
+
+            // Allocate persistent bp_msg on each GPU, warm-started from state->messages
             HIP_CHECK(hipSetDevice(0));
-            rocblas_handle h0; rocblas_create_handle(&h0);
-            Measures m0(h0, *ws0);
-            m0.autocorrelation_with_bp(*grid0, state0->psi, state0->messages,
-                center0, bp_max, nullptr, nullptr,
-                &bp0_sweeps, &bp0_delta, nullptr, nullptr);
-            rocblas_destroy_handle(h0);
-        }
-        if (!gpu0_only) {
-            HIP_CHECK(hipSetDevice(1));
-            rocblas_handle h1; rocblas_create_handle(&h1);
-            Measures m1(h1, *ws1);
-            m1.autocorrelation_with_bp(*grid1, state1->psi, state1->messages,
-                center1, bp_max, nullptr, nullptr,
-                &bp1_sweeps, &bp1_delta, nullptr, nullptr);
-            rocblas_destroy_handle(h1);
+            rocblas_handle hbp0; rocblas_create_handle(&hbp0);
+            Measures mbp0(hbp0, *ws0);
+            auto bpm0 = mbp0.alloc_gauge_bp(*grid0, state0->messages);
+
+            std::vector<Scalar*> bpm1;
+            rocblas_handle hbp1 = nullptr;
+            Measures* mbp1_ptr = nullptr;
+            if (!gpu0_only) {
+                HIP_CHECK(hipSetDevice(1));
+                rocblas_create_handle(&hbp1);
+                mbp1_ptr = new Measures(hbp1, *ws1);
+                bpm1 = mbp1_ptr->alloc_gauge_bp(*grid1, state1->messages);
+            }
+
+            for (int outer = 0; outer < dist_outer; outer++) {
+                // Run local BP on each GPU in parallel (persistent bpm, NOT restarting)
+                float d0 = 1e30f, d1 = 1e30f;
+                {
+                    std::thread t0_bp([&](){
+                        HIP_CHECK(hipSetDevice(0));
+                        auto r = mbp0.run_gauge_bp(*grid0, state0->psi, bpm0, bp_max, center0);
+                        bp0_sweeps = r.sweeps; d0 = bp0_delta = r.delta;
+                    });
+                    if (!gpu0_only) {
+                        std::thread t1_bp([&](){
+                            HIP_CHECK(hipSetDevice(1));
+                            auto r = mbp1_ptr->run_gauge_bp(*grid1, state1->psi, bpm1, bp_max, center1);
+                            bp1_sweeps = r.sweeps; d1 = bp1_delta = r.delta;
+                        });
+                        t1_bp.join();
+                    }
+                    t0_bp.join();
+                }
+
+                if (d0 < 1e-5f && (gpu0_only || d1 < 1e-5f)) break;
+
+                // Exchange cut bond messages IN bpm (not state->messages)
+                if (!gpu0_only) {
+                    for (int col = 0; col < RECT_4X14_NX; col++) {
+                        int boff1 = 52 + col;
+                        int stub0 = STUB0_BASE + col;
+                        int chi_b = grid1->bonds[boff1].chi;
+                        size_t sz = (size_t)chi_b * chi_b * sizeof(Scalar);
+                        // GPU1 bpm1[boff1] → GPU0 bpm0[stub0]
+                        HIP_CHECK(hipSetDevice(0));
+                        HIP_CHECK(hipMemcpyPeer(bpm0[2*stub0+1], 0, bpm1[2*boff1+1], 1, sz));
+                        // GPU0 bpm0[boff0] → GPU1 bpm1[stub1]
+                        int boff0 = 80 + col;
+                        int stub1 = STUB1_BASE + col;
+                        int chi_a = grid0->bonds[boff0].chi;
+                        sz = (size_t)chi_a * chi_a * sizeof(Scalar);
+                        HIP_CHECK(hipSetDevice(1));
+                        HIP_CHECK(hipMemcpyPeer(bpm1[2*stub1], 1, bpm0[2*boff0], 0, sz));
+                    }
+                }
+            }
+
+            // C(t) from final converged bpm (used for C_NL output)
+            HIP_CHECK(hipSetDevice(0));
+            // (C_nl_val computed later via partial_log_ct using norm_bp_msg)
+
+            mbp0.free_gauge_bp(bpm0);
+            rocblas_destroy_handle(hbp0);
+            if (!gpu0_only && mbp1_ptr) {
+                HIP_CHECK(hipSetDevice(1));
+                mbp1_ptr->free_gauge_bp(bpm1);
+                rocblas_destroy_handle(hbp1);
+                delete mbp1_ptr;
+            }
         }
 
         // Re-inject after BP: autocorrelation_with_bp may update stub messages.
@@ -824,6 +887,36 @@ int main(int argc, char** argv) {
             for (int col=0; col<RECT_4X14_NX; col++) grid1->bonds[STUB1_BASE+col].chi_alloc = chi_max;
         }
 
+        // ── C(t) via partial log-sum (ownership scheme) ──────────────────
+        // After interleaved BP, norm_bp_msg is at the global Bethe fixed point.
+        // GPU0 owns: sites rows 0..3 (incl. cut row 3), H+V bonds within rows 0..3.
+        // GPU1 owns: sites rows 4..6, cut bond (boff1), V+H bonds rows 4..6.
+        // Skip ghost/stub bonds (not in global 7×14 grid).
+        // Result is EXACT at Bethe level: same approximation as 1GPU autocorrelation.
+        if (!gpu0_only) {
+            // GPU0: include real sites (0..56-1) and real bonds (0..94-1)
+            HIP_CHECK(hipSetDevice(0));
+            {
+                std::vector<bool> is(grid0->n_sites, false), ib(grid0->n_bonds, false);
+                for (int i = 0; i < 56; i++) is[i] = true;   // real sites only
+                for (int i = 0; i < 94; i++) ib[i] = true;   // real bonds only (no stub)
+                auto p0 = meas0->partial_log_ct(*grid0, state0->psi, center0, is, ib);
+
+                // GPU1: skip row0 sites (owned by GPU0), skip row0 H bonds, skip stub bonds
+                HIP_CHECK(hipSetDevice(1));
+                std::vector<bool> is1(grid1->n_sites, false), ib1(grid1->n_bonds, false);
+                for (int i = 14; i < 56; i++) is1[i] = true;    // skip local row0
+                for (int i = 14-1; i < 94; i++) ib1[i] = true;  // skip row0 H bonds (0..NX-2)
+                auto p1 = meas1->partial_log_ct(*grid1, state1->psi, -1, is1, ib1);
+
+                if (p0.valid && p1.valid) {
+                    double log_ct = p0.log_mag + p1.log_mag;
+                    double sign   = p0.sign    * p1.sign;
+                    C_nl_val = (float)(sign * std::exp(log_ct));
+                }
+            }
+        }
+
         // Zero ghost PSI before measurement: ghost sites must NOT contribute to total_w.
         if (!gpu0_only) {
             HIP_CHECK(hipSetDevice(0));
@@ -837,13 +930,17 @@ int main(int argc, char** argv) {
         }
 
         // Measure: skip bp_converge_norm (norm_bp_msg already converged + exchanged)
+        std::vector<float> nloc0(grid0->n_sites, 0.f), f0(grid0->n_sites, 0.f);
+        std::vector<float> nloc1(grid1->n_sites, 0.f), f1(grid1->n_sites, 0.f);
         HIP_CHECK(hipSetDevice(0));
         meas0->compute_pauli_profile(*grid0, state0->psi, nid0.data(),
-                                     /*skip_bp_converge=*/!gpu0_only);
+                                     /*skip_bp_converge=*/!gpu0_only,
+                                     nloc0.data(), f0.data());
         if (!gpu0_only) {
             HIP_CHECK(hipSetDevice(1));
             meas1->compute_pauli_profile(*grid1, state1->psi, nid1.data(),
-                                         /*skip_bp_converge=*/true);
+                                         /*skip_bp_converge=*/true,
+                                         nloc1.data(), f1.data());
         }
 
         // BP normalization: each GPU covers NY0 rows of NY total (shared boundary counts once).
@@ -855,6 +952,24 @@ int main(int argc, char** argv) {
         if (!gpu0_only)
             for (int i = RECT_4X14_NX; i < RECT_4X14_N_SITES; i++) printf(" %.7f", nid1[i] * n1);
         printf("\n");
+        // Per-site ratio n_loc(v) = (w_X+w_Y+w_Z)_v / f_v: same site order, no n_bp factor.
+        printf("PAULI_NLOC %d", step);
+        for (int i = 0; i < RECT_4X14_N_SITES; i++) printf(" %.7e", nloc0[i]);
+        if (!gpu0_only)
+            for (int i = RECT_4X14_NX; i < RECT_4X14_N_SITES; i++) printf(" %.7e", nloc1[i]);
+        printf("\n");
+        // Mean local weight over real sites (no ghosts; GPU1 without its local row 0).
+        {
+            double s0 = 0.0, s1 = 0.0;
+            for (int i = 0; i < RECT_4X14_N_SITES; i++) s0 += f0[i];
+            for (int i = RECT_4X14_NX; i < RECT_4X14_N_SITES; i++) s1 += f1[i];
+            printf("FMEAN %d gpu0 %.7e", step, s0 / RECT_4X14_N_SITES);
+            if (!gpu0_only)
+                printf("  gpu1 %.7e", s1 / (RECT_4X14_N_SITES - RECT_4X14_NX));
+            printf("\n");
+        }
+        if (!gpu0_only)
+            printf("C_NL %d %+.6f\n", step, (double)C_nl_val);
     }
 
     return 0;

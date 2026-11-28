@@ -34,7 +34,7 @@ def parse_steps(path):
                         't':    float(t_m.group(1)),
                         'C_nl': float(cnl_m.group(1)) if cnl_m else None,
                     }
-            if line.startswith('PAULI_NL'):
+            if line.startswith('PAULI_NL '):
                 parts = line.split()
                 pauli[int(parts[1])] = list(map(float, parts[2:]))
     return steps, pauli

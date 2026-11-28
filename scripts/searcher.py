@@ -45,7 +45,7 @@ def parse_pauli_log(path, state='NL'):
     steps = {}
     with open(path) as f:
         for line in f:
-            if not line.startswith(key): continue
+            if not line.startswith(key + ' '): continue
             parts = line.split()
             t = int(parts[1])
             vals = np.array([float(x) for x in parts[2:]])

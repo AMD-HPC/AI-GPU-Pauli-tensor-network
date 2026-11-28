@@ -1,5 +1,12 @@
 # Session Notes 2026-11-27 — C(t), Chi=70, BP Failure Physics
 
+> **CORRECTION (2026-11-28).** The conclusion "at step 9 the gauge is corrupted and the
+> physics is broken" is **withdrawn**. With the per-site ratio n_loc the 2GPU wave is
+> identical to 1GPU through step 12 at chi=10 and chi=40, while the 2GPU `C_NL` still
+> flips sign at step 9. The fault is in the 2GPU C(t) calculation (`partial_log_ct`),
+> not in the state. The chi=70 run was stopped on `C_NL` evidence alone; its wave was
+> never checked. See `NOTES_20261128_clean_2gpu_results.md`.
+
 ---
 
 ## 1. C(t) Implementation (partial_log_ct)
