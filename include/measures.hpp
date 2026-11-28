@@ -1602,16 +1602,21 @@ struct Measures {
         const std::vector<Scalar*>& psi,
         int center_site,
         const std::vector<bool>& incl_site,
-        const std::vector<bool>& incl_bond)
+        const std::vector<bool>& incl_bond,
+        const std::vector<Scalar*>* msgs_v = nullptr)  // center-aware BP chi-vectors (ct_bp_*)
     {
         PartialLogCt r;
-        if (norm_bp_msg.empty()) return r;
+        // C(t) needs the messages of the center-aware BP (Z selector at the center,
+        // I selector elsewhere), the same BP autocorrelation_with_bp runs on 1GPU.
+        // norm_bp_msg (norm BP on psi^2) is a different message set; it is only the
+        // fallback when no messages are passed.
+        const std::vector<Scalar*>& mv = msgs_v ? *msgs_v : norm_bp_msg;
+        if (mv.empty()) return r;
 
-        // Upload D×D double operators: identity (non-center) and Z (center).
-        // Operators::I() = diag(1,1,1,1) for ρ_0=I (infinite temperature).
-        // Operators::Z() = diag(0,0,0,1) selects the ZZ Pauli component.
+        // D×D selectors, as in bp_partitionfunction: Operators::I() picks the I
+        // component (index 0) at non-center sites, Operators::Z() picks Z at the center.
         std::vector<double> I_d(D*D, 0.0), Z_d(D*D, 0.0);
-        for (int i = 0; i < D; i++) I_d[i*D+i] = 1.0;
+        I_d[0] = 1.0;
         Z_d[(D-1)*D+(D-1)] = 1.0;  // Z[3,3]=1 in Pauli basis {I,X,Y,Z}
 
         double *d_I_op = nullptr, *d_Z_op = nullptr;
@@ -1625,7 +1630,7 @@ struct Measures {
             if (site.id >= (int)incl_site.size() || !incl_site[site.id]) continue;
             const double* op = (site.id == center_site) ? d_Z_op : d_I_op;
             double vs = vertex_scalar_diag(handle, site, psi[site.id], grid,
-                                           norm_bp_msg, op, dbl_a, dbl_b);
+                                           mv, op, dbl_a, dbl_b);
             if (!std::isfinite(vs) || vs == 0.0) { r.valid = false; break; }
             r.sign    *= (vs > 0.0 ? 1.0 : -1.0);
             r.log_mag += std::log(std::abs(vs));
@@ -1637,8 +1642,8 @@ struct Measures {
                 if (bond.id >= (int)incl_bond.size() || !incl_bond[bond.id]) continue;
                 int chi = bond.chi;
                 if (chi <= 1) continue;
-                Scalar* ma_d = norm_bp_msg[bond.msg_from_a()];
-                Scalar* mb_d = norm_bp_msg[bond.msg_from_b()];
+                Scalar* ma_d = mv[bond.msg_from_a()];
+                Scalar* mb_d = mv[bond.msg_from_b()];
                 if (!ma_d || !mb_d) continue;
                 std::vector<Scalar> ma(chi), mb(chi);
                 HIP_CHECK(hipMemcpy(ma.data(), ma_d, chi*sizeof(Scalar), hipMemcpyDeviceToHost));
@@ -1657,72 +1662,45 @@ struct Measures {
         return r;
     }
 
+    /* ── Center-aware BP on chi-vectors, for C(t) across a GPU cut ──────────
+     * alloc_ct_bp_v : chi-vector copy of the gate messages (diagonal of each chi×chi
+     *                 message), the warm start autocorrelation_with_bp uses.
+     * ct_bp_sweep   : one bp_update sweep (Z selector at center_site, -1 = none).
+     *                 Bonds with chi_alloc==1 are not updated but are still used as
+     *                 environment, so the caller can freeze stub bonds and overwrite
+     *                 their vectors with the neighbor GPU's messages between sweeps.
+     * free_ct_bp_v  : release. */
+    std::vector<Scalar*> alloc_ct_bp_v(const Grid& grid,
+                                       const std::vector<Scalar*>& messages,
+                                       int chi_cap) {
+        std::vector<Scalar*> v(2 * grid.n_bonds, nullptr);
+        for (auto& bond : grid.bonds) {
+            for (int d = 0; d < 2; d++) {
+                int idx = (d == 0) ? bond.msg_from_a() : bond.msg_from_b();
+                int chi = bond.chi;
+                HIP_CHECK(hipMalloc(&v[idx], (size_t)std::max(chi, chi_cap) * sizeof(Scalar)));
+                int blocks = (chi + 255) / 256;
+                extract_diagonal<<<blocks,256>>>(messages[idx], v[idx], chi);
+            }
+        }
+        HIP_CHECK(hipDeviceSynchronize());
+        return v;
+    }
+    float ct_bp_sweep(const Grid& grid, const std::vector<Scalar*>& psi,
+                      std::vector<Scalar*>& messages, std::vector<Scalar*>& msgs_v,
+                      int center_site) {
+        return bp_update(grid, psi, messages, center_site, 1.0f, &msgs_v);
+    }
+    void free_ct_bp_v(std::vector<Scalar*>& v) {
+        for (auto p : v) if (p) HIP_CHECK(hipFree(p));
+        v.clear();
+    }
+
     /* Runs exactly one sweep of Frobenius-norm BP update. Use after boundary exchange
      * (with stubs set to chi_alloc=1 so their overridden messages are preserved).
      * Returns max message change delta. */
     float bp_norm_sweep_once(const Grid& grid, const std::vector<Scalar*>& psi) {
         return bp_update_norm(grid, psi, norm_bp_msg);
-    }
-
-    /* ── Persistent gauge BP for distributed 2GPU synchronization ───────────
-     *
-     * These three functions implement idea 2: each GPU runs local gauge BP to
-     * convergence on a PERSISTENT bp_msg (not restarted from state->messages),
-     * the caller exchanges cut bond messages between GPU0 and GPU1, then re-runs.
-     * Repeating this loop synchronizes the gauge across the split boundary.
-     *
-     * Usage:
-     *   auto bpm = meas->alloc_gauge_bp(grid, state->messages);  // once per step
-     *   for (int outer = 0; outer < 20; outer++) {
-     *       auto [sw, dl] = meas->run_gauge_bp(grid, psi, bpm, 100);
-     *       // exchange bpm[cut_bond] via P2P between GPU0 and GPU1
-     *       if (dl < 1e-5f) break;
-     *   }
-     *   float ct = meas->ct_from_gauge_bp(grid, psi, bpm, center);
-     *   meas->free_gauge_bp(bpm);
-     */
-
-    // Allocate and warm-start bp_msg from state->messages. Caller owns memory.
-    std::vector<Scalar*> alloc_gauge_bp(const Grid& grid,
-                                         const std::vector<Scalar*>& messages) {
-        int nm = 2 * grid.n_bonds;
-        std::vector<Scalar*> bpm(nm, nullptr);
-        for (auto& bond : grid.bonds) {
-            for (int d = 0; d < 2; d++) {
-                int idx = (d == 0) ? bond.msg_from_a() : bond.msg_from_b();
-                int chi = bond.chi;
-                HIP_CHECK(hipMalloc(&bpm[idx], (size_t)chi * chi * sizeof(Scalar)));
-                HIP_CHECK(hipMemcpy(bpm[idx], messages[idx],
-                    (size_t)chi * chi * sizeof(Scalar), hipMemcpyDeviceToDevice));
-            }
-        }
-        return bpm;
-    }
-
-    // Run gauge BP on persistent bpm (updates bpm in-place). Returns {sweeps, delta}.
-    BpResult run_gauge_bp(const Grid& grid,
-                          const std::vector<Scalar*>& psi,
-                          std::vector<Scalar*>& bpm,
-                          int n_sweeps,
-                          int center_site = -1,
-                          float tol = 1e-5f) {
-        return bp_converge(grid, psi, bpm, n_sweeps, center_site, tol, 1.0f, nullptr);
-    }
-
-    // Compute C(t) from persistent bpm (does not modify bpm).
-    Scalar ct_from_gauge_bp(const Grid& grid,
-                             const std::vector<Scalar*>& psi,
-                             const std::vector<Scalar*>& bpm,
-                             int center_site) {
-        return bp_partitionfunction(handle, grid, psi, bpm,
-            Operators::Z(), center_site, ws.cv1, ws.cv2, false,
-            dbl_a, dbl_b, dbl_msg, nullptr);
-    }
-
-    // Free persistent bpm.
-    void free_gauge_bp(std::vector<Scalar*>& bpm) {
-        for (auto p : bpm) if (p) HIP_CHECK(hipFree(p));
-        bpm.clear();
     }
 
     Scalar norm_sqr(

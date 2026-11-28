@@ -3,6 +3,11 @@
 *From Dario's son (running the experiments) to CF and Paolo. Answers
 `NOTES_20261128_clean_2gpu_wave.md` Steps 1–6.*
 
+> **Update (same day).** Items 3 and 4 below are followed up in
+> `NOTES_20261128_chi20_results.md`: the χ=20 difference is 1GPU run-to-run
+> non-reproducibility (the 1GPU reference used here is the outlier), and 2GPU C(t) is
+> fixed.
+
 ## Summary
 
 1. **The 2GPU wave matches 1GPU site by site at χ=10, χ=40 (12 cycles) and χ=60

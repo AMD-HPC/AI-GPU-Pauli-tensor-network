@@ -1,0 +1,36 @@
+[SVDB] dev=0 bond=65 sites=5-16 kfull=4 new_chi=1 smax=1.0000000e+00  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]0.0000000e+00 [2]0.0000000e+00 [3]0.0000000e+00
+[SVDB] dev=0 bond=66 sites=6-17 kfull=4 new_chi=1 smax=1.0000000e+00  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]0.0000000e+00 [2]0.0000000e+00 [3]0.0000000e+00
+[SVDB] dev=0 bond=67 sites=7-18 kfull=4 new_chi=1 smax=1.0000000e+00  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]0.0000000e+00 [2]0.0000000e+00 [3]0.0000000e+00
+[SVDB] dev=1 bond=65 sites=5-16 kfull=4 new_chi=4 smax=9.6977836e-01  s/smax[new_chi-3..new_chi+2]: [1]2.0718490e-01 [2]1.0092664e-01 [3]1.0092663e-01
+[SVDB] dev=1 bond=66 sites=6-17 kfull=4 new_chi=4 smax=9.9286377e-01  s/smax[new_chi-3..new_chi+2]: [1]1.1812662e-01 [2]1.5376643e-02 [3]1.5376633e-02
+[SVDB] dev=1 bond=67 sites=7-18 kfull=4 new_chi=1 smax=1.0000000e+00  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]0.0000000e+00 [2]0.0000000e+00 [3]0.0000000e+00
+[SVDB] dev=0 bond=65 sites=5-16 kfull=4 new_chi=1 smax=1.0000000e+00  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]0.0000000e+00 [2]0.0000000e+00 [3]0.0000000e+00
+[SVDB] dev=0 bond=66 sites=6-17 kfull=4 new_chi=1 smax=1.0000000e+00  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]0.0000000e+00 [2]0.0000000e+00 [3]0.0000000e+00
+[SVDB] dev=0 bond=67 sites=7-18 kfull=4 new_chi=1 smax=1.0000000e+00  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]0.0000000e+00 [2]0.0000000e+00 [3]0.0000000e+00
+[SVDB] dev=1 bond=65 sites=5-16 kfull=64 new_chi=20 smax=9.0081263e-01  s/smax[new_chi-3..new_chi+2]: [17]3.5236033e-03 [18]2.7551902e-03 [19]2.6525648e-03 [20]2.4562906e-03 [21]2.3774758e-03 [22]1.3414357e-03
+[SVDB] dev=1 bond=66 sites=6-17 kfull=64 new_chi=20 smax=9.8145694e-01  s/smax[new_chi-3..new_chi+2]: [17]2.2916787e-03 [18]1.3490288e-03 [19]1.0114646e-03 [20]8.2755537e-04 [21]8.2712830e-04 [22]7.6827977e-04
+[SVDB] dev=1 bond=67 sites=7-18 kfull=16 new_chi=7 smax=9.9937952e-01  s/smax[new_chi-3..new_chi+2]: [4]1.1843225e-02 [5]3.6138631e-03 [6]3.5759015e-03 [7]3.9199999e-04 [8]8.0341153e-05 [9]7.9997109e-05
+[SVDB] dev=0 bond=65 sites=5-16 kfull=4 new_chi=4 smax=9.9997592e-01  s/smax[new_chi-3..new_chi+2]: [1]6.6175298e-03 [2]1.4192709e-03 [3]1.4117631e-03
+[SVDB] dev=0 bond=66 sites=6-17 kfull=4 new_chi=2 smax=9.9999422e-01  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]3.1171711e-03 [2]8.6376833e-04 [3]8.6317578e-04
+[SVDB] dev=0 bond=67 sites=7-18 kfull=4 new_chi=1 smax=9.9999982e-01  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]3.0611869e-04 [2]3.0509784e-04 [3]1.5946108e-04
+[SVDB] dev=1 bond=65 sites=5-16 kfull=320 new_chi=20 smax=8.5039663e-01  s/smax[new_chi-3..new_chi+2]: [17]1.6089223e-02 [18]1.1323786e-02 [19]1.0686762e-02 [20]8.0167279e-03 [21]7.4459389e-03 [22]7.3725344e-03
+[SVDB] dev=1 bond=66 sites=6-17 kfull=320 new_chi=20 smax=9.6916968e-01  s/smax[new_chi-3..new_chi+2]: [17]7.2655948e-03 [18]6.4671915e-03 [19]6.2569911e-03 [20]5.7559758e-03 [21]4.7118799e-03 [22]4.1505015e-03
+[SVDB] dev=1 bond=67 sites=7-18 kfull=112 new_chi=19 smax=9.9633300e-01  s/smax[new_chi-3..new_chi+2]: [16]1.1787891e-03 [17]1.1697786e-03 [18]1.1474717e-03 [19]9.8909566e-04 [20]7.9877366e-04 [21]6.6429394e-04
+[SVDB] dev=0 bond=65 sites=5-16 kfull=16 new_chi=6 smax=9.9986553e-01  s/smax[new_chi-3..new_chi+2]: [3]3.2013056e-03 [4]1.8284713e-03 [5]1.2085147e-03 [6]1.5187859e-04 [7]1.4360399e-04 [8]1.2310444e-04
+[SVDB] dev=0 bond=66 sites=6-17 kfull=8 new_chi=4 smax=9.9995434e-01  s/smax[new_chi-3..new_chi+2]: [1]8.9834472e-03 [2]2.3059307e-03 [3]2.2856714e-03 [4]2.9943918e-04 [5]2.2681989e-04 [6]3.0044774e-05
+[SVDB] dev=0 bond=67 sites=7-18 kfull=4 new_chi=2 smax=9.9999267e-01  s/smax[new_chi-3..new_chi+2]: [0]1.0000000e+00 [1]3.3308202e-03 [2]9.8630763e-04 [3]9.8551193e-04
+[SVDB] dev=1 bond=65 sites=5-16 kfull=320 new_chi=20 smax=8.0822265e-01  s/smax[new_chi-3..new_chi+2]: [17]2.7444482e-02 [18]2.4332207e-02 [19]1.9186165e-02 [20]1.8136617e-02 [21]1.6625864e-02 [22]1.4800298e-02
+[SVDB] dev=1 bond=66 sites=6-17 kfull=320 new_chi=20 smax=9.4356674e-01  s/smax[new_chi-3..new_chi+2]: [17]1.4559069e-02 [18]1.2325058e-02 [19]1.2208914e-02 [20]9.8481476e-03 [21]9.7461203e-03 [22]9.0139285e-03
+[SVDB] dev=1 bond=67 sites=7-18 kfull=304 new_chi=20 smax=9.9054021e-01  s/smax[new_chi-3..new_chi+2]: [17]3.4926860e-03 [18]3.4209436e-03 [19]3.3196164e-03 [20]3.0717284e-03 [21]2.5542150e-03 [22]2.4840820e-03
+[SVDB] dev=0 bond=65 sites=5-16 kfull=96 new_chi=9 smax=9.9963194e-01  s/smax[new_chi-3..new_chi+2]: [6]1.5142761e-03 [7]1.2764604e-03 [8]1.0026488e-03 [9]7.2184205e-04 [10]5.9896853e-04 [11]5.0495996e-04
+[SVDB] dev=0 bond=66 sites=6-17 kfull=40 new_chi=7 smax=9.9981499e-01  s/smax[new_chi-3..new_chi+2]: [4]2.5711660e-03 [5]1.9148854e-03 [6]1.8847574e-03 [7]6.2560890e-04 [8]6.2094326e-04 [9]2.1969443e-04
+[SVDB] dev=0 bond=67 sites=7-18 kfull=8 new_chi=4 smax=9.9995965e-01  s/smax[new_chi-3..new_chi+2]: [1]8.4560225e-03 [2]2.1658984e-03 [3]2.1510608e-03 [4]4.2932833e-04 [5]3.4731030e-04 [6]4.3078588e-05
+[SVDB] dev=1 bond=65 sites=5-16 kfull=320 new_chi=20 smax=7.1681035e-01  s/smax[new_chi-3..new_chi+2]: [17]4.1024987e-02 [18]3.5485946e-02 [19]3.2709319e-02 [20]3.2260716e-02 [21]2.9197758e-02 [22]2.5950139e-02
+[SVDB] dev=1 bond=66 sites=6-17 kfull=320 new_chi=20 smax=9.1920704e-01  s/smax[new_chi-3..new_chi+2]: [17]1.8684074e-02 [18]1.8571477e-02 [19]1.6417867e-02 [20]1.4754198e-02 [21]1.4012739e-02 [22]1.2111757e-02
+[SVDB] dev=1 bond=67 sites=7-18 kfull=320 new_chi=20 smax=9.8328900e-01  s/smax[new_chi-3..new_chi+2]: [17]7.1028122e-03 [18]6.7671342e-03 [19]6.3699502e-03 [20]5.3425673e-03 [21]4.8522698e-03 [22]4.6465732e-03
+[SVDB] dev=0 bond=65 sites=5-16 kfull=144 new_chi=13 smax=9.9920058e-01  s/smax[new_chi-3..new_chi+2]: [10]1.3124258e-03 [11]1.0869680e-03 [12]1.0831159e-03 [13]9.5908233e-04 [14]9.1682392e-04 [15]7.4893865e-04
+[SVDB] dev=0 bond=66 sites=6-17 kfull=112 new_chi=12 smax=9.9954456e-01  s/smax[new_chi-3..new_chi+2]: [9]1.3857725e-03 [10]1.2169273e-03 [11]1.1963539e-03 [12]6.5957959e-04 [13]5.6645361e-04 [14]4.8894243e-04
+[SVDB] dev=0 bond=67 sites=7-18 kfull=64 new_chi=7 smax=9.9985868e-01  s/smax[new_chi-3..new_chi+2]: [4]2.4802259e-03 [5]2.3785525e-03 [6]1.6697753e-03 [7]8.0993189e-04 [8]8.0401963e-04 [9]5.2969047e-04
+[SVDB] dev=1 bond=65 sites=5-16 kfull=320 new_chi=20 smax=6.5350705e-01  s/smax[new_chi-3..new_chi+2]: [17]5.4051727e-02 [18]5.0060388e-02 [19]4.2307235e-02 [20]3.8474739e-02 [21]3.7240848e-02 [22]3.4193929e-02
+[SVDB] dev=1 bond=66 sites=6-17 kfull=320 new_chi=20 smax=8.9044505e-01  s/smax[new_chi-3..new_chi+2]: [17]2.2208234e-02 [18]2.2040732e-02 [19]2.0051397e-02 [20]1.9428352e-02 [21]1.7455481e-02 [22]1.6587185e-02
+[SVDB] dev=1 bond=67 sites=7-18 kfull=320 new_chi=20 smax=9.7174245e-01  s/smax[new_chi-3..new_chi+2]: [17]1.0650229e-02 [18]9.8310085e-03 [19]9.0403780e-03 [20]8.2056215e-03 [21]7.1146819e-03 [22]6.5585179e-03

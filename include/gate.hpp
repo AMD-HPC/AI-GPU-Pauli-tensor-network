@@ -787,6 +787,26 @@ struct GateOps {
             fprintf(stderr,"\n");
         }
 
+        // Diagnostic: SVD_DEBUG_BONDS=171,172 dumps the spectrum around the
+        // truncation point for the listed bond ids (one line per gate on that bond).
+        static const std::vector<int> SVD_DBG_BONDS = [](){
+            std::vector<int> v;
+            if (const char* e = getenv("SVD_DEBUG_BONDS")) {
+                const char* p = e;
+                while (*p) { v.push_back(atoi(p)); while (*p && *p != ',') p++; if (*p == ',') p++; }
+            }
+            return v;
+        }();
+        if (!SVD_DBG_BONDS.empty() &&
+            std::find(SVD_DBG_BONDS.begin(), SVD_DBG_BONDS.end(), bond.id) != SVD_DBG_BONDS.end()) {
+            int dev = -1; hipGetDevice(&dev);
+            fprintf(stderr, "[SVDB] dev=%d bond=%d sites=%d-%d kfull=%d new_chi=%d smax=%.7e  s/smax[new_chi-3..new_chi+2]:",
+                    dev, bond.id, bond.site_a, bond.site_b, kfull, new_chi, (double)smax);
+            for (int i = new_chi-3; i <= new_chi+2; i++)
+                if (i >= 0 && i < kfull) fprintf(stderr, " [%d]%.7e", i, (double)(hS[i]/smax));
+            fprintf(stderr, "\n");
+        }
+
         // ── SVD quality metrics ───────────────────────────────────────
         if(lm) {
             // Truncation error: discarded weight fraction (normalized by total)
