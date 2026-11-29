@@ -7,7 +7,7 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 ## A. Wave, 1GPU (GPU2), 40 cycles
 
 - [x] A1  χ=10  (40 steps, done 00:16)
-- [~] A2  χ=20
+- [x] A2  χ=20  (40 steps, done 00:44)
 - [ ] A3  χ=30
 - [ ] A4  χ=40
 - [ ] A5  χ=50
@@ -45,6 +45,12 @@ For each χ where both A and B exist:
 | 10 | 15–20 | ≤ 4e-4 | 1e-4 → 6e-4 | 4e-5 | slow drift starts |
 | 10 | 21–40 | ≤ 2.1e-3 | 2e-3 … 9e-3 | 3.2e-4 | smooth drift, no jumps; needs the repeat runs (C4) to tell 1GPU/2GPU difference from run-to-run noise |
 
+| 20 | 1–11 | ≤ 9e-6 | ≤ 7e-5 | 1e-6 | clean |
+| 20 | 12–17 | ≤ 6e-5 | 2e-4 → 9e-4 | 4.7e-5 | slow drift starts, at the right edge (col 9–10) |
+| 20 | 18–40 | ≤ 2.6e-4 | 2e-3 … 1.0e-2 | 5.6e-5 | smooth drift, no jumps; C(t) sign alternates all 40 steps; bound holds (+0.164 at t=1, Σn ≥ 1.244) |
+
+Per-cycle tables: `logs/repro_fixed/summary_chi10.txt`, `summary_chi20.txt`.
+
 - [ ] C4b repeat of 1GPU χ=10 and 2GPU χ=10 (40 cycles) to interpret the drift
 
 ## D. Second grid
@@ -69,6 +75,9 @@ compared.
 - [ ] F0  force-rebuild `main_pauli_sweep_rect16x32` with the fix
 - [ ] F1  rerun `run_seismic_period6_16x32.sh` for the existing trial(s) (same bond, J)
 - [ ] F2  detection result (δlnT, BFS) equals the earlier one; record how much δlnT moved
+- [ ] F3  χ dependence of the seismic ratio L = ln(n_pert/n_base) at fixed χ (e.g. χ=20
+        vs 40, same broken bond): does the detected bond and the size of L survive?
+        (`NOTES_20261129_chi_frontier.md`: absolute n at the edge is χ dependent)
 
 ## G. Seismic, 1024 qubits (32×32, 3-GPU legacy binary)
 

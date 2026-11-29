@@ -75,6 +75,13 @@ so chi_max=60 is truncating from step 3 onwards. At step 40, chi=60 keeps 55% of
 
 ## 4. The frontier is always chi=1 (chi-independent)
 
+> **CORRECTION (2026-11-29).** This section was written without a measurement. Measured
+> with the fixed code (`NOTES_20261129_chi_frontier.md`): absolute n_loc at the leading
+> edge and the arrival step DO depend on χ (lower χ: less weight, later arrival; the
+> small-amplitude edge is the most sensitive part). The edge is χ-insensitive only in the
+> first few steps. Whether the seismic ratio L (perturbed/base at the same χ) is
+> χ-independent has not been tested yet. Read the text below with that in mind.
+
 The **frontier** (leading edge of the wavefront) has chi≈1 by construction:
 - Sites at the frontier are just being activated for the first time
 - The state is barely entangled at the leading edge

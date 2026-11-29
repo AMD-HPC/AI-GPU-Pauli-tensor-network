@@ -1,0 +1,16 @@
+A. Arrival step = first step with n_loc >= thr, per site (121 sites), vs chi=40
+  thr=1e-01 chi=10: same step at  55/121 sites; later at  27 (max +5 steps); earlier at   0; never reaches thr at 39 sites
+  thr=1e-01 chi=20: same step at  61/121 sites; later at  33 (max +4 steps); earlier at   0; never reaches thr at 27 sites
+  thr=1e-02 chi=10: same step at  27/121 sites; later at  46 (max +6 steps); earlier at   0; never reaches thr at 48 sites
+  thr=1e-02 chi=20: same step at  45/121 sites; later at  56 (max +4 steps); earlier at   0; never reaches thr at 20 sites
+  thr=1e-03 chi=10: same step at  38/121 sites; later at  71 (max +22 steps); earlier at   0; never reaches thr at 12 sites
+  thr=1e-03 chi=20: same step at  59/121 sites; later at  58 (max +4 steps); earlier at   0; never reaches thr at 4 sites
+  thr=1e-04 chi=10: same step at  61/121 sites; later at  60 (max +28 steps); earlier at   0; never reaches thr at 0 sites
+  thr=1e-04 chi=20: same step at  92/121 sites; later at  29 (max +3 steps); earlier at   0; never reaches thr at 0 sites
+
+B. Signed ln(n_chi / n_40) by amplitude band of n_loc(chi=40), pooled over steps 2-12 (median, and 10th-90th percentile)
+  n_40 in [1e-01,1e+00):   chi=10: n= 263 median -0.462  [-0.909, -0.067]   chi=20: n= 263 median -0.176  [-0.335, -0.018]
+  n_40 in [1e-02,1e-01):   chi=10: n= 313 median -1.351  [-1.991, -0.427]   chi=20: n= 313 median -0.464  [-0.673, -0.096]
+  n_40 in [1e-03,1e-02):   chi=10: n= 289 median -1.921  [-3.078, -0.473]   chi=20: n= 289 median -0.634  [-1.014, -0.061]
+  n_40 in [1e-04,1e-03):   chi=10: n= 180 median -2.233  [-3.927, -0.391]   chi=20: n= 180 median -0.682  [-1.270, -0.043]
+  n_40 in [1e-06,1e-04):   chi=10: n= 151 median -1.355  [-4.252, -0.112]   chi=20: n= 155 median -0.231  [-1.253, -0.005]

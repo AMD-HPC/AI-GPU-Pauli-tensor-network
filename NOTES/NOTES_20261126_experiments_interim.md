@@ -186,6 +186,10 @@ The chi growth is not an artifact — it reflects **physical entanglement**:
 
 ### CRITICAL INSIGHT: The frontier is chi-independent
 
+> **CORRECTION (2026-11-29).** Not supported by measurement for absolute n(v,t): see
+> `NOTES_20261129_chi_frontier.md`. Holds only for the first few steps; the seismic
+> ratio L at fixed χ is still to be tested.
+
 **The frontier (leading edge of the wavefront) always has chi ≈ 1.**
 Sites at the frontier have just been activated — the state is barely entangled there.
 The bond error analysis (seismic, MPF, tomography) measures the **frontier response** δn(v,t),
