@@ -93,7 +93,7 @@ compared.
 
 ## F. Seismic, 512 qubits (16×32, 1GPU binary on two GPUs)
 
-- [ ] F0  force-rebuild `main_pauli_sweep_rect16x32` with the fix
+- [x] F0  force-rebuild `main_pauli_sweep_rect16x32` with the fix (old binaries kept in `bin_prefix_20261128/`)
 - [ ] F1  rerun `run_seismic_period6_16x32.sh` for the existing trial(s) (same bond, J)
 - [ ] F2  detection result (δlnT, BFS) equals the earlier one; record how much δlnT moved
 - [ ] F3  χ dependence of the seismic ratio L = ln(n_pert/n_base) at fixed χ (e.g. χ=20
@@ -102,7 +102,7 @@ compared.
 
 ## G. Seismic, 1024 qubits (32×32, 3-GPU legacy binary)
 
-- [ ] G0  force-rebuild `main_pauli_sweep_2gpu_rect32x32` with the fix
+- [x] G0  force-rebuild `main_pauli_sweep_2gpu_rect32x32` with the fix
 - [ ] G1  rerun `run_seismic_period6_32x32.sh` for trials 1–3
 - [ ] G2  detection result equals the earlier one; record how much δlnT moved
 
@@ -112,3 +112,20 @@ compared.
 2. Seismic window on all three GPUs: F, then G.
 3. A5–A6 and B5–B7 (overnight; χ=60 on 1GPU alone is about 5.5 h).
 C and E are filled in as the runs finish.
+
+## Queue after phase 1 (`logs/repro_fixed/phase23.sh`, status in `phase23.status`)
+
+Started 2026-11-29 02:40 UTC; it waits for phase 1 and then runs without supervision.
+- Seismic: 16×32 trial 1 (bond 200, J=0.8), then 32×32 trials 1–3 (bond 200, J=0.8),
+  new logs in `logs/repro_fixed/seismic_16x32/`, `seismic_32x32/`; earlier seismic logs
+  are untouched. "Before" detection results from the earlier logs:
+  `logs/repro_fixed/seismic_before/` (16×32: bond 200 rank 1, score 5.859, runner-up
+  3.506; 32×32 trial 2: bond 200 rank 1, score 5.758, runner-up 3.475; BFS on 16×32
+  declares nothing, as before).
+- GPU2: repeats of 1GPU χ=10 and χ=20 (C4, C4b); 7×7 χ=20 and χ=40, 40 steps (C9,
+  smaller lattice only: a 15×15 header does not exist yet); χ=50; χ=60; repeat of χ=40.
+- GPU0+1: repeat of 2GPU χ=10 (C4b); 7×14 χ=60 5 steps (D1); χ=50; χ=60; χ=70.
+- Note for F3: in the earlier seismic logs max χ reaches χ_max at step 3 (40 on 16×32,
+  30 on 32×32), so some bonds are truncated in the last seismic step. An earlier χ scan
+  on 32×32 (single center, χ=10…40, `logs/seismic_32x32/chi_scan`) gave δlnT 2.40, 2.38,
+  2.40, 2.41: the ratio was flat in χ there. To be repeated with the fixed binary.

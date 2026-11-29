@@ -17,7 +17,7 @@ GRAPH="data/graphs/rect_16x32.json"
 BINARY="./main_pauli_sweep_rect16x32"
 PLAN="data/scans/rect_16x32_period6.json"
 CHI=40; STEPS=3; CUTOFF=1e-3; VHOP="--v_hop=0.9"
-LOGDIR="logs/period6_vhop09_16x32/trial_${TRIAL}"
+LOGDIR=${LOGDIR:-"logs/period6_vhop09_16x32/trial_${TRIAL}"}   # override with LOGDIR=... to keep older logs
 mkdir -p $LOGDIR
 
 SCAN1="1,7,13,19,25,31,193,199,205,211,217,223,385,391,397,403,409,415"

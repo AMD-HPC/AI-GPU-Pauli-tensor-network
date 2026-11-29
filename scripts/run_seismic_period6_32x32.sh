@@ -18,7 +18,7 @@ cd /scratch/MPF/CppSim
 BINARY="./main_pauli_sweep_2gpu_rect32x32"
 GRAPH="data/graphs/rect_32x32.json"
 CHI=30; STEPS=3; CUTOFF=1e-3; VHOP=0.9; BP_MAX=300
-LOGDIR="logs/seismic_32x32/trial_${TRIAL}"
+LOGDIR=${LOGDIR:-"logs/seismic_32x32/trial_${TRIAL}"}   # override with LOGDIR=... to keep older logs
 mkdir -p $LOGDIR
 
 SCAN1="1,7,13,19,25,31,193,199,205,211,217,223,385,391,397,403,409,415,577,583,589,595,601,607,769,775,781,787,793,799,961,967,973,979,985,991"

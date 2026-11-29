@@ -1,0 +1,14 @@
+BFS threshold-crossing fault detection: logs/period6_vhop09_16x32/trial_1
+
+  Scan 1 centers=[1, 7, 13, 19, 25, 31, 193, 199, 205, 211, 217, 223, 385, 391, 397, 403, 409, 415]:
+   site   bond         L    t*b    t*p   delay  col?
+  ----------------------------------------------------------
+
+  Scan 2 centers=[100, 106, 112, 118, 124, 292, 298, 304, 310, 316, 484, 490, 496, 502, 508]:
+   site   bond         L    t*b    t*p   delay  col?
+  ----------------------------------------------------------
+
+Top-1 declared bonds: []
+
+Ground truth: [200]
+Result: ✗ NONE
