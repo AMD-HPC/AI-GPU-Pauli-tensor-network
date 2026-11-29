@@ -1,0 +1,6 @@
+PHASE2_START 2026-11-29_03:46:25
+seismic16x32 trial=1 exit=0 2026-11-29_03:49:25
+seismic32x32 trial=1 exit=0 2026-11-29_03:57:42
+seismic32x32 trial=2 exit=0 2026-11-29_04:06:00
+seismic32x32 trial=3 exit=0 2026-11-29_04:14:20
+PHASE2_DONE 2026-11-29_04:14:20

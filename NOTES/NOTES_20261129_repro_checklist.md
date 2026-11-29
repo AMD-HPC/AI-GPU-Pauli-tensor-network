@@ -96,17 +96,27 @@ compared.
 ## F. Seismic, 512 qubits (16×32, 1GPU binary on two GPUs)
 
 - [x] F0  force-rebuild `main_pauli_sweep_rect16x32` with the fix (old binaries kept in `bin_prefix_20261128/`)
-- [ ] F1  rerun `run_seismic_period6_16x32.sh` for the existing trial(s) (same bond, J)
-- [ ] F2  detection result (δlnT, BFS) equals the earlier one; record how much δlnT moved
-- [ ] F3  χ dependence of the seismic ratio L = ln(n_pert/n_base) at fixed χ (e.g. χ=20
+- [x] F1  rerun `run_seismic_period6_16x32.sh` for the existing trial(s) (same bond, J)
+- [x] F2  detection result (δlnT, BFS) equals the earlier one; record how much δlnT moved
+        RESULT: unchanged. Bond 200 rank 1, score 5.8592, runner-up bond 201 at 3.5061
+        (identical to 4 decimals before and after); BFS declares nothing, as before.
+        PAULI_NL new vs old: scan 1 identical in every printed digit; scan 2 differs at a
+        few sites by at most 1.8e-6 absolute (2% of a ~1e-4 value).
+- [~] F3  χ dependence of the seismic ratio L = ln(n_pert/n_base) at fixed χ (e.g. χ=20
         vs 40, same broken bond): does the detected bond and the size of L survive?
         (`NOTES_20261129_chi_frontier.md`: absolute n at the edge is χ dependent)
 
 ## G. Seismic, 1024 qubits (32×32, 3-GPU legacy binary)
 
 - [x] G0  force-rebuild `main_pauli_sweep_2gpu_rect32x32` with the fix
-- [ ] G1  rerun `run_seismic_period6_32x32.sh` for trials 1–3
-- [ ] G2  detection result equals the earlier one; record how much δlnT moved
+- [x] G1  rerun `run_seismic_period6_32x32.sh` for trials 1–3
+- [x] G2  detection result equals the earlier one; record how much δlnT moved
+        RESULT: unchanged. Bond 200 rank 1, score 5.7584, runner-up 3.4749, identical to
+        4 decimals to the earlier trials. The three new trials are identical to each other
+        in every printed PAULI_NL digit. New vs old: scan 2 identical; scan 1 differs at a
+        few sites by at most 6e-7 absolute (2.5% of a small value), and the old scan-1 base
+        log ends with BP residual 2.0e+03 on GPU0 where the new one has 1.2e+02.
+        Wall time per trial about 8.3 minutes (two scans, base and perturbed).
 
 ## Order
 

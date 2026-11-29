@@ -1,0 +1,43 @@
+================================================================
+=== Period-6 2-Scan 16x32  Trial=1  Bond=200  J=0.800 ===
+================================================================
+Chi=40  Steps=3  Scans: 18+15=33 centers  union_max=4 hops
+
+--- Scan 1 ---
+STEP 3  C_nl -0.000000  C_n1 +0.000000  C_n2 +0.000000  C_n3 +0.000000  chi 40  bp 100/1.35e+02  gate_err 6.46e-05  t 63.33
+--- Scan 2 ---
+STEP 3  C_nl +0.000000  C_n1 +0.000000  C_n2 +0.000000  C_n3 +0.000000  chi 40  bp 100/1.10e+02  gate_err 6.46e-05  t 61.40
+
+--- Detection: δlnT ---
+Log pairs found: 4
+δlnT detection  thr=0.01  top_k=1
+True bonds: [200]
+
+Top-1 declared bonds:
+ Rank  Bond        Sites      Score   TRUE?
+---------------------------------------------
+    1    200  (207,208)      5.8592      ✓ <--
+    2    201  (208,209)      3.5061        
+    3    702  (207,239)      0.3995        
+    4    670  (175,207)      0.3966        
+    5    199  (206,207)      0.3844        
+    6    198  (205,206)      0.0941        
+
+Result: ✓ BOTH  declared=[200]  true=[200]
+
+--- Detection: BFS ---
+BFS threshold-crossing fault detection: logs/repro_fixed/seismic_16x32/trial_1
+
+  Scan 1 centers=[1, 7, 13, 19, 25, 31, 193, 199, 205, 211, 217, 223, 385, 391, 397, 403, 409, 415]:
+   site   bond         L    t*b    t*p   delay  col?
+  ----------------------------------------------------------
+
+  Scan 2 centers=[100, 106, 112, 118, 124, 292, 298, 304, 310, 316, 484, 490, 496, 502, 508]:
+   site   bond         L    t*b    t*p   delay  col?
+  ----------------------------------------------------------
+
+Top-1 declared bonds: []
+
+Ground truth: [200]
+Result: ✗ NONE
+Done. Logs: logs/repro_fixed/seismic_16x32/trial_1

@@ -1,0 +1,16 @@
+================================================================
+=== Period-6 3-GPU 32x32 Seismic  Trial=2  Bond=200  J=0.800 ===
+================================================================
+Chi=30  Steps=3  v_hop=0.9  bp_max=300  Scan1=36c  Scan2=25c
+
+--- Scan 1 ---
+  base done
+  pert done
+STEP 3  chi 30  bp2 1/0.00e+00  bp0 300/1.18e+02  bp1 300/1.27e+02  t 92.82
+--- Scan 2 ---
+  base done
+  pert done
+STEP 3  chi 30  bp2 1/0.00e+00  bp0 300/4.67e+02  bp1 300/2.52e+03  t 86.30
+
+Logs: logs/repro_fixed/seismic_32x32/trial_2
+Done.
