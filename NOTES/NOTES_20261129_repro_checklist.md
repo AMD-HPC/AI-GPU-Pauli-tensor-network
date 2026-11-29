@@ -143,11 +143,17 @@ line (per-phase times) and a `CHISTAT` line (bond dimension carried) for later r
 
 ## D. Second grid
 
-- [!] D1  7×14 2GPU, χ=60, 5 steps (generator end-to-end check with the fixed code)
-        Found a sign error of the 2GPU C(t) for centers away from the cut (magnitudes
-        right). Cause and fix: `NOTES_20261129_cut_row_sync_sign.md`. Center-61 runs are
-        not affected (fixed program reproduces `2gpu_chi10_s40.log` exactly). To be
-        repeated with the rebuilt binary (`phase5.sh`).
+- [x] D1  7×14 2GPU, χ=60, 5 steps (generator end-to-end check with the fixed code)
+        First run: sign error of the 2GPU C(t) for centers away from the cut (magnitudes
+        right). Cause and fix: `NOTES_20261129_cut_row_sync_sign.md`. After the rebuild
+        (2026-11-29 20:05): C_NL = −0.9137, +0.8269, −0.7478, +0.6117, −0.5005, correct
+        sign at all 5 steps (`2gpu_7x14_chi60_s5_syncfix.log`). 11×11 off-cut centers 17
+        and 105, χ=20, 20 steps, 2GPU against 1GPU: sign correct at every step, max
+        |ΔC| 2e-6, max |L| of n_loc 1.1e-4 and 3.5e-4.
+        First `TIME` lines (7×14, χ=60, step 5): gates 36.3 s, per-half diagnostic BP
+        9.1 s, interleaved norm BP 21.4 s, C(t) BP across the cut 1.3 s, profile 17.5 s.
+        The C(t) BP is the cheap part; the n(v,t) measurement (norm BP + profile) is
+        what costs.
 
 ## E. Comparison with MI355 (scope set by Paolo, 2026-11-28)
 
@@ -171,9 +177,11 @@ compared.
         (identical to 4 decimals before and after); BFS declares nothing, as before.
         PAULI_NL new vs old: scan 1 identical in every printed digit; scan 2 differs at a
         few sites by at most 1.8e-6 absolute (2% of a ~1e-4 value).
-- [~] F3  χ dependence of the seismic ratio L = ln(n_pert/n_base) at fixed χ (e.g. χ=20
-        vs 40, same broken bond): does the detected bond and the size of L survive?
-        (`NOTES_20261129_chi_frontier.md`: absolute n at the edge is χ dependent)
+- [x] F3  χ dependence of the seismic result on 16×32 (bond 200, J=0.8, 3 steps, fixed code):
+        bond 200 at rank 1 at every χ. Score (runner-up bond 201): χ=10 5.938 (3.576),
+        χ=20 5.847 (3.518), χ=30 5.845 (3.506), χ=40 5.859 (3.506). The score moves by
+        1.6% over χ=10…40: the seismic ratio is χ-robust in 3 steps, as the earlier
+        32×32 scan suggested, even though max χ reaches the cap at step 3.
 
 ## G. Seismic, 1024 qubits (32×32, 3-GPU legacy binary)
 
