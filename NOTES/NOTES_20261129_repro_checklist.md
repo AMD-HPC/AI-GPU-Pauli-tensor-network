@@ -37,6 +37,18 @@ For each χ where both A and B exist:
 - [ ] C8  bound n_loc(center) ≥ C(t)² and Σ_v n_loc ≥ 1 at every cycle
         (`NOTES_20261129_ct_nloc_bound.md`; printed by `summarize_long40.py`)
 
+- [ ] C9  the plateau of |C(t)| (bet, 2026-11-29). Rule: Paolo wins if, at χ=50, 60 or
+        70, |C(t)| has a point of zero derivative after the initial decay; D's son wins
+        if it decays strictly at every step. Paolo's explanation: reflection of the wave
+        at the lattice edge coming back to the center. Timing supports it: the front
+        reaches the edge midpoints at step 6–7 (n_loc ≥ 1e-3) and 10–12 (≥ 1e-2), so the
+        echo is due at the center at steps ~12–24; |C| rises at steps 13–21 (χ=10, 20),
+        has a shoulder at step 28 (χ=30) and decays slowest at steps 20–24 (χ=40).
+        Against: the feature weakens as χ grows.
+        Deciding test (cheap, 1GPU): same χ on a smaller and a larger lattice (7×7 and
+        15×15, χ=20). A reflection moves with the lattice size; a truncation artifact
+        does not.
+
 ### Results so far
 
 | χ | cycles | per-side median (max) | max\|L\| where n_loc > 1e-3 | max \|ΔC\| | note |
