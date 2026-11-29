@@ -8,8 +8,8 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 
 - [x] A1  χ=10  (40 steps, done 00:16)
 - [x] A2  χ=20  (40 steps, done 00:44)
-- [ ] A3  χ=30
-- [ ] A4  χ=40
+- [x] A3  χ=30  (40 steps, done 01:47)
+- [~] A4  χ=40
 - [ ] A5  χ=50
 - [ ] A6  χ=60
 
@@ -17,8 +17,8 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 
 - [x] B1  χ=10  (40 steps, done 00:14)
 - [x] B2  χ=20  (40 steps, done 00:31)
-- [~] B3  χ=30
-- [ ] B4  χ=40
+- [x] B3  χ=30  (40 steps, done 01:13)
+- [~] B4  χ=40
 - [ ] B5  χ=50
 - [ ] B6  χ=60
 - [ ] B7  χ=70 (2GPU only; 1GPU runs out of memory)
@@ -67,8 +67,10 @@ For each χ where both A and B exist:
 | 20 | 1–11 | ≤ 9e-6 | ≤ 7e-5 | 1e-6 | clean |
 | 20 | 12–17 | ≤ 6e-5 | 2e-4 → 9e-4 | 4.7e-5 | slow drift starts, at the right edge (col 9–10) |
 | 20 | 18–40 | ≤ 2.6e-4 | 2e-3 … 1.0e-2 | 5.6e-5 | smooth drift, no jumps; C(t) sign alternates all 40 steps; bound holds (+0.164 at t=1, Σn ≥ 1.244) |
+| 30 | 1–16 | ≤ 6e-6 | ≤ 9e-5 | 1e-6 | clean |
+| 30 | 17–40 | ≤ 4.1e-4 | 3e-4 … 6.8e-3 | 2.3e-5 | smooth drift, no jumps; sign alternates all 40 steps; bound holds (+0.164 at t=1, Σn ≥ 1.244) |
 
-Per-cycle tables: `logs/repro_fixed/summary_chi10.txt`, `summary_chi20.txt`.
+Per-cycle tables: `logs/repro_fixed/summary_chi10.txt`, `summary_chi20.txt`, `summary_chi30.txt`. C(t) figure: `ct_repro.png` (`scripts/plot_ct_repro.py`).
 
 - [ ] C4b repeat of 1GPU χ=10 and 2GPU χ=10 (40 cycles) to interpret the drift
 
