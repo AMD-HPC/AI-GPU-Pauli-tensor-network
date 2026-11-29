@@ -11,7 +11,7 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 - [x] A3  χ=30  (40 steps, done 01:47)
 - [x] A4  χ=40  (40 steps, done 03:46)
 - [x] A5  χ=50  (40 steps, done 08:57)
-- [~] A6  χ=60
+- [x] A6  χ=60  (40 steps, done 14:35)
 
 ## B. Wave, 2GPU (GPU0+1), 40 cycles
 
@@ -90,8 +90,10 @@ For each χ where both A and B exist:
 | 40 | 13–40 | ≤ 2.8e-4 | 1e-4 … 5.9e-3 | 1.1e-5 | smooth drift, no jumps (the cycle-13 jump of the pre-fix run is gone); sign alternates all 40 steps; bound holds |
 | 50 | 1–20 | ≤ 1.3e-4 | ≤ 1.9e-4 | 5e-5 | clean |
 | 50 | 21–40 | ≤ 7.5e-4 | 3e-4 … 2.8e-3 | 5.6e-4 (step 27, 0.4% of \|C\|) | smooth drift; sign alternates all 40 steps; bound holds |
+| 60 | 1–20 | ≤ 1.7e-4 | ≤ 3.6e-4 | 2.3e-5 | clean; both runs show the rise of \|C\| at steps 17–20 |
+| 60 | 21–40 | ≤ 6.8e-4 | 1e-3 … 9.8e-3 (corner (0,0), cycle 25) | 3.7e-5 | smooth drift; sign alternates all 40 steps; bound holds |
 
-Per-cycle tables: `logs/repro_fixed/summary_chi10.txt`, `summary_chi20.txt`, `summary_chi30.txt`, `summary_chi40.txt`, `summary_chi50.txt` (`analyze_pair.sh <chi>` makes them). C(t) figure: `ct_repro.png` (`scripts/plot_ct_repro.py`).
+Per-cycle tables: `logs/repro_fixed/summary_chi10.txt`, `summary_chi20.txt`, `summary_chi30.txt`, `summary_chi40.txt`, `summary_chi50.txt`, `summary_chi60.txt` (`analyze_pair.sh <chi>` makes them). C(t) figure: `ct_repro.png` (`scripts/plot_ct_repro.py`).
 
 - [x] C4b repeat of 1GPU χ=10 and 2GPU χ=10 (40 cycles) to interpret the drift
         Both repeats are identical to the first runs in every printed digit. The code is
