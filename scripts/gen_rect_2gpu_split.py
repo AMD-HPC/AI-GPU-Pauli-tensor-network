@@ -1388,6 +1388,16 @@ def main():
         )
     if not (1 <= cut_row < NY - 1):
         sys.exit(f"ERROR: cut_row={cut_row} out of range [1, {NY-2}]")
+    if NY != 2 * cut_row + 1:
+        # One sub-grid of cut_row+1 rows is used for both GPUs (GPU0: rows 0..cut_row,
+        # GPU1: rows cut_row..NY-1), so the halves must be equal: NY = 2*cut_row + 1 with
+        # cut_row odd, i.e. NY = 3, 7, 11, 15, ..., 31, 35 (NY = 4k+3).
+        lo = NY - ((NY - 3) % 4)
+        sys.exit(
+            f"ERROR: NY={NY} with cut_row={cut_row} gives unequal halves "
+            f"(GPU0 {cut_row+1} rows, GPU1 {NY-cut_row} rows); not supported yet.\n"
+            f"Supported: NY = 4k+3 with the default cut row. Nearest: NY={lo} or NY={lo+4}."
+        )
 
     NY0  = cut_row + 1
     n_h  = NY0 * (NX - 1)

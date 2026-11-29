@@ -174,6 +174,15 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
 - [ ] H3  names. The generator would write `main_pauli_sweep_2gpu_rect32x32.cpp` and
         `rect_16x32.hpp`, which already exist (legacy 3-GPU program; 16×32 1GPU header).
         Needs an output-name option, or the legacy program renamed.
+- [~] H0  31×31 (961 qubits) as the first large lattice on the generated program (Paolo:
+        "can you do 33×33? or 31×31"). Equal halves need NY = 4k+3 (the generator now
+        refuses other NY with a message; 33 and 32 are refused, 31 and 35 work). 31×31 is
+        generated and compiled (`main_pauli_sweep_2gpu_rect31x31`, with the cut-row sync
+        fix, Makefile target added); estimate 14 GB per GPU at χ=30 without `--v_hop`.
+        Queued after the other runs (`phase8.sh`): smoke test, then period-6 seismic,
+        bond 195 = (6,15)–(6,16), J=0.8, χ=30, 3 steps, two trials
+        (`scripts/run_seismic_period6_31x31_2gpu.sh`, graph `data/graphs/rect_31x31.json`).
+        A 1GPU 31×31 reference (fits up to χ≈31 by the estimate) is not built yet.
 - [ ] H4  validation: same bond 200, J=0.8, two period-6 scans; compare PAULI_NL site by
         site and the detection with the legacy 3-GPU logs (`logs/repro_fixed/seismic_32x32/`)
         and with a 1GPU 32×32 run where it fits (χ ≤ 31 by the estimate).

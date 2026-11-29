@@ -131,6 +131,13 @@ main_pauli_sweep_2gpu_rect7x14: $(SRC)/main_pauli_sweep_2gpu_rect7x14.cpp $(HEAD
 	$(HIPCC) $(CXXFLAGS) $(DEFINES) -o $@ $(SRC)/main_pauli_sweep_2gpu_rect7x14.cpp $(LIBS)
 	@echo "Built $@ (2-GPU 7x14 split, 98 qubits)"
 
+main_pauli_sweep_2gpu_rect31x31: $(SRC)/main_pauli_sweep_2gpu_rect31x31.cpp $(HEADERS) \
+	include/heavyhex.hpp include/heavyhex_physics.hpp include/gate.hpp include/measures.hpp \
+	include/permute_gpu.hpp include/trotter.hpp include/trotter_2gpu.hpp \
+	include/rect_16x31.hpp include/rect_16x31_ideal_kick_eps010_data.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -o $@ $(SRC)/main_pauli_sweep_2gpu_rect31x31.cpp $(LIBS)
+	@echo "Built $@ (2-GPU 31x31 split, 961 qubits)"
+
 main_pauli_sweep_2gpu_rect32x32: $(SRC)/main_pauli_sweep_2gpu_rect32x32.cpp $(HEADERS) \
 	include/heavyhex.hpp include/heavyhex_physics.hpp \
 	include/trotter.hpp include/trotter_2gpu.hpp \
