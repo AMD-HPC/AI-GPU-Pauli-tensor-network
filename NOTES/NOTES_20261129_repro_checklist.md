@@ -39,16 +39,16 @@ For each χ where both A and B exist:
 
 - [ ] D1  7×14 2GPU, χ=60, 5 steps (generator end-to-end check with the fixed code)
 
-## E. Comparison with MI355
+## E. Comparison with MI355 (scope set by Paolo, 2026-11-28)
 
 Reference: `logs/mi355x_20260519/11x11_chi100_n70_all.log` (Ising main, J=−1, h=−1,
-cutoff 1e-11, χ=100, 34 layers). It is a different program and model from A/B, so
-site-by-site numbers are not comparable. **Scope to be decided by Paolo:**
-- [ ] E1  qualitative: wave phases (diamond, reflection ring, scrambling) and C(t) decay,
-        MI355 vs our χ=60 1GPU and χ=70 2GPU; wall-clock comparison
-- [ ] E2  (optional) rerun the Ising main on one of our GPUs with the MI355 parameters at
-        the largest χ that fits, for a same-model comparison against the MI355 log
-- [ ] E3  (optional) make the 2GPU binary run the MI355 model (needs Ising PTMs)
+cutoff 1e-11, χ=100, 34 layers). It is a different program and model from A/B and the
+MI355 is no longer available, so nothing is rerun there and site-by-site numbers are not
+compared.
+- [ ] E1  wall-time comparison (per step and cumulative), MI355 vs our 1GPU and 2GPU
+- [ ] E2  qualitative C(t): decay of |C(t)|, MI355 vs ours
+- [ ] E3  n(v,t) grid plots showing the evolution (diamond, reflection ring, scrambling),
+        MI355 next to ours
 
 ## F. Seismic, 512 qubits (16×32, 1GPU binary on two GPUs)
 
@@ -67,4 +67,4 @@ site-by-site numbers are not comparable. **Scope to be decided by Paolo:**
 1. A1–A4 and B1–B4 in parallel (about 3.5 h).
 2. Seismic window on all three GPUs: F, then G.
 3. A5–A6 and B5–B7 (overnight; χ=60 on 1GPU alone is about 5.5 h).
-C and E1 are filled in as the runs finish.
+C and E are filled in as the runs finish.
