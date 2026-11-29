@@ -988,6 +988,19 @@ int main(int argc, char** argv) {
                    step, (tm_gates - t0) / 1000.0, (tm_diag - tm_gates) / 1000.0,
                    (tm_il - tm_diag) / 1000.0, (tm_ct - tm_il) / 1000.0,
                    (tm_end - tm_ct) / 1000.0, (tm_end - t0) / 1000.0);
+            // Bond dimension actually carried (all bonds of both halves, stubs included):
+            // "chi" on the STEP line is the maximum only.
+            int cmin = 1 << 30, cmax = 0, nb = 0; double csum = 0.0, c4sum = 0.0;
+            auto acc = [&](const Grid& g) {
+                for (const auto& bd : g.bonds) {
+                    cmin = std::min(cmin, bd.chi); cmax = std::max(cmax, bd.chi);
+                    csum += bd.chi; c4sum += std::pow((double)bd.chi, 4.0); nb++;
+                }
+            };
+            acc(*grid0);
+            if (!gpu0_only) acc(*grid1);
+            printf("CHISTAT %d  min %d  mean %.2f  max %d  rms4 %.2f  bonds %d\n",
+                   step, cmin, csum / nb, cmax, std::pow(c4sum / nb, 0.25), nb);
         }
         if (!gpu0_only)
             printf("C_NL %d %+.6f\n", step, (double)C_nl_val);
