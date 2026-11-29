@@ -847,6 +847,7 @@ int main(int argc, char** argv) {
             }
         }
 
+        const double tm_gates = now_ms();   // end of gates, syncs, kick, ghost update
         // ── Per-half BP (diagnostic only) ─────────────────────────────────────
         // bp0/bp1 on the STEP line come from a BP run separately on each half, on
         // copies of the messages. They do not change psi or state->messages, and they
@@ -886,6 +887,9 @@ int main(int argc, char** argv) {
             for (auto& b : grid1->bonds) chi_actual = std::max(chi_actual, b.chi);
 
         double t = (now_ms() - t0) / 1000.0;
+        // Phase timers for the TIME line (printed after the measurement).
+        const double tm_diag = now_ms();
+        double tm_il = tm_diag, tm_ct = tm_diag;
         printf("STEP %d  chi %d  bp0 %d/%.2e  bp1 %d/%.2e  t %.2f\n",
                step, chi_actual,
                bp0_sweeps, (double)bp0_delta,
@@ -980,6 +984,7 @@ int main(int argc, char** argv) {
                 n_iter++;
             }
             printf("[bp_interleaved] iter=%d  delta=%.2e\n", n_iter, (double)delta);
+            tm_il = tm_ct = now_ms();
 
             // ── Center-aware BP across the cut, for C(t) ─────────────────────
             // Same BP as autocorrelation_with_bp on 1GPU (Z selector at the center,
@@ -1020,6 +1025,7 @@ int main(int argc, char** argv) {
                     ct_iter++;
                 }
                 printf("[ct_bp] iter=%d  delta=%.2e\n", ct_iter, (double)ct_delta);
+                tm_ct = now_ms();
             }
 
             // Restore chi_alloc for Trotter gates next step
@@ -1121,6 +1127,19 @@ int main(int argc, char** argv) {
                 printf("  gpu1_all %.7e", s1all / @@P@@N_SITES);
             }
             printf("\n");
+        }
+        // Wall time of the step by phase (seconds). "t" on the STEP line = gates + bp_diag.
+        //   gates   : Trotter gates, cut-row syncs, kick, ghost update
+        //   bp_diag : per-half BP printed on the STEP line (diagnostic, not used for results)
+        //   bp_il   : interleaved norm BP across the cut (used for n(v,t))
+        //   ct_bp   : center-aware BP across the cut (used for C(t))
+        //   measure : C(t) product, Pauli profile, printing
+        {
+            const double tm_end = now_ms();
+            printf("TIME %d  gates %.2f  bp_diag %.2f  bp_il %.2f  ct_bp %.2f  measure %.2f  total %.2f\n",
+                   step, (tm_gates - t0) / 1000.0, (tm_diag - tm_gates) / 1000.0,
+                   (tm_il - tm_diag) / 1000.0, (tm_ct - tm_il) / 1000.0,
+                   (tm_end - tm_ct) / 1000.0, (tm_end - t0) / 1000.0);
         }
         if (!gpu0_only)
             printf("C_NL %d %+.6f\n", step, (double)C_nl_val);
