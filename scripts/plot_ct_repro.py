@@ -92,17 +92,19 @@ def main():
     ax.set_ylabel("(−1)ᵗ C(t)   (positive = correct sign)", color=INK2, fontsize=10)
     ax.set_title("C(t) on the 11×11 lattice, fixed code: 2GPU (lines) on top of 1GPU (dots)",
                  color=INK, fontsize=12, loc="left", pad=10)
-    leg = ax.legend(frameon=False, fontsize=9, loc="upper right", ncol=2)
-    for t in leg.get_texts():
-        t.set_color(INK2)
+    if len(a.chi) <= 4:  # with more curves the direct labels at the line ends carry the identity
+        leg = ax.legend(frameon=False, fontsize=9, loc="upper right", ncol=2)
+        for t in leg.get_texts():
+            t.set_color(INK2)
 
     bx.set_yscale("log")
     bx.set_xlim(0, 43.5)
+    bx.set_ylim(3e-7, 5e-3)
     bx.set_xlabel("Trotter step", color=INK2, fontsize=10)
     bx.set_ylabel("|C 2GPU − C 1GPU|", color=INK2, fontsize=10)
     bx.set_title("Difference between 2GPU and 1GPU (printed to 1e-6; exact zeros drawn at 5e-7)",
                  color=INK, fontsize=11, loc="left")
-    leg = bx.legend(frameon=False, fontsize=9, loc="lower right", ncol=len(a.chi))
+    leg = bx.legend(frameon=False, fontsize=9, loc="upper left", ncol=len(a.chi))
     for t in leg.get_texts():
         t.set_color(INK2)
     fig.savefig(a.out, dpi=150, bbox_inches="tight", facecolor=SURFACE)
