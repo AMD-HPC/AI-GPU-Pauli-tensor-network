@@ -2,14 +2,16 @@
 """Per-cycle summary of the 40-cycle chi=40 validation (1GPU vs 2GPU).
 
 Reads the CSV written by analyze_2gpu_bias.py --state NLOC and the two logs.
-Run from the repo root:  python3 -I logs/long40/summarize_long40.py
+Run from the repo root:  python3 -I logs/long40/summarize_long40.py [dir]   (default logs/long40/)
 """
 import collections
 import csv
 import re
 import statistics as st
 
-D = "logs/long40/"
+import sys
+
+D = (sys.argv[1].rstrip("/") + "/") if len(sys.argv) > 1 else "logs/long40/"
 rows = list(csv.DictReader(open(D + "nloc_1gpu_vs_2gpu.csv")))
 by = collections.defaultdict(list)
 for x in rows:

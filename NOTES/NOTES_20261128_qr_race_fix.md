@@ -144,7 +144,24 @@ reruns (section 6) are the validation.
 
 ## 6. Post-fix validation
 
-*(to be filled when `logs/long40/fixed/` completes)*
+Binaries rebuilt with the fix (`make -B`), logs in `logs/long40/fixed/`.
+
+**χ=20, 12 cycles, 1GPU vs 2GPU** (`nloc_chi20.txt`): per-side medians 0.0000 at every
+cycle, resid ≤ 2e-4; max|L| where n_loc > 1e-3 is ≤ 6.8e-5 for cycles 1–11 and 4.1e-4
+at cycle 12; |C_2GPU − C_1GPU| ≤ 3e-6. Before the fix the same comparison reached 7e-2.
+
+**χ=40, 1GPU vs 2GPU** (`summary.txt`): **the pair stopped at cycle 19 of 40.** Both
+processes ended at the same second (00:06:01) and were not stopped by this session;
+cause unknown. For the 19 completed cycles: per-side medians ≤ 3.1e-5, resid ≤ 1.4e-4,
+max|L| where n_loc > 1e-3 ≤ 2.5e-4, max|L| over all sites 1.2e-3, |ΔC| ≤ 5e-6. No
+event at cycle 13 (pre-fix: 9e-2).
+
+`logs/long40/ct_2gpu_fix.png` (`scripts/plot_ct_2gpu_fix.py`): sign-corrected C(t) and
+|C_2GPU − C_1GPU| for the old C(t), the fixed C(t) before the race fix (40 steps), and
+after it (19 steps).
+
+The full 40-cycle post-fix validation is part of the reproduction campaign,
+`NOTES_20261129_repro_checklist.md`.
 
 ---
 
