@@ -21,7 +21,8 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 - [x] B4  χ=40  (40 steps, done 02:47)
 - [x] B5  χ=50  (40 steps, done 07:00; a 5-minute χ=10 test shared the GPUs around steps 26–28)
 - [x] B6  χ=60  (40 steps, done 11:41)
-- [~] B7  χ=70 (2GPU only; 1GPU runs out of memory)
+- [x] B7  χ=70  (40 steps, done 19:59; wall time 8.3 h, gates + BP 4.0 h)
+        (2GPU only; 1GPU runs out of memory)
 
 ## C. Checks on A and B (analysis, no GPU)
 
@@ -32,9 +33,11 @@ For each χ where both A and B exist:
 - [ ] C3  total local weight Σf, 1GPU vs 2GPU
 - [x] C4  run-to-run reproducibility: one repeat of 1GPU χ=20 and χ=40 (bit-identical?)
         Both repeats are identical to the first runs in every printed digit over 40 cycles.
-- [ ] C5  χ convergence of n_loc and C(t) across χ=10…60(70)
-- [ ] C6  timing table: seconds per step and 1GPU/2GPU speedup per χ
-- [ ] C7  wavefront figure (n_loc maps at selected cycles) and C(t) figure
+- [x] C5  χ convergence of C(t) across χ=10…70 (table below; n_loc: `NOTES_20261129_chi_frontier.md`)
+- [~] C6  timing table: seconds per step and 1GPU/2GPU speedup per χ (table below; gates/BP split and
+        the MI355 comparison wait for the final χ=70 run and the cross-checks, `phase9.sh`, `phase10.sh`)
+- [~] C7  wavefront figure (n_loc maps at selected cycles) and C(t) figure
+        (C(t): `ct_repro.png`; accuracy + speed sketch: `ct_and_time.png`; n_loc maps to do)
 - [ ] C8  bound n_loc(center) ≥ C(t)² and Σ_v n_loc ≥ 1 at every cycle
         (`NOTES_20261129_ct_nloc_bound.md`; printed by `summarize_long40.py`)
 
@@ -60,6 +63,10 @@ For each χ where both A and B exist:
         χ=40 never rises, slowest decay at steps 20–24 on both lattices. The feature does
         not move with the lattice size: evidence against the reflection, for truncation.
         15×15 not run (no header). The bet at χ=50–70 is still open.
+        7×7 at χ=60 (2026-11-29): rises at steps 17–21, from 0.1704 (step 16) to 0.1814
+        (step 21), +6%; on 11×11 at χ=60 the rise is under 1% (0.1743 → 0.1757, steps
+        17–20). Same onset step, stronger on the smaller lattice: consistent with a wall
+        contribution on top of a χ effect ("both right").
         χ=50 (2026-11-29): no rise, but the shoulder is back and stronger than at χ=40:
         slowest decay −1.0% per step at step 20 (χ=40: about −4% there). And |C| is NOT
         monotone in χ: from step 16 on the χ=50 curve lies above χ=40
@@ -94,6 +101,40 @@ For each χ where both A and B exist:
 | 60 | 21–40 | ≤ 6.8e-4 | 1e-3 … 9.8e-3 (corner (0,0), cycle 25) | 3.7e-5 | smooth drift; sign alternates all 40 steps; bound holds |
 
 Per-cycle tables: `logs/repro_fixed/summary_chi10.txt`, `summary_chi20.txt`, `summary_chi30.txt`, `summary_chi40.txt`, `summary_chi50.txt`, `summary_chi60.txt` (`analyze_pair.sh <chi>` makes them). C(t) figure: `ct_repro.png` (`scripts/plot_ct_repro.py`).
+
+### χ convergence of |C(t)| (2GPU runs, χ=70 as reference)
+
+| χ | within 1% of χ=70 through step | within 5% | within 10% | \|C\| at step 40, ratio to χ=70 |
+|---|---|---|---|---|
+| 10 | 2 | 4 | 5 | 0.2248, 2.39 |
+| 20 | 4 | 6 | 8 | 0.2193, 2.33 |
+| 30 | 5 | 8 | 12 | 0.1379, 1.47 |
+| 40 | 6 | 15 | 16 | 0.0520, 0.55 |
+| 50 | 11 | 15 | 25 | 0.0605, 0.64 |
+| 60 | 17 | 21 | 38 | 0.0834, 0.89 |
+
+χ=70: sign correct at all 40 steps; no rise (slowest decay −0.4% per step at step 18);
+|C| = 0.170, 0.124, 0.094 at steps 20, 30, 40; bound holds (+0.164 at t=1, Σn ≥ 1.244).
+C(t) is not monotone in χ: at step 40 the order is χ=40 < 50 < 60 < 70 < 30 < 20 < 10.
+χ=70 is the reference only because it is the largest run.
+
+### Time per step, gates + BP ("t" on the STEP line), mean of steps 26–40
+
+| χ | 1GPU | 2GPU | 1GPU / 2GPU | 40 steps: 1GPU | 40 steps: 2GPU |
+|---|------|------|-------------|----------------|----------------|
+| 10 | 10.4 s | 6.1 s | 1.71 | 0.10 h | 0.06 h |
+| 20 | 49.5 s | 28.0 s | 1.77 | 0.45 h | 0.26 h |
+| 30 | 110 s | 62.5 s | 1.75 | 0.97 h | 0.57 h |
+| 40 | 180 s | 106 s | 1.69 | 1.58 h | 0.95 h |
+| 50 | 293 s | 176 s | 1.66 | 2.53 h | 1.57 h |
+| 60 | 510 s | 309 s | 1.65 | 4.33 h | 2.67 h |
+| 70 | does not fit | 475 s | | | 4.0 h |
+
+"t" = gates (with cut-row syncs, kick, ghost update) + the per-half diagnostic BP. It does
+not include the observables: norm BP and interleaved BP for n(v,t), cross-cut BP for
+C(t), the Pauli profile. Wall time with observables, 40 steps: 1GPU χ=50 3.2 h, χ=60
+5.6 h; 2GPU χ=50 2.7 h, χ=60 4.7 h, χ=70 8.3 h. The 2GPU programs now print a `TIME`
+line (per-phase times) and a `CHISTAT` line (bond dimension carried) for later runs.
 
 - [x] C4b repeat of 1GPU χ=10 and 2GPU χ=10 (40 cycles) to interpret the drift
         Both repeats are identical to the first runs in every printed digit. The code is
