@@ -11,7 +11,7 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 - [x] A3  χ=30  (40 steps, done 01:47)
 - [x] A4  χ=40  (40 steps, done 03:46)
 - [x] A5  χ=50  (40 steps, done 08:57)
-- [ ] A6  χ=60
+- [~] A6  χ=60
 
 ## B. Wave, 2GPU (GPU0+1), 40 cycles
 
@@ -20,8 +20,8 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 - [x] B3  χ=30  (40 steps, done 01:13)
 - [x] B4  χ=40  (40 steps, done 02:47)
 - [x] B5  χ=50  (40 steps, done 07:00; a 5-minute χ=10 test shared the GPUs around steps 26–28)
-- [ ] B6  χ=60
-- [ ] B7  χ=70 (2GPU only; 1GPU runs out of memory)
+- [x] B6  χ=60  (40 steps, done 11:41)
+- [~] B7  χ=70 (2GPU only; 1GPU runs out of memory)
 
 ## C. Checks on A and B (analysis, no GPU)
 
@@ -65,6 +65,13 @@ For each χ where both A and B exist:
         monotone in χ: from step 16 on the χ=50 curve lies above χ=40
         (step 20: 0.155 vs 0.130; step 40: 0.0605 vs 0.0520). 1GPU and 2GPU agree on
         this to 5.6e-4. |C| at step 20 for χ=10…50: 0.331, 0.289, 0.179, 0.130, 0.155.
+        χ=60 (2026-11-29): **the bet is settled, Paolo wins.** 2GPU χ=60: |C| rises at
+        steps 17–20 (+0.3% per step; minimum 0.1746 at step 16, 0.1757 at step 20), then
+        decays again at about 4% per step. The 1GPU χ=60 run (still running) shows the
+        same rise. |C| at step 20: 0.176, above χ=50 (0.155) and χ=40 (0.130): the plateau
+        near step 20 GROWS with χ from 40 to 60, so it is not a low-χ artifact. What
+        remains open is its origin: the 7×7 test says it does not move with the lattice
+        size.
 
 ### Results so far
 
