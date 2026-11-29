@@ -48,6 +48,13 @@ For each χ where both A and B exist:
         Deciding test (cheap, 1GPU): same χ on a smaller and a larger lattice (7×7 and
         15×15, χ=20). A reflection moves with the lattice size; a truncation artifact
         does not.
+        Existing size series (Ising main, no kick; `logs/mi355x_20260519/` and
+        `logs/NxN_chi050.log`): C(t) has a minimum at layer 7 (0.130) and a maximum at
+        layer 9 (0.140), identical for every size 5×5 … 14×14 and for χ=50 and χ=100.
+        So in the Ising model the bump exists (zero derivative, also at χ=100) but it
+        does not move with the lattice size: not a reflection, not truncation, a local
+        oscillation. Only 3×3 and 4×4 show extra, later turning points. A size series
+        for the kick model does not exist yet; the test above is still needed there.
 
 ### Results so far
 
