@@ -60,6 +60,15 @@ Truncation damps and slows the wave, most where the amplitude is small. "Frontie
 have χ≈1" is true of the bond dimension at the edge, but the weight that reaches the
 edge has travelled through the truncated interior, so the edge inherits the loss.
 
+## The statement, restated (Paolo, 2026-11-29)
+
+"The frontier is χ-independent" is shorthand for a short-time statement. By construction
+of the wave, a bond that the front has just reached has a small natural χ (4, 8, …), and
+in the first few cycles no bond has reached χ_max, even with many centers. As long as
+nothing is truncated, χ_max cannot matter, anywhere. That is the seismic regime (3 steps).
+In the long run it is the interior χ that feeds the front, so truncation there slows and
+weakens it: the tables above.
+
 ## Not tested
 
 The seismic observable is a ratio at the same χ, L = ln(n_perturbed/n_baseline). Both
