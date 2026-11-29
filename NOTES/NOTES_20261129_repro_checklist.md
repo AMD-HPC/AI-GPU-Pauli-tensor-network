@@ -30,8 +30,8 @@ For each χ where both A and B exist:
         per-side medians, residual, largest site difference, lattice maps
 - [ ] C2  C(t) 2GPU vs 1GPU, all 40 steps; sign alternation
 - [ ] C3  total local weight Σf, 1GPU vs 2GPU
-- [~] C4  run-to-run reproducibility: one repeat of 1GPU χ=20 and χ=40 (bit-identical?)
-        χ=20: identical in every printed digit over 40 cycles. χ=40 repeat is queued last.
+- [x] C4  run-to-run reproducibility: one repeat of 1GPU χ=20 and χ=40 (bit-identical?)
+        Both repeats are identical to the first runs in every printed digit over 40 cycles.
 - [ ] C5  χ convergence of n_loc and C(t) across χ=10…60(70)
 - [ ] C6  timing table: seconds per step and 1GPU/2GPU speedup per χ
 - [ ] C7  wavefront figure (n_loc maps at selected cycles) and C(t) figure
