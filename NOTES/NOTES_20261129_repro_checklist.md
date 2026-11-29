@@ -156,6 +156,28 @@ compared.
 3. A5–A6 and B5–B7 (overnight; χ=60 on 1GPU alone is about 5.5 h).
 C and E are filled in as the runs finish.
 
+## H. Next: 32×32 seismic with the generated 2GPU program (Paolo, 2026-11-29)
+
+Today the 1024-qubit seismic uses the legacy 3-GPU program
+(`examples/main_pauli_sweep_2gpu_rect32x32.cpp`, slice BP on GPU2). Goal: the same
+experiment with the generator (`gen_rect_2gpu_split.py`), i.e. the code with the proper
+wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
+
+- [ ] H1  unequal halves. The generator builds one sub-grid of cut_row+1 rows for both
+        GPUs, which is right only for odd NY (11 → 6+6, 7 → 4+4). For NY=32 the cut row
+        must be odd (15), so GPU0 has 16 rows and GPU1 needs 17 (rows 15–31). Not
+        detected today: `--nx 32 --ny 32` reports a single 16×32 sub-grid.
+- [ ] H2  `--v_hop` (lightcone allocation). The seismic scripts use `--v_hop=0.9`; the
+        generated program does not have it (it has `--center` lists, `--perturb-bond`,
+        `--bp-max`). Without it memory is the limit: estimate 14.5 GB per GPU at χ=30,
+        out of memory from χ≈40.
+- [ ] H3  names. The generator would write `main_pauli_sweep_2gpu_rect32x32.cpp` and
+        `rect_16x32.hpp`, which already exist (legacy 3-GPU program; 16×32 1GPU header).
+        Needs an output-name option, or the legacy program renamed.
+- [ ] H4  validation: same bond 200, J=0.8, two period-6 scans; compare PAULI_NL site by
+        site and the detection with the legacy 3-GPU logs (`logs/repro_fixed/seismic_32x32/`)
+        and with a 1GPU 32×32 run where it fits (χ ≤ 31 by the estimate).
+
 ## Queue after phase 1 (`logs/repro_fixed/phase23.sh`, status in `phase23.status`)
 
 Started 2026-11-29 02:40 UTC; it waits for phase 1 and then runs without supervision.
