@@ -16,8 +16,8 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 ## B. Wave, 2GPU (GPU0+1), 40 cycles
 
 - [x] B1  χ=10  (40 steps, done 00:14)
-- [~] B2  χ=20
-- [ ] B3  χ=30
+- [x] B2  χ=20  (40 steps, done 00:31)
+- [~] B3  χ=30
 - [ ] B4  χ=40
 - [ ] B5  χ=50
 - [ ] B6  χ=60
@@ -34,6 +34,8 @@ For each χ where both A and B exist:
 - [ ] C5  χ convergence of n_loc and C(t) across χ=10…60(70)
 - [ ] C6  timing table: seconds per step and 1GPU/2GPU speedup per χ
 - [ ] C7  wavefront figure (n_loc maps at selected cycles) and C(t) figure
+- [ ] C8  bound n_loc(center) ≥ C(t)² and Σ_v n_loc ≥ 1 at every cycle
+        (`NOTES_20261129_ct_nloc_bound.md`; printed by `summarize_long40.py`)
 
 ### Results so far
 
@@ -56,9 +58,11 @@ cutoff 1e-11, χ=100, 34 layers). It is a different program and model from A/B a
 MI355 is no longer available, so nothing is rerun there and site-by-site numbers are not
 compared.
 - [ ] E1  wall-time comparison (per step and cumulative), MI355 vs our 1GPU and 2GPU
-- [ ] E2  qualitative C(t): decay of |C(t)|, MI355 vs ours
-- [ ] E3  n(v,t) grid plots showing the evolution (diamond, reflection ring, scrambling),
-        MI355 next to ours
+- [~] E2  qualitative C(t): decay of |C(t)|, MI355 vs ours
+        (`scripts/plot_ct_vs_mi355.py`, `logs/repro_fixed/ct_vs_mi355.png`; χ=10, 20, 40 so far)
+- [~] E3  n(v,t) grid plots showing the evolution, MI355 next to ours. MI355 maps only
+        for layers 1–13 (its norm is 1 there; see `NOTES_20261129_mi355_norm_inf.md`)
+        (`scripts/plot_mi355_vs_ours.py`, draft with χ=40)
 
 ## F. Seismic, 512 qubits (16×32, 1GPU binary on two GPUs)
 

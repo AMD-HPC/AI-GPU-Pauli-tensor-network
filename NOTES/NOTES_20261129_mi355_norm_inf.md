@@ -36,6 +36,13 @@ The logged `n(r,t)` grid (11×11 Householder log) changes character at the same 
   per-site weight cannot exceed 1.
 - C(t) in the same logs decays smoothly through all layers.
 
+> **Follow-up (same day).** (1) The argument "max × 121 exceeds 1, and a per-site weight
+> cannot exceed 1" is not airtight: the logged value is a share of the total weight. The
+> solid evidence is the norm column, the all-zero layer 14 and the bound
+> n(center,t) ≥ C(t)², see `NOTES_20261129_ct_nloc_bound.md`. (2) Paolo recalls that the
+> norm was known to have numerical problems in that run and that C(t), computed
+> separately, was the trusted result. Nothing here contradicts the MI355 C(t).
+
 ## Why it matters
 
 The late-time panels of the lightcone paper's Figures 12 and 13 (10×10 and 11×11,

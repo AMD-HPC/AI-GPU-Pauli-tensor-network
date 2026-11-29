@@ -78,3 +78,29 @@ for t in sorted(by):
 print()
 print(f"over 40 cycles: max |per-side median| {worst_med:.2e}   max resid {worst_res:.2e}   "
       f"max|L| where n_loc>1e-3 {worst_big:.2e}   max|L| all sites {worst_all:.2e}   max |dC| {worst_dc:.2e}")
+
+# Consistency bound (NOTES_20261129_ct_nloc_bound.md): n_loc(center) >= C(t)^2 and
+# sum_v n_loc >= 1. CENTER is the PAULI_NLOC index of site (5,5) on the 11x11 lattice.
+CENTER = 60
+
+
+def nloc_center_and_sum(path):
+    d = {}
+    for line in open(path):
+        if line.startswith("PAULI_NLOC "):
+            p = line.split()
+            v = [float(x) for x in p[2:]]
+            d[int(p[1])] = (v[CENTER], sum(v))
+    return d
+
+
+for name, path, c in (("1GPU", D + "1gpu_chi40_s40.log", {t: v[0] for t, v in c1.items()}),
+                      ("2GPU", D + "2gpu_chi40_s40.log", c2)):
+    nl = nloc_center_and_sum(path)
+    ts = sorted(set(nl) & set(c))
+    if not ts:
+        continue
+    tw = min(ts, key=lambda t: nl[t][0] - c[t] ** 2)
+    print(f"bound {name}: min over t of n_loc(center) - C^2 = {nl[tw][0] - c[tw] ** 2:+.4f} at t={tw}"
+          f"   min over t of sum_v n_loc = {min(nl[t][1] for t in ts):.3f}")
+
