@@ -145,6 +145,9 @@ compared.
         few sites by at most 6e-7 absolute (2.5% of a small value), and the old scan-1 base
         log ends with BP residual 2.0e+03 on GPU0 where the new one has 1.2e+02.
         Wall time per trial about 8.3 minutes (two scans, base and perturbed).
+- [ ] G3  χ dependence of the 32×32 seismic result: χ=10, 20, 40 against the standard
+        χ=30, plus one more χ=30 trial (`phase7.sh`, after the other queued runs because
+        it needs all three GPUs)
 
 ## Order
 
