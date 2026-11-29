@@ -1612,6 +1612,7 @@ struct Measures {
         // fallback when no messages are passed.
         const std::vector<Scalar*>& mv = msgs_v ? *msgs_v : norm_bp_msg;
         if (mv.empty()) return r;
+        const bool ct_dbg = getenv("CT_DEBUG") != nullptr;  // list the negative factors
 
         // D×D selectors, as in bp_partitionfunction: Operators::I() picks the I
         // component (index 0) at non-center sites, Operators::Z() picks Z at the center.
@@ -1627,11 +1628,17 @@ struct Measures {
 
         // Site contributions: Σ_v log|vs_v|
         for (const auto& site : grid.sites) {
-            if (site.id >= (int)incl_site.size() || !incl_site[site.id]) continue;
+            const bool incl = site.id < (int)incl_site.size() && incl_site[site.id];
+            if (!incl && !ct_dbg) continue;
             const double* op = (site.id == center_site) ? d_Z_op : d_I_op;
             double vs = vertex_scalar_diag(handle, site, psi[site.id], grid,
                                            mv, op, dbl_a, dbl_b);
+            if (!incl) {  // CT_DEBUG only: show the sites this half does not own
+                if (vs < 0.0) printf("[CTDBG] site %d vs %.6e (not owned)\n", site.id, vs);
+                continue;
+            }
             if (!std::isfinite(vs) || vs == 0.0) { r.valid = false; break; }
+            if (ct_dbg && vs < 0.0) printf("[CTDBG] site %d vs %.6e%s\n", site.id, vs, site.id == center_site ? " (center)" : "");
             r.sign    *= (vs > 0.0 ? 1.0 : -1.0);
             r.log_mag += std::log(std::abs(vs));
         }
@@ -1650,6 +1657,7 @@ struct Measures {
                 HIP_CHECK(hipMemcpy(mb.data(), mb_d, chi*sizeof(Scalar), hipMemcpyDeviceToHost));
                 double ze = 0.0;
                 for (int k = 0; k < chi; k++) ze += (double)ma[k] * mb[k];
+                if (ct_dbg && ze < 0.0) printf("[CTDBG] bond %d (%d-%d) chi %d ze %.6e\n", bond.id, bond.site_a, bond.site_b, chi, ze);
                 if (std::abs(ze) > 1e-30) {
                     r.sign    *= (ze > 0.0 ? 1.0 : -1.0);
                     r.log_mag -= std::log(std::abs(ze));

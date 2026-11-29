@@ -4,3 +4,9 @@ seismic32x32 trial=1 exit=0 2026-11-29_03:57:42
 seismic32x32 trial=2 exit=0 2026-11-29_04:06:00
 seismic32x32 trial=3 exit=0 2026-11-29_04:14:20
 PHASE2_DONE 2026-11-29_04:14:20
+2gpu_chi10_s40_rep2 exit=0 2026-11-29_04:18:21
+1gpu_chi10_s40_rep2 exit=0 2026-11-29_04:20:40
+2gpu_7x14_chi60_s5 exit=0 2026-11-29_04:20:45
+1gpu_chi20_s40_rep2 exit=0 2026-11-29_04:48:47
+1gpu_7x7_chi20_s40 exit=0 2026-11-29_04:59:49
+1gpu_7x7_chi40_s40 exit=0 2026-11-29_05:43:58

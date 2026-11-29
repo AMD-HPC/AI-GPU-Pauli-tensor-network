@@ -505,7 +505,10 @@ int main(int argc, char** argv) {
                     int s0 = 42 + col;   // GPU0 row3
                     int s1 = col;                      // GPU1 local row0
                     size_t sz = chi_sz(*grid0, s0);
-                    if (sz <= (size_t)D) continue;
+                    // No size test here: the D-sized tensors (all bonds chi=1) are copied too.
+                    // Skipping them let the two copies of a cut-row site differ by a sign
+                    // (a chi=1 bond gauge chosen differently on each GPU), which flipped the
+                    // sign of the 2GPU C(t) for centers away from the cut (fixed 2026-11-29).
 
                     int chi_stub = grid0->bonds[STUB0_BASE+col].chi;
                     if (chi_stub <= 1) {
@@ -589,7 +592,10 @@ int main(int argc, char** argv) {
                     int s1 = col;                      // GPU1 local row0
                     int s0 = 42 + col;   // GPU0 row3
                     size_t sz = chi_sz(*grid1, s1);
-                    if (sz <= (size_t)D) continue;
+                    // No size test here: the D-sized tensors (all bonds chi=1) are copied too.
+                    // Skipping them let the two copies of a cut-row site differ by a sign
+                    // (a chi=1 bond gauge chosen differently on each GPU), which flipped the
+                    // sign of the 2GPU C(t) for centers away from the cut (fixed 2026-11-29).
 
                     const Site& sv1 = grid1->sites[s1];
                     int chis1[MAX_DEGREE+1]; int deg1=0;

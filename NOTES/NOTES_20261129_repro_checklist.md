@@ -30,7 +30,8 @@ For each χ where both A and B exist:
         per-side medians, residual, largest site difference, lattice maps
 - [ ] C2  C(t) 2GPU vs 1GPU, all 40 steps; sign alternation
 - [ ] C3  total local weight Σf, 1GPU vs 2GPU
-- [ ] C4  run-to-run reproducibility: one repeat of 1GPU χ=20 and χ=40 (bit-identical?)
+- [~] C4  run-to-run reproducibility: one repeat of 1GPU χ=20 and χ=40 (bit-identical?)
+        χ=20: identical in every printed digit over 40 cycles. χ=40 repeat is queued last.
 - [ ] C5  χ convergence of n_loc and C(t) across χ=10…60(70)
 - [ ] C6  timing table: seconds per step and 1GPU/2GPU speedup per χ
 - [ ] C7  wavefront figure (n_loc maps at selected cycles) and C(t) figure
@@ -55,6 +56,10 @@ For each χ where both A and B exist:
         does not move with the lattice size: not a reflection, not truncation, a local
         oscillation. Only 3×3 and 4×4 show extra, later turning points. A size series
         for the kick model does not exist yet; the test above is still needed there.
+        7×7 kick model, 40 steps (2026-11-29): χ=20 rises at steps 14–21 (11×11: 13–20);
+        χ=40 never rises, slowest decay at steps 20–24 on both lattices. The feature does
+        not move with the lattice size: evidence against the reflection, for truncation.
+        15×15 not run (no header). The bet at χ=50–70 is still open.
 
 ### Results so far
 
@@ -74,11 +79,18 @@ For each χ where both A and B exist:
 
 Per-cycle tables: `logs/repro_fixed/summary_chi10.txt`, `summary_chi20.txt`, `summary_chi30.txt`, `summary_chi40.txt`. C(t) figure: `ct_repro.png` (`scripts/plot_ct_repro.py`).
 
-- [ ] C4b repeat of 1GPU χ=10 and 2GPU χ=10 (40 cycles) to interpret the drift
+- [x] C4b repeat of 1GPU χ=10 and 2GPU χ=10 (40 cycles) to interpret the drift
+        Both repeats are identical to the first runs in every printed digit. The code is
+        deterministic; the late 1GPU/2GPU drift (up to ~1e-2 in n_loc) is a repeatable
+        difference between the split and the unsplit calculation, not run-to-run noise.
 
 ## D. Second grid
 
-- [ ] D1  7×14 2GPU, χ=60, 5 steps (generator end-to-end check with the fixed code)
+- [!] D1  7×14 2GPU, χ=60, 5 steps (generator end-to-end check with the fixed code)
+        Found a sign error of the 2GPU C(t) for centers away from the cut (magnitudes
+        right). Cause and fix: `NOTES_20261129_cut_row_sync_sign.md`. Center-61 runs are
+        not affected (fixed program reproduces `2gpu_chi10_s40.log` exactly). To be
+        repeated with the rebuilt binary (`phase5.sh`).
 
 ## E. Comparison with MI355 (scope set by Paolo, 2026-11-28)
 
