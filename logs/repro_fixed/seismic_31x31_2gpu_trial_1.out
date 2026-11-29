@@ -1,0 +1,21 @@
+=== Period-6 2GPU (generated) 31x31 seismic  Trial=1  Bond=195  J=0.800  chi=30  steps=3 ===
+  scan 1 base exit=0
+  scan 1 pert exit=0
+STEP 3  chi 30  bp0 300/1.70e+03  bp1 300/1.07e+04  t 158.31
+  scan 2 base exit=0
+  scan 2 pert exit=0
+STEP 3  chi 30  bp0 300/2.87e+03  bp1 300/6.30e+03  t 181.71
+--- Detection: dlnT ---
+Log pairs found: 4
+δlnT detection  thr=0.01  top_k=1
+
+Top-1 declared bonds:
+ Rank  Bond        Sites      Score   TRUE?
+---------------------------------------------
+    1    195  (202,203)      1.3173        <--
+    2    194  (201,202)      1.2231        
+    3    164  (170,171)      0.5660        
+    4    224  (232,233)      0.5413        
+    5   1131  (202,233)      0.5391        
+    6   1132  (203,234)      0.5221        
+Done. Logs: logs/repro_fixed/seismic_31x31_2gpu/trial_1

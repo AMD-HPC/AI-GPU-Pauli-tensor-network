@@ -194,9 +194,10 @@ compared.
         few sites by at most 6e-7 absolute (2.5% of a small value), and the old scan-1 base
         log ends with BP residual 2.0e+03 on GPU0 where the new one has 1.2e+02.
         Wall time per trial about 8.3 minutes (two scans, base and perturbed).
-- [ ] G3  χ dependence of the 32×32 seismic result: χ=10, 20, 40 against the standard
-        χ=30, plus one more χ=30 trial (`phase7.sh`, after the other queued runs because
-        it needs all three GPUs)
+- [x] G3  χ dependence of the 32×32 seismic result (legacy 3-GPU program, bond 200, J=0.8):
+        bond 200 at rank 1 at every χ. Score (runner-up 201): χ=10 6.091 (3.666),
+        χ=20 5.765 (3.469), χ=30 5.758 (3.475), χ=40 5.773 (3.475). Flat to 0.3% for
+        χ=20…40, +6% at χ=10. Fourth χ=30 trial: 5.7584 again.
 
 ## Order
 
@@ -223,15 +224,29 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
 - [ ] H3  names. The generator would write `main_pauli_sweep_2gpu_rect32x32.cpp` and
         `rect_16x32.hpp`, which already exist (legacy 3-GPU program; 16×32 1GPU header).
         Needs an output-name option, or the legacy program renamed.
-- [~] H0  31×31 (961 qubits) as the first large lattice on the generated program (Paolo:
-        "can you do 33×33? or 31×31"). Equal halves need NY = 4k+3 (the generator now
-        refuses other NY with a message; 33 and 32 are refused, 31 and 35 work). 31×31 is
-        generated and compiled (`main_pauli_sweep_2gpu_rect31x31`, with the cut-row sync
-        fix, Makefile target added); estimate 14 GB per GPU at χ=30 without `--v_hop`.
-        Queued after the other runs (`phase8.sh`): smoke test, then period-6 seismic,
-        bond 195 = (6,15)–(6,16), J=0.8, χ=30, 3 steps, two trials
-        (`scripts/run_seismic_period6_31x31_2gpu.sh`, graph `data/graphs/rect_31x31.json`).
-        A 1GPU 31×31 reference (fits up to χ≈31 by the estimate) is not built yet.
+- [x] H0  31×31 (961 qubits) on the generated 2GPU program (Paolo: "can you do 33×33? or
+        31×31"). Equal halves need NY = 4k+3 (the generator now refuses other NY; 33 and
+        32 are refused, 31 and 35 work). `main_pauli_sweep_2gpu_rect31x31` (with the
+        cut-row sync fix, `TIME`/`CHISTAT` lines, Makefile target),
+        `scripts/run_seismic_period6_31x31_2gpu.sh`, graph `data/graphs/rect_31x31.json`.
+        RESULT (2026-11-29, χ=30, 3 steps, no `--v_hop`, bond 195 = (6,15)–(6,16), J=0.8):
+        - runs: smoke test OK (C_NL −0.9137, +0.8653); each scan about 4.7 min for base
+          or perturbed; a full trial 20 min; two trials identical.
+        - detection: bond 195 at rank 1, score 1.317; runner-up is the neighbouring bond
+          194 at 1.223. Correct, but with a much smaller score and margin than the legacy
+          3-GPU 32×32 run on the same geometry (5.76 against 3.47).
+        - why (so far): the perturbation response of the generated program is right. On
+          11×11, χ=20, 3 steps, perturbed bond 58, the 2GPU and the 1GPU program (no
+          `--v_hop`) give the same ln(n_pert/n_base) to 4 digits (−2.838 and −1.044 at
+          the two sites beyond the bond; `logs/repro_fixed/perturb_check/`). The legacy
+          runs use `--v_hop=0.9`; near the broken bond the legacy response is −1.02/−0.68
+          (steps 2/3) where the generated program has −0.20/−0.37. Test queued
+          (`phase11.sh`): 16×32 1GPU seismic at χ=30 without `--v_hop`, against the
+          standard run with it (score 5.845).
+        - the C(t) BP across the cut does not converge with 36 centers (200 iterations,
+          delta 3.7e+03 at step 3) and the per-half diagnostic BP takes 112 s of the
+          217 s step: for seismic runs both should be switched off (C(t) is not used).
+        - A 1GPU 31×31 reference is not built yet.
 - [ ] H4  validation: same bond 200, J=0.8, two period-6 scans; compare PAULI_NL site by
         site and the detection with the legacy 3-GPU logs (`logs/repro_fixed/seismic_32x32/`)
         and with a 1GPU 32×32 run where it fits (χ ≤ 31 by the estimate).
