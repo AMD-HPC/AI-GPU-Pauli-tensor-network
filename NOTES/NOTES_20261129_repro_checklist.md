@@ -6,8 +6,8 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 
 ## A. Wave, 1GPU (GPU2), 40 cycles
 
-- [~] A1  χ=10
-- [ ] A2  χ=20
+- [x] A1  χ=10  (40 steps, done 00:16)
+- [~] A2  χ=20
 - [ ] A3  χ=30
 - [ ] A4  χ=40
 - [ ] A5  χ=50
@@ -15,8 +15,8 @@ Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem
 
 ## B. Wave, 2GPU (GPU0+1), 40 cycles
 
-- [~] B1  χ=10
-- [ ] B2  χ=20
+- [x] B1  χ=10  (40 steps, done 00:14)
+- [~] B2  χ=20
 - [ ] B3  χ=30
 - [ ] B4  χ=40
 - [ ] B5  χ=50
@@ -34,6 +34,16 @@ For each χ where both A and B exist:
 - [ ] C5  χ convergence of n_loc and C(t) across χ=10…60(70)
 - [ ] C6  timing table: seconds per step and 1GPU/2GPU speedup per χ
 - [ ] C7  wavefront figure (n_loc maps at selected cycles) and C(t) figure
+
+### Results so far
+
+| χ | cycles | per-side median (max) | max\|L\| where n_loc > 1e-3 | max \|ΔC\| | note |
+|---|--------|------------------------|-------------------------------|-------------|------|
+| 10 | 1–14 | ≤ 2e-6 | ≤ 7e-5 | 0 | clean |
+| 10 | 15–20 | ≤ 4e-4 | 1e-4 → 6e-4 | 4e-5 | slow drift starts |
+| 10 | 21–40 | ≤ 2.1e-3 | 2e-3 … 9e-3 | 3.2e-4 | smooth drift, no jumps; needs the repeat runs (C4) to tell 1GPU/2GPU difference from run-to-run noise |
+
+- [ ] C4b repeat of 1GPU χ=10 and 2GPU χ=10 (40 cycles) to interpret the drift
 
 ## D. Second grid
 
