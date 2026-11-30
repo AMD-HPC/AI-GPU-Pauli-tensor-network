@@ -4,6 +4,77 @@ Code: commit 7ac8e36 (QR sign-fix race fixed, per-site `PAULI_NLOC`, fixed 2GPU 
 All runs: 11×11, center=61 (site (5,5)), cutoff 1e-3, unless stated.
 Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem.
 
+## Summary of what was done (28–30 November 2026)
+
+Logs: `logs/repro_fixed/`. Timing detail: `NOTES_20261130_timing_and_scaling.md`.
+The item-by-item checklist with every number follows below.
+
+### Wave simulation, 11×11, 40 cycles
+
+| item | result |
+|------|--------|
+| 1GPU, χ=10, 20, 30, 40, 50, 60 | all complete |
+| 2GPU, χ=10, 20, 30, 40, 50, 60, 70 | all complete; χ=70 is the first on MI100 |
+| Sign of C(t) | correct at every step of every run |
+| Bound n(center) ≥ C² and Σn ≥ 1 | holds on every run |
+| 1GPU against 2GPU, C(t) | within 0.48% (χ=50), 0.14% or better at the other χ |
+| 1GPU against 2GPU, per-site n_loc | within about 1e-4 early, at most 1e-2 late |
+| Repeat runs (1GPU χ=10, 20, 40; 2GPU χ=10 and 70) | identical in every printed digit |
+| χ convergence of C(t) | χ=60 within 10% of χ=70 for 38 of 40 steps; not monotone in χ |
+| The bet | \|C\| rises at steps 17–20 at χ=60; flattens only at χ=70 |
+| 7×7 lattice, χ=20, 40, 60 | same onset step as 11×11, stronger bump on the smaller lattice |
+| Frontier against χ | absolute n at the edge depends on χ after the first few steps |
+
+### Seismic
+
+| item | result |
+|------|--------|
+| 16×32 (512 qubits) with the fixed code | bond 200 at rank 1, score 5.859, unchanged |
+| 32×32 (1024 qubits), four trials | bond 200 at rank 1, score 5.758, unchanged and identical |
+| χ scan, 16×32 (χ=10–40) | bond found at every χ; score within 1.6% |
+| χ scan, 32×32 (χ=10–40) | bond found at every χ; within 0.3% for χ≥20 |
+| 16×32 without `--v_hop` | bond found, score 5.510 |
+| 31×31 (961 qubits) on the generated 2GPU program | bond 194 at rank 1, score 5.741 against 3.302, matching the legacy run |
+
+### Bugs found and fixed
+
+| item | result |
+|------|--------|
+| QR sign race (`NOTES_20261128_qr_race_fix.md`) | fixed; all runs since are reproducible |
+| 2GPU C(t) sign for centers away from the cut (`NOTES_20261129_cut_row_sync_sign.md`) | fixed; 7×14 and off-cut centers correct against 1GPU |
+| Generator accepting unequal halves silently | now refuses with a message |
+
+### Timing
+
+| item | result |
+|------|--------|
+| 1GPU against 2GPU, gates + BP per step | 2GPU 1.65–1.77 times faster at every χ |
+| χ=70 step by phase | gates 377 s, C(t) BP 36 s, n(v,t) about 440 s, redundant per-half BP 98 s |
+| BP convergence | reached tolerance at every step; the kick helps convergence, the split speeds each sweep |
+| Record against the MI355 log at χ=70 | step-by-step table and figure, kept as a record (not front page) |
+| Cross-checks on one MI100 | Ising program at χ=50 and 60; kick model with cutoff 1e-11 |
+| Three-GPU ball park | a third card buys lattice size (about 15×15 at χ=70), not χ |
+
+### Code, figures and notes
+
+| item | result |
+|------|--------|
+| New per-step lines in the 2GPU programs | `TIME` (time by phase) and `CHISTAT` (bond dimension carried) |
+| 31×31 program, Makefile target, seismic script | generated and run |
+| Figures | `ct_repro.png` (C(t) for all χ), `ct_and_time.png` (accuracy and speed), `gate_bp_mi355_chi70.png` (gate and BP time) |
+| Notes written | this checklist; `NOTES_20261129_chi_frontier.md`; `NOTES_20261129_cut_row_sync_sign.md`; `NOTES_20261130_timing_and_scaling.md` |
+| Old notes corrected | the two that claimed the frontier is χ-independent |
+
+### Not done
+
+- n(v,t) map figures and the final MI355 comparison figure.
+- Remove the redundant per-half BP; switch to skip C(t) in seismic runs.
+- k-strip generator (32×32, three GPUs): output names, `--v_hop`, unequal halves / middle strip.
+- 1GPU 31×31 reference.
+- Campaign summary with "then and now" lines for the old results.
+- Awaiting Paolo: Makefile `HEADERS` list; whether 2GPU `PAULI_NL` should use the combined total.
+
+
 ## A. Wave, 1GPU (GPU2), 40 cycles
 
 - [x] A1  χ=10  (40 steps, done 00:16)
