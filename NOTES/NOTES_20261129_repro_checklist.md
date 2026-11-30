@@ -253,6 +253,10 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
 
 ## Status board (2026-11-29, 23:55 UTC) — done / running / to do
 
+*Update 2026-11-30 05:50 UTC: per-phase timing, BP convergence, the step-by-step record
+and the 3-GPU estimate are in `NOTES_20261130_timing_and_scaling.md`. Final χ=70 run at
+step 38 of 40; last cross-check and the no-`--v_hop` seismic test still to run.*
+
 **Done**
 - A1–A6, B1–B7: 1GPU χ=10–60 and 2GPU χ=10–70, 11×11, 40 cycles. Sign of C(t) correct at
   every step of every run; bound holds; 1GPU/2GPU C(t) within 0.5% (χ=50) and 0.14% or

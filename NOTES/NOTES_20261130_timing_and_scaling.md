@@ -1,0 +1,207 @@
+# Timing of a Step, Bond-Dimension Fill, and What a Third GPU Buys (2026-11-30)
+
+*Paolo and Dario's son. Working record of the session of 2026-11-29/30. Experiments are
+still running (see the end); numbers marked "so far" will be completed.*
+
+> **How to use this note.** It is a record, kept on purpose, and it is not front-page
+> material. The story to show is **scaling on a single node** (1 → 2 → 3 GPUs). The
+> comparison with the MI355 logs is recorded here as measured numbers with their caveats
+> (different model, cutoff and build date); it is not to be worded as a ranking of cards
+> and does not go into a README, an abstract, a headline figure or paper text.
+
+## 1. What a 2GPU step costs, by phase
+
+The 2GPU programs now print two lines per step (generator and generated sources,
+2026-11-29): `TIME` (wall time by phase) and `CHISTAT` (bond dimension carried: min,
+mean, max, 4th-power mean, over all bonds of both halves, stubs included).
+
+| phase | what it is | used for |
+|-------|------------|----------|
+| `gates` | Trotter gates, cut-row syncs, kick, ghost update | everything |
+| `bp_diag` | BP run separately on each half (`bp0`/`bp1` on the STEP line) | nothing (diagnostic) |
+| `bp_il` | norm BP: warm-up per half + interleaved BP across the cut | n(v,t) |
+| `ct_bp` | center-aware BP across the cut | C(t) |
+| `measure` | C(t) product, Pauli profile, printing | n(v,t), n_loc, C(t) |
+
+The `t` on the STEP line is `gates + bp_diag`. It is "gates + one C(t)-type BP", the
+same kind of work as `trotter + bp` in the Ising program's log, but the BP inside it is
+the per-half diagnostic one; the BP that gives the reported C(t) is `ct_bp`.
+
+11×11, χ=70, 2GPU, final run (`logs/repro_fixed/2gpu_chi70_s40_final.log`, 38 of 40
+steps so far), mean of steps 26–38, seconds per step:
+
+| gates | ct_bp | bp_diag | bp_il | measure | total |
+|-------|-------|---------|-------|---------|-------|
+| 377 | 35 | 99 | 279 | 167 | 957 |
+
+Sums over the 38 steps: gates 3.02 h, ct_bp 0.22 h, bp_diag 0.82 h, bp_il 2.34 h,
+measure 1.39 h, total 7.78 h.
+
+- C(t) is cheap: 35 s on top of 377 s of gates.
+- n(v,t) is not: norm BP + profile ≈ 450 s per step, more than the gates.
+- `bp_diag` (100 s per step) is redundant now that `ct_bp` exists. To do: remove it, and
+  add an option to skip C(t) in seismic runs (36 centers: `ct_bp` runs its 200
+  iterations without converging, and C(t) is not used there).
+- The final run reproduces the first χ=70 run (binary from before the cut-row sync fix):
+  all 152 complete output lines so far are identical character for character.
+
+## 2. BP convergence: the kick helps convergence, the split helps speed
+
+BP sweeps per step, steps 21–40:
+
+| run | median | largest |
+|-----|--------|---------|
+| Ising, MI355 log, χ=50 | 22 | 100 (limit) |
+| Ising, MI355 log, χ=70 | 20 | 100 (limit) |
+| kick, 1GPU, χ=40 / 50 / 60 | 24 / 18 / 19 | 35 / 31 / 27 |
+| kick, 2GPU `ct_bp`, χ=40 / 50 / 60 / 70 | 24 / 22 / 22 / 22 | 37 / 143 / 46 / 51 |
+
+- Typical counts are about 20 everywhere. The Ising runs have steps that hit the sweep
+  limit; the kick model on one GPU never needs more than 35. The split does not reduce
+  the count (it has a few longer steps; the 143 at χ=50 is near the step where 1GPU and
+  2GPU C(t) differ most, 0.5%).
+- Per sweep the split is faster: about 1.6 s per `ct_bp` iteration at χ=70 (two halves
+  at once) against about 3.4 s per sweep in the MI355 χ=70 log.
+- Our `ct_bp` and norm BP reached their tolerance (1e-5) at every step of the χ=50, 60,
+  70 runs.
+
+## 3. The lattice fills faster in the kick model, and the gate time follows the fill
+
+11×11, χ=70. "Work fraction" = mean of χ⁴ over bonds relative to all bonds at 70
+(`CHISTAT rms4`).
+
+| step | ours χ min / mean | work fraction | ours gates | MI355 log χ min | MI355 log gates |
+|------|-------------------|---------------|------------|-----------------|-----------------|
+| 5 | 1 / 23 | 0.18 | 49 s | 1 | 10 s |
+| 10 | 5 / 52 | 0.58 | 217 s | 1 | 96 s |
+| 16 | 22 / 67 | 0.90 | 347 s | 1 | 253 s |
+| 26–38 | 52 / 69.5 | 0.98 | 377 s | 12 → 70 | 456 → 494 s |
+
+- Our gate time divided by the work fraction is 370–390 s at every step from 9 on: the
+  gate cost is the amount of bond dimension carried.
+- In the Ising run (cutoff 1e-11) the smallest bond stays at 1 until layer 17 and the
+  lattice is full only at layer 36. So the early steps compare different amounts of
+  work; the saturated steps are the like-for-like ones.
+- Our "min 52" in steady state includes the stub bonds of the split.
+
+## 4. Record: step by step against the MI355 log, 11×11, χ=70
+
+MI355 log: `logs/mi355x_20260519/11x11_chi070_n70.log`, Ising program, J=−1, h=−1,
+cutoff 1e-11, Householder QR, build of May 2026; columns `trotter` and `bp + Cfn`.
+Ours: kick model, cutoff 1e-3, two MI100 with the 2GPU split, build of 2026-11-29.
+Seconds per step. Figure: `logs/repro_fixed/gate_bp_mi355_chi70.png`
+(`scripts/plot_gate_bp_mi355.py`).
+
+| step | MI355 χ | MI355 gates | MI355 BP + C(t) | ours χ min / mean | ours gates | ours ct_bp | ours bp_diag | ours bp_il | ours measure |
+|------|---------|-------------|-----------------|-------------------|------------|------------|--------------|------------|--------------|
+| 1 | 1–70 | 0 | 0 | 1 / 1 | 1 | 0 | 0 | 0 | 0 |
+| 2 | 1–70 | 0 | 0 | 1 / 4 | 0 | 0 | 0 | 0 | 0 |
+| 3 | 1–70 | 0 | 0 | 1 / 10 | 3 | 0 | 2 | 5 | 3 |
+| 4 | 1–70 | 2 | 0 | 1 / 16 | 18 | 1 | 7 | 20 | 14 |
+| 5 | 1–70 | 10 | 1 | 1 / 23 | 49 | 2 | 14 | 43 | 29 |
+| 6 | 1–70 | 25 | 2 | 1 / 29 | 79 | 3 | 21 | 74 | 45 |
+| 7 | 1–70 | 38 | 4 | 1 / 36 | 113 | 5 | 31 | 107 | 62 |
+| 8 | 1–70 | 54 | 5 | 2 / 42 | 150 | 5 | 38 | 137 | 82 |
+| 9 | 1–70 | 75 | 7 | 5 / 47 | 185 | 8 | 91 | 183 | 96 |
+| 10 | 1–70 | 96 | 9 | 5 / 52 | 217 | 10 | 57 | 217 | 113 |
+| 11 | 1–70 | 121 | 13 | 9 / 55 | 247 | 10 | 62 | 236 | 127 |
+| 12 | 1–70 | 146 | 16 | 10 / 59 | 272 | 16 | 173 | 260 | 140 |
+| 13 | 1–70 | 168 | 19 | 13 / 62 | 300 | 13 | 86 | 262 | 147 |
+| 14 | 1–70 | 198 | 23 | 15 / 64 | 320 | 16 | 78 | 255 | 154 |
+| 15 | 1–70 | 232 | 31 | 18 / 66 | 337 | 31 | 88 | 258 | 158 |
+| 16 | 1–70 | 253 | 34 | 22 / 67 | 347 | 16 | 78 | 264 | 161 |
+| 17 | 1–70 | 284 | 32 | 26 / 67 | 356 | 20 | 108 | 271 | 163 |
+| 18 | 2–70 | 319 | 39 | 30 / 68 | 363 | 17 | 79 | 261 | 164 |
+| 19 | 2–70 | 337 | 35 | 34 / 69 | 367 | 17 | 79 | 262 | 167 |
+| 20 | 2–70 | 355 | 41 | 36 / 69 | 371 | 17 | 82 | 271 | 166 |
+| 21 | 5–70 | 382 | 70 | 37 / 69 | 374 | 19 | 128 | 264 | 169 |
+| 22 | 5–70 | 401 | 44 | 40 / 69 | 375 | 19 | 80 | 270 | 165 |
+| 23 | 6–70 | 414 | 131 | 43 / 69 | 375 | 21 | 86 | 281 | 167 |
+| 24 | 6–70 | 428 | 98 | 45 / 69 | 375 | 23 | 83 | 298 | 167 |
+| 25 | 10–70 | 446 | 111 | 46 / 69 | 376 | 32 | 104 | 304 | 165 |
+| 26 | 12–70 | 456 | 68 | 48 / 69 | 376 | 27 | 86 | 309 | 166 |
+| 27 | 16–70 | 462 | 95 | 50 / 69 | 376 | 23 | 83 | 310 | 166 |
+| 28 | 16–70 | 472 | 70 | 51 / 69 | 377 | 68 | 208 | 304 | 166 |
+| 29 | 21–70 | 481 | 356 | 52 / 69 | 377 | 29 | 90 | 298 | 168 |
+| 30 | 26–70 | 482 | 77 | 52 / 70 | 377 | 32 | 89 | 287 | 167 |
+| 31 | 26–70 | 484 | 356 | 52 / 70 | 377 | 21 | 85 | 287 | 168 |
+| 32 | 27–70 | 487 | 60 | 52 / 70 | 377 | 68 | 100 | 275 | 166 |
+| 33 | 42–70 | 489 | 170 | 52 / 70 | 377 | 24 | 87 | 270 | 166 |
+| 34 | 56–70 | 490 | 301 | 52 / 70 | 377 | 29 | 88 | 264 | 166 |
+| 35 | 60–70 | 491 | 63 | 52 / 70 | 377 | 28 | 87 | 258 | 168 |
+| 36 | 70–70 | 492 | 67 | 52 / 70 | 376 | 37 | 98 | 253 | 168 |
+| 37 | 70–70 | 494 | 74 | 52 / 70 | 376 | 36 | 92 | 253 | 168 |
+
+Sums over steps 1–37: MI355 log gates 2.94 h, BP + C(t) 0.70 h; ours gates 2.91 h,
+ct_bp 0.21 h. Steady state: 494 s (MI355 log, layer 37) and 377 s (ours) of gates.
+
+Cross-checks on one MI100 (`phase10.sh`), same Ising program built from today's
+sources, 11×11, cutoff 1e-11:
+- χ=50: 1.39 h for 36 layers (MI355 log 1.02 h); steady-state gates 169 s (154 s).
+- χ=60: 2.60 h for 36 layers; at saturation gates 294 s, BP 154 s, C(t) product 26 s
+  (no MI355 log at χ=60).
+- Kick model 1GPU at χ=50 with cutoff 1e-11: running.
+
+Reading, for ourselves: at χ=50 the same program takes about 10% longer per gate step
+on one MI100 than in the MI355 log; the split gains 1.65–1.77 on one MI100 at every χ;
+the χ=70 numbers above are consistent with those two facts. Caveats: the models differ
+(the kick model fills the lattice faster and its BP converges more easily), the cutoffs
+differ, the MI355 logs are from the May build, and a 11×11 lattice does not use the
+memory of the larger card.
+
+## 5. Scaling on one node (the part to show)
+
+Gates + per-half BP per step, mean of steps 26–40 (`ct_and_time.png`):
+
+| χ | 1GPU | 2GPU | 1GPU / 2GPU |
+|---|------|------|-------------|
+| 10 | 10.4 s | 6.1 s | 1.71 |
+| 20 | 49.5 s | 28.0 s | 1.77 |
+| 30 | 110 s | 62.5 s | 1.75 |
+| 40 | 180 s | 106 s | 1.69 |
+| 50 | 293 s | 176 s | 1.66 |
+| 60 | 510 s | 309 s | 1.65 |
+| 70 | does not fit | 475 s | |
+
+With identical physics: C(t) of 1GPU and 2GPU differ by at most 0.48% (χ=50) and 0.14%
+or less at the other χ, over 40 steps.
+
+## 6. What a third GPU buys (ball park, memory only)
+
+Estimator of `gen_rect_2gpu_split.py --mem-estimate`, scaled by 0.89 to match the
+measured use of the χ=70 run (about 20 GB per card, estimate 22.6 GB); 32 GB cards.
+A strip's memory is dominated by its 4-leg sites × χ⁴.
+
+Largest χ on 11×11:
+
+| layout | 4-leg sites per GPU | largest χ |
+|--------|---------------------|-----------|
+| 1GPU | 81 | about 67 |
+| 2GPU, cut at row 5 | 45 | about 79 |
+| 3 strips, cuts at rows 3 and 7 (odd cut rows, as today) | 27 / 45 / 27 | about 80 |
+| 3 strips, cuts at rows 4 and 7 (needs an even cut row) | 36 / 36 / 27 | about 84 |
+
+Largest lattice at χ=70 with three strips: about 11×24 (264 qubits), 13×18 (234),
+15×15 (225); the uncalibrated estimate gives 10–15% fewer rows (15×13). Two GPUs at
+χ=70: about 11×17 (187) or 15×11 (165). Today: 11×11 (121).
+
+So a third GPU is the way to a larger lattice (roughly in proportion to the number of
+cards), not to a larger χ (memory grows as χ⁴). A square 15×15 at χ=70 is the natural
+3-GPU target. A true three-strip split does not exist yet: the present "3-GPU" program
+is two halves plus a third card for the boundary BP. The middle strip (a cut on both
+sides) is new code, and it is the same generalisation as the unequal halves needed for
+32×32 (checklist item H1).
+
+## 7. Open at the time of writing
+
+- Final χ=70 run: 2 steps to go. Then the last cross-check (kick 1GPU, χ=50, cutoff
+  1e-11) and the 16×32 seismic without `--v_hop` (`phase11.sh`).
+- 31×31 seismic on the generated program finds the right bond with a thin margin
+  (1.317 against 1.223); cause not established (candidate: no lightcone allocation).
+- Code: remove `bp_diag`; option to skip C(t); output names, `--v_hop`, unequal halves /
+  three strips in the generator.
+- Figures: n_loc maps; speed panel with gates and BP split.
+
+---
+
+*Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
