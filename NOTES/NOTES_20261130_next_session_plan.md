@@ -93,6 +93,17 @@ with all χ=1; the sign of C(t) is the test that catches a missed copy.
 - Campaign summary with "then and now" lines for the old results.
 - MI355 material stays a record in NOTES/logs, never front page.
 
+## Added 2026-11-30 (evening): streams on one card
+
+`NOTES_20261130_timing_and_scaling.md` §6b: two 1GPU runs sharing one MI100 give 1.63
+times the throughput. Follow-ups, cheap and worth doing early:
+- 3 and 4 streams at χ=40; 2 streams at χ=50 (where does the gain stop?).
+- Seismic: run baseline and perturbed scans together on one card (script change only).
+- The two halves of the split as two streams on ONE card (needs a device-mapping
+  option in the generated program): if it gives about 1.6 over the 1GPU program, the
+  gain of the split is concurrency and the second card supplies memory.
+- If access to the MI355X comes through: `scripts/run_timing_session.sh`.
+
 ## Decisions waiting for Paolo
 
 - Makefile `HEADERS` does not list `gate.hpp`, `measures.hpp`, `trotter.hpp`: add them

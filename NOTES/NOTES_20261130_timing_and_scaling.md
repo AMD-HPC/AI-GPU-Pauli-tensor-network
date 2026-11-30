@@ -210,6 +210,44 @@ So such a node is mainly a way to much larger lattices at fixed χ, and the per-
 then becomes the limit, since the gate time grows with the number of sites per card.
 Not measured; needs the k-strip generator first.
 
+## 6b. One run does not fill a card: two streams on one MI100 (2026-11-30, evening)
+
+Question (Paolo): is the step bound by memory bandwidth, so that two cards win by having
+twice the bandwidth? The specs do not support it (the larger card has several times the
+bandwidth of two MI100), and the same Ising program at χ=50 runs a gate step only 1.1
+times faster in the MI355 log than on one MI100. So neither bandwidth nor raw compute is
+the limit.
+
+Test (`logs/repro_fixed/share_test/`): two identical 1GPU runs (11×11, χ=40, 14 steps)
+at the same time on ONE MI100, against the solo run.
+
+| | 14 steps | slowdown per step |
+|---|---|---|
+| solo | 1080 s | |
+| two runs sharing the card | 1273 s and 1328 s | 1.09 (step 5) → 1.22 (steps 9–14) |
+
+The card did two runs' work in 1328 s, where one after the other would take 2160 s:
+1.63 times the throughput. The two runs give identical output. While both ran the card
+drew about 106 W of a 290 W cap (`rocm-smi`: "GPU% 100" only means it is never idle).
+
+Reading: a single stream of gates leaves the card half empty; the step is a sequential
+chain of small factorizations. The 2GPU split gains 1.65–1.77 because two chains run at
+once, about what two streams on one card give. Consequences:
+- **Seismic, today:** baseline and perturbed scans (or several scans) can share a card
+  whenever they fit in memory. No code change.
+- **One simulation:** the two halves as two streams on one card, or the bonds of one
+  colour processed together (batched QR/SVD), should give a similar gain on a single
+  card; a large-memory card has room for many streams.
+- Not measured yet: more than two streams, χ ≥ 50, and whether streams within a card
+  and strips across cards multiply.
+
+Prepared for a session on another node (Paolo is asking for access to an MI355X again):
+`scripts/run_timing_session.sh` (Ising program at χ=50/60/70; kick 1GPU at χ=50/60/70;
+1/2/4/8 streams on one card at χ=40 and 60; the 2GPU split on two cards at χ=70, and
+χ=100 as an option). `make main_ising` builds the Ising program. The 1GPU program now
+prints the same `TIME` and `CHISTAT` lines as the 2GPU programs (40-step output at χ=10
+unchanged). Results of such a session are a record, not front-page material.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic

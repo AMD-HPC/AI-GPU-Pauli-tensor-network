@@ -494,6 +494,7 @@ int main(int argc, char** argv) {
 
         // Per active state: Trotter → autocorrelation → PAULI
         float C[4] = {0.f,0.f,0.f,0.f};
+        double tm_gates = 0.0, tm_bp = 0.0;   // ms, summed over the active states (TIME line)
         int   bp_sweeps[4] = {0,0,0,0};
         float bp_delta[4]  = {0.f,0.f,0.f,0.f};
         LayerMetrics lm_arr[4];
@@ -501,22 +502,27 @@ int main(int argc, char** argv) {
         for (int g=0; g<4; g++) {
             if (!active[g]) continue;
             lm_arr[g] = LayerMetrics{};
+            const double tg0 = now_ms();
             do_trotter(states[g]->psi, states[g]->messages,
                        static_cast<Grid&>(*grids[g]),
                        ptms[g], nullptr, s_site_ptm,
                        *wss[g], gate_ops, chi_max, cutoff, &lm_arr[g],
                        &states[g]->messages_v);
+            const double tg1 = now_ms();
+            tm_gates += tg1 - tg0;
             C[g] = meas[g]->autocorrelation_with_bp(
                 static_cast<Grid&>(*grids[g]), states[g]->psi,
                 states[g]->messages, center, bp_max,
                 nullptr, nullptr, &bp_sweeps[g], &bp_delta[g],
                 nullptr, &states[g]->messages_v);
+            tm_bp += now_ms() - tg1;
         }
 
         int chi_actual=1;
         for (auto& b:grids[ref_g]->bonds) chi_actual=std::max(chi_actual,b.chi);
 
         double t=(now_ms()-t0)/1000.0;
+        const double tm_step = now_ms();
         printf("STEP %d  C_nl %+.6f  C_n1 %+.6f  C_n2 %+.6f  C_n3 %+.6f"
                "  chi %d  bp %d/%.2e  gate_err %.2e  t %.2f\n",
                step, C[0], C[1], C[2], C[3], chi_actual,
@@ -541,6 +547,23 @@ int main(int argc, char** argv) {
             for (int v=0; v<grid.n_sites; v++) fsum += floc[v];
             printf("FMEAN%s%s %d all %.7e\n", (g==0) ? "" : "_", (g==0) ? "" : labels[g],
                    step, fsum / grid.n_sites);
+        }
+        // Wall time of the step by phase (seconds), as in the 2GPU programs:
+        //   gates   : Trotter gates and kick          bp : BP for C(t) + the C(t) product
+        //   measure : norm BP + Pauli profile (n(v,t), n_loc) + printing
+        // "t" on the STEP line = gates + bp. CHISTAT: bond dimension actually carried.
+        {
+            const double tm_end = now_ms();
+            printf("TIME %d  gates %.2f  bp %.2f  measure %.2f  total %.2f\n",
+                   step, tm_gates / 1000.0, tm_bp / 1000.0,
+                   (tm_end - tm_step) / 1000.0, (tm_end - t0) / 1000.0);
+            int cmin = 1 << 30, cmax = 0, nb = 0; double csum = 0.0, c4sum = 0.0;
+            for (const auto& bd : grids[ref_g]->bonds) {
+                cmin = std::min(cmin, bd.chi); cmax = std::max(cmax, bd.chi);
+                csum += bd.chi; c4sum += std::pow((double)bd.chi, 4.0); nb++;
+            }
+            printf("CHISTAT %d  min %d  mean %.2f  max %d  rms4 %.2f  bonds %d\n",
+                   step, cmin, csum / nb, cmax, std::pow(c4sum / nb, 0.25), nb);
         }
         // ── Message diagnostics ──────────────────────────────────────────
         if (step == diagnose_step && active[ref_g]) {

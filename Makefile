@@ -94,6 +94,12 @@ main_pauli_sweep_rect32x32: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
 	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_rect_32x32 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
 	@echo "Built $@ (rect_32x32, 1024 sites)"
 
+# Ising Heisenberg-picture program (the one of logs/mi355x_20260519): include/main.cpp
+#   ./main_ising [nx] [ny] [chi_max] [n_steps] [dt] [h] [J] [cutoff]
+main_ising: include/main.cpp $(HEADERS) include/gate.hpp include/physics.hpp include/measures.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -o $@ include/main.cpp $(LIBS)
+	@echo "Built $@ (Ising, any NXxNY)"
+
 main_pauli_sweep_rect11x11: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
 	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
 	include/rect_11x11.hpp \
