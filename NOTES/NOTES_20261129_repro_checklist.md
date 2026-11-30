@@ -251,6 +251,41 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
         site and the detection with the legacy 3-GPU logs (`logs/repro_fixed/seismic_32x32/`)
         and with a 1GPU 32×32 run where it fits (χ ≤ 31 by the estimate).
 
+## Status board (2026-11-29, 23:55 UTC) — done / running / to do
+
+**Done**
+- A1–A6, B1–B7: 1GPU χ=10–60 and 2GPU χ=10–70, 11×11, 40 cycles. Sign of C(t) correct at
+  every step of every run; bound holds; 1GPU/2GPU C(t) within 0.5% (χ=50) and 0.14% or
+  better elsewhere; n_loc within ~1e-4 early and ≤ 1e-2 late.
+- C1–C5, C8, C4, C4b: per-χ analyses, repeats identical digit for digit, χ convergence table.
+- C9: the bet (|C| rises at steps 17–20 at χ=60, not at χ=70); 7×7 at χ=20, 40, 60.
+- D1: 7×14, with the cut-row sync sign bug found and fixed (`NOTES_20261129_cut_row_sync_sign.md`).
+- F0–F3, G0–G3: seismic 16×32 and 32×32 unchanged with the fixed code; χ scans flat.
+- H0: 31×31 (961 qubits) seismic on the generated 2GPU program: runs, two identical
+  trials, bond 195 at rank 1, thin margin (1.317 vs 1.223).
+- Frontier vs χ (`NOTES_20261129_chi_frontier.md`); figures `ct_repro.png`, `ct_and_time.png`.
+
+**Running (overnight)**
+- `phase9.sh`: final 2GPU χ=70, 40 steps, rebuilt binary, `TIME`/`CHISTAT` lines (GPU0+1).
+- `phase10.sh` on GPU2: Ising program on one MI100 at χ=50 (done: 1.39 h for 36 layers,
+  MI355 log 1.02 h; steady-state gates 169 s vs 154 s), χ=60 (running), then the kick
+  model 1GPU at χ=50 with cutoff 1e-11.
+- `phase11.sh` on GPU2 after that: 16×32 seismic, χ=30, without `--v_hop`.
+
+**To do**
+- C6/E1: timing comparison with MI355, gates and BP separated (steps 1–16 already like
+  for like: our gates 0.73 h vs 0.39 h; C(t) BP 0.04 h vs 0.05 h; ours carries more bond
+  dimension early, χ min 22 / mean 67 at step 16 where MI355 still has bonds at 1).
+  Our C(t) BP converged at every step of the χ=50, 60, 70 runs (max 143, 46, 51
+  iterations, limit 200).
+- C7/E2/E3: final figures (n_loc maps, MI355 comparison, speed panel with gates/BP split).
+- 2GPU step: drop the per-half diagnostic BP; option to skip C(t) for seismic runs
+  (with 36 centers the C(t) BP does not converge and is not used).
+- H1–H4: 32×32 on the generated program (output names, `--v_hop`, unequal halves, validation);
+  1GPU 31×31 reference; explain the thin 31×31 margin (phase 11 is the first test).
+- Campaign summary note and "then and now" lines for the old results.
+- Awaiting Paolo: Makefile `HEADERS` list; whether 2GPU `PAULI_NL` should use the combined total.
+
 ## Queue after phase 1 (`logs/repro_fixed/phase23.sh`, status in `phase23.status`)
 
 Started 2026-11-29 02:40 UTC; it waits for phase 1 and then runs without supervision.
