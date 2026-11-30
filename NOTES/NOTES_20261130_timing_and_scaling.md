@@ -141,7 +141,13 @@ sources, 11×11, cutoff 1e-11:
 - χ=50: 1.39 h for 36 layers (MI355 log 1.02 h); steady-state gates 169 s (154 s).
 - χ=60: 2.60 h for 36 layers; at saturation gates 294 s, BP 154 s, C(t) product 26 s
   (no MI355 log at χ=60).
-- Kick model 1GPU at χ=50 with cutoff 1e-11: running.
+- Kick model 1GPU at χ=50 with cutoff 1e-11 in place of 1e-3 (`1gpu_chi50_s40_cutoff1e-11.log`):
+  the cutoff matters only while the lattice fills (step 5: 227 s against 44 s; step 10:
+  276 s against 182 s). From step 20 on the step time is the same (steady state 296 s
+  against 293 s). Over 40 steps: 2.89 h against 2.53 h (+14%). C(t) changes by at most
+  0.6% (step 40: 0.06028 against 0.06067), sign correct at every step, at most 42 BP
+  sweeps. So the cutoff does not change the saturated-step comparison; it shifts work
+  into the early steps.
 
 Reading, for ourselves: at χ=50 the same program takes about 10% longer per gate step
 on one MI100 than in the MI355 log; the split gains 1.65–1.77 on one MI100 at every χ;
@@ -206,8 +212,8 @@ Not measured; needs the k-strip generator first.
 
 ## 7. Open at the time of writing
 
-- Final χ=70 run: done (see section 1). Still running: the last cross-check (kick 1GPU,
-  χ=50, cutoff 1e-11), then the 16×32 seismic without `--v_hop` (`phase11.sh`).
+- Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
+  without `--v_hop` (`phase11.sh`).
 - 31×31 seismic on the generated program finds the right bond with a thin margin
   (1.317 against 1.223); cause not established (candidate: no lightcone allocation).
 - Code: remove `bp_diag`; option to skip C(t); output names, `--v_hop`, unequal halves /
