@@ -1,0 +1,108 @@
+# Plan for the Next Session: from Two Halves to k Strips (written 2026-11-30)
+
+*Paolo and Dario's son. A proposal to start from, not a decision: order and scope are
+Paolo's to change. State of the campaign: summary tables at the top of
+`NOTES_20261129_repro_checklist.md`; timing in `NOTES_20261130_timing_and_scaling.md`.*
+
+## Goal
+
+Show how the computation **scales on a single node**: 1 → 2 → 3 GPUs, with the 3-GPU
+performance by the end of 2026. The same code then serves 32×32 on the generated
+program and any node with more cards.
+
+## Order of work
+
+| # | item | why here | size | needs GPU |
+|---|------|----------|------|-----------|
+| 1 | Lean 2GPU step | cheap, makes every later run faster and the timing honest | small | short test |
+| 2 | Generator: output names | removes the clash with the legacy 32×32 program | small | no |
+| 3 | Generator: unequal strips and a middle strip (k strips) | the piece everything else depends on | large | tests |
+| 4 | 3-GPU scaling run | the result to show | runs | yes, long |
+| 5 | `--v_hop` in the generated program | memory and time for seismic at 32×32 | medium | tests |
+| 6 | 32×32 seismic on the generated program | replaces the legacy 3-GPU program | runs | yes |
+| 7 | Figures and the campaign summary | closes this round | medium | no |
+
+### 1. Lean 2GPU step
+
+- Remove the per-half diagnostic BP (`bp_diag`, about 100 s of a 950 s step at χ=70).
+  The STEP line then needs another source for its `bp0`/`bp1` numbers (use `ct_bp`).
+- Option to skip C(t) (`ct_bp` and the product): for seismic runs with many centers it
+  does not converge and is not used.
+- Option to measure n(v,t) every N steps: the norm BP and profile cost about 440 s per
+  step at χ=70, more than the gates (377 s).
+- Check: outputs identical to `2gpu_chi10_s40.log` where the observables are computed;
+  `TIME` line shows the saving.
+
+### 2. Generator: output names
+
+- `--out-tag` (or similar) so that `--nx 32 --ny 32` does not write over
+  `main_pauli_sweep_2gpu_rect32x32.cpp` (legacy 3-GPU) and `rect_16x32.hpp` (1GPU).
+  Alternative: rename the legacy program to `..._3gpu_legacy`. Paolo to choose.
+
+### 3. Generator: k strips
+
+Today: one sub-grid of cut_row+1 rows used for both GPUs, so NY must be 3, 7, 11, …,
+31, 35 and there are exactly two strips. Needed:
+
+- a. **Strips of different sizes** (two sub-grid headers; bond offsets, site counts,
+  ownership masks per strip). Gives NY=32 with cut 15 (16 + 17 rows).
+- b. **A middle strip**: a cut above and below, so two stub rows, two ghost rows, two
+  syncs per step, and the interleaved BPs exchange on both sides.
+- c. **Even cut rows**: today the cut row must be odd (the cut bond must be colour 3).
+  With three strips on 11 rows, odd cuts give 4+5+4 rows and the middle strip is as
+  large as a half; cuts at 4 and 7 need the colour rule generalised.
+- d. **k as a parameter** (`--cuts r1,r2,...`), one thread per GPU.
+
+Validation ladder, each against the 1GPU run at the same χ, with the existing checks
+(per-site n_loc, C(t) and its sign, Σf, the bound, identical repeats, off-cut centers):
+1. 11×11 two strips: unchanged output (regression).
+2. 12×11 or 11×12-type lattice with unequal halves, χ=20.
+3. 11×11 three strips, χ=20, then χ=40.
+4. Centers in each strip and on each cut row (the sign bug of 2026-11-29 was found
+   only with centers away from the cut).
+
+Keep in mind from this round: copy every cut-row tensor in the syncs, also the ones
+with all χ=1; the sign of C(t) is the test that catches a missed copy.
+
+### 4. 3-GPU scaling run
+
+- Same lattice on 1, 2, 3 GPUs where it fits: 11×11 at χ=40 and 60 (table of step time
+  by phase, speed-up, identical physics).
+- A lattice that needs three cards: target about 15×15 at χ=70 (memory estimate 225
+  qubits; the conservative estimate is 15×13). First confirm with `--mem-estimate`
+  extended to k strips, then a short run with `CHISTAT`.
+- Figure: the two-panel layout of `ct_and_time.png` with a third line.
+
+### 5. `--v_hop` in the generated program
+
+- Lightcone allocation per strip from the centers, with the stub and ghost bonds
+  following the bond they copy. Not needed for the signal (16×32 without it scores
+  5.510 against 5.845) but it cuts memory and time for seismic runs.
+
+### 6. 32×32 seismic on the generated program
+
+- Bond 200 = (6,14)–(6,15), J=0.8, the two period-6 scans, χ=30; compare PAULI_NL site
+  by site and the detection with `logs/repro_fixed/seismic_32x32/` (score 5.758,
+  runner-up 3.475) and with a 1GPU 32×32 run where it fits (χ ≤ about 31).
+- 31×31 already matches (bond 194: 5.741 against 3.302).
+
+### 7. Figures and summary
+
+- n(v,t) maps at selected cycles (1GPU, 2GPU, and their difference) for χ=60/70.
+- Speed panel with gates and BP separated.
+- Campaign summary with "then and now" lines for the old results.
+- MI355 material stays a record in NOTES/logs, never front page.
+
+## Decisions waiting for Paolo
+
+- Makefile `HEADERS` does not list `gate.hpp`, `measures.hpp`, `trotter.hpp`: add them
+  (then `make` rebuilds after header edits) or keep using `make -B`?
+- 2GPU `PAULI_NL` (the share): keep the per-half total (+4–6% against 1GPU, cancels in
+  seismic ratios) or switch to the combined total? `PAULI_NLOC` is unaffected.
+- Naming for the generated 32×32 program (item 2).
+- Whether other binaries built before the QR race fix (7×7 variants, heavy-hex, MPF)
+  should be rebuilt and any published number rechecked.
+
+---
+
+*Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
