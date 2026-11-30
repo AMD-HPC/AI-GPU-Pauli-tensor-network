@@ -100,7 +100,7 @@ def main():
     ax.set_xlim(0, 45)
     ax.set_xlabel("Trotter step", color=INK2, fontsize=10)
     ax.set_ylabel("(−1)ᵗ C(t)", color=INK2, fontsize=10)
-    ax.set_title("Accuracy: C(t) for each χ (2GPU)", color=INK, fontsize=12, loc="left", pad=10)
+    ax.set_title("Accuracy: C(t) for each χ   (1GPU and 2GPU coincide; 2GPU drawn)", color=INK, fontsize=12, loc="left", pad=10)
 
     # Speed: steady-state seconds per step against chi, one series per configuration.
     for d, col, name, mk in ((steady1, ORANGE, "1GPU (one MI100)", "s"), (steady2, BLUE, "2GPU split (two MI100)", "o")):
