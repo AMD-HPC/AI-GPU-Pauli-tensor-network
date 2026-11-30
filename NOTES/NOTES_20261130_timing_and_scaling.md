@@ -214,8 +214,10 @@ Not measured; needs the k-strip generator first.
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
   without `--v_hop` (`phase11.sh`).
-- 31×31 seismic on the generated program finds the right bond with a thin margin
-  (1.317 against 1.223); cause not established (candidate: no lightcone allocation).
+- 31×31 seismic on the generated program: RESOLVED. The thin margin (1.317 against
+  1.223) came from the bond I chose (195, midway between two centers). With the true
+  counterpart of bond 200 (bond 194) the score is 5.741 against 3.302, as in the legacy
+  3-GPU 32×32 run (5.758 against 3.475). Not `--v_hop`: 16×32 without it scores 5.510.
 - Code: remove `bp_diag`; option to skip C(t); output names, `--v_hop`, unequal halves /
   three strips in the generator.
 - Figures: n_loc maps; speed panel with gates and BP split.

@@ -232,17 +232,23 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
         RESULT (2026-11-29, χ=30, 3 steps, no `--v_hop`, bond 195 = (6,15)–(6,16), J=0.8):
         - runs: smoke test OK (C_NL −0.9137, +0.8653); each scan about 4.7 min for base
           or perturbed; a full trial 20 min; two trials identical.
-        - detection: bond 195 at rank 1, score 1.317; runner-up is the neighbouring bond
-          194 at 1.223. Correct, but with a much smaller score and margin than the legacy
-          3-GPU 32×32 run on the same geometry (5.76 against 3.47).
-        - why (so far): the perturbation response of the generated program is right. On
-          11×11, χ=20, 3 steps, perturbed bond 58, the 2GPU and the 1GPU program (no
-          `--v_hop`) give the same ln(n_pert/n_base) to 4 digits (−2.838 and −1.044 at
-          the two sites beyond the bond; `logs/repro_fixed/perturb_check/`). The legacy
-          runs use `--v_hop=0.9`; near the broken bond the legacy response is −1.02/−0.68
-          (steps 2/3) where the generated program has −0.20/−0.37. Test queued
-          (`phase11.sh`): 16×32 1GPU seismic at χ=30 without `--v_hop`, against the
-          standard run with it (score 5.845).
+        - detection, bond 195: rank 1, score 1.317; runner-up is the neighbouring bond
+          194 at 1.223. Correct, with a thin margin.
+        - CORRECTION (2026-11-30): bond 195 is NOT the counterpart of bond 200 on 32×32.
+          Bond 200 on 16×32/32×32 joins (6,14)–(6,15), two hops from the center at
+          (6,12). Bond 195 on 31×31 joins (6,15)–(6,16), exactly midway between the
+          centers at (6,12) and (6,18): the weakest position on the lattice. The thin
+          margin was my choice of bond, not the code and not the missing `--v_hop`:
+          * 16×32 1GPU, χ=30, without `--v_hop`: bond 200 rank 1, score 5.510 (with
+            `--v_hop`: 5.845). The lightcone allocation hardly changes the score.
+          * 11×11, two centers and a broken bond midway between them, 1GPU and 2GPU:
+            same response to 3 digits, and equal to the 31×31 one (n_loc: −0.201 and
+            −0.371 at steps 2 and 3; 31×31: −0.201 and −0.374). Single center, bond on
+            the cut row: 2GPU == 1GPU to 4 digits (`logs/repro_fixed/perturb_check/`).
+          * **31×31 with bond 194 = (6,14)–(6,15), the true counterpart: rank 1, score
+            5.741, runner-up 3.302** (legacy 3-GPU 32×32: 5.758 and 3.475)
+            (`seismic_31x31_2gpu_bond194/`). The generated 2GPU program reproduces the
+            legacy detection, and it also found the bond in the hardest position.
         - the C(t) BP across the cut does not converge with 36 centers (200 iterations,
           delta 3.7e+03 at step 3) and the per-half diagnostic BP takes 112 s of the
           217 s step: for seismic runs both should be switched off (C(t) is not used).

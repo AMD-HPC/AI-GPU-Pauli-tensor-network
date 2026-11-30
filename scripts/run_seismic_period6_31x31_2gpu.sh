@@ -6,13 +6,14 @@
 #
 # Scan 1: 36 centers, rows and cols 0,6,...,30.  Scan 2: 25 centers, rows and cols 3,9,...,27.
 # Bond ids are full-lattice ids: H bond (r,c)-(r,c+1) = r*30+c ; V bond (r,c)-(r+1,c) = 930+r*31+c.
-# Default bond 195 = (6,15)-(6,16), the analogue of bond 200 on 32x32.
+# Default bond 194 = (6,14)-(6,15), the counterpart of bond 200 on 16x32/32x32 (two hops from
+# the center at (6,12)). Bond 195 = (6,15)-(6,16) is midway between two centers: weakest signal.
 #
 # Usage:
 #   bash scripts/run_seismic_period6_31x31_2gpu.sh <bond> <J_pert> [trial_id]
-#   CHI=20 LOGDIR=... bash scripts/run_seismic_period6_31x31_2gpu.sh 195 0.800 1
+#   CHI=20 LOGDIR=... bash scripts/run_seismic_period6_31x31_2gpu.sh 194 0.800 1
 
-BOND=${1:-195}
+BOND=${1:-194}
 J_PERT=${2:-0.800}
 TRIAL=${3:-1}
 
