@@ -27,15 +27,15 @@ The `t` on the STEP line is `gates + bp_diag`. It is "gates + one C(t)-type BP",
 same kind of work as `trotter + bp` in the Ising program's log, but the BP inside it is
 the per-half diagnostic one; the BP that gives the reported C(t) is `ct_bp`.
 
-11×11, χ=70, 2GPU, final run (`logs/repro_fixed/2gpu_chi70_s40_final.log`, 38 of 40
-steps so far), mean of steps 26–38, seconds per step:
+11×11, χ=70, 2GPU, final run (`logs/repro_fixed/2gpu_chi70_s40_final.log`, 40 steps,
+finished 2026-11-30 05:54 UTC), mean of steps 26–40, seconds per step:
 
 | gates | ct_bp | bp_diag | bp_il | measure | total |
 |-------|-------|---------|-------|---------|-------|
-| 377 | 35 | 99 | 279 | 167 | 957 |
+| 377 | 36 | 98 | 274 | 167 | 952 |
 
-Sums over the 38 steps: gates 3.02 h, ct_bp 0.22 h, bp_diag 0.82 h, bp_il 2.34 h,
-measure 1.39 h, total 7.78 h.
+Sums over the 40 steps: gates 3.23 h, ct_bp 0.24 h, bp_diag 0.87 h, bp_il 2.48 h,
+measure 1.48 h, total 8.29 h.
 
 - C(t) is cheap: 35 s on top of 377 s of gates.
 - n(v,t) is not: norm BP + profile ≈ 450 s per step, more than the gates.
@@ -43,7 +43,8 @@ measure 1.39 h, total 7.78 h.
   add an option to skip C(t) in seismic runs (36 centers: `ct_bp` runs its 200
   iterations without converging, and C(t) is not used there).
 - The final run reproduces the first χ=70 run (binary from before the cut-row sync fix):
-  all 152 complete output lines so far are identical character for character.
+  all 160 output lines (40 steps of PAULI_NL, PAULI_NLOC, FMEAN, C_NL) are identical
+  character for character.
 
 ## 2. BP convergence: the kick helps convergence, the split helps speed
 
@@ -205,8 +206,8 @@ Not measured; needs the k-strip generator first.
 
 ## 7. Open at the time of writing
 
-- Final χ=70 run: 2 steps to go. Then the last cross-check (kick 1GPU, χ=50, cutoff
-  1e-11) and the 16×32 seismic without `--v_hop` (`phase11.sh`).
+- Final χ=70 run: done (see section 1). Still running: the last cross-check (kick 1GPU,
+  χ=50, cutoff 1e-11), then the 16×32 seismic without `--v_hop` (`phase11.sh`).
 - 31×31 seismic on the generated program finds the right bond with a thin margin
   (1.317 against 1.223); cause not established (candidate: no lightcone allocation).
 - Code: remove `bp_diag`; option to skip C(t); output names, `--v_hop`, unequal halves /
