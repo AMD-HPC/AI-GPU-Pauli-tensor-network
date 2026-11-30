@@ -192,6 +192,17 @@ is two halves plus a third card for the boundary BP. The middle strip (a cut on 
 sides) is new code, and it is the same generalisation as the unequal halves needed for
 32×32 (checklist item H1).
 
+### Outlook: a node with more and larger cards (Paolo, 2026-11-30)
+
+The split is not specific to the MI100. On a node with eight large-memory cards the same
+k-strip scheme applies, with the code as it is now (QR race fixed, chi-vector BP, C(t)
+across cuts, the self-checks). Two scalings, both from the memory rule "4-leg sites × χ⁴":
+- more memory per card raises χ only as the fourth root (9× the memory ≈ 1.7× the χ);
+- more cards raise the lattice size about in proportion (k strips ≈ k times the rows).
+So such a node is mainly a way to much larger lattices at fixed χ, and the per-step time
+then becomes the limit, since the gate time grows with the number of sites per card.
+Not measured; needs the k-strip generator first.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run: 2 steps to go. Then the last cross-check (kick 1GPU, χ=50, cutoff
