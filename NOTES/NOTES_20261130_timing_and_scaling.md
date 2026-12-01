@@ -290,8 +290,19 @@ is concurrency, available on one card.
 
 Gates alone, steps 11–14: 903 s serial against 566 s on two streams, a factor 1.60 on
 one card. The per-half BP is unchanged (124 s against 129 s): in this program it runs
-one half after the other, so the one-card number is a lower bound. Steps 10 and 12 are
-slow in all three split runs (a long per-half BP), not an effect of the streams.
+one half after the other. So the two-stream time **can still go lower**: per step it is
+about 141 s of gates + 32 s of that BP; with the BP on the streams as well (or removed,
+it is the redundant diagnostic) it would be about 160 s or less, against 177 s now and
+156 s on two cards. The two-card run has the same sequential BP, so it would drop too;
+what then remains between one card and two is the gates: 1.60 from two streams on one
+card. Steps 10 and 12 are slow in all three split runs (a long per-half BP), not an
+effect of the streams.
+
+Figure to share: `logs/repro_fixed/onecard/onecard_streams_chi50.png`. It shows only
+our own runs on MI100 cards (no other hardware). Suggested caption: "11×11 lattice,
+χ=50, kick model. The same lattice split in two halves and run as one chain, as two
+streams on one GPU, and on two GPUs, against the unsplit one-GPU program. Time per step
+= gates + per-half BP. Results are identical in all split runs." 
 
 So: streams add parallelism even though the split adds operations; two cards are streams
 plus separate hardware. Applies when both halves fit on one card (about 13 GB at χ=50;
