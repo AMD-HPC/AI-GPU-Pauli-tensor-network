@@ -23,6 +23,12 @@ its interface.
 
 ## First experiment (agreed 2026-11-30): one GPU, two streams, χ=50
 
+> **DONE the same evening**, see `NOTES_20261130_timing_and_scaling.md` §6c: χ=50, step 14:
+> 1GPU 255 s, split serial 270 s, split on two streams of one card 177 s, two cards 156 s;
+> gates alone 1.60 faster on two streams; output identical. Next: put the per-half BP and
+> the remaining default-stream work on the streams, move the option into the generator,
+> then more than two strips per card.
+
 Run the two halves of the 11×11 split on ONE MI100, each half on its own stream, and
 compare with the two-card run and the 1GPU program at χ=50.
 

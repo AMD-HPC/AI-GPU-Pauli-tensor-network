@@ -248,6 +248,55 @@ Prepared for a session on another node (Paolo is asking for access to an MI355X 
 prints the same `TIME` and `CHISTAT` lines as the 2GPU programs (40-step output at χ=10
 unchanged). Results of such a session are a record, not front-page material.
 
+## 6c. One card, two streams: the split's gain is mostly concurrency (2026-11-30, evening)
+
+First experiment of `NOTES_20261130_next_session_plan.md`, done the same evening.
+Test program `examples/_onecard_11x11.cpp` (binary `_onecard_11x11`): the generated
+2GPU 11×11 program plus two options; the production binary is unchanged.
+- `--one-card`: both halves on one physical card, one `hipStream_t` per half (every
+  rocBLAS handle of a half is bound to its stream), cut-row exchange as an in-card copy.
+- `--one-card-serial`: both halves on one card, default stream (control).
+Implementation: three wrappers (`hipSetDevice`, `hipMemcpyPeer`, `rocblas_create_handle`)
+mapping logical device → physical device and stream; no other change to the program.
+
+Correctness: χ=10, 40 steps and χ=50, 14 steps, both modes: every output line
+(PAULI_NL, PAULI_NLOC, FMEAN, C_NL) identical to the two-card runs.
+
+11×11, χ=50, seconds per step (gates + per-half BP), one MI100 per card
+(`logs/repro_fixed/onecard/`, figure `onecard_streams_chi50.png`,
+`scripts/plot_onecard_streams.py`):
+
+| step | 1GPU program | split, one card, serial | split, one card, two streams | split, two cards | 1GPU / two streams | 1GPU / two cards |
+|------|------|------|------|------|------|------|
+| 4 | 21 | 25 | 22 | 17 | 0.95 | 1.22 |
+| 5 | 44 | 50 | 40 | 32 | 1.10 | 1.37 |
+| 6 | 72 | 81 | 61 | 49 | 1.18 | 1.45 |
+| 7 | 102 | 112 | 81 | 67 | 1.26 | 1.52 |
+| 8 | 132 | 142 | 101 | 84 | 1.31 | 1.56 |
+| 9 | 157 | 175 | 121 | 104 | 1.30 | 1.52 |
+| 10 | 182 | 232 | 171 | 150 | 1.06 | 1.22 |
+| 11 | 205 | 220 | 148 | 127 | 1.39 | 1.62 |
+| 12 | 224 | 278 | 200 | 177 | 1.12 | 1.27 |
+| 13 | 242 | 258 | 170 | 150 | 1.42 | 1.62 |
+| 14 | 255 | 270 | 177 | 156 | 1.44 | 1.63 |
+
+Sums over steps 1–14: 1643 s, 1850 s, 1300 s, 1119 s.
+
+Reading (step 14): the split run as one chain costs 6% more than the unsplit program
+(270 s against 255 s: duplicated cut row, ghost rows, exchanges). Two streams on the same
+card bring it to 177 s (1.53 over the serial split, 1.44 over the 1GPU program). A
+second card brings it to 156 s (a further 1.13). So of the two-card gain of 1.63, most
+is concurrency, available on one card.
+
+Gates alone, steps 11–14: 903 s serial against 566 s on two streams, a factor 1.60 on
+one card. The per-half BP is unchanged (124 s against 129 s): in this program it runs
+one half after the other, so the one-card number is a lower bound. Steps 10 and 12 are
+slow in all three split runs (a long per-half BP), not an effect of the streams.
+
+So: streams add parallelism even though the split adds operations; two cards are streams
+plus separate hardware. Applies when both halves fit on one card (about 13 GB at χ=50;
+not at χ=70 on an MI100).
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
