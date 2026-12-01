@@ -10,6 +10,17 @@ Show how the computation **scales on a single node**: 1 → 2 → 3 GPUs, with t
 performance by the end of 2026. The same code then serves 32×32 on the generated
 program and any node with more cards.
 
+## Design principle (Paolo, 2026-11-30)
+
+**Design for the split of the grid.** A strip owns its tensors and its workspace and
+meets its neighbours only at the cut-row exchanges. A strip can then be placed on its own
+card, or on its own stream of a shared card: where a strip runs is a mapping chosen at
+run time. A design built on streams over a colour class assumes all tensors live in one
+memory and cannot be spread over cards. Colour streams can still be added later inside
+a strip (with a barrier per colour and a workspace per stream); the reverse is not
+possible. So the k-strip generator is the general piece, and "strip → (card, stream)" is
+its interface.
+
 ## Order of work
 
 | # | item | why here | size | needs GPU |
