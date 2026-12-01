@@ -162,6 +162,26 @@ The estimate is too high below χ=100 and for larger lattices (it overestimated 
 `NOTES_20261130_timing_and_scaling.md` §6 is somewhat pessimistic. Fix before sizing
 the three-strip runs.
 
+### Target layout: two cards, two strips each (Paolo, 2026-11-30)
+
+"2 GPUs, two main grids sharing one row; each GPU has two streams as two grids and one
+common row." For 11×11 that is four strips with cuts at rows 3, 5 and 7 (all odd, as the
+colour rule requires today):
+
+| strip | rows held | card | stream |
+|-------|-----------|------|--------|
+| 0 | 0–3 | A | 1 |
+| 1 | 3–5 (row 3 is a copy) | A | 2 |
+| 2 | 5–7 (row 5 is a copy) | B | 1 |
+| 3 | 7–10 (row 7 is a copy) | B | 2 |
+
+The cut at row 5 is between cards (peer copy, as today); the cuts at rows 3 and 7 are
+inside a card (in-card copy). Redundant rows: three (one per cut), so each card holds
+7 row-slots where it holds 6 today. Memory at χ=70: 27 four-leg sites per strip, 54 per
+card ≈ 19.3 GB of state, plus two gate workspaces (3.1 GB) and the BP scratch: about
+24–25 GB per card, so it should fit on 32 GB. Needs the k-strip generator with middle
+strips (strips 1 and 2 have a cut on both sides) and the strip → (card, stream) mapping.
+
 ## Decisions waiting for Paolo
 
 - Makefile `HEADERS` does not list `gate.hpp`, `measures.hpp`, `trotter.hpp`: add them
