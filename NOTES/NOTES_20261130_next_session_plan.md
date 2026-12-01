@@ -104,6 +104,27 @@ times the throughput. Follow-ups, cheap and worth doing early:
   gain of the split is concurrency and the second card supplies memory.
 - If access to the MI355X comes through: `scripts/run_timing_session.sh`.
 
+### Two halves on ONE card (Paolo, 2026-11-30: "we will work on this") — do right after item 1
+
+Tried with today's binary: `ROCR_VISIBLE_DEVICES=2,2` is refused ("invalid device
+ordinal"), so the mapping has to be done inside the program. Three changes:
+1. **Device mapping.** The generated program names devices 0 and 1 in about 54 places
+   (`hipSetDevice(0/1)`, peer copies). Make them two variables (`dev0`, `dev1`) with an
+   option that points both at the same card.
+2. **One stream per half.** This decides whether there is any gain. Today each half's
+   kernels go to the card's default stream (the rocBLAS handles use it, and the gate
+   kernels take the handle's stream), so on one card the halves would queue behind each
+   other. Give each half its own `hipStream_t` and `rocblas_set_stream` on every handle
+   of that half (gates, measures, BP).
+3. **Copies between halves** become copies within one card (`hipMemcpyPeer` with equal
+   devices, or a plain device-to-device copy).
+
+Checks: output identical to the two-card run (χ=10, 40 steps); then time at χ=40 and 60
+against the 1GPU program on the same card. Expected about 1.6 if two streams in one
+process overlap as two processes did (1.63 measured with two processes); not proven.
+Memory: both halves on one card, slightly more than the unsplit lattice; fits to about
+χ=60 on an MI100.
+
 ## Decisions waiting for Paolo
 
 - Makefile `HEADERS` does not list `gate.hpp`, `measures.hpp`, `trotter.hpp`: add them
