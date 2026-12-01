@@ -64,16 +64,21 @@ compare with the two-card run and the 1GPU program at χ=50.
 
 > **Partly done 2026-11-30** (`NOTES_20261130_timing_and_scaling.md` §6d): the per-half
 > diagnostic BP is off by default (`--bp-diag` restores it), output identical; `TIME` is
-> itemized alike in the 1GPU and 2GPU programs. Left: the switch to skip C(t) and the
-> option to measure n(v,t) every N steps. The one-card test copy
+> itemized alike in the 1GPU and 2GPU programs. Left: the choice of observables
+> (`--observables=both|ct|nvt`, each computed at every cycle). The one-card test copy
 > (`examples/_onecard_11x11.cpp`) predates this change.
 
 - Remove the per-half diagnostic BP (`bp_diag`, about 100 s of a 950 s step at χ=70).
   The STEP line then needs another source for its `bp0`/`bp1` numbers (use `ct_bp`).
 - Option to skip C(t) (`ct_bp` and the product): for seismic runs with many centers it
   does not converge and is not used.
-- Option to measure n(v,t) every N steps: the norm BP and profile cost about 440 s per
-  step at χ=70, more than the gates (377 s).
+- ~~Option to measure n(v,t) every N steps~~ **Dropped (Paolo, 2026-11-30).** A run is
+  made to compute C(t), or n(v,t), or both; both together is the validation mode (sign
+  of C(t), bound n(center) ≥ C², 1GPU agreement). Whatever is computed is computed at
+  **every cycle**. So the option is a choice of observables, not a sampling rate:
+  `--observables=both` (default, validation), `ct` (C(t) only: no norm BP, no profile),
+  `nvt` (n(v,t) only: no C(t) BP, no product; this is the seismic case). Cost at χ=70
+  per step: gates 377 s, C(t) 36 s, n(v,t) about 440 s.
 - Check: outputs identical to `2gpu_chi10_s40.log` where the observables are computed;
   `TIME` line shows the saving.
 

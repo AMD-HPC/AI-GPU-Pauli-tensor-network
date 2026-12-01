@@ -343,8 +343,8 @@ Timing is now itemized the same way in both programs, one `TIME` line per step:
 
 In the 1GPU program the norm BP is now called just before the profile routine (which
 used to call it itself) so that it can be timed apart; its 40-step output at χ=10 is
-unchanged. Still to do from the "lean step" item: a switch to skip C(t) (seismic runs)
-and an option to measure n(v,t) every N steps.
+unchanged. Still to do from the "lean step" item: a choice of observables. A run computes
+C(t), or n(v,t), or both (both = validation), always at every cycle; no sub-sampling.
 
 ## 7. Open at the time of writing
 
