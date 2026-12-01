@@ -136,6 +136,32 @@ process overlap as two processes did (1.63 measured with two processes); not pro
 Memory: both halves on one card, slightly more than the unsplit lattice; fits to about
 χ=60 on an MI100.
 
+### Two streams per colour inside a strip (Paolo, 2026-11-30) — after the one-card experiment
+
+Within a colour the bonds are on disjoint sites, so their gates are independent; state
+tensors and messages are shared (each written by one gate, the neighbours' messages only
+read), and each stream needs its own gate workspace, solver handle and `hipStream_t`.
+- Workspace per stream = four buffers of χ³ × 4χ numbers (the QR space): 846 MB at
+  χ=60, 1559 MB at χ=70, ∝ χ⁴, independent of the lattice. On the 2GPU χ=70 run
+  (about 20 of 32 GB per card) a second stream fits.
+- Implementation sketch: split each colour's bond list in two, one host thread per
+  stream (the solver calls block), join at the end of the colour (the barrier). Per-stream
+  copies of the single-instance scratch values (norm buffers, gate-error accumulators).
+- Check: output identical to the single-stream run (gates on disjoint sites commute).
+- Expected: up to about 1.6 on the gate time per card if two streams in one process
+  overlap as two processes did; each card has its own headroom, so it should multiply
+  with the strips (χ=70: 377 s of gates → perhaps 230–250 s). Not measured.
+
+### Fix the memory estimator (`gen_rect_2gpu_split.py --mem-estimate`)
+
+It scales workspace and BP scratch as χ²·n_bonds from one calibration point (χ=100,
+126 bonds). In the code both are ∝ χ⁴ and do not depend on the lattice
+(`workspace.hpp`: four `m_max × n_max` buffers; logs: 1559 MB and 1537 MB at χ=70).
+The estimate is too high below χ=100 and for larger lattices (it overestimated the
+χ=70 run by about 10%), so the 3-GPU ball park in
+`NOTES_20261130_timing_and_scaling.md` §6 is somewhat pessimistic. Fix before sizing
+the three-strip runs.
+
 ## Decisions waiting for Paolo
 
 - Makefile `HEADERS` does not list `gate.hpp`, `measures.hpp`, `trotter.hpp`: add them
