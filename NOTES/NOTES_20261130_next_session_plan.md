@@ -21,6 +21,27 @@ a strip (with a barrier per colour and a workspace per stream); the reverse is n
 possible. So the k-strip generator is the general piece, and "strip → (card, stream)" is
 its interface.
 
+## First experiment (agreed 2026-11-30): one GPU, two streams, χ=50
+
+Run the two halves of the 11×11 split on ONE MI100, each half on its own stream, and
+compare with the two-card run and the 1GPU program at χ=50.
+
+| reference (gates + per-half BP, mean of steps 26–40) | seconds per step |
+|---|---|
+| 1GPU program, χ=50 | 293 |
+| 2GPU split on two cards, χ=50 | 176 |
+
+1. Code: device mapping (`dev0`, `dev1`, option to point both at one card); one
+   `hipStream_t` per half with `rocblas_set_stream` on every handle of that half;
+   in-card copies for the cut-row exchange.
+2. Correctness: output identical to `logs/repro_fixed/2gpu_chi10_s40.log`.
+3. Timing at χ=50 (both halves need about 13 GB together, fits on 32 GB), with the
+   `TIME` lines: (a) two streams on one card; (b) control: both halves on one card on
+   the SAME stream, which should fall back to about the 1GPU time.
+4. Reading: (a) near 176 s → the gain of the split is concurrency, and a second card
+   mainly supplies memory; (a) near 293 s → streams inside one process do not overlap
+   like two processes did (1.63 measured), and the reason has to be found.
+
 ## Order of work
 
 | # | item | why here | size | needs GPU |
