@@ -494,7 +494,8 @@ int main(int argc, char** argv) {
 
         // Per active state: Trotter → autocorrelation → PAULI
         float C[4] = {0.f,0.f,0.f,0.f};
-        double tm_gates = 0.0, tm_bp = 0.0;   // ms, summed over the active states (TIME line)
+        // ms, summed over the active states (TIME line)
+        double tm_gates = 0.0, tm_ctbp = 0.0, tm_ctprod = 0.0, tm_bpnorm = 0.0, tm_profile = 0.0;
         int   bp_sweeps[4] = {0,0,0,0};
         float bp_delta[4]  = {0.f,0.f,0.f,0.f};
         LayerMetrics lm_arr[4];
@@ -508,21 +509,20 @@ int main(int argc, char** argv) {
                        ptms[g], nullptr, s_site_ptm,
                        *wss[g], gate_ops, chi_max, cutoff, &lm_arr[g],
                        &states[g]->messages_v);
-            const double tg1 = now_ms();
-            tm_gates += tg1 - tg0;
+            tm_gates += now_ms() - tg0;
+            double t_ctbp = 0.0, t_ctprod = 0.0;
             C[g] = meas[g]->autocorrelation_with_bp(
                 static_cast<Grid&>(*grids[g]), states[g]->psi,
                 states[g]->messages, center, bp_max,
-                nullptr, nullptr, &bp_sweeps[g], &bp_delta[g],
+                &t_ctbp, &t_ctprod, &bp_sweeps[g], &bp_delta[g],
                 nullptr, &states[g]->messages_v);
-            tm_bp += now_ms() - tg1;
+            tm_ctbp += t_ctbp; tm_ctprod += t_ctprod;
         }
 
         int chi_actual=1;
         for (auto& b:grids[ref_g]->bonds) chi_actual=std::max(chi_actual,b.chi);
 
         double t=(now_ms()-t0)/1000.0;
-        const double tm_step = now_ms();
         printf("STEP %d  C_nl %+.6f  C_n1 %+.6f  C_n2 %+.6f  C_n3 %+.6f"
                "  chi %d  bp %d/%.2e  gate_err %.2e  t %.2f\n",
                step, C[0], C[1], C[2], C[3], chi_actual,
@@ -533,9 +533,15 @@ int main(int argc, char** argv) {
         for (int g=0; g<4; g++) {
             if (!active[g]) continue;
             std::vector<float> nloc(grid.n_sites), floc(grid.n_sites);
+            // Norm BP run here (compute_pauli_profile would run the same call itself) so
+            // that it is timed apart from the profile.
+            const double tp0 = now_ms();
+            meas[g]->bp_converge_norm(static_cast<Grid&>(*grids[g]), states[g]->psi, 100);
+            const double tp1 = now_ms();
             meas[g]->compute_pauli_profile(static_cast<Grid&>(*grids[g]),
-                                            states[g]->psi, nid.data(), false,
+                                            states[g]->psi, nid.data(), /*skip_bp_converge=*/true,
                                             nloc.data(), floc.data());
+            tm_bpnorm += tp1 - tp0; tm_profile += now_ms() - tp1;
             printf("PAULI_%s %d", labels[g], step);
             for (int v=0; v<grid.n_sites; v++) printf(" %.7f", nid[v]);
             printf("\n");
@@ -548,15 +554,16 @@ int main(int argc, char** argv) {
             printf("FMEAN%s%s %d all %.7e\n", (g==0) ? "" : "_", (g==0) ? "" : labels[g],
                    step, fsum / grid.n_sites);
         }
-        // Wall time of the step by phase (seconds), as in the 2GPU programs:
-        //   gates   : Trotter gates and kick          bp : BP for C(t) + the C(t) product
-        //   measure : norm BP + Pauli profile (n(v,t), n_loc) + printing
-        // "t" on the STEP line = gates + bp. CHISTAT: bond dimension actually carried.
+        // Wall time of the step by phase (seconds):
+        //   gates   : Trotter gates and kick
+        //   ct_bp   : BP for C(t)                     ct_prod : the C(t) Bethe product
+        //   bp_norm : norm BP for n(v,t)              profile : Pauli profile (n(v,t), n_loc)
+        // "t" on the STEP line = gates + ct_bp + ct_prod. CHISTAT: bond dimension carried.
         {
             const double tm_end = now_ms();
-            printf("TIME %d  gates %.2f  bp %.2f  measure %.2f  total %.2f\n",
-                   step, tm_gates / 1000.0, tm_bp / 1000.0,
-                   (tm_end - tm_step) / 1000.0, (tm_end - t0) / 1000.0);
+            printf("TIME %d  gates %.2f  ct_bp %.2f  ct_prod %.2f  bp_norm %.2f  profile %.2f  total %.2f\n",
+                   step, tm_gates / 1000.0, tm_ctbp / 1000.0, tm_ctprod / 1000.0,
+                   tm_bpnorm / 1000.0, tm_profile / 1000.0, (tm_end - t0) / 1000.0);
             int cmin = 1 << 30, cmax = 0, nb = 0; double csum = 0.0, c4sum = 0.0;
             for (const auto& bd : grids[ref_g]->bonds) {
                 cmin = std::min(cmin, bd.chi); cmax = std::max(cmax, bd.chi);

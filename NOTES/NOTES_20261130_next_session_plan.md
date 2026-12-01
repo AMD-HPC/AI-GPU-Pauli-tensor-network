@@ -62,6 +62,12 @@ compare with the two-card run and the 1GPU program at χ=50.
 
 ### 1. Lean 2GPU step
 
+> **Partly done 2026-11-30** (`NOTES_20261130_timing_and_scaling.md` §6d): the per-half
+> diagnostic BP is off by default (`--bp-diag` restores it), output identical; `TIME` is
+> itemized alike in the 1GPU and 2GPU programs. Left: the switch to skip C(t) and the
+> option to measure n(v,t) every N steps. The one-card test copy
+> (`examples/_onecard_11x11.cpp`) predates this change.
+
 - Remove the per-half diagnostic BP (`bp_diag`, about 100 s of a 950 s step at χ=70).
   The STEP line then needs another source for its `bp0`/`bp1` numbers (use `ct_bp`).
 - Option to skip C(t) (`ct_bp` and the product): for seismic runs with many centers it

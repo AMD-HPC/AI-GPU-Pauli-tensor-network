@@ -308,6 +308,44 @@ So: streams add parallelism even though the split adds operations; two cards are
 plus separate hardware. Applies when both halves fit on one card (about 13 GB at χ=50;
 not at χ=70 on an MI100).
 
+## 6d. Lean step and itemized timing (2026-11-30, late; approved by Paolo)
+
+The BPs of a 2GPU step, for the record:
+
+| # | BP | used for | χ=70, s per step |
+|---|----|----------|------------------|
+| 1 | norm BP, warm-up on each half (≤ 20 sweeps) | n(v,t) | 274 together |
+| 2 | norm BP, cut iteration: exchange the boundary messages, one sweep per half, repeat to tolerance | n(v,t) | with 1 |
+| 3 | center-aware BP, cut iteration (starts from the gate messages) | C(t) | 36 |
+| 4 | C(t)-type BP on each half separately, no exchange | nothing | 98 |
+
+Number 4 was the only C(t) calculation before number 3 existed; its result was not used.
+**It is now off by default** (`--bp-diag` turns it back on). Generator and the three
+generated programs; binaries rebuilt.
+- STEP line: same format, printed after the BPs. `bp0`/`bp1` now report the C(t) BP
+  across the cut (iterations / last residual, same for both) and `t` = gates + that BP.
+  With `--bp-diag` the old meaning (per-half BP, `t` = gates + per-half BP) applies.
+  Logs from before this change have the old meaning: compare times with the `TIME` line.
+- Validation: output (PAULI_NL, PAULI_NLOC, FMEAN, C_NL) identical to the existing logs
+  for 11×11 χ=10 40 steps, 7×14 χ=60 5 steps, and 11×11 χ=20 20 steps with center 17
+  (`logs/repro_fixed/lean/`). 7×14 step 5: 77.7 s in place of 85.6 s.
+
+Timing is now itemized the same way in both programs, one `TIME` line per step:
+
+| column | 2GPU programs | 1GPU program |
+|--------|---------------|--------------|
+| `gates` | gates, cut-row syncs, kick, ghost update | gates and kick |
+| `bp_il` / `bp_norm` | norm BP: warm-up + cut iteration | norm BP |
+| `ct_bp` | C(t) BP across the cut | C(t) BP |
+| `ct_prod` | C(t) product (both halves) | C(t) product |
+| `profile` | Pauli profile and printing | Pauli profile |
+| `bp_diag` | per-half diagnostic BP (0 by default) | — |
+
+In the 1GPU program the norm BP is now called just before the profile routine (which
+used to call it itself) so that it can be timed apart; its 40-step output at χ=10 is
+unchanged. Still to do from the "lean step" item: a switch to skip C(t) (seismic runs)
+and an option to measure n(v,t) every N steps.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic

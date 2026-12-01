@@ -132,12 +132,14 @@ int main(int argc, char** argv) {
     int   perturb_bond_full = -1;
     float perturb_J         = 0.8f;
     bool  gpu0_only         = false;
+    bool  bp_diag           = false;  // --bp-diag: also run the per-half diagnostic BP
     int   bp_max_arg        = 100;
     int   bp_il_arg         = -1;  // -1 = converge to tolerance; >=0 = exact N interleaved iters
 
     for (int i = 4; i < argc; i++) {
         std::string a = argv[i];
         if (a == "--gpu0_only") { gpu0_only = true; continue; }
+        if (a == "--bp-diag")   { bp_diag   = true; continue; }
         if (a.substr(0,9) == "--bp-max=") { bp_max_arg = atoi(argv[i]+9); continue; }
         if (a.substr(0,8) == "--bp-il=") { bp_il_arg  = atoi(argv[i]+8); continue; }
         if (a.substr(0,9) == "--center=") {
@@ -696,13 +698,16 @@ int main(int argc, char** argv) {
         }
 
         const double tm_gates = now_ms();   // end of gates, syncs, kick, ghost update
-        // ── Per-half BP (diagnostic only) ─────────────────────────────────────
+        // ── Per-half BP (diagnostic only; OFF unless --bp-diag) ───────────────
+        // Removed from the default step on 2026-11-30: its result is not used (it was the
+        // only C(t)-type BP before the BP across the cut existed) and it cost about 100 s
+        // of a 950 s step at chi=70.
         // bp0/bp1 on the STEP line come from a BP run separately on each half, on
         // copies of the messages. They do not change psi or state->messages, and they
         // are not the BP used for C(t) or n(v,t) (see [ct_bp] and [bp_interleaved]).
         int bp0_sweeps = 0, bp1_sweeps = 0;
         float bp0_delta = 0.f, bp1_delta = 0.f;
-        {
+        if (bp_diag) {
             HIP_CHECK(hipSetDevice(0));
             rocblas_handle h0; rocblas_create_handle(&h0);
             Measures m0(h0, *ws0);
@@ -711,7 +716,7 @@ int main(int argc, char** argv) {
                 &bp0_sweeps, &bp0_delta, nullptr, nullptr);
             rocblas_destroy_handle(h0);
         }
-        if (!gpu0_only) {
+        if (bp_diag && !gpu0_only) {
             HIP_CHECK(hipSetDevice(1));
             rocblas_handle h1; rocblas_create_handle(&h1);
             Measures m1(h1, *ws1);
@@ -738,10 +743,6 @@ int main(int argc, char** argv) {
         // Phase timers for the TIME line (printed after the measurement).
         const double tm_diag = now_ms();
         double tm_il = tm_diag, tm_ct = tm_diag;
-        printf("STEP %d  chi %d  bp0 %d/%.2e  bp1 %d/%.2e  t %.2f\n",
-               step, chi_actual,
-               bp0_sweeps, (double)bp0_delta,
-               bp1_sweeps, (double)bp1_delta, t);
 
         // ── Pauli weights ─────────────────────────────────────────────────────
         std::vector<float> nid0(grid0->n_sites, 0.f);
@@ -883,6 +884,19 @@ int main(int argc, char** argv) {
             for (int col=0; col<RECT_6X11_NX; col++) grid1->bonds[STUB1_BASE+col].chi_alloc = chi_max;
         }
 
+        // STEP line, printed once the BPs are done. Default: bp0/bp1 report the C(t) BP
+        // across the cut (iterations / last delta, same for both) and t = gates + that BP.
+        // With --bp-diag: the per-half diagnostic BP, and t = gates + that BP (as before).
+        if (!bp_diag) {
+            bp0_sweeps = bp1_sweeps = ct_iter;
+            bp0_delta  = bp1_delta  = (ct_iter > 0) ? ct_delta : 0.f;
+            t = ((tm_gates - t0) + (tm_ct - tm_il)) / 1000.0;
+        }
+        printf("STEP %d  chi %d  bp0 %d/%.2e  bp1 %d/%.2e  t %.2f\n",
+               step, chi_actual,
+               bp0_sweeps, (double)bp0_delta,
+               bp1_sweeps, (double)bp1_delta, t);
+
         // ── C(t) via partial log-sum (ownership scheme) ──────────────────
         // Uses the center-aware BP chi-vectors ctv0/ctv1 converged across the cut above.
         // GPU0 owns: sites rows 0..5 (incl. cut row 5), H+V bonds within rows 0..5.
@@ -932,6 +946,7 @@ int main(int argc, char** argv) {
                                     (size_t)chi_max * D * sizeof(Scalar)));
         }
 
+        const double tm_ctprod = now_ms();   // end of the C(t) product
         // Measure: skip bp_converge_norm (norm_bp_msg already converged + exchanged)
         std::vector<float> nloc0(grid0->n_sites, 0.f), f0(grid0->n_sites, 0.f);
         std::vector<float> nloc1(grid1->n_sites, 0.f), f1(grid1->n_sites, 0.f);
@@ -976,18 +991,21 @@ int main(int argc, char** argv) {
             }
             printf("\n");
         }
-        // Wall time of the step by phase (seconds). "t" on the STEP line = gates + bp_diag.
+        // Wall time of the step by phase (seconds). "t" on the STEP line = gates + ct_bp
+        // (gates + bp_diag with --bp-diag).
         //   gates   : Trotter gates, cut-row syncs, kick, ghost update
-        //   bp_diag : per-half BP printed on the STEP line (diagnostic, not used for results)
+        //   bp_diag : per-half diagnostic BP (0 unless --bp-diag; not used for results)
         //   bp_il   : interleaved norm BP across the cut (used for n(v,t))
         //   ct_bp   : center-aware BP across the cut (used for C(t))
-        //   measure : C(t) product, Pauli profile, printing
+        //   ct_prod : the C(t) Bethe product (partial log-sums of both halves)
+        //   profile : Pauli profile (n(v,t), n_loc) and printing
         {
             const double tm_end = now_ms();
-            printf("TIME %d  gates %.2f  bp_diag %.2f  bp_il %.2f  ct_bp %.2f  measure %.2f  total %.2f\n",
+            printf("TIME %d  gates %.2f  bp_diag %.2f  bp_il %.2f  ct_bp %.2f  ct_prod %.2f  profile %.2f  total %.2f\n",
                    step, (tm_gates - t0) / 1000.0, (tm_diag - tm_gates) / 1000.0,
                    (tm_il - tm_diag) / 1000.0, (tm_ct - tm_il) / 1000.0,
-                   (tm_end - tm_ct) / 1000.0, (tm_end - t0) / 1000.0);
+                   (tm_ctprod - tm_ct) / 1000.0,
+                   (tm_end - tm_ctprod) / 1000.0, (tm_end - t0) / 1000.0);
             // Bond dimension actually carried (all bonds of both halves, stubs included):
             // "chi" on the STEP line is the maximum only.
             int cmin = 1 << 30, cmax = 0, nb = 0; double csum = 0.0, c4sum = 0.0;
