@@ -239,6 +239,32 @@ Paolo's point: the colour-stream route needs only more space, not more operation
 for this particular layout it may be the nicer one. The k-strip generator is still
 needed for more cards and for lattices that do not fit; the two are independent.
 
+### Full-hardware target (Paolo, 2026-12-01): 21×21 on three cards, two streams each
+
+"Stream parallelism is different from card parallelism and we should take advantage of
+it." Cards give memory and independent hardware; streams fill what one chain of gates
+leaves idle on a card; the two multiply. A layout that uses both to the limit of the
+three MI100: a 21×21 lattice (441 qubits) as three strips of 7 rows × 21 columns, one
+strip per card, two streams per card.
+
+Memory per card ≈ (16·n4 + 64·streams + 64)·χ⁴ bytes, with n4 the number of 4-leg sites
+(state: 16χ⁴ B per 4-leg site; gate workspace and BP scratch: 64χ⁴ B each). Checked
+against the runs: 20.4 GB for the 11×11 half at χ=70 (measured about 20.2 GB); it is
+about 12% low for both halves on one card at χ=50 (10.6 against 11.9 GB measured).
+
+| lattice, layout | n4 per card | χ=50 | χ=60 | largest χ (formula) |
+|---|---|---|---|---|
+| 21×21, three strips of 7 rows, two streams | 133 | 14.5 GB | 30.1 GB | 61 |
+| 15×15, three strips, two streams | 65 | 7.7 GB | 16.0 GB | 72 |
+| 21×21, two strips | 190 | 20.2 GB | 41.9 GB | 56 |
+| 11×11, both halves on one card, two streams | 2 × 45 | 10.6 GB | 22.0 GB | 66 |
+
+With the 12% caution, 21×21 on three cards is a χ ≈ 58–60 run at about 30 of 34 GB per
+card. The second stream costs only 64χ⁴ B (0.8 GB at χ=60), so it does not change the
+largest χ. Needs: three strips with a middle strip (k-strip generator) and two streams
+per card (colour streams, or two sub-strips). Cut rows: 7 and 13 are odd, so today's
+colour rule is satisfied (strips hold rows 0–7, 7–13, 13–20).
+
 ## Decisions waiting for Paolo
 
 - Makefile `HEADERS` does not list `gate.hpp`, `measures.hpp`, `trotter.hpp`: add them
