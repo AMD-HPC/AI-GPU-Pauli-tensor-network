@@ -1,0 +1,29 @@
+[one-card] both halves on device 0, one stream per half
+[2GPU-11x11] chi=65  n_steps=2  cutoff=1e-03  centers=1
+[2GPU-11x11] GPU0: added 11 ghost sites (GHOST0_BASE=66) → row5 is 4-leg
+[Workspace] allocated 1161.4 MB (chi_max=65 m_max=274626 n_max=260)
+[Workspace] Trotter buffers: 8.5 MB (n_bonds=126 chi_max=65)
+[Measures] f64 BP scratch: 1142.4 MB (chi_max=65)
+[2GPU-11x11] GPU0: 1 centers (rows 0-5)  GPU1: 1 centers (rows 5-10)
+[2GPU-11x11] GPU1: added 11 ghost sites (GHOST1_BASE=66) → local row0 is 4-leg
+[Workspace] allocated 1161.4 MB (chi_max=65 m_max=274626 n_max=260)
+[Workspace] Trotter buffers: 8.5 MB (n_bonds=126 chi_max=65)
+[Measures] f64 BP scratch: 1142.4 MB (chi_max=65)
+[2GPU-11x11] GPU1: 6×11 rows 5-10, v_row_offset=5, cut bond at boff1=60 (Color 3)
+[2GPU-11x11] P2P scratch: 285.6 MB each GPU
+[HeavyHexState] D=4 centers=1 all chi=1
+[HeavyHexState] D=4 centers=1 all chi=1
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=5  delta=3.46e-06
+STEP 1  chi 4  bp0 5/3.46e-06  bp1 5/3.46e-06  t 1.06
+PLOGCT 1  gpu0 sign -1 log -6.7708883e-02 valid 1  gpu1 sign +1 log -2.2539619e-02 valid 1
+TIME 1  gates 0.81  bp_diag 0.00  bp_il 0.00  ct_bp 0.25  ct_prod 0.06  profile 0.00  total 1.12
+CHISTAT 1  min 1  mean 1.31  max 4  rms4 2.29  bonds 252
+C_NL 1 -0.913704
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=6  delta=2.03e-06
+STEP 2  chi 28  bp0 6/2.03e-06  bp1 6/2.03e-06  t 0.71
+PLOGCT 2  gpu0 sign +1 log -1.1310991e-01 valid 1  gpu1 sign +1 log -7.7009501e-02 valid 1
+TIME 2  gates 0.46  bp_diag 0.00  bp_il 0.00  ct_bp 0.25  ct_prod 0.02  profile 0.00  total 0.73
+CHISTAT 2  min 1  mean 4.01  max 28  rms4 11.79  bonds 252
+C_NL 2 +0.826860

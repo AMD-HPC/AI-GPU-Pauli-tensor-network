@@ -64,8 +64,9 @@ compare with the two-card run and the 1GPU program at χ=50.
 
 > **Partly done 2026-11-30** (`NOTES_20261130_timing_and_scaling.md` §6d): the per-half
 > diagnostic BP is off by default (`--bp-diag` restores it), output identical; `TIME` is
-> itemized alike in the 1GPU and 2GPU programs. Left: the choice of observables
-> (`--observables=both|ct|nvt`, each computed at every cycle). The one-card test copy
+> itemized alike in the 1GPU and 2GPU programs. The choice of observables
+> (`--observables=both|ct|nvt`, each computed at every cycle) and the one-card option
+> (`--one-card`) are in the generator since 2026-12-01 (§6e, §6f). Item 1 is complete. The one-card test copy
 > (`examples/_onecard_11x11.cpp`) predates this change.
 
 - Remove the per-half diagnostic BP (`bp_diag`, about 100 s of a 950 s step at χ=70).

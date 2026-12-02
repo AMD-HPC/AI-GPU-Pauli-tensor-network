@@ -30,6 +30,7 @@
  * Usage:
  *   ./main_pauli_sweep_2gpu_rect11x11 [chi_max] [n_steps] [cutoff] \
  *       [--center=N] [--perturb-bond=B,J] [--bp-max=N] [--gpu0_only] [--bp-il=N]
+ *       [--bp-diag] [--one-card | --one-card-serial] [--observables=both|ct|nvt]
  *   chi_max default: 100   n_steps default: 40   cutoff default: 1e-3
  *
  * Validation:
@@ -48,6 +49,34 @@
 #include <chrono>
 #include <hip/hip_runtime.h>
 #include <rocblas/rocblas.h>
+
+// ── One-card mode (2026-11-30) ─────────────────────────────────────────────────
+// The program addresses two logical devices, 0 and 1 (one half of the lattice each).
+//   --one-card         both halves on physical device 0, each half on its own stream
+//   --one-card-serial  both halves on physical device 0, default stream (control)
+// The three wrappers map logical -> physical device, turn peer copies into in-card
+// copies, and bind every rocBLAS handle to the stream of the half that creates it.
+// Without these options nothing changes: logical device k is physical device k.
+static int          g_phys[2]   = {0, 1};
+static hipStream_t  g_stream[2] = {nullptr, nullptr};
+static thread_local int tl_logical = 0;
+static inline hipError_t set_device_mapped(int logical) {
+    tl_logical = logical;
+    return (hipSetDevice)(g_phys[logical]);
+}
+static inline hipError_t memcpy_peer_mapped(void* d, int dd, const void* s, int sd, size_t n) {
+    if (g_phys[dd] == g_phys[sd]) return hipMemcpy(d, s, n, hipMemcpyDeviceToDevice);
+    return (hipMemcpyPeer)(d, g_phys[dd], s, g_phys[sd], n);
+}
+static inline rocblas_status create_handle_mapped(rocblas_handle* h) {
+    rocblas_status st = (rocblas_create_handle)(h);
+    if (st == rocblas_status_success && g_stream[tl_logical])
+        rocblas_set_stream(*h, g_stream[tl_logical]);
+    return st;
+}
+#define hipSetDevice(x)              set_device_mapped(x)
+#define hipMemcpyPeer(d,dd,s,sd,n)   memcpy_peer_mapped(d,dd,s,sd,n)
+#define rocblas_create_handle(h)     create_handle_mapped(h)
 
 // 6×11 sub-grid — used for both GPU0 (v_row_offset=0) and GPU1 (v_row_offset=5)
 #include "rect_6x11.hpp"
@@ -133,6 +162,11 @@ int main(int argc, char** argv) {
     float perturb_J         = 0.8f;
     bool  gpu0_only         = false;
     bool  bp_diag           = false;  // --bp-diag: also run the per-half diagnostic BP
+    // --observables=both|ct|nvt : what is measured at every step (default both).
+    //   ct  : C(t) only   (no norm BP, no Pauli profile; no PAULI_*/FMEAN lines)
+    //   nvt : n(v,t) only (no C(t) BP or product; no C_NL line) -- the seismic case
+    //   both: validation mode (sign of C(t), bound n(center) >= C^2, 1GPU agreement)
+    bool  do_ct = true, do_nvt = true;
     int   bp_max_arg        = 100;
     int   bp_il_arg         = -1;  // -1 = converge to tolerance; >=0 = exact N interleaved iters
 
@@ -140,6 +174,25 @@ int main(int argc, char** argv) {
         std::string a = argv[i];
         if (a == "--gpu0_only") { gpu0_only = true; continue; }
         if (a == "--bp-diag")   { bp_diag   = true; continue; }
+        if (a.substr(0,14) == "--observables=") {
+            std::string v = a.substr(14);
+            if      (v == "ct")   { do_ct = true;  do_nvt = false; }
+            else if (v == "nvt")  { do_ct = false; do_nvt = true;  }
+            else if (v == "both") { do_ct = true;  do_nvt = true;  }
+            else { fprintf(stderr, "unknown --observables=%s (use both, ct or nvt)\n", v.c_str()); return 1; }
+            continue;
+        }
+        if (a == "--one-card" || a == "--one-card-serial") {
+            g_phys[1] = g_phys[0];
+            if (a == "--one-card") {
+                (hipSetDevice)(g_phys[0]);
+                hipStreamCreate(&g_stream[0]);
+                hipStreamCreate(&g_stream[1]);
+            }
+            printf("[one-card] both halves on device %d, %s\n", g_phys[0],
+                   a == "--one-card" ? "one stream per half" : "default stream (serial control)");
+            continue;
+        }
         if (a.substr(0,9) == "--bp-max=") { bp_max_arg = atoi(argv[i]+9); continue; }
         if (a.substr(0,8) == "--bp-il=") { bp_il_arg  = atoi(argv[i]+8); continue; }
         if (a.substr(0,9) == "--center=") {
@@ -752,10 +805,10 @@ int main(int argc, char** argv) {
 
         // Warm-up: ghost PSI active → BP converges from correct boundary.
         HIP_CHECK(hipSetDevice(0));
-        meas0->bp_converge_norm(*grid0, state0->psi, 20);
+        if (do_nvt) meas0->bp_converge_norm(*grid0, state0->psi, 20);
         if (!gpu0_only) {
             HIP_CHECK(hipSetDevice(1));
-            meas1->bp_converge_norm(*grid1, state1->psi, 20);
+            if (do_nvt) meas1->bp_converge_norm(*grid1, state1->psi, 20);
 
             // Freeze stubs so interleaved set_norm_bp_msg injections are preserved
             HIP_CHECK(hipSetDevice(0));
@@ -776,7 +829,7 @@ int main(int argc, char** argv) {
             float delta = 1e30f;
             int n_iter = 0;
 
-            while (n_iter < bp_max_il && delta > bp_tol) {
+            while (do_nvt && n_iter < bp_max_il && delta > bp_tol) {
                 float boundary_delta = 0.f;
                 for (int col = 0; col < RECT_6X11_NX; col++) {
                     int boff1_id = 60 + col;
@@ -848,7 +901,7 @@ int main(int argc, char** argv) {
                 ctv1 = meas1->alloc_ct_bp_v(*grid1, state1->messages, chi_max);
                 const int ctc0 = centers0.empty() ? -1 : centers0[0];
                 const int ctc1 = centers1.empty() ? -1 : centers1[0];
-                while (ct_iter < 200 && ct_delta > 1e-5f) {
+                while (do_ct && ct_iter < 200 && ct_delta > 1e-5f) {
                     for (int col = 0; col < RECT_6X11_NX; col++) {
                         int boff1_id = 60 + col, boff0_id = 104 + col;
                         int chi_cut = grid1->bonds[boff1_id].chi;
@@ -903,7 +956,7 @@ int main(int argc, char** argv) {
         // GPU1 owns: sites rows 6..10, cut bond (boff1), V+H bonds rows 6..10.
         // Skip ghost/stub bonds (not in global 11×11 grid).
         // Result is EXACT at Bethe level: same approximation as 1GPU autocorrelation.
-        if (!gpu0_only) {
+        if (!gpu0_only && do_ct) {
             // GPU0: include real sites (0..66-1) and real bonds (0..115-1)
             HIP_CHECK(hipSetDevice(0));
             {
@@ -934,6 +987,11 @@ int main(int argc, char** argv) {
             }
         }
 
+        if (!gpu0_only && !do_ct) {   // C(t) not requested: release the chi-vectors
+            HIP_CHECK(hipSetDevice(0)); meas0->free_ct_bp_v(ctv0);
+            HIP_CHECK(hipSetDevice(1)); meas1->free_ct_bp_v(ctv1);
+        }
+
         // Zero ghost PSI before measurement: ghost sites must NOT contribute to total_w.
         if (!gpu0_only) {
             HIP_CHECK(hipSetDevice(0));
@@ -951,10 +1009,10 @@ int main(int argc, char** argv) {
         std::vector<float> nloc0(grid0->n_sites, 0.f), f0(grid0->n_sites, 0.f);
         std::vector<float> nloc1(grid1->n_sites, 0.f), f1(grid1->n_sites, 0.f);
         HIP_CHECK(hipSetDevice(0));
-        meas0->compute_pauli_profile(*grid0, state0->psi, nid0.data(),
+        if (do_nvt) meas0->compute_pauli_profile(*grid0, state0->psi, nid0.data(),
                                      /*skip_bp_converge=*/!gpu0_only,
                                      nloc0.data(), f0.data());
-        if (!gpu0_only) {
+        if (!gpu0_only && do_nvt) {
             HIP_CHECK(hipSetDevice(1));
             meas1->compute_pauli_profile(*grid1, state1->psi, nid1.data(),
                                          /*skip_bp_converge=*/true,
@@ -965,6 +1023,7 @@ int main(int argc, char** argv) {
         static constexpr int TOTAL_NY = 11;  // = 2*6-1
         const float n_bp = (float)RECT_6X11_NY / (float)TOTAL_NY;
         const float n0 = n_bp, n1 = n_bp;
+        if (do_nvt) {   // n(v,t) lines: PAULI_NL, PAULI_NLOC, FMEAN
         printf("PAULI_NL %d", step);
         for (int i = 0; i < RECT_6X11_N_SITES; i++) printf(" %.7f", nid0[i] * n0);
         if (!gpu0_only)
@@ -991,6 +1050,7 @@ int main(int argc, char** argv) {
             }
             printf("\n");
         }
+        }   // do_nvt
         // Wall time of the step by phase (seconds). "t" on the STEP line = gates + ct_bp
         // (gates + bp_diag with --bp-diag).
         //   gates   : Trotter gates, cut-row syncs, kick, ghost update
@@ -1020,7 +1080,7 @@ int main(int argc, char** argv) {
             printf("CHISTAT %d  min %d  mean %.2f  max %d  rms4 %.2f  bonds %d\n",
                    step, cmin, csum / nb, cmax, std::pow(c4sum / nb, 0.25), nb);
         }
-        if (!gpu0_only)
+        if (!gpu0_only && do_ct)
             printf("C_NL %d %+.6f\n", step, (double)C_nl_val);
     }
 

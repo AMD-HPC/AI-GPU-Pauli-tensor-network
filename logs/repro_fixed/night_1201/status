@@ -1,0 +1,8 @@
+START 2026-12-02_05:40:30
+build exit=0 2026-12-02_05:40:50
+probe one-card chi=62 exit=0 peak_vram_bytes=26894266368 steps=2 2026-12-02_05:40:55
+probe one-card chi=64 exit=0 peak_vram_bytes=30383964160 steps=2 2026-12-02_05:40:59
+probe one-card chi=65 exit=0 peak_vram_bytes=32533540864 steps=2 2026-12-02_05:41:03
+probe one-card chi=66 exit=0 peak_vram_bytes=34167652352 steps=2 2026-12-02_05:41:07
+PROBES_DONE 2026-12-02_05:41:07
+observables check ok=1 2026-12-02_05:52:02

@@ -368,6 +368,31 @@ program, two cards 1.86; the second card adds 1.19 over the two streams. Output 
 runs identical to the reference (56 of 56 lines). The C(t) BP costs 9 s per step on one
 card and 5 s on two.
 
+## 6f. Choice of observables, and the largest χ for two streams on one card (2026-12-01)
+
+`--observables=both|ct|nvt` in the generator and the generated 2GPU programs. A run
+computes C(t), or n(v,t), or both (default; the validation mode), always at every cycle.
+- `ct`: no norm BP, no Pauli profile; no PAULI_*/FMEAN lines.
+- `nvt`: no C(t) BP or product; no C_NL line (the seismic case).
+Check (11×11, χ=10, 40 steps, two cards; `logs/repro_fixed/night_1201/obs_chi10_s40_*`):
+`both` identical to the reference in every output line; `ct` gives the same 40 C_NL
+lines; `nvt` gives the same PAULI_NL, PAULI_NLOC and FMEAN lines. Skipping one
+observable does not change the other.
+
+Memory probes, both halves of 11×11 on ONE MI100 (`--one-card`, C(t) only, 2 steps;
+memory is allocated in full at start; card total 34.34 GB):
+
+| χ | peak memory | of the card |
+|---|-------------|-------------|
+| 62 | 26.9 GB | 78% |
+| 64 | 30.4 GB | 88% |
+| 65 | 32.5 GB | 95% |
+| 66 | 34.2 GB | 99.5% |
+
+All four start. χ=64 is comfortable, 65 tight, 66 only just fits (not to be relied on;
+a run with n(v,t) may need a little more). For comparison: the unsplit 1GPU program
+reaches about χ=67, the split on two cards about χ=79.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
