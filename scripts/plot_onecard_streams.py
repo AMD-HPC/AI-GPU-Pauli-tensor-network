@@ -79,7 +79,7 @@ def main():
     ax.set_xlabel("Trotter step", color=INK2, fontsize=10)
     ax.set_ylabel(a.ylabel, color=INK2, fontsize=10)
     ax.set_title(f"11×11, χ={c}, one MI100 per card: streams give most of the two-card gain\n"
-                 ("Same lattice split in two halves, on two streams of one card and on two cards"
+                 + ("Same lattice split in two halves, on two streams of one card and on two cards"
                   if a.serial == "none" else
                   "Same lattice split in two halves, run serially, on two streams of one card, and on two cards"),
                  color=INK, fontsize=12, loc="left", pad=10)
