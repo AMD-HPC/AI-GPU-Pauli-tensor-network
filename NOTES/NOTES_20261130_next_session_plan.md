@@ -220,6 +220,25 @@ card ≈ 19.3 GB of state, plus two gate workspaces (3.1 GB) and the BP scratch:
 24–25 GB per card, so it should fit on 32 GB. Needs the k-strip generator with middle
 strips (strips 1 and 2 have a cut on both sides) and the strip → (card, stream) mapping.
 
+### The one layout still missing: two cards, two streams each (2026-12-01)
+
+Done: one card / one stream (1GPU program); two cards / one stream each (the split); one
+card / two streams (`--one-card`, in the generator since 2026-12-01). Missing: two cards
+with two streams each. Two routes, to be decided later (Paolo: "we can figure it out
+later"):
+
+| | four strips (cuts at rows 3, 5, 7) | two colour streams inside each half |
+|---|---|---|
+| extra operations | two more cuts: exchanges, BP across each cut, duplicated rows | none |
+| extra memory at χ=70, 11×11 | one duplicated row per card ≈ 3.5 GB | one gate workspace per card ≈ 1.6 GB |
+| result against today's 2-card run | a small additional difference per cut | identical (gates of one colour commute) |
+| new code | middle strip (cut on both sides): the k-strip generator | per-stream workspace/handle, a wait at the end of each colour, per-stream scratch values |
+| also gives | three and more cards, 32×32 | nothing beyond more streams per card |
+
+Paolo's point: the colour-stream route needs only more space, not more operations, so
+for this particular layout it may be the nicer one. The k-strip generator is still
+needed for more cards and for lattices that do not fit; the two are independent.
+
 ## Decisions waiting for Paolo
 
 - Makefile `HEADERS` does not list `gate.hpp`, `measures.hpp`, `trotter.hpp`: add them
