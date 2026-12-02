@@ -427,6 +427,55 @@ at this size, two streams per card is the right number; more streams add nothing
 (At χ=40 two runs gave 1.63 on 2026-11-30; the χ=40 part of this test and the 31×31
 seismic with n(v,t) only were still running when this was written.)
 
+## 6h. Roofline: our gate work against the FP32 GEMM rate of the card (2026-12-02)
+
+Paolo's test: the roofline is the FP32 matrix-multiplication rate; operations / time of
+our computation must be below it, and how far below says how much of the card we use.
+Benchmarks in `logs/repro_fixed/roofline/` (`sgemm_bench.cpp`, `gate_kernels_bench.cpp`),
+one MI100, random matrices, results checked on the host.
+
+GEMM roofline (rocBLAS `sgemm`):
+
+| shape | rate |
+|---|---|
+| square 8192 | 34.6 TFLOPS (4096: 34.1; 2048: 31.2) |
+| gate shape (χ³ × 4χ)(4χ × 4χ), χ=50 / 60 / 70 | 17.2 / 12.1 / 12.2 TFLOPS |
+
+(Quoted peak for the card: 23.1 TFLOPS vector FP32, 46.1 TFLOPS matrix FP32.)
+
+The kernels of one bond gate at the gate's own shapes:
+
+| χ | QR `sgeqrf` (χ³ × 4χ) | form Q `sorgqr` | back-multiply `sgemm` | SVD `sgesvd` (16χ × 16χ) | one gate (2 QR, 2 Q, 2 GEMM, 1 SVD) |
+|---|---|---|---|---|---|
+| 40 | 0.031 s, 107 GFLOPS | 0.027 s, 122 | < 1 ms, 9 000 | 1.41 s, 4.1 | 1.52 s, 17 GFLOPS |
+| 50 | 0.094 s, 107 GFLOPS | 0.078 s, 129 | 1 ms, 17 500 | 1.95 s, 5.8 | 2.29 s, 31 GFLOPS |
+| 60 | 0.190 s, 131 GFLOPS | 0.179 s, 139 | 2 ms, 12 300 | 3.03 s, 6.4 | 3.77 s, 45 GFLOPS |
+| 70 | 0.423 s, 127 GFLOPS | 0.361 s, 149 | 4 ms, 12 800 | 3.83 s, 8.1 | 5.40 s, 65 GFLOPS |
+
+(Operation counts: QR and forming Q 2mn² − ⅔n³ each, GEMM 2mn², SVD with both sets of
+vectors 22k³, a textbook estimate.)
+
+Our runs: at χ=60 a step is about 2.85·10¹³ operations (324 site-QR events on 4-leg
+sites and 220 bond SVDs, by the same counts) in 485 s of gates on one card: about
+**59 GFLOPS, 0.17% of the square-GEMM roofline** (0.5% of the gate-shaped one). On two
+cards the same operations take 255 s: 112 GFLOPS in total, 56 per card.
+
+Reading:
+- We are two to three orders of magnitude under the roofline. The card is not limited
+  by bandwidth or by its arithmetic; it is waiting.
+- **The SVD of the small bond matrix is what it waits for**: about 3 s for a 960 × 960
+  matrix at χ=60, 80% of the benchmarked gate, at 6 GFLOPS. QR and forming Q run at
+  about 130 GFLOPS, 1% of the roofline, and the GEMMs at the roofline take milliseconds.
+- This is why one chain leaves the card half idle and why streams help: the SVD and QR
+  routines are sequential, iteration-bound algorithms on small matrices.
+- In the real runs a gate takes about 2.2 s at χ=60 (485 s / 220), less than the 3.8 s
+  of the benchmark; the real bond matrices have fast-decaying spectra and boundary
+  bonds are smaller. The SVD share in the real code is not measured yet.
+- Where the large gain may be: we keep only χ of the 16χ singular values, so a
+  truncated factorization built on GEMM (randomized or subspace iteration), a Jacobi
+  SVD, an eigen-decomposition of the Gram matrix, or SVDs batched over a colour could
+  each remove most of the 3 s. To be measured before anything is claimed.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic

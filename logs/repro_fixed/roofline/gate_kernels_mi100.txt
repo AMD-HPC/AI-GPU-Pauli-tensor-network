@@ -1,0 +1,24 @@
+chi=40  site tensor 64000 x 160, bond matrix 640 x 640
+  sgeqrf    0.031 s     107.0 GFLOPS
+  sorgqr    0.027 s     121.6 GFLOPS
+  sgemm     0.000 s    9036.1 GFLOPS
+  sgesvd    1.406 s       4.1 GFLOPS
+  one bond gate = 2 QR + 2 formQ + 2 gemm + 1 SVD: 1.522 s, 2.54e+10 flops, 16.7 GFLOPS
+chi=50  site tensor 125000 x 200, bond matrix 800 x 800
+  sgeqrf    0.094 s     106.8 GFLOPS
+  sorgqr    0.078 s     128.5 GFLOPS
+  sgemm     0.001 s   17476.3 GFLOPS
+  sgesvd    1.948 s       5.8 GFLOPS
+  one bond gate = 2 QR + 2 formQ + 2 gemm + 1 SVD: 2.292 s, 7.12e+10 flops, 31.1 GFLOPS
+chi=60  site tensor 216000 x 240, bond matrix 960 x 960
+  sgeqrf    0.190 s     130.7 GFLOPS
+  sorgqr    0.179 s     139.1 GFLOPS
+  sgemm     0.002 s   12302.2 GFLOPS
+  sgesvd    3.029 s       6.4 GFLOPS
+  one bond gate = 2 QR + 2 formQ + 2 gemm + 1 SVD: 3.771 s, 1.69e+11 flops, 44.7 GFLOPS
+chi=70  site tensor 343000 x 280, bond matrix 1120 x 1120
+  sgeqrf    0.423 s     127.0 GFLOPS
+  sorgqr    0.361 s     148.9 GFLOPS
+  sgemm     0.004 s   12769.9 GFLOPS
+  sgesvd    3.826 s       8.1 GFLOPS
+  one bond gate = 2 QR + 2 formQ + 2 gemm + 1 SVD: 5.403 s, 3.54e+11 flops, 65.4 GFLOPS
