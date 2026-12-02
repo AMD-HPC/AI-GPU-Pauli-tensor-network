@@ -476,6 +476,33 @@ Reading:
   SVD, an eigen-decomposition of the Gram matrix, or SVDs batched over a colour could
   each remove most of the 3 s. To be measured before anything is claimed.
 
+### 6h, continued: the SVD on the GPU, on the CPU, and three alternatives
+
+The 1.95 s (χ=50) is rocSOLVER `sgesvd` on the MI100, wall time of the call. Same sizes
+on the host CPU (numpy, FP32, with vectors; the machine was busy and the library is not
+known to be tuned): 0.96 / 2.97 / 5.35 / 7.83 s for χ=40 / 50 / 60 / 70. So for this
+kernel the GPU is in the range of the CPU.
+
+Alternatives on the GPU (`svd_alternatives_bench.cpp`), bond-matrix size 16χ × 16χ, on a
+test matrix with a decaying spectrum (six decades), seconds:
+
+| χ | `sgesvd` (today) | `sgesvdj` (Jacobi SVD) | Gram + `ssyevd` | Gram + `ssyevj` |
+|---|---|---|---|---|
+| 40 | 0.64 | 0.13 | 0.044 | 0.11 |
+| 50 | 0.78 | 0.15 | 0.065 | 0.12 |
+| 60 | 1.32 | 0.26 | 0.088 | 0.22 |
+| 70 | 1.57 | 0.32 | 0.111 | 0.28 |
+
+- `sgesvd` itself is 2.3–2.5 times faster on the decaying matrix than on the random one,
+  which is closer to the real bond matrices (real gate: about 2.2 s at χ=60).
+- The Jacobi SVD is about 5 times faster than `sgesvd` and gives the same leading
+  singular values to 5 digits (tolerance 1e-6).
+- The Gram route is 12–15 times faster, but it squares the condition number: in FP32 the
+  small singular values (below roughly 3·10⁻⁴ of the largest) are lost, which is too
+  close to our cutoff of 1e-3 to adopt without a careful test.
+- Candidate change: `sgesvdj` behind an option in the gate, validated on C(t) and n(v,t)
+  against the present runs (results will agree to rounding, not digit for digit).
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
