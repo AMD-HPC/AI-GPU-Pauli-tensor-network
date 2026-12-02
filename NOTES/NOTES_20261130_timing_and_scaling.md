@@ -503,6 +503,59 @@ test matrix with a decaying spectrum (six decades), seconds:
 - Candidate change: `sgesvdj` behind an option in the gate, validated on C(t) and n(v,t)
   against the present runs (results will agree to rounding, not digit for digit).
 
+## 6i. Choice of SVD algorithm; mixed-precision Gram SVD (2026-12-02)
+
+Paolo: as for the QR (Gram matrix against precision of the operands), expose the
+trade-off of precision and speed through a parameter, and use mixed precision, e.g. the
+Gram matrix in FP64.
+
+**Flag** `--svd=gesvd|jacobi|gram64` in the 1GPU program and in the 2GPU generator and its
+generated programs; default `gesvd` (unchanged behaviour). The choice is a mode of the
+gate object (`SvdMode` in `include/gate.hpp`, next to `QrMode`), read from the environment
+variable `CPPSIM_SVD`, which the flag sets; every run prints `[gate] SVD of the bond
+matrix: <mode>`.
+
+| mode | algorithm for the bond matrix (16χ × 16χ) | precision |
+|---|---|---|
+| `gesvd` | rocSOLVER `gesvd` (the reference) | Scalar (FP32) |
+| `jacobi` | rocSOLVER `gesvdj`, tolerance = machine precision | Scalar (FP32) |
+| `gram64` | bond matrix converted to double; Gram matrix on the smaller side (`dgemm`); `dsyevd`; σ = √λ; the other vectors from one more `dgemm` scaled by 1/σ; S, U, Vᵀ returned in Scalar | Gram and eigen-decomposition in FP64 |
+
+In `gram64` the Gram matrix squares the condition number, which is the reason for doing
+it in double: singular values are resolved down to about 1e-8 of the largest, well below
+the cutoff of 1e-3 (the FP32 input carries about 1e-7). Extra memory: three 16χ × 16χ
+double buffers per workspace (30 MB at χ=70).
+
+**Validation, 1GPU 11×11, 40 steps, against the campaign logs (`gesvd`)**
+(`logs/repro_fixed/svd_modes/`):
+
+| | χ=20 `jacobi` | χ=20 `gram64` | χ=40 `gram64` (18 steps so far) |
+|---|---|---|---|
+| 40 steps (gates + C(t) BP) | 820 s against 1632 s: 1.99× | 259 s against 1632 s: **6.31×** | 433 s against 1754 s: 4.05× |
+| steady-state step | 24.8 s against 49.5 s | 7.7 s against 49.5 s | 40 s against 171 s (step 18) |
+| max \|ΔC(t)\| | 3.7e-4 (0.17%) | 2.9e-4 (0.13%) | 2.0e-5 (0.014%) |
+| n_loc, max \|L\|, steps 1–12 | 5.7e-3 | 5.1e-4 | 8.7e-4 (steps 1–18) |
+| n_loc, max \|L\|, all steps | 2.7e-2 | 8.3e-3 | |
+| sign of C(t); bound | correct; holds | correct; holds | correct so far |
+
+- `gram64` is both the fastest and the closer of the two to the reference; its
+  differences are of the size of the 1GPU/2GPU differences we already accept (about 1e-4
+  early, below 1e-2 late). Results are not digit-for-digit equal to `gesvd`: singular
+  vectors differ in sign and rounding.
+- The SVD was a larger share of the step than the kernel benchmark suggested.
+- Not done yet: the χ=40 run to 40 steps, larger χ (the gain should shrink as the QR,
+  ∝ χ⁵, overtakes the SVD, ∝ χ³), the 2GPU programs, the seismic runs. The production
+  binaries are not rebuilt; the default is `gesvd` everywhere.
+
+## 6j. End of the night queue (2026-12-02)
+
+- 31×31 seismic with `--observables=nvt` (bond 194): same detection, score 5.7407 against
+  3.3015. Step 3 takes 66 s (gates 46, norm BP 16, profile 3.5) where the both-mode run
+  with the old per-half BP took 217 s: 3.3 times faster.
+- Runs sharing one MI100 at χ=40 (14 steps): 1 run 1400 s, 2 runs 1670 s (throughput
+  1.68), 3 runs 2437 s (1.72). As at χ=30 (1.85 with two, then flat): two streams fill
+  the card.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic

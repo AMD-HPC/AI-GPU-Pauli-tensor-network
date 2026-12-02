@@ -18,3 +18,8 @@ share chi=30 streams=2 wall=826s 2026-12-02_14:01:40
 share chi=30 streams=3 wall=1231s 2026-12-02_14:22:11
 share chi=30 streams=4 wall=1634s 2026-12-02_14:49:25
 share chi=30 streams=6 wall=2447s 2026-12-02_15:30:12
+share chi=40 streams=1 wall=1400s 2026-12-02_15:53:32
+share chi=40 streams=2 wall=1670s 2026-12-02_16:21:22
+share chi=40 streams=3 wall=2437s 2026-12-02_17:01:59
+seismic 31x31 nvt exit=0 2026-12-02_17:07:24
+NIGHT_DONE 2026-12-02_17:07:24

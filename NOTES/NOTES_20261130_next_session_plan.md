@@ -48,6 +48,19 @@ compare with the two-card run and the 1GPU program at χ=50.
    mainly supplies memory; (a) near 293 s → streams inside one process do not overlap
    like two processes did (1.63 measured), and the reason has to be found.
 
+## New since 2026-12-02: the SVD is the bottleneck, and there is a faster one
+
+Roofline test (Paolo): our gates run at about 59 GFLOPS against a 34.6 TFLOPS FP32 GEMM
+roofline on one MI100; the time is in the SVD of the small bond matrix
+(`NOTES_20261130_timing_and_scaling.md` §6h). `--svd=gram64` (Gram matrix in FP64, §6i)
+makes a whole 1GPU step 6.3 times faster at χ=20 and about 4 times at χ=40, with
+differences from the reference of the size we accept between 1GPU and 2GPU. To do next:
+1. finish χ=40 and run χ=50, 60 (1GPU) with `gram64`; table of gain and differences vs χ;
+2. the 2GPU programs with `gram64` (two cards, and one card with two streams): do the
+   gains multiply?
+3. seismic 16×32 / 31×31 with `gram64`: same detection?
+4. decide the default once 1–3 are in; then redo the roofline numbers.
+
 ## Order of work
 
 | # | item | why here | size | needs GPU |

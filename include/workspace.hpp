@@ -184,6 +184,18 @@ struct Workspace {
     Scalar* svd_work   = nullptr;   // rocsolver SVD E buffer [n_max*D]
     int*    svd_info   = nullptr;   // convergence flag
 
+    /* ── Scratch for the SVD alternatives (GateOps::svd_mode) ─────────────
+     * Jacobi SVD: residual and sweep count. Gram route in double precision:
+     * the bond matrix, its Gram matrix (overwritten by the eigenvectors), the
+     * product with the eigenvectors, eigenvalues and work vector. kd = n_max*D. */
+    Scalar* svdj_res    = nullptr;
+    int*    svdj_sweeps = nullptr;
+    double* g64_A = nullptr;        // [kd × kd]
+    double* g64_G = nullptr;        // [kd × kd]
+    double* g64_X = nullptr;        // [kd × kd]
+    double* g64_W = nullptr;        // [kd]
+    double* g64_E = nullptr;        // [kd]
+
     /* ── Scalar scratch — single float for reductions ────────────────── */
     Scalar* d_delta_scalar = nullptr;  // 1 float on GPU — max diagonal reduction
 
@@ -255,6 +267,17 @@ struct Workspace {
         // SVD scratch (float32, kept for reference)
         _alloc_scalar(svd_work, n_max * D);
         _alloc_int(svd_info, 1);
+        _alloc_scalar(svdj_res, 1);
+        _alloc_int(svdj_sweeps, 1);
+        {
+            const size_t kd = (size_t)n_max * D;
+            HIP_CHECK(hipMalloc(&g64_A, kd * kd * sizeof(double)));
+            HIP_CHECK(hipMalloc(&g64_G, kd * kd * sizeof(double)));
+            HIP_CHECK(hipMalloc(&g64_X, kd * kd * sizeof(double)));
+            HIP_CHECK(hipMalloc(&g64_W, kd * sizeof(double)));
+            HIP_CHECK(hipMalloc(&g64_E, kd * sizeof(double)));
+            total_bytes += (3 * kd * kd + 2 * kd) * sizeof(double);
+        }
 
         // POTRF info
         _alloc_int(potrf_info, 1);
@@ -268,6 +291,13 @@ struct Workspace {
     }
 
     ~Workspace() {
+        if (g64_A) hipFree(g64_A);
+        if (g64_G) hipFree(g64_G);
+        if (g64_X) hipFree(g64_X);
+        if (g64_W) hipFree(g64_W);
+        if (g64_E) hipFree(g64_E);
+        _free(svdj_res);
+        _free_int(svdj_sweeps);
         _free(cv1);  _free(cv2);  _free(Q1);   _free(Q2);
         _free(RR4);  _free(oR4);  _free(U);    _free(Vt);
         _free(R1);   _free(R2);

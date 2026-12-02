@@ -31,6 +31,8 @@
 #include "permute_gpu.hpp"
 #include <rocblas/rocblas.h>
 #include <rocsolver/rocsolver.h>
+#include <cstdlib>
+#include <string>
 #include <cmath>
 #include <cfloat>
 #include <vector>
@@ -258,10 +260,77 @@ enum class QrMode {
     Householder, // always Householder (backward stable, avoids float32 conditioning issues)
 };
 
+/* ── SVD of the bond matrix: choice of algorithm (trade-off of speed and precision) ──
+ *   Gesvd  : rocSOLVER gesvd (bidiagonalization + QR iteration). The reference.
+ *   Jacobi : rocSOLVER gesvdj, tolerance = machine precision. About 5x faster than
+ *            gesvd on a 16chi x 16chi bond matrix; singular values to working precision.
+ *   Gram64 : mixed precision. The Gram matrix of the bond matrix is formed and
+ *            diagonalized in double (dgemm + dsyevd); sigma = sqrt(lambda), the other
+ *            set of vectors from one more dgemm. Fastest. Forming the Gram matrix
+ *            squares the condition number, which is why it is done in double: singular
+ *            values down to about 1e-8 of the largest are resolved (the float input
+ *            itself carries about 1e-7).
+ * Selected with the environment variable CPPSIM_SVD = gesvd | jacobi | gram64 (the
+ * programs set it from --svd=...). Default: gesvd. */
+enum class SvdMode { Gesvd, Jacobi, Gram64 };
+
+inline SvdMode svd_mode_from_env() {
+    const char* e = getenv("CPPSIM_SVD");
+    if (!e) return SvdMode::Gesvd;
+    std::string v(e);
+    SvdMode m = SvdMode::Gesvd;
+    if      (v == "jacobi") m = SvdMode::Jacobi;
+    else if (v == "gram64") m = SvdMode::Gram64;
+    else if (v != "gesvd")  fprintf(stderr, "[gate] unknown CPPSIM_SVD=%s, using gesvd\n", e);
+    static bool said = false;
+    if (!said) { said = true; printf("[gate] SVD of the bond matrix: %s\n", m == SvdMode::Jacobi ? "jacobi" : m == SvdMode::Gram64 ? "gram64" : "gesvd"); }
+    return m;
+}
+
+// Gram64 helpers ------------------------------------------------------------
+__global__ void g64_to_double(const Scalar* __restrict__ a, double* __restrict__ d, size_t n) {
+    size_t i = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) d[i] = (double)a[i];
+}
+// Eigenvalues come in ascending order; singular value j is sqrt of eigenvalue n-1-j.
+__global__ void g64_sigma(const double* __restrict__ w, Scalar* __restrict__ S, int n) {
+    int j = blockIdx.x * blockDim.x + threadIdx.x;
+    if (j >= n) return;
+    double lam = w[n - 1 - j];
+    S[j] = (Scalar)(lam > 0.0 ? sqrt(lam) : 0.0);
+}
+// out[i + ld_out*j] = src[i + ld_src*(n-1-j)] * (scale ? 1/sigma_j : 1), column-major, rows x n.
+__global__ void g64_cols(const double* __restrict__ src, int ld_src, const double* __restrict__ w,
+                         Scalar* __restrict__ out, int ld_out, int rows, int n, int scale) {
+    size_t idx = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= (size_t)rows * n) return;
+    int i = (int)(idx % rows), j = (int)(idx / rows);
+    double v = src[i + (size_t)ld_src * (n - 1 - j)];
+    if (scale) {
+        double lam = w[n - 1 - j], lmax = w[n - 1];
+        v = (lam > 1e-24 * lmax && lam > 0.0) ? v / sqrt(lam) : 0.0;
+    }
+    out[i + (size_t)ld_out * j] = (Scalar)v;
+}
+// out[j + ld_out*c] = src[c + ld_src*(n-1-j)] * (scale ? 1/sigma_j : 1): rows of out = reversed columns of src.
+__global__ void g64_rows(const double* __restrict__ src, int ld_src, const double* __restrict__ w,
+                         Scalar* __restrict__ out, int ld_out, int cols, int n, int scale) {
+    size_t idx = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= (size_t)cols * n) return;
+    int c = (int)(idx % cols), j = (int)(idx / cols);
+    double v = src[c + (size_t)ld_src * (n - 1 - j)];
+    if (scale) {
+        double lam = w[n - 1 - j], lmax = w[n - 1];
+        v = (lam > 1e-24 * lmax && lam > 0.0) ? v / sqrt(lam) : 0.0;
+    }
+    out[j + (size_t)ld_out * c] = (Scalar)v;
+}
+
 struct GateOps {
     rocblas_handle handle;
     Scalar* d_G = nullptr;  // device copy of current gate matrix [D²×D²]
     QrMode qr_mode = QrMode::Householder;
+    SvdMode svd_mode = svd_mode_from_env();
 
     GateOps(rocblas_handle h) : handle(h) {
         HIP_CHECK(hipMalloc(&d_G, D*D*D*D*sizeof(Scalar)));
@@ -790,10 +859,48 @@ struct GateOps {
         HIP_CHECK(hipMemsetAsync(ws.U,  0, (size_t)k1D*kfull*sizeof(Scalar), rbstream));
         HIP_CHECK(hipMemsetAsync(ws.Vt, 0, (size_t)kfull*k2D*sizeof(Scalar), rbstream));
         HIP_CHECK(hipMemset(ws.svd_info, 0, sizeof(int)));
-        RB_CHECK(sblas::gesvd(handle,
-            rocblas_svect_singular, rocblas_svect_singular,
-            k1D, k2D, ws.oR4, k1D, ws.S, ws.U, k1D, ws.Vt, kfull,
-            ws.svd_work, rocblas_outofplace, ws.svd_info));
+        if (svd_mode == SvdMode::Jacobi) {
+            // Jacobi SVD, tolerance = machine precision (abstol <= 0), V returned as V^T.
+            RB_CHECK(sblas::gesvdj(handle,
+                rocblas_svect_singular, rocblas_svect_singular,
+                k1D, k2D, ws.oR4, k1D, (Scalar)0, ws.svdj_res, 100, ws.svdj_sweeps,
+                ws.S, ws.U, k1D, ws.Vt, kfull, ws.svd_info));
+        } else if (svd_mode == SvdMode::Gram64) {
+            // Mixed precision: Gram matrix on the smaller side, in double.
+            const double one = 1.0, zero = 0.0;
+            { size_t n = (size_t)k1D * k2D; int b = (int)((n + 255) / 256);
+              g64_to_double<<<b,256,0,rbstream>>>(ws.oR4, ws.g64_A, n); }
+            const int n = kfull;
+            if (k2D <= k1D) {   // G = A^T A [k2D x k2D]; V = eigenvectors; U = A V / sigma
+                RB_CHECK(rocblas_dgemm(handle, rocblas_operation_transpose, rocblas_operation_none,
+                    k2D, k2D, k1D, &one, ws.g64_A, k1D, ws.g64_A, k1D, &zero, ws.g64_G, k2D));
+                RB_CHECK(rocsolver_dsyevd(handle, rocblas_evect_original, rocblas_fill_upper,
+                    n, ws.g64_G, n, ws.g64_W, ws.g64_E, ws.svd_info));
+                RB_CHECK(rocblas_dgemm(handle, rocblas_operation_none, rocblas_operation_none,
+                    k1D, n, k2D, &one, ws.g64_A, k1D, ws.g64_G, n, &zero, ws.g64_X, k1D));
+                { size_t t = (size_t)k1D * n; int b = (int)((t + 255) / 256);
+                  g64_cols<<<b,256,0,rbstream>>>(ws.g64_X, k1D, ws.g64_W, ws.U, k1D, k1D, n, 1); }
+                { size_t t = (size_t)k2D * n; int b = (int)((t + 255) / 256);
+                  g64_rows<<<b,256,0,rbstream>>>(ws.g64_G, n, ws.g64_W, ws.Vt, kfull, k2D, n, 0); }
+            } else {            // G = A A^T [k1D x k1D]; U = eigenvectors; V^T = (A^T U / sigma)^T
+                RB_CHECK(rocblas_dgemm(handle, rocblas_operation_none, rocblas_operation_transpose,
+                    k1D, k1D, k2D, &one, ws.g64_A, k1D, ws.g64_A, k1D, &zero, ws.g64_G, k1D));
+                RB_CHECK(rocsolver_dsyevd(handle, rocblas_evect_original, rocblas_fill_upper,
+                    n, ws.g64_G, n, ws.g64_W, ws.g64_E, ws.svd_info));
+                RB_CHECK(rocblas_dgemm(handle, rocblas_operation_transpose, rocblas_operation_none,
+                    k2D, n, k1D, &one, ws.g64_A, k1D, ws.g64_G, n, &zero, ws.g64_X, k2D));
+                { size_t t = (size_t)k1D * n; int b = (int)((t + 255) / 256);
+                  g64_cols<<<b,256,0,rbstream>>>(ws.g64_G, n, ws.g64_W, ws.U, k1D, k1D, n, 0); }
+                { size_t t = (size_t)k2D * n; int b = (int)((t + 255) / 256);
+                  g64_rows<<<b,256,0,rbstream>>>(ws.g64_X, k2D, ws.g64_W, ws.Vt, kfull, k2D, n, 1); }
+            }
+            { int b = (n + 255) / 256; g64_sigma<<<b,256,0,rbstream>>>(ws.g64_W, ws.S, n); }
+        } else {
+            RB_CHECK(sblas::gesvd(handle,
+                rocblas_svect_singular, rocblas_svect_singular,
+                k1D, k2D, ws.oR4, k1D, ws.S, ws.U, k1D, ws.Vt, kfull,
+                ws.svd_work, rocblas_outofplace, ws.svd_info));
+        }
         HIP_CHECK(hipStreamSynchronize(rbstream));
 
         // D2H singular values to determine new_chi (data-dependent truncation rank)

@@ -268,6 +268,8 @@ int main(int argc, char** argv) {
         if (a=="--qr=cholesky")    qr_mode = QrMode::Cholesky;
         if (a=="--qr=householder") qr_mode = QrMode::Householder;
         if (a=="--qr=adaptive")    qr_mode = QrMode::Adaptive;
+        // --svd=gesvd|jacobi|gram64 : algorithm for the SVD of the bond matrix (see gate.hpp)
+        if (a.substr(0,6)=="--svd=") setenv("CPPSIM_SVD", a.c_str()+6, 1);
         if (a.substr(0,11)=="--chol-reg=") chol_reg = atof(argv[i]+11);
         if (a=="--bp=damped")      damped_bp = true;
         if (a.substr(0,8)=="--alpha=") bp_alpha = atof(argv[i]+8);

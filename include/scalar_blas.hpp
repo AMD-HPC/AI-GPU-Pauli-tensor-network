@@ -144,4 +144,18 @@ inline rocblas_status gesvd(
             (float*)S, (float*)U, ldu, (float*)V, ldv, (float*)E, fast, info);
 }
 
+/* ── GESVDJ (Jacobi SVD; V is returned as V^T [min(m,n) x n], like gesvd) ─── */
+inline rocblas_status gesvdj(
+    rocblas_handle h, rocblas_svect lsv, rocblas_svect rsv, int m, int n,
+    Scalar* A, int lda, Scalar abstol, Scalar* residual, int max_sweeps, int* n_sweeps,
+    Scalar* S, Scalar* U, int ldu, Scalar* V, int ldv, int* info)
+{
+    if constexpr (is_double)
+        return rocsolver_dgesvdj(h, lsv, rsv, m, n, (double*)A, lda, (double)abstol,
+            (double*)residual, max_sweeps, n_sweeps, (double*)S, (double*)U, ldu, (double*)V, ldv, info);
+    else
+        return rocsolver_sgesvdj(h, lsv, rsv, m, n, (float*)A, lda, (float)abstol,
+            (float*)residual, max_sweeps, n_sweeps, (float*)S, (float*)U, ldu, (float*)V, ldv, info);
+}
+
 } // namespace sblas
