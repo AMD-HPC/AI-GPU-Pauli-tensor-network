@@ -6,3 +6,15 @@ probe one-card chi=65 exit=0 peak_vram_bytes=32533540864 steps=2 2026-12-02_05:4
 probe one-card chi=66 exit=0 peak_vram_bytes=34167652352 steps=2 2026-12-02_05:41:07
 PROBES_DONE 2026-12-02_05:41:07
 observables check ok=1 2026-12-02_05:52:02
+two cards ct chi=40 exit=0 2026-12-02_06:48:06
+one card 2 streams ct chi=40 exit=0 2026-12-02_07:00:26
+two cards ct chi=50 exit=0 2026-12-02_08:18:15
+one card 2 streams ct chi=50 exit=0 2026-12-02_08:47:27
+two cards ct chi=60 exit=0 2026-12-02_10:52:30
+one card 2 streams ct chi=60 exit=0 2026-12-02_11:53:56
+one card serial ct chi=40 exit=0 2026-12-02_13:35:07
+share chi=30 streams=1 wall=767s 2026-12-02_13:47:54
+share chi=30 streams=2 wall=826s 2026-12-02_14:01:40
+share chi=30 streams=3 wall=1231s 2026-12-02_14:22:11
+share chi=30 streams=4 wall=1634s 2026-12-02_14:49:25
+share chi=30 streams=6 wall=2447s 2026-12-02_15:30:12

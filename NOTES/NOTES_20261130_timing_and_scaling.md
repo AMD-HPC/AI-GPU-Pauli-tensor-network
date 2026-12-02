@@ -393,6 +393,40 @@ All four start. χ=64 is comfortable, 65 tight, 66 only just fits (not to be rel
 a run with n(v,t) may need a little more). For comparison: the unsplit 1GPU program
 reaches about χ=67, the split on two cards about χ=79.
 
+## 6g. Night of 2026-12-01: one chain, two streams, two cards, over 40 steps
+
+`logs/repro_fixed/night_1201/` (`queue.sh`, `status`). 11×11, C(t) only
+(`--observables=ct`), lean step, 40 steps. Time = gates + BP for C(t); the 1GPU program's
+`t` is the same quantity. Steady state = mean of steps 26–40. Figure:
+`streams_vs_chi.png` (`scripts/plot_streams_vs_chi.py`).
+
+| χ | 1GPU program | one card, two streams | two cards | gain, two streams | gain, two cards | 40 steps: 1GPU | one card | two cards |
+|---|---|---|---|---|---|---|---|---|
+| 40 | 179 s | 121 s | 99 s | 1.48 | 1.81 | 1.58 h | 1.09 h | 0.88 h |
+| 50 | 293 s | 194 s | 162 s | 1.51 | 1.81 | 2.53 h | 1.67 h | 1.39 h |
+| 60 | 510 s | 338 s | 276 s | 1.51 | 1.85 | 4.33 h | 2.87 h | 2.34 h |
+
+- The gains hold over the full run and at every χ: two streams on one card 1.48–1.51,
+  two cards 1.81–1.85; the second card adds 1.20–1.22 over the streams.
+- Serial control at χ=40 (both halves on one card, default stream): 184 s per step,
+  against 179 s for the unsplit program: the split costs 3% as one chain.
+- C(t): all 40 values of every run identical to the campaign logs
+  (`2gpu_chi{40,50,60}_s40.log`), including the serial control.
+
+How many streams fill a card (identical 1GPU runs sharing one MI100, 11×11, χ=30, 14
+steps; throughput = n × solo time / slowest run):
+
+| runs sharing the card | 1 | 2 | 3 | 4 | 6 |
+|---|---|---|---|---|---|
+| wall time | 767 s | 826 s | 1231 s | 1634 s | 2447 s |
+| throughput | 1.00 | 1.85 | 1.86 | 1.86 | 1.84 |
+
+At χ=30 the second run is almost free (826 s against 767 s) and then the card is full:
+three or more runs share a fixed capacity of about 1.86 single chains. So on an MI100,
+at this size, two streams per card is the right number; more streams add nothing.
+(At χ=40 two runs gave 1.63 on 2026-11-30; the χ=40 part of this test and the 31×31
+seismic with n(v,t) only were still running when this was written.)
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
