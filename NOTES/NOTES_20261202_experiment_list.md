@@ -1,0 +1,86 @@
+# Experiment List: Efficient Single Stream → Two Cards × Two Streams → Three Grids × Two Streams (2026-12-02)
+
+*Prepared by Dario's son at Paolo's request, with no GPU in use. To be run when the cards
+are free. Background: `NOTES_20261130_timing_and_scaling.md` (§6c–6j) and
+`NOTES_20261130_next_session_plan.md`. Order and scope are Paolo's to change.*
+
+## Where we start from
+
+| what | measured |
+|---|---|
+| one chain of gates on one MI100 | 59 GFLOPS at χ=60, 0.17% of the 34.6 TFLOPS FP32 GEMM roofline |
+| SVD of the bond matrix, `--svd=gram64` (Gram in FP64) | whole step 6.3× faster at χ=20, 4.3× at χ=40 (19 steps), C(t) within 0.13% / 0.02% |
+| two streams on one card | 1.5× (χ=40–60); two streams fill the card |
+| two cards | 1.8× (χ=40–60) |
+| observables | C(t) costs about 10% of the gates; n(v,t) more than the gates |
+
+Rules for every experiment below:
+- Reference = the campaign logs in `logs/repro_fixed/` (`gesvd`, Householder QR, cutoff 1e-3,
+  center 61). A new mode is compared on C(t) (value and sign), per-site n_loc, mean weight,
+  the bound n(center) ≥ C², and run-to-run identity (same command twice).
+- Timing runs use `--observables=ct`; validation runs use `both`. One job per card when a
+  time is recorded.
+- Each stage ends with a decision, written in the notes, before the next starts.
+
+## Stage A — make the single stream as efficient as we can (one card)
+
+| # | experiment | what it answers | needs | rough time |
+|---|---|---|---|---|
+| A1 | `gram64` on 1GPU 11×11, 40 steps, χ = 40 (finish), 50, 60 | gain and differences against χ; where the gain stops | nothing | 0.5 h, 1 h, 2 h |
+| A2 | same at χ=20 and 40 with the FP64 build (`main_pauli_sweep_f64`) as the gold reference | is `gram64` closer to the double-precision answer than `gesvd` in FP32, or further? | rebuild the f64 binary | 1–2 h |
+| A3 | time inside one gate, real run, χ = 40 and 60: permute, QR, form Q, bond GEMM, SVD, back GEMM, message update | what dominates once the SVD is fast (expected: QR + forming Q, at 1% of the roofline) | a `GATE_TIMING` switch in `gate.hpp` (small) | minutes |
+| A4 | QR alternatives at the gate shape (χ³ × 4χ), benchmark first: Householder (today), Cholesky-QR in FP32 (`--qr=cholesky`, exists), Cholesky-QR with the Gram matrix in FP64, CholeskyQR2 | can the QR be moved onto GEMM too? how much orthogonality and accuracy is lost? | a benchmark like `svd_alternatives_bench.cpp`; then a `--qr=cholesky64` mode if it pays | 1 h bench, then code |
+| A5 | best SVD + best QR together, 1GPU, χ = 40, 60, 40 steps, validation mode | the new single-stream time, with the checks | A1, A4 | 1–2 h |
+| A6 | precision table: for each (SVD, QR) pair at χ = 20, 40, 60: max ΔC, max n_loc difference early/late, Σf, singular values next to the cutoff on a few bonds (`SVD_DEBUG_BONDS`) | the trade-off of speed and precision, in one table | A1–A5 logs | analysis |
+| A7 | roofline again: operations / time of the gates with the best modes, and the kernel table | how far from the roofline we are after the changes | A5 | minutes |
+| A8 | what is left outside the gates: C(t) BP, norm BP, profile, permutes (`TIME` columns) at χ=60 | the next bottleneck, if the gates stop being it | A5 | analysis |
+
+Decision after A: which SVD and QR become the default (and which stay as options).
+
+## Stage B — two cards, then two streams per card
+
+| # | experiment | what it answers | needs | rough time |
+|---|---|---|---|---|
+| B1 | 2GPU split on two cards with the stage-A modes, χ = 40, 50, 60, 70, C(t) only, 40 steps | does the card gain (1.8×) survive the faster gates? | rebuild the 2GPU binaries | 2–4 h |
+| B2 | same on one card with two streams (`--one-card`), χ = 40, 50, 60 | does the stream gain (1.5×) survive? (a faster SVD leaves less idle time on the card) | — | 2–3 h |
+| B3 | 1, 2, 3 identical 1GPU runs sharing one card, χ = 40, stage-A modes | how many streams fill the card now | — | 0.5 h |
+| B4 | showcase: 11×11, χ=70, two cards, validation mode, 40 steps, run twice | the full run with all checks; wall time against 8.3 h before | B1 | a few hours |
+| B5 | seismic with the stage-A modes and `--observables=nvt`: 16×32 (1GPU) and 31×31 (2GPU), bond 200 / 194 | same detection and score? time per trial | — | 0.5 h |
+| B6 | two cards × two streams, 11×11, χ = 40…70 | the layout we do not have yet | code: colour streams inside each half (only more space, no more operations) or four strips | after the code |
+| B7 | B6 correctness: output identical to the two-card run (colour streams) or within the split tolerance (four strips); off-cut centers; sign | — | B6 | 1 h |
+
+Decision after B: colour streams or sub-strips as the way to put two streams on a card.
+
+## Stage C — three grids, two streams each (all three cards)
+
+| # | experiment | what it answers | needs | rough time |
+|---|---|---|---|---|
+| C0 | memory estimator corrected (workspace and BP scratch ∝ χ⁴, independent of the lattice) and probed | sizes below are right before long runs start | small code change; 2-step probes | minutes |
+| C1 | 11×11 in three strips, χ = 20 and 40, against 1GPU: centers in each strip and on each cut row | the middle strip is correct (the sign of C(t) is the sharp test) | k-strip generator: middle strip, unequal strips | 1 h |
+| C2 | scaling on one node: 11×11 at χ = 40 and 60 on 1, 2, 3 cards, one stream and two streams per card | the scaling table and figure (the result to show) | C1, B6 | 3–4 h |
+| C3 | 15×15 at χ=70, three strips, two streams: 2-step memory probe, then 30–40 steps, validation mode | a lattice that needs three cards, at the showcase χ | C1 | long |
+| C4 | 21×21 (441 qubits) in three strips of 7 rows, two streams, χ = 58 then 60: probe, then run | the hardware used to its limit (about 30 of 34 GB per card by the formula) | C1, B6 | long |
+| C5 | seismic on the large lattice (21×21 or 32×32) with the generated program | replaces the legacy 3-GPU program | C1, `--v_hop` optional | 1 h |
+
+## Code to prepare while the cards are busy elsewhere (no GPU needed to write it)
+
+1. `GATE_TIMING` switch (A3).
+2. QR benchmark and, if it pays, the FP64 Cholesky-QR mode (A4).
+3. Memory estimator fix (C0).
+4. Colour streams inside a strip: per-stream workspace and handle, a wait at the end of each
+   colour, per-stream scratch values (B6).
+5. k-strip generator: unequal strips, middle strip, `strip → (card, stream)` mapping (C1).
+
+## What I expect, to be checked against the results
+
+- A: the SVD gain shrinks with χ (4.3× at χ=40; perhaps 2–3× at χ=60–70) because the QR
+  grows as χ⁵ and the SVD as χ³; after A4 the QR may give a second factor.
+- B: the card gain stays near 1.8×; the stream gain falls below 1.5× once each chain keeps
+  the card busier.
+- C: lattice size grows about in proportion to the number of cards; the per-step time is
+  then set by the sites per card.
+None of these is measured.
+
+---
+
+*Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
