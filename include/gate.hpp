@@ -33,6 +33,8 @@
 #include <rocsolver/rocsolver.h>
 #include <cstdlib>
 #include <string>
+#include <chrono>
+#include <mutex>
 #include <cmath>
 #include <cfloat>
 #include <vector>
@@ -259,6 +261,27 @@ enum class QrMode {
     Cholesky,    // always attempt Cholesky (may fall back if SPOTRF fails)
     Householder, // always Householder (backward stable, avoids float32 conditioning issues)
 };
+
+/* ── GATE_TIMING=1 : wall time of each phase of apply_binary_gate, summed over all gates ──
+ * Prints a [GTIME] table when the program exits. Each phase boundary synchronizes the
+ * gate's stream, so the run is a little slower than without it; off unless the variable is set. */
+struct GateTiming {
+    enum { ABSORB, QR, BOND, SVD, RECON, UNPERM, STORE, NPH };
+    double acc[NPH] = {0,0,0,0,0,0,0};
+    long   gates = 0;
+    std::mutex mu;
+    bool on = (getenv("GATE_TIMING") != nullptr);
+    static double now() { using namespace std::chrono; return duration<double>(steady_clock::now().time_since_epoch()).count(); }
+    ~GateTiming() {
+        if (!on || gates == 0) return;
+        const char* nm[NPH] = {"absorb + permute", "QR (2 sites)", "bond matrix + gate", "SVD + truncation",
+                               "reconstruct (GEMM)", "inverse permute + deabsorb", "copy back + messages"};
+        double tot = 0; for (double a : acc) tot += a;
+        printf("[GTIME] %ld gates, %.2f s in apply_binary_gate\n", gates, tot);
+        for (int i = 0; i < NPH; i++) printf("[GTIME]   %-28s %10.2f s  %5.1f%%\n", nm[i], acc[i], 100.0 * acc[i] / tot);
+    }
+};
+inline GateTiming& gate_timing() { static GateTiming g; return g; }
 
 /* ── SVD of the bond matrix: choice of algorithm (trade-off of speed and precision) ──
  *   Gesvd  : rocSOLVER gesvd (bidiagonalization + QR iteration). The reference.
@@ -734,6 +757,14 @@ struct GateOps {
             cks("psi1", psi_v1, t1); cks("psi2", psi_v2, t2);
         }
 
+        GateTiming& gt = gate_timing();
+        double gt_last = gt.on ? GateTiming::now() : 0.0;
+        double gt_loc[GateTiming::NPH] = {0,0,0,0,0,0,0};
+        auto gt_tick = [&](int phase) {
+            if (!gt.on) return;
+            HIP_CHECK(hipStreamSynchronize(rbstream));
+            double t = GateTiming::now(); gt_loc[phase] += t - gt_last; gt_last = t;
+        };
         // ── Step 1+2: pseudo_sqrt then absorb — per site, not interleaved.
         // When env_messages_v (chi-vector) is provided, use it directly —
         // no extract_diagonal needed since messages_v IS the diagonal, and it
@@ -797,6 +828,7 @@ struct GateOps {
         for(int i=0;i<(int)shape2.size()-2;i++) m2*=shape2[i];
         int k2 = std::min(m2,n2);
 
+        gt_tick(GateTiming::ABSORB);
         // ── Step 4: QR decomposition ──────────────────────────────────
         // Diagnostic: print ||cv|| for center bonds (32/33/34) before QR.
         // ||cv||_F should be ≤ 1 if the state is properly normalized.
@@ -827,6 +859,7 @@ struct GateOps {
         cks("R2", ws.R2, (size_t)k2_out*n2);
         k1=k1_out; k2=k2_out;
 
+        gt_tick(GateTiming::QR);
         // ── Step 5: Build RR4[k1D × k2D] via GPU GEMM ────────────────
         // Tensor after permute_cut_to_last: [...env..., chi_cut, D] (col-major).
         // QR left=env, right=[chi_cut,D], n1=chi_cut*D columns.
@@ -847,6 +880,7 @@ struct GateOps {
         cks("RR4", ws.RR4, (size_t)k1D*k2D);
         cks("oR4", ws.oR4, (size_t)k1D*k2D);
 
+        gt_tick(GateTiming::BOND);
         // ── Step 7: SVD of oR4 [k1D × k2D] in Scalar precision ──────────
         // SVD follows the Scalar type (sgesvd in float, dgesvd in double). At
         // large chi with Σλ²=1 over many channels, λ_min can fall below float32
@@ -1001,6 +1035,7 @@ struct GateOps {
         Scalar snorm=(snorm2>0)?std::sqrt(snorm2):(Scalar)1;
         Scalar inv_snorm=(Scalar)1/snorm;
 
+        gt_tick(GateTiming::SVD);
         // ── Step 8: Reconstruct tensors via GPU kernels + GEMM ────────
         // build_M_from_U:  ws.U[k1D×kfull]  → ws.A1[k1×new_chi*D]
         // build_M_from_Vt: ws.Vt[kfull×k2D] → ws.A2[k2×new_chi*D]
@@ -1017,6 +1052,7 @@ struct GateOps {
         sgemm(rocblas_operation_none,rocblas_operation_none,
               m2,new_chi*D,k2,ws.Q2,m2,ws.A2,k2,ws.cv2,m2);
 
+        gt_tick(GateTiming::RECON);
         // ── Step 9: inverse permute to canonical layout ───────────────
         // cv is in permuted layout [env_permuted..., new_chi, D].
         // Restore canonical [UP,DOWN,LEFT,RIGHT order..., D] so that
@@ -1063,6 +1099,7 @@ struct GateOps {
         }
         deabsorb_env(ws.cv2,sv2,grid,ws,cd2,new_chi,frozen_chi,ws.Q2);
 
+        gt_tick(GateTiming::UNPERM);
         // ── Step 10: copy back to psi ─────────────────────────────────
         // Shape is now canonical [chi_UP,...,new_chi_at_cut,...,D]
         int tot1=new_chi*D;
@@ -1096,6 +1133,12 @@ struct GateOps {
                                 (size_t)new_chi*sizeof(Scalar),hipMemcpyHostToDevice));
             HIP_CHECK(hipMemcpy((*out_messages_v)[bond.msg_from_b()],msg_v.data(),
                                 (size_t)new_chi*sizeof(Scalar),hipMemcpyHostToDevice));
+        }
+        if (gt.on) {
+            gt_tick(GateTiming::STORE);
+            std::lock_guard<std::mutex> lk(gt.mu);
+            for (int i = 0; i < GateTiming::NPH; i++) gt.acc[i] += gt_loc[i];
+            gt.gates++;
         }
     }
 

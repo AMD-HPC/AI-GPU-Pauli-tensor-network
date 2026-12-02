@@ -35,6 +35,20 @@ Rules for every experiment below:
 | A7 | roofline again: operations / time of the gates with the best modes, and the kernel table | how far from the roofline we are after the changes | A5 | minutes |
 | A8 | what is left outside the gates: C(t) BP, norm BP, profile, permutes (`TIME` columns) at χ=60 | the next bottleneck, if the gates stop being it | A5 | analysis |
 
+History of the three QR modes, from Paolo (2026-12-02), to keep in mind for A4:
+1. Cholesky-QR needs a large enough problem to pay off; choosing it blindly is not always
+   a gain in time. That is what `--qr=adaptive` is for (Cholesky only when n is above
+   `CHOL_QR_MIN_N` and the matrix is tall enough, Householder otherwise).
+2. Cholesky-QR behaves better in double precision. The small value added to the diagonal of
+   the Gram matrix to keep it positive definite (`CHOL_DIAG_REG`, 1e-8) is a much smaller
+   disturbance relative to double precision than to single.
+So the mixed-precision variant (Gram matrix and Cholesky factor in FP64, Q = A R⁻¹ in FP32)
+is the natural next step, and the benchmark covers both points: χ from 10 to 70 to find
+where Cholesky-QR starts to pay, and the diagonal value (1e-8, 1e-14, 0) in both
+precisions, with the factorization failures counted. In the gate the Gram matrix can be
+accumulated in double over blocks of rows, so no double copy of the whole site tensor is
+needed.
+
 Decision after A: which SVD and QR become the default (and which stay as options).
 
 ## Stage B — two cards, then two streams per card
