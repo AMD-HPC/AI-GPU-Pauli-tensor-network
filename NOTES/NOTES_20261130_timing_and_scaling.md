@@ -346,6 +346,28 @@ used to call it itself) so that it can be timed apart; its 40-step output at χ=
 unchanged. Still to do from the "lean step" item: a choice of observables. A run computes
 C(t), or n(v,t), or both (both = validation), always at every cycle; no sub-sampling.
 
+## 6e. One card, two streams, with the lean step (2026-12-01)
+
+The one-card option is now in the generator and the generated programs (`--one-card`,
+`--one-card-serial`); all three modes reproduce `2gpu_chi10_s40.log` exactly. Rerun at
+χ=50, 14 steps, with the per-half BP gone, so the time is gates + the BP for C(t)
+(`logs/repro_fixed/onecard_lean/`, figure `onecard_streams_chi50_lean.png`). The 1GPU
+program's `t` is the same quantity (gates + C(t) BP + product).
+
+| step | 1GPU program | one card, two streams | two cards | 1GPU / one card | 1GPU / two cards |
+|------|------|------|------|------|------|
+| 6 | 72 | 56 | 44 | 1.28 | 1.64 |
+| 8 | 132 | 94 | 76 | 1.40 | 1.74 |
+| 10 | 182 | 124 | 100 | 1.47 | 1.82 |
+| 12 | 224 | 145 | 122 | 1.55 | 1.84 |
+| 14 | 255 | 164 | 137 | 1.56 | 1.86 |
+
+Without the redundant BP both split runs are faster and smoother (the bumps at steps 10
+and 12 were that BP). At step 14: two streams on one card give 1.56 over the 1GPU
+program, two cards 1.86; the second card adds 1.19 over the two streams. Output of both
+runs identical to the reference (56 of 56 lines). The C(t) BP costs 9 s per step on one
+card and 5 s on two.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic

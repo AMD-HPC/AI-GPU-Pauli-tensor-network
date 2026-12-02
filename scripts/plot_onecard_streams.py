@@ -36,15 +36,18 @@ def main():
     ap.add_argument("--dir", default="logs/repro_fixed")
     ap.add_argument("--chi", type=int, default=50)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--onecard", default=None, help="log of the one-card two-stream run")
+    ap.add_argument("--twocards", default=None, help="log of the two-card run")
+    ap.add_argument("--serial", default=None, help="log of the one-card serial run ('none' to leave it out)")
+    ap.add_argument("--ylabel", default="seconds per step (gates + per-half BP)")
     a = ap.parse_args()
     c = a.chi
-    runs = [
-        ("1GPU program (one chain)", step_t(f"{a.dir}/1gpu_chi{c}_s40.log"), GRAY, "s", (0, (1, 1.6))),
-        ("split, one card, serial", step_t(f"{a.dir}/onecard/onecard_serial_chi{c}.log"), ORANGE, "D", (0, (5, 2))),
-        ("split, one card, two streams", step_t(f"{a.dir}/onecard/onecard_2streams_chi{c}.log"), BLUE, "o", "-"),
-        ("split, two cards", step_t(f"{a.dir}/2gpu_chi{c}_s40.log"), AQUA, "^", "-"),
-    ]
-    last = max(max(d) for n, d, *_ in runs[1:3])
+    runs = [("1GPU program (one chain)", step_t(f"{a.dir}/1gpu_chi{c}_s40.log"), GRAY, "s", (0, (1, 1.6)))]
+    if a.serial != "none":
+        runs.append(("split, one card, serial", step_t(a.serial or f"{a.dir}/onecard/onecard_serial_chi{c}.log"), ORANGE, "D", (0, (5, 2))))
+    runs.append(("split, one card, two streams", step_t(a.onecard or f"{a.dir}/onecard/onecard_2streams_chi{c}.log"), BLUE, "o", "-"))
+    runs.append(("split, two cards", step_t(a.twocards or f"{a.dir}/2gpu_chi{c}_s40.log"), AQUA, "^", "-"))
+    last = max(max(d) for n, d, *_ in runs if "one card" in n)
 
     fig, ax = plt.subplots(figsize=(9.6, 5.8), facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
@@ -74,9 +77,11 @@ def main():
     ax.set_xticks(range(0, last + 1, 2))
     ax.set_ylim(0, None)
     ax.set_xlabel("Trotter step", color=INK2, fontsize=10)
-    ax.set_ylabel("seconds per step (gates + per-half BP)", color=INK2, fontsize=10)
+    ax.set_ylabel(a.ylabel, color=INK2, fontsize=10)
     ax.set_title(f"11×11, χ={c}, one MI100 per card: streams give most of the two-card gain\n"
-                 "Same lattice split in two halves, run serially, on two streams of one card, and on two cards",
+                 ("Same lattice split in two halves, on two streams of one card and on two cards"
+                  if a.serial == "none" else
+                  "Same lattice split in two halves, run serially, on two streams of one card, and on two cards"),
                  color=INK, fontsize=12, loc="left", pad=10)
     fig.savefig(a.out, dpi=150, bbox_inches="tight", facecolor=SURFACE)
     print("wrote", a.out, "last step", last)
