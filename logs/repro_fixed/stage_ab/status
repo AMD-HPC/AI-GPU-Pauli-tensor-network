@@ -9,3 +9,7 @@ B2 one card 2 streams gram64 ct chi=40 exit=0 2026-12-03_02:53:09
 B2 one card 2 streams gram64 ct chi=50 exit=0 2026-12-03_03:38:41
 A2 1gpu f64 gesvd chi=20 exit=0 2026-12-03_03:41:48
 A1 1gpu gram64 chi=60 exit=0 2026-12-03_04:01:28
+B3 share gram64 chi=40 streams=1 wall=600s 2026-12-03_04:11:28
+B3 share gram64 chi=40 streams=2 wall=833s 2026-12-03_04:25:21
+B3 share gram64 chi=40 streams=3 wall=1216s 2026-12-03_04:45:37
+B2 one card 2 streams gram64 ct chi=60 exit=0 2026-12-03_05:07:44
