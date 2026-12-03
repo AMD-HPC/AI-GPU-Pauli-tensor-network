@@ -118,6 +118,8 @@ def main():
         SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
         col = {"1GPU": "#898781", "one card, two streams": "#2a78d6", "two cards": "#1baf7a"}
         mk = {"1GPU": "s", "one card, two streams": "o", "two cards": "^"}
+        shown = {"1GPU": "one card, one stream", "one card, two streams": "one card, two streams",
+                 "two cards": "two cards, one stream each"}
         fig, ax = plt.subplots(figsize=(9.6, 6.0), facecolor=SURFACE)
         ax.set_facecolor(SURFACE)
         for s in ("top", "right"):
@@ -135,7 +137,7 @@ def main():
                 continue
             ax.plot(xs, [by[c] for c in xs], color=col[layout], linewidth=2, marker=mk[layout], markersize=6.5,
                     markeredgecolor=SURFACE, markeredgewidth=1.0, linestyle="-" if svd == "gram64" else (0, (4, 2)))
-            ends.append([xs[-1], by[xs[-1]], f"{layout}, {'mixed-precision SVD' if svd == 'gram64' else 'gesvd'}: {by[xs[-1]]:.0f} s"])
+            ends.append([xs[-1], by[xs[-1]], f"{shown[layout]}, {'mixed-precision SVD' if svd == 'gram64' else 'gesvd'}: {by[xs[-1]]:.0f} s"])
         ends.sort(key=lambda e: -e[1])
         for i in range(1, len(ends)):
             if ends[i][1] > ends[i - 1][1] / 1.16:
@@ -147,7 +149,7 @@ def main():
         ax.set_yticklabels(["20", "30", "50", "100", "200", "300", "500"])
         ax.minorticks_off()
         ax.set_xticks(CHIS)
-        ax.set_xlim(37, 98)
+        ax.set_xlim(37, 104)
         ax.set_xlabel("χ", color=INK2, fontsize=10)
         ax.set_ylabel("seconds per step, gates + BP for C(t) (steady state)", color=INK2, fontsize=10)
         ax.set_title("11×11 lattice on MI100 cards: time per step by layout and by SVD of the bond matrix\n"

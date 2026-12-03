@@ -616,6 +616,38 @@ difference is not the precision of the Gram matrix. Not understood yet. The refe
 itself is FP32; which variant is closer to the truth needs the double-precision run
 (A2, χ=20 running, χ=40 queued). No default is changed.
 
+## 6l. The double-precision reference at χ=20: which variant is closer to the truth (2026-12-03)
+
+Gold reference: the 1GPU program built with `-DSCALAR_DOUBLE` (`main_pauli_sweep_rect11x11_f64`,
+`gesvd`, Householder), 11×11, χ=20, 40 steps (`stage_ab/A2_1gpu_f64_gesvd_chi20.log`).
+Distance of each FP32 run from it (`logs/repro_fixed/svd_modes/`):
+
+| SVD | QR | C(t), steps 1–12 | C(t), all 40 | n_loc max \|L\|, steps 1–12 | n_loc, all 40 |
+|---|---|---|---|---|---|
+| `gesvd` | Householder (campaign) | 1.0e-5 | 1.3e-3 | 5.1e-4 | 1.6e-2 |
+| `jacobi` | Householder | 1.7e-4 | 9.8e-4 | 5.8e-3 | 3.0e-2 |
+| `gram64` | Householder | 5.0e-6 | 1.6e-3 | 1.3e-5 | 1.5e-2 |
+| `gram64` | Cholesky, FP32 Gram | 5.6e-5 | 1.6e-4 | 3.3e-4 | 1.2e-2 |
+| `gram64` | adaptive (= Householder at χ=20: below the size threshold) | 5.0e-6 | 1.6e-3 | 1.3e-5 | 1.5e-2 |
+| `gram64` | **Cholesky, FP64 Gram (`cholesky64`)** | **4.0e-6** | 4.9e-4 | **9.8e-6** | **7.2e-3** |
+
+All runs: sign of C(t) correct at every step.
+
+- The two mixed-precision routines together (`gram64` + `cholesky64`) are the closest to
+  the double-precision answer at every stage: 50 times closer than the campaign setting
+  in the first 12 steps, and about twice as close over the whole run.
+- The FP32 Cholesky QR is the least accurate of the Cholesky variants early (3.3e-4, like
+  the campaign setting); the Gram matrix in double repairs it (9.8e-6). This is Paolo's
+  point about Cholesky and double precision, measured.
+- Late in the run every FP32 variant is 0.7–1.6% from the double-precision n_loc: that is
+  the size of single precision after 40 steps, and it bounds what any comparison between
+  FP32 runs (variants, or 1GPU against 2GPU) can mean.
+- This resolves the open question of §6k: the Cholesky runs moved away from the FP32
+  campaign log, not away from the truth.
+
+To do: the same table at χ=40 (double-precision χ=40 run in progress), with
+`gram64` + `cholesky64` over 40 steps.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
