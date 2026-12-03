@@ -229,7 +229,7 @@ int main(int argc, char** argv) {
         {5,36},{5,38},{7,40},{7,41},{19,47},{19,56},{19,58},{23,52},{23,62}
     };
 
-    QrMode qr_mode = QrMode::Householder;
+    QrMode qr_mode = qr_mode_from_env();   // default Householder; CPPSIM_QR or --qr= selects another
     float  chol_reg = 1e-8f;  // --chol-reg=X
     for (int i=1; i<argc; i++) {
         std::string a(argv[i]);
