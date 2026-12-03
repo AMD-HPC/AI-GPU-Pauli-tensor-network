@@ -53,6 +53,7 @@ def main():
         z.grid(True, which="major", color=GRID, linewidth=0.8)
         z.set_axisbelow(True)
         z.set_yscale("log")
+    ends_c, ends_n = [], []
     for name, path, col, mk, ls, dy in runs:
         C, N = read(path)
         xs = [t for t in sorted(C) if t in gold[0]]
@@ -60,8 +61,15 @@ def main():
         dn = [max([abs(math.log(x / y)) for x, y in zip(N[t], gold[1][t]) if x > 1e-3 and y > 1e-3] + [1e-7]) for t in xs]
         ax.plot(xs, dc, color=col, linewidth=2, linestyle=ls, marker=mk, markersize=4.5, markeredgecolor=SURFACE, markeredgewidth=0.8)
         bx.plot(xs, dn, color=col, linewidth=2, linestyle=ls, marker=mk, markersize=4.5, markeredgecolor=SURFACE, markeredgewidth=0.8)
-        ax.annotate(name, (xs[-1], dc[-1]), textcoords="offset points", xytext=(8, dy), va="center", fontsize=9.5, color=INK2)
-        bx.annotate(name, (xs[-1], dn[-1]), textcoords="offset points", xytext=(8, dy), va="center", fontsize=9.5, color=INK2)
+        ends_c.append([xs[-1], dc[-1], name]); ends_n.append([xs[-1], dn[-1], name])
+    # direct labels at the line ends, pushed apart when the lines end close together (log axis)
+    for z, ends in ((ax, ends_c), (bx, ends_n)):
+        ends.sort(key=lambda e: -e[1])
+        for k in range(1, len(ends)):
+            if ends[k][1] > ends[k - 1][1] / 1.9:
+                ends[k][1] = ends[k - 1][1] / 1.9
+        for x, y, name in ends:
+            z.text(x + 1.0, y, name, color=INK2, fontsize=9.5, va="center")
     ax.set_xlim(0, 62)
     ax.set_ylabel("|C(t) − C(t) in double precision|", color=INK2, fontsize=10)
     bx.set_ylabel("largest |ln(n / n in double precision)| over sites", color=INK2, fontsize=10)
