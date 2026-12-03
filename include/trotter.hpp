@@ -39,6 +39,7 @@
 #include "grid.hpp"
 #include "gate.hpp"
 #include "workspace.hpp"
+#include "lanes.hpp"
 #include "types.hpp"
 #include <vector>
 #include <hip/hip_runtime.h>
@@ -154,6 +155,24 @@ inline void do_trotter(
         // Sites just outside the lightcone may show tiny nonzero n(v,t) if
         // their singular values exceed the cutoff — a Trotter artifact, not
         // physical propagation. Detection threshold should be >= cutoff (1e-3).
+        const int n_lanes = lanes_requested();
+        if (n_lanes > 1) {
+            // Colour streams: the gates of this colour on n_lanes lanes at once (lanes.hpp).
+            auto& lanes = lanes_for_current_device(n_lanes, chi_max, gate_ops);
+            using GateT = typename std::remove_reference<decltype(grid.colors[c])>::type::value_type;
+            apply_color_gates_lanes<GateT>(grid.colors[c], lanes, n_lanes, lm,
+                [&](const GateT& gate, GateLane& ln) {
+                    if (grid.bonds[gate.bond_id].chi_alloc == 1) return;
+                    const float* G = bond_ptm ? bond_ptm(gate.bond_id)
+                                               : nl_ptm + gate.bond_id * 256;
+                    ln.ops->apply_binary_gate(
+                        psi[gate.site_a], psi[gate.site_b],
+                        gate, grid,
+                        new_msg, frozen_msg, frozen_chi,
+                        G, *ln.ws, chi_max, cutoff, &ln.lm, messages_v,
+                        have_msg_v ? &frozen_msg_v : nullptr);
+                });
+        } else
         for (auto& gate : grid.colors[c]) {
             if (grid.bonds[gate.bond_id].chi_alloc == 1) continue;
             const float* G = bond_ptm ? bond_ptm(gate.bond_id)

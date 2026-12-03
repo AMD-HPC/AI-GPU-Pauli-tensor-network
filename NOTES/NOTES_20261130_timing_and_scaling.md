@@ -768,6 +768,62 @@ No double-precision reference exists above χ=50 (χ=60 does not fit on one card
 double), so the size of the bias at χ=60 and 70 is not measured; by the trend it is
 larger than 2% in the late C(t) of the campaign runs.
 
+## 6p. Split layouts with both mixed-precision routines; where the design goes next (2026-12-03, evening)
+
+`--svd=gram64 --qr=cholesky64`, 11×11, C(t) only, 40 steps (`logs/repro_fixed/stage_b_mixed/`).
+Seconds per step, steady state (gates + C(t) BP + C(t) product):
+
+| χ | campaign setting, one card | one card, one stream | one card, two streams (split on one card) | two cards | two cards / one card |
+|---|---|---|---|---|---|
+| 40 | 179 | 30.0 | 28.0 | 19.8 | 1.52 |
+| 50 | 293 | 56.0 | 53.7 | 38.8 | 1.44 |
+| 60 | 510 | 97.3 | 105.7 | 70.9 | 1.37 |
+| 70 | — | does not fit | does not fit | running | |
+
+- Two cards with both routines: 7–9 times faster than the campaign setting on one card.
+- The second card gains 1.4–1.5 (1.6–1.7 before): the gates are no longer most of the
+  step. χ=60, two cards: gates 22 s, C(t) BP 22 s, C(t) product 26 s. The product, which
+  the split does not shorten, is the largest piece.
+- Two streams as implemented (the two halves of the split on one card) no longer pay,
+  and lose at χ=60: the split's extra work (duplicated row, exchanges, BP across the
+  cut: 48 s against 33 s) is no longer hidden by an idle card.
+- The χ=70 validation-mode run with both routines was dropped at Paolo's request (not
+  needed to check n(v,t)); the χ=70 timing run with C(t) only is kept.
+
+Physics check, \|C(t)\| at step 20: campaign 0.1301 / 0.1554 / 0.1757 (χ=40/50/60); both
+routines on two cards 0.1295 / 0.1533 / 0.1705; double precision 0.1295 / 0.1533 (χ=40/50).
+The mixed-precision runs match double precision to four digits where a reference
+exists. C(t) is still not monotone in χ and is still flat at χ=60 around steps 16–20
+(tiny rise at steps 17–18): the plateau is not a single-precision artifact; the campaign
+values were about 3% too high there (7% at χ=70, step 18, no reference).
+
+Capacity left on a card by one fast chain (independent identical 1GPU runs sharing one
+MI100, both routines, χ=40, validation mode, 14 steps): 503 s alone, 728 s for two:
+throughput 1.38 (1.68 with the old SVD, 1.44 with `gram64` only). With three runs the card
+drew 310 W, above its 290 W cap, and its clock dropped. (χ=40 with three runs and χ=50
+were still running when this was written.)
+
+**Where the design goes (agreed with Paolo, 2026-12-03)**
+- Two cards × two streams as "split halves" has no advantage any more. Streams are
+  redesigned **by colour**: within one grid, the gates of one colour run on S lanes
+  (stream + solver handle + GateOps + Workspace each), with one wait at the end of the
+  colour. No extra work, results expected identical to S = 1. Applies per grid, so it
+  composes with any number of grids.
+- Layouts become generator options (lattice, grids, lanes, per-bond PTMs); algorithm
+  choices are run-time flags. See "Design direction" in `NOTES_20261202_experiment_list.md`.
+- The same lane mechanism is meant for the C(t) product (independent sites) and the BP
+  sweep, which are now larger than the gates.
+
+**State of the code at this commit**
+- `include/lanes.hpp` (new) and the 1GPU colour loop in `include/trotter.hpp`:
+  `--streams=S` / `CPPSIM_STREAMS`. **Prototype, compiled, not yet run** (all cards were
+  busy with timed jobs). With S = 1, the default, the old loop is taken unchanged. The
+  production binaries are not rebuilt with it. The 2GPU one-colour routine
+  (`trotter_2gpu.hpp`) does not use lanes yet.
+- Next: `--streams=2` identical to one stream (χ=10, 40 steps); timing at χ=40 and 60;
+  report to Paolo before going further. Then the generator interface (`--grids`,
+  `--lanes`), one step at a time.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
