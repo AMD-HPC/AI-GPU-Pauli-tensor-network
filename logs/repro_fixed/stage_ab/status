@@ -14,3 +14,6 @@ B3 share gram64 chi=40 streams=2 wall=833s 2026-12-03_04:25:21
 B3 share gram64 chi=40 streams=3 wall=1216s 2026-12-03_04:45:37
 B2 one card 2 streams gram64 ct chi=60 exit=0 2026-12-03_05:07:44
 A2 1gpu f64 gesvd chi=40 exit=0 2026-12-03_07:02:53
+B4 two cards gram64 both chi=70 exit=0 2026-12-03_12:35:32
+B5 seismic 31x31 gram64 nvt exit=0 2026-12-03_12:38:41
+STAGE_AB_DONE 2026-12-03_12:38:41

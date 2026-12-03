@@ -699,6 +699,39 @@ for Paolo to decide. The campaign's FP32 numbers (C(t) curves, the 1GPU/2GPU dif
 of 1e-2, the "plateau" discussion) should be re-read with a 1% single-precision error
 bar at χ=40, growing with χ.
 
+## 6n. End of the stage A/B queue (2026-12-03, 15:21 UTC; all cards idle afterwards)
+
+**Double-precision reference at χ=50** (`stage_a5/1gpu_f64_gesvd_chi50.log`, 40 steps):
+
+| run (FP32 state) | C(t), steps 1–12 | C(t), all 40 | n_loc max \|L\|, steps 1–12 | steps 1–20 | all 40 |
+|---|---|---|---|---|---|
+| campaign setting (gesvd, Householder) | 1.0e-03 | 2.2e-03 (2.21%) | 6.9e-03 | 1.9e-02 | 3.4e-02 |
+| mixed-precision SVD, Householder | 1.0e-03 | 2.3e-03 (2.20%) | 7.3e-03 | 1.9e-02 | 3.6e-02 |
+| mixed-precision SVD and QR | 2.7e-05 | 1.3e-03 (1.66%) | 6.1e-04 | 6.1e-04 | 7.9e-03 |
+
+Same picture as χ=40: the campaign setting is 2.2% off in C(t) and 3.4% in n_loc; the SVD
+alone changes nothing; with the QR's Gram matrix in double the run stays within 6e-4 of
+the double-precision n_loc for 20 steps and within 8e-3 over 40. Unlike χ=40, C(t) drifts
+in the late steps also with both routines (1.3e-3, 1.7% at the worst step): at χ=50 the
+late-time C(t) of an FP32 state is good to about 1–2% in any setting.
+
+**χ=70 showcase** (B4: two cards, `gram64`, Householder QR, validation mode, 40 steps;
+queued before the QR result): sign of C(t) correct at all 40 steps; bound +0.164, Σn ≥
+1.244; against the campaign χ=70 run C(t) within 2.2e-4 (0.23%), n_loc within 3.5e-4
+(steps 1–12) and 6.0e-3 (all). Wall time 5.54 h (campaign: 8.29 h). Steady-state step:
+gates 160 s, norm BP 274 s, C(t) BP 30 s, C(t) product 47 s, profile 119 s (630 s; before
+952 s). The n(v,t) measurement is now two thirds of the step.
+
+**31×31 seismic** (B5: `gram64`, n(v,t) only, bond 194): same detection and score (5.7407
+against 3.3015). Step 3: 32 s (gates 12.7, norm BP 16.0, profile 3.7), where the `gesvd`
+run took 66 s and the first run of 2026-11-29 took 217 s.
+
+**Runs sharing one card with `gram64`** (B3, χ=40, validation mode, 14 steps): 600 s
+alone, 833 s for two (throughput 1.44), 1216 s for three (1.48).
+
+Not run yet with both mixed-precision routines: two cards at χ = 40…70, the χ=70 showcase,
+the seismic runs.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
