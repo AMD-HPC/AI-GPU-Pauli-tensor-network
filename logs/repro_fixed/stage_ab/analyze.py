@@ -74,6 +74,7 @@ def diff(d, ref):
 CONFIGS = [  # name, path pattern, reference pattern
     ("1GPU, gesvd", R + "1gpu_chi{c}_s40.log", None),
     ("1GPU, gram64", A + "A1_1gpu_gram64_chi{c}.log", R + "1gpu_chi{c}_s40.log"),
+    ("1GPU, gram64+cholesky64", R + "stage_a5/1gpu_gram64_chol64_chi{c}.log", R + "1gpu_chi{c}_s40.log"),
     ("one card, two streams, gesvd", N + "onecard_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("one card, two streams, gram64", A + "B2_onecard_gram64_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("two cards, gesvd", N + "twocards_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
@@ -132,12 +133,14 @@ def main():
         ends = []
         for name, by in table.items():
             layout, svd = name.rsplit(", ", 1)
+            ls = {"gesvd": (0, (4, 2)), "gram64": "-", "gram64+cholesky64": (0, (1, 1.2))}[svd]
+            what = {"gesvd": "gesvd, Householder", "gram64": "mixed-precision SVD", "gram64+cholesky64": "mixed-precision SVD and QR"}[svd]
             xs = [c for c in sorted(by) if by[c]]
             if not xs:
                 continue
             ax.plot(xs, [by[c] for c in xs], color=col[layout], linewidth=2, marker=mk[layout], markersize=6.5,
-                    markeredgecolor=SURFACE, markeredgewidth=1.0, linestyle="-" if svd == "gram64" else (0, (4, 2)))
-            ends.append([xs[-1], by[xs[-1]], f"{shown[layout]}, {'mixed-precision SVD' if svd == 'gram64' else 'gesvd'}: {by[xs[-1]]:.0f} s"])
+                    markeredgecolor=SURFACE, markeredgewidth=1.0, linestyle=ls)
+            ends.append([xs[-1], by[xs[-1]], f"{shown[layout]}, {what}: {by[xs[-1]]:.0f} s"])
         ends.sort(key=lambda e: -e[1])
         for i in range(1, len(ends)):
             if ends[i][1] > ends[i - 1][1] / 1.16:
@@ -149,11 +152,11 @@ def main():
         ax.set_yticklabels(["20", "30", "50", "100", "200", "300", "500"])
         ax.minorticks_off()
         ax.set_xticks(CHIS)
-        ax.set_xlim(37, 104)
+        ax.set_xlim(37, 112)
         ax.set_xlabel("χ", color=INK2, fontsize=10)
         ax.set_ylabel("seconds per step, gates + BP for C(t) (steady state)", color=INK2, fontsize=10)
         ax.set_title("11×11 lattice on MI100 cards: time per step by layout and by SVD of the bond matrix\n"
-                     "Dashed: gesvd (single precision). Solid: Gram matrix in double (mixed precision)",
+                     "Dashed: campaign setting (FP32). Solid: mixed-precision SVD. Dotted: mixed-precision SVD and QR",
                      color=INK, fontsize=12, loc="left", pad=10)
         fig.savefig(a.plot, dpi=150, bbox_inches="tight", facecolor=SURFACE)
         print("wrote", a.plot)
