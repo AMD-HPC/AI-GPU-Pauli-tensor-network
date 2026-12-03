@@ -54,6 +54,12 @@ layout × an algorithm choice), so both are applied at a higher level:
 - Follows from this: the hand-written 1GPU program should become the generator's
   one-grid case; the legacy 3-GPU 32×32 program is replaced by a generated three-grid one.
 
+- **Number of lanes: two** (Paolo, 2026-12-03: "stream=2 is still the preferable"). The
+  capacity test agrees: two independent chains on one MI100 give 1.38–1.46 times the
+  throughput with both mixed-precision routines, a third adds almost nothing (1.44) and
+  pushes the card to its power cap. So S = 2 is the value to design and test for; other
+  values stay possible through the flag.
+
 One step at a time. Step now: lanes in the shared one-colour routine, tested on the 1GPU
 program behind `--streams=S` (default 1).
 

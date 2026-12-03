@@ -6,3 +6,6 @@ two cards ct chi=60 exit=0 2026-12-03_17:31:13
 two cards ct chi=70 exit=0 2026-12-03_18:32:42
 showcase chi=70 validation run SKIPPED at the user's request (pid 1264171 stopped) 2026-12-03_18:32:44
 two cards validation chi=70 exit=143 2026-12-03_18:32:44
+seismic 31x31 exit=0 2026-12-03_18:35:40
+seismic 16x32 exit=0 2026-12-03_18:37:43
+STAGE_B_MIXED_DONE 2026-12-03_18:37:43

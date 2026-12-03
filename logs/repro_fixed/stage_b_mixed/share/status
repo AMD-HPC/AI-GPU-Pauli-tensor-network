@@ -1,2 +1,6 @@
 share both-mixed chi=40 streams=1 wall=503s 2026-12-03_18:13:28
 share both-mixed chi=40 streams=2 wall=728s 2026-12-03_18:25:36
+share both-mixed chi=40 streams=3 wall=1047s 2026-12-03_18:43:03
+share both-mixed chi=50 streams=1 wall=877s 2026-12-03_18:57:40
+share both-mixed chi=50 streams=2 wall=1204s 2026-12-03_19:17:44
+SHARE_DONE
