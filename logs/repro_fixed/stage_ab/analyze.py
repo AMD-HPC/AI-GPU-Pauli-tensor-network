@@ -77,8 +77,10 @@ CONFIGS = [  # name, path pattern, reference pattern
     ("1GPU, gram64+cholesky64", R + "stage_a5/1gpu_gram64_chol64_chi{c}.log", R + "1gpu_chi{c}_s40.log"),
     ("one card, two streams, gesvd", N + "onecard_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("one card, two streams, gram64", A + "B2_onecard_gram64_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
+    ("one card, two streams, gram64+cholesky64", [R + "stage_a5/onecard_gram64_chol64_ct_chi{c}.log", R + "stage_b_mixed/onecard_ct_chi{c}.log"], R + "2gpu_chi{c}_s40.log"),
     ("two cards, gesvd", N + "twocards_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("two cards, gram64", A + "B1_twocards_gram64_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
+    ("two cards, gram64+cholesky64", R + "stage_b_mixed/twocards_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
 ]
 CHIS = [40, 50, 60, 70]
 
@@ -90,10 +92,12 @@ def main():
     table = {}
     print(f"{'configuration':32s} chi  steps  s/step  vs 1GPU gesvd | max|dC|  rel     n_loc early  all   wrong sign")
     for chi in CHIS:
-        base = read(CONFIGS[0][1].format(c=chi))
+        base = read(CONFIGS[0][1].format(c=chi)) if os.path.exists(CONFIGS[0][1].format(c=chi)) else None
         tb = step_time(base)[0] if base else None
         for name, pat, refpat in CONFIGS:
-            d = read(pat.format(c=chi))
+            d = None
+            for one in (pat if isinstance(pat, list) else [pat]):
+                d = d or read(one.format(c=chi))
             if not d:
                 continue
             t, n = step_time(d)
@@ -103,7 +107,7 @@ def main():
             else:
                 note = ""
             table.setdefault(name, {})[chi] = t if not note else None
-            line = f"{name:32s} {chi:3d}  {len(d['C']):3d}   {t:7.1f}  {(tb / t if tb and not note else float('nan')):5.2f}x"
+            line = f"{name:44s} {chi:3d}  {len(d['C']):3d}   {t:7.1f}  {(tb / t if tb and not note else float('nan')):5.2f}x"
             if refpat:
                 ref = read(refpat.format(c=chi))
                 if ref:
@@ -121,7 +125,7 @@ def main():
         mk = {"1GPU": "s", "one card, two streams": "o", "two cards": "^"}
         shown = {"1GPU": "one card, one stream", "one card, two streams": "one card, two streams",
                  "two cards": "two cards, one stream each"}
-        fig, ax = plt.subplots(figsize=(9.6, 6.0), facecolor=SURFACE)
+        fig, ax = plt.subplots(figsize=(10.4, 7.2), facecolor=SURFACE)
         ax.set_facecolor(SURFACE)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
@@ -143,16 +147,16 @@ def main():
             ends.append([xs[-1], by[xs[-1]], f"{shown[layout]}, {what}: {by[xs[-1]]:.0f} s"])
         ends.sort(key=lambda e: -e[1])
         for i in range(1, len(ends)):
-            if ends[i][1] > ends[i - 1][1] / 1.16:
-                ends[i][1] = ends[i - 1][1] / 1.16
+            if ends[i][1] > ends[i - 1][1] / 1.12:
+                ends[i][1] = ends[i - 1][1] / 1.12
         for x, y, label in ends:
             ax.text(x + 1.0, y, label, color=INK2, fontsize=9, va="center")
         ax.set_yscale("log")
-        ax.set_yticks([20, 30, 50, 100, 200, 300, 500])
-        ax.set_yticklabels(["20", "30", "50", "100", "200", "300", "500"])
+        ax.set_yticks([15, 20, 30, 50, 100, 200, 300, 500])
+        ax.set_yticklabels(["15", "20", "30", "50", "100", "200", "300", "500"])
         ax.minorticks_off()
         ax.set_xticks(CHIS)
-        ax.set_xlim(37, 112)
+        ax.set_xlim(37, 118)
         ax.set_xlabel("χ", color=INK2, fontsize=10)
         ax.set_ylabel("seconds per step, gates + BP for C(t) (steady state)", color=INK2, fontsize=10)
         ax.set_title("11×11 lattice on MI100 cards: time per step by layout and by SVD of the bond matrix\n"
