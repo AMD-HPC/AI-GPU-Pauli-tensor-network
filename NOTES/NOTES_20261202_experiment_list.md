@@ -14,6 +14,30 @@ Other trimming comes after these. Noted for later: with the faster gates the C(t
 is no longer negligible (χ=70 on two cards, step 28: gates 160 s, C(t) BP 25 s, C(t)
 product 47 s).
 
+## Design direction (Paolo, 2026-12-03): generated, not hand-written
+
+To conclude the project properly, reduce what is hand-written and hard-coded. Optimizations
+and code generation go together (`stage_ab/step_time_by_layout_and_svd.png`: each line is a
+layout × an algorithm choice), so both are applied at a higher level:
+
+- **The generator is the source.** A layout is a set of generator options: lattice
+  (columns, rows), number of grids (strips), lanes (colour streams) per grid, the bonds and
+  their PTMs (customizable per bond). New lattices and different grids come from a
+  generator call, not from editing a program. Compiling a new binary is fast; one binary
+  per lattice and layout is fine.
+- **Algorithm choices stay run-time flags** of every generated program: `--svd=`, `--qr=`,
+  `--observables=`, `--streams=` (lanes; the generator sets the default).
+- **Shared headers hold what does not depend on the layout**: the gate, the one-colour
+  routine (with lanes), BP, measures. Generated code holds what does: strips, cut rows and
+  exchanges, card placement, ownership masks.
+- **For posterity**: keep a few generated `.cpp` files in the repository as smoke tests
+  (as today for 11×11, 7×14, 31×31), regenerated when the generator changes.
+- Follows from this: the hand-written 1GPU program should become the generator's
+  one-grid case; the legacy 3-GPU 32×32 program is replaced by a generated three-grid one.
+
+One step at a time. Step now: lanes in the shared one-colour routine, tested on the 1GPU
+program behind `--streams=S` (default 1).
+
 ## Where we start from
 
 | what | measured |
