@@ -498,6 +498,8 @@ struct GateOps {
                 std::swap(cur,nxt);
             }
         }
+        // mode_n_scale runs on the gate's stream; the copy is a blocking call outside it.
+        { hipStream_t st; rocblas_get_stream(handle, &st); HIP_CHECK(hipStreamSynchronize(st)); }
         if(cur!=dst)
             HIP_CHECK(hipMemcpy(dst,cur,total*sizeof(Scalar),hipMemcpyDeviceToDevice));
     }
@@ -532,7 +534,12 @@ struct GateOps {
         int total=1; for(auto s:shape) total*=s;
 
         // GPU permute: cv → scratch (no PCIe), then copy back
-        gpu_tensor_permute(cv, scratch, shape.data(), perm.data(), ndim, total);
+        // The permute runs on this gate's stream, after whatever produced cv on it, and the
+        // blocking copy waits for it. (With one stream the handle's stream is the default
+        // stream and this is what always happened; with colour streams it must be explicit.)
+        { hipStream_t st; rocblas_get_stream(handle, &st);
+          gpu_tensor_permute(cv, scratch, shape.data(), perm.data(), ndim, total, st);
+          HIP_CHECK(hipStreamSynchronize(st)); }
         HIP_CHECK(hipMemcpy(cv, scratch, (size_t)total*sizeof(Scalar),
                             hipMemcpyDeviceToDevice));
 
@@ -587,7 +594,9 @@ struct GateOps {
         // inv_perm[new_canon_pos] = old_perm_pos — use as perm arg to gpu_tensor_permute
 
         // GPU permute: cv (permuted layout) → scratch (canonical layout), then copy back
-        gpu_tensor_permute(cv, scratch, perm_shape.data(), inv_perm.data(), ndim, total);
+        { hipStream_t st; rocblas_get_stream(handle, &st);
+          gpu_tensor_permute(cv, scratch, perm_shape.data(), inv_perm.data(), ndim, total, st);
+          HIP_CHECK(hipStreamSynchronize(st)); }
         HIP_CHECK(hipMemcpy(cv, scratch, (size_t)total*sizeof(Scalar),
                             hipMemcpyDeviceToDevice));
     }
@@ -619,6 +628,8 @@ struct GateOps {
                 std::swap(cur,nxt);
             }
         }
+        // mode_n_scale runs on the gate's stream; the copy is a blocking call outside it.
+        { hipStream_t st; rocblas_get_stream(handle, &st); HIP_CHECK(hipStreamSynchronize(st)); }
         if(cur!=psi)
             HIP_CHECK(hipMemcpy(psi,cur,total*sizeof(Scalar),hipMemcpyDeviceToDevice));
     }
@@ -1173,6 +1184,8 @@ struct GateOps {
 
         gt_tick(GateTiming::UNPERM);
         // ── Step 10: copy back to psi ─────────────────────────────────
+        // The copies below are blocking calls outside the stream: wait for the gate's stream first.
+        HIP_CHECK(hipStreamSynchronize(rbstream));
         // Shape is now canonical [chi_UP,...,new_chi_at_cut,...,D]
         int tot1=new_chi*D;
         for(int d=0;d<MAX_DEGREE;d++)

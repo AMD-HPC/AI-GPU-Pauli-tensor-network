@@ -71,7 +71,8 @@ inline void gpu_tensor_permute(const Scalar* src,
                                 const int*    shape_in,   // host array, ndim entries
                                 const int*    perm,       // host array, ndim entries
                                 int           ndim,
-                                int           total)
+                                int           total,
+                                hipStream_t   stream = 0)   // stream of the caller's chain (0 = default stream)
 {
     PermuteMeta meta;
     meta.ndim = ndim;
@@ -93,7 +94,7 @@ inline void gpu_tensor_permute(const Scalar* src,
 
     const int BLOCK = 256;
     int grid = (total + BLOCK - 1) / BLOCK;
-    hipLaunchKernelGGL(tensor_permute_kernel, dim3(grid), dim3(BLOCK), 0, 0,
+    hipLaunchKernelGGL(tensor_permute_kernel, dim3(grid), dim3(BLOCK), 0, stream,
                        src, dst, meta, total);
 }
 

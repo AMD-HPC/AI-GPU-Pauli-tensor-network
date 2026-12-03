@@ -824,6 +824,51 @@ were still running when this was written.)
   report to Paolo before going further. Then the generator interface (`--grids`,
   `--lanes`), one step at a time.
 
+## 6q. Colour streams (lanes): they work and they gain, but they are not yet bit-reproducible (2026-12-03, night)
+
+`--streams=S` in the 1GPU program (`include/lanes.hpp`, `include/trotter.hpp`); default 1.
+Logs: `logs/repro_fixed/lanes/`. All runs 11×11, 14 steps unless stated.
+
+**Gain on the gates** (both mixed-precision routines, gate time per step, steps 10–14):
+
+| χ | one lane | two lanes | three lanes |
+|---|---|---|---|
+| 40 | 13.9 s | 10.5 s (1.33×) | 9.4 s (1.49×) before the fix below, 10.4 s after |
+| 60 | 33.5 s | 26.2 s (1.28×) | — |
+
+With the campaign routines at χ=10: 9.7 s → 7.9 s (1.23×). The whole step moves little
+(χ=60, validation mode: 206 s → 202 s) because the gates are now a small part of it.
+Ceiling from independent runs sharing one card: 1.38 (χ=40), 1.46 (χ=50) with two, 1.44
+with three.
+
+**Reproducibility.** The design promises output identical to one lane (gates of one
+colour are on disjoint sites). Measured against the one-lane output (PAULI and FMEAN
+lines, χ=40, both mixed-precision routines):
+
+| lanes | code | runs identical | the others |
+|---|---|---|---|
+| 1 (also 2 or 3 separate processes sharing the card) | — | 8 of 8 | |
+| 3 | first prototype | 2 of 3 | one differs from step 9, up to 9e-6 |
+| 3 | after the stream fix | 8 of 9 | one differs from step 11, 1e-6 |
+| 2 | first prototype | 5 of 5 (χ=10 ×1 over 40 steps, χ=40 ×2, χ=60 ×1, +1) | |
+| 2 | after the stream fix | 10 of 12 | two differ from step 13, 1e-7 and 2e-6 |
+
+- **A real ordering bug was found and fixed**: the tensor permutation ran on the card's
+  default stream and the absorb/deabsorb/copy-back copies did not wait for the gate's
+  stream. With one stream the gate's stream *is* the default stream, so nothing changes
+  there (the default run still reproduces the campaign log). `gpu_tensor_permute` now
+  takes a stream; the gate waits for its stream before each blocking copy.
+- **Something remains**: about one run in six with two lanes, one in nine with three,
+  departs late (steps 11–13, bonds full) by 1e-7 … 2e-6, the size of FP32 rounding.
+  Single-lane runs with the same routines are identical in 8 of 8, also when other
+  processes share the card. So it is specific to several streams inside one process.
+  Not understood: either a second, subtler ordering problem, or a library routine whose
+  rounding depends on what the card is doing (to check: algorithm selection in the
+  triangular solve / eigen-solver, which can depend on available device memory).
+- Until this is understood the lanes stay a prototype: off by default, not in the
+  production binaries. Bit-identical output is our race detector; giving it up needs a
+  reason, not a tolerance.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
