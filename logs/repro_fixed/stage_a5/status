@@ -1,0 +1,7 @@
+START 2026-12-03_05:15:31
+one card 2 streams gram64+cholesky64 ct chi=40 exit=0 2026-12-03_05:29:48
+1gpu gram64+cholesky64 chi=40 exit=0 2026-12-03_05:54:48
+one card 2 streams gram64+cholesky64 ct chi=50 exit=0 2026-12-03_05:57:21
+1gpu gram64+cholesky64 chi=50 exit=0 2026-12-03_07:05:12
+1gpu gram64+cholesky64 chi=60 exit=0 2026-12-03_09:14:56
+STAGE_A5_DONE 2026-12-03_09:14:56

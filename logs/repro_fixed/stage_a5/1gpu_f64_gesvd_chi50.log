@@ -1,0 +1,6 @@
+[FlatRect11x11Grid] 121 sites, 220 bonds, 4 colors, chi_max=50
+# main_pauli_sweep — rect_11x11
+# centers=60
+# chi=50  n_steps=40  cutoff=1e-03  center=60  Scalar=double (8 bytes/elem)  qr=householder  chol_reg=1e-08
+# STEP C_nl C_n1 C_n2 C_n3  chi  t(s)
+# PAULI_NL/N1/N2/N3 <step> <w_0> ... <w_{n_sites-1}>

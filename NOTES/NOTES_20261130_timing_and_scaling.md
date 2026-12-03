@@ -648,6 +648,57 @@ All runs: sign of C(t) correct at every step.
 To do: the same table at χ=40 (double-precision χ=40 run in progress), with
 `gram64` + `cholesky64` over 40 steps.
 
+## 6m. Both mixed-precision routines: time, and agreement with double precision at χ=40 (2026-12-03)
+
+`--svd=gram64 --qr=cholesky64`, 11×11, 40 steps (`logs/repro_fixed/stage_a5/`).
+
+**Time**, steady state (steps 26–40), seconds per step = gates + C(t) BP + C(t) product
+(in brackets: the gates alone):
+
+| χ | campaign setting (`gesvd`, Householder) | `gram64`, Householder | `gram64`, `cholesky64` | one card, two streams, `gram64` + `cholesky64` |
+|---|---|---|---|---|
+| 40 | 179 | 45 (31) | 30 (16) | 28 (13) |
+| 50 | 293 | 101 (71) | 56 (25) | 54 (20) |
+| 60 | 510 | 201 (142) | 97 (39) | — |
+
+- One card, one stream, χ=60: 510 s → 97 s per step, 5.2×. The gates alone: about 485 s →
+  39 s, 12×.
+- The gates are no longer the largest part of a step. χ=60, step 40, validation mode:
+  gates 39 s, C(t) BP 39 s, C(t) product 26 s, norm BP 66 s, profile 60 s (total 230 s).
+- A second stream on the same card now gains 1.07 (χ=40) and 1.04 (χ=50) on the step,
+  1.2–1.3 on the gates alone.
+
+**Accuracy against the double-precision reference at χ=40**
+(`stage_ab/A2_1gpu_f64_gesvd_chi40.log`: FP64 build, `gesvd`, Householder, 40 steps):
+
+| run (FP32 state) | C(t), steps 1–12 | C(t), all 40 | n_loc max \|L\|, steps 1–12 | steps 1–20 | all 40 |
+|---|---|---|---|---|---|
+| gesvd, Householder (campaign) | 3.7e-04 | 6.8e-04 | 3.0e-03 | 7.8e-03 | 1.2e-02 |
+| gesvd, Householder (campaign repeat) | 3.7e-04 | 6.8e-04 | 3.0e-03 | 7.8e-03 | 1.2e-02 |
+| gram64, Householder | 3.8e-04 | 7.2e-04 | 3.3e-03 | 8.3e-03 | 1.3e-02 |
+| gram64, cholesky64 | 4.0e-06 | 4.0e-06 | 1.2e-04 | 3.7e-04 | 1.6e-03 |
+
+- **With the QR's Gram matrix in double, the FP32 run reproduces the double-precision
+  C(t) to 4e-6 (0.01%) over all 40 steps**, where the campaign setting is off by up to
+  6.8e-4 (1.1%); n_loc agrees to 1.6e-3 where the campaign setting is at 1.2e-2.
+- Changing only the SVD (`gram64`, Householder) does not improve the agreement at χ=40:
+  the single-precision error of the campaign runs comes from the Householder QR in FP32,
+  not from the SVD. (At χ=20 the SVD change alone already helped in the first 12 steps;
+  see §6l.)
+- So the differences of §6k between the Cholesky runs and the campaign log were the
+  campaign log's single-precision error. The same holds for the larger differences at
+  χ=50 and 60 against the campaign logs (C(t) 2.8e-3 and 6.3e-3; n_loc up to 3.6e-2 and
+  9e-2): to be confirmed with a double-precision reference at χ=50 (started on card 2;
+  χ=60 does not fit on one card in double).
+- Time for the same 40 steps at χ=40, validation mode: FP64 build 3.3 h; campaign FP32
+  about 2.2 h; `gram64` + `cholesky64` 0.65 h.
+
+What this changes: the mixed-precision pair is not a trade of precision for speed. It is
+faster than the FP32 campaign setting and closer to double precision. Candidate default,
+for Paolo to decide. The campaign's FP32 numbers (C(t) curves, the 1GPU/2GPU differences
+of 1e-2, the "plateau" discussion) should be re-read with a 1% single-precision error
+bar at χ=40, growing with χ.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
