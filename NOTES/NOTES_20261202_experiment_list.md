@@ -14,6 +14,25 @@ Other trimming comes after these. Noted for later: with the faster gates the C(t
 is no longer negligible (χ=70 on two cards, step 28: gates 160 s, C(t) BP 25 s, C(t)
 product 47 s).
 
+## Pointer for the future paper (Paolo, 2026-12-03)
+
+**Performance and accuracy are the centre of the argument**, together: the mixed-precision
+routines make the simulation faster *and* closer to double precision. Material that exists
+today (all on MI100 cards, 11×11, kick model; `NOTES_20261130_timing_and_scaling.md` §6h–6p):
+
+| claim | evidence | figure / log |
+|---|---|---|
+| where the time was | roofline: 59 GFLOPS against a 34.6 TFLOPS FP32 GEMM rate; 85% of the gate in the SVD, then 84% in the QR | `roofline/*.txt`, `gate_timing_*.log` |
+| performance | step time by layout and algorithm, χ=40–70: 510 s → 97 s on one card, 71 s on two (χ=60); χ=70 in 131 s per step on two cards | `stage_ab/step_time_by_layout_and_svd.png` |
+| accuracy | distance from the double-precision run, step by step: C(t) to 4e-6 over 40 steps at χ=40; n(v,t) at the truncation threshold; χ=50 for the first 20 steps | `stage_a5/accuracy_vs_double_chi40.png`, `..._chi50.png` |
+| why | FP32 Householder on χ³-row matrices: residual grows with χ; the error is a bias (C(t) too large, n too small); the Gram matrix in double removes it | §6o, `qr_alternatives_*.txt` |
+| scaling on one node | one card → two cards (1.4–1.5×, and the memory for χ=70); streams no longer pay once the routines are fast | §6p |
+| applications unchanged | seismic 512 / 961 / 1024 qubits: same detection, faster | §6j, §6n |
+
+Limits to state in the paper: no double-precision reference above χ=50; late-time C(t) at
+χ=50 is good to 1–2% in any FP32 setting; χ=70 values rest on the agreement at χ=40 and 50.
+The comparison with other hardware stays a record in the notes, not part of the argument.
+
 ## Design direction (Paolo, 2026-12-03): generated, not hand-written
 
 To conclude the project properly, reduce what is hand-written and hard-coded. Optimizations
