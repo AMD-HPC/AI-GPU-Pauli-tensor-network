@@ -266,6 +266,7 @@ int main(int argc, char** argv) {
         }
         if (a.substr(0,8) =="--v_hop=") v_hop  = atof(argv[i]+8);
         if (a=="--qr=cholesky")    qr_mode = QrMode::Cholesky;
+        if (a=="--qr=cholesky64")  qr_mode = QrMode::Cholesky64;  // Gram matrix in double
         if (a=="--qr=householder") qr_mode = QrMode::Householder;
         if (a=="--qr=adaptive")    qr_mode = QrMode::Adaptive;
         // --svd=gesvd|jacobi|gram64 : algorithm for the SVD of the bond matrix (see gate.hpp)
@@ -355,7 +356,7 @@ int main(int argc, char** argv) {
     printf("# chi=%d  n_steps=%d  cutoff=%.0e  center=%d  Scalar=%s (%zu bytes/elem)  qr=%s  chol_reg=%.0e\n",
            chi_max, n_steps, (double)cutoff, center,
            (sizeof(Scalar)==8?"double":"float"), sizeof(Scalar),
-           qr_mode==QrMode::Cholesky?"cholesky":qr_mode==QrMode::Adaptive?"adaptive":"householder",
+           qr_mode==QrMode::Cholesky?"cholesky":qr_mode==QrMode::Cholesky64?"cholesky64":qr_mode==QrMode::Adaptive?"adaptive":"householder",
            (double)chol_reg);
     printf("# STEP C_nl C_n1 C_n2 C_n3  chi  t(s)\n");
     printf("# PAULI_NL/N1/N2/N3 <step> <w_0> ... <w_{n_sites-1}>\n");

@@ -31,7 +31,7 @@
  *   ./main_pauli_sweep_2gpu_rect31x31 [chi_max] [n_steps] [cutoff] \
  *       [--center=N] [--perturb-bond=B,J] [--bp-max=N] [--gpu0_only] [--bp-il=N]
  *       [--bp-diag] [--one-card | --one-card-serial] [--observables=both|ct|nvt]
- *       [--svd=gesvd|jacobi|gram64]
+ *       [--svd=gesvd|jacobi|gram64] [--qr=householder|cholesky|adaptive|cholesky64]
  *   chi_max default: 100   n_steps default: 40   cutoff default: 1e-3
  *
  * Validation:
@@ -177,6 +177,8 @@ int main(int argc, char** argv) {
         if (a == "--bp-diag")   { bp_diag   = true; continue; }
         // --svd=gesvd|jacobi|gram64 : algorithm for the SVD of the bond matrix (see gate.hpp)
         if (a.substr(0,6) == "--svd=") { setenv("CPPSIM_SVD", a.c_str()+6, 1); continue; }
+        // --qr=householder|cholesky|adaptive|cholesky64 : QR of the site tensor (see gate.hpp)
+        if (a.substr(0,5) == "--qr=")  { setenv("CPPSIM_QR",  a.c_str()+5, 1); continue; }
         if (a.substr(0,14) == "--observables=") {
             std::string v = a.substr(14);
             if      (v == "ct")   { do_ct = true;  do_nvt = false; }

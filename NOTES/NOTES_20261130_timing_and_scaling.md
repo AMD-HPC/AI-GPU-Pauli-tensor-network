@@ -556,6 +556,66 @@ double buffers per workspace (30 MB at χ=70).
   1.68), 3 runs 2437 s (1.72). As at χ=30 (1.85 with two, then flat): two streams fill
   the card.
 
+## 6k. Inside a gate, and the QR (2026-12-03, first numbers; benchmarks ran on a shared card)
+
+**`GATE_TIMING=1`** prints at exit the time of each phase of the gate, summed over all
+gates. 1GPU 11×11, 12 steps (2640 gates), `logs/repro_fixed/roofline/gate_timing_*.log`:
+
+| run | gates total | QR (2 sites) | SVD + truncation | everything else |
+|---|---|---|---|---|
+| χ=40, `gesvd`, Householder (the campaign setting) | 771 s | 108 s (14%) | 659 s (85%) | 4 s |
+| χ=40, `gram64`, Householder | 171 s | 107 s (63%) | 59 s (35%) | 4 s |
+| χ=60, `gram64`, Householder | 622 s | 522 s (84%) | 83 s (13%) | 16 s |
+| χ=40, `gram64`, `--qr=cholesky` (FP32 Gram, exists since long) | 68 s | 5.5 s (8%) | 58 s (85%) | 4 s |
+| χ=40, `gram64`, `--qr=cholesky64` (new, Gram in FP64) | 91 s | 27 s (30%) | 60 s (66%) | 4 s |
+
+- With `gesvd` the SVD was 85% of the gate. With `gram64` the QR is the gate: 63% at
+  χ=40, 84% at χ=60. Permutes, GEMMs and copies are 1–3%.
+- Cholesky QR removes most of the QR time: χ=40 gate time 771 s → 68 s (11×) with the
+  FP32 Cholesky QR and `gram64` together. The step is then 21 s where the campaign
+  setting takes 144 s, and most of what is left is the C(t) BP and product.
+
+**QR benchmark** at the gate shape (`qr_alternatives_bench.cpp`, synthetic matrix, columns
+scaled over 3 decades), seconds:
+
+| χ | Householder | Cholesky QR, FP32 Gram | Cholesky QR, FP64 Gram | FP64 Gram, twice |
+|---|---|---|---|---|
+| 20 | 0.0061 | 0.0006 | 0.0021 | 0.0046 |
+| 40 | 0.079 | 0.0027 | 0.015 | 0.030 |
+| 60 | 0.40 | 0.021 | 0.053 | 0.105 |
+| 70 | 0.85 | 0.034 | 0.085 | 0.172 |
+
+Orthogonality of Q and the residual of Q·R are the same for all variants on this matrix
+(orthogonality 1e-5 … 9e-5, set by the FP32 triangular solve). Cholesky QR is faster at
+every χ tested, also χ=10; the "only pays for large problems" point did not show here
+(the benchmark does not include the fallback cost). One clear effect of the diagonal
+value: with columns scaled over 6 decades, adding 1e-8 to the Gram diagonal destroys
+orthogonality (0.3–0.9) in both precisions, while 1e-14 or 0 keeps it at 1e-5. An
+absolute shift is only safe when the matrix scale is known; `cholesky64` uses a relative
+shift (diagonal × (1 + 1e-14)).
+
+**`--qr=cholesky64`** (new, default unchanged): site tensor converted to double, Gram
+matrix by `dgemm`, relative diagonal shift, `dpotrf`, R back to Scalar, Q = A R⁻¹ in
+Scalar; Householder if the factorization fails. Double copy of the site tensor allocated
+on first use (two large buffers, 0.8 GB at χ=70). Also `CPPSIM_QR` / `--qr=` for the 2GPU
+programs (they had no QR flag).
+
+**Open question (accuracy).** 1GPU χ=40, 12 steps, all with `gram64`, against the campaign
+log (`gesvd`, Householder, FP32):
+
+| QR | max \|ΔC\| | n_loc max \|L\| | 12 steps |
+|---|---|---|---|
+| Householder | 1.1e-5 | 2.8e-4 | 220 s |
+| Cholesky, FP32 Gram | 2.1e-4 | 3.3e-3 | 117 s |
+| adaptive | 1.9e-4 | 2.9e-3 | 134 s |
+| Cholesky, FP64 Gram | 3.7e-4 | 3.0e-3 | 140 s |
+
+Changing the QR moves the result ten times more than changing the SVD did, and doing the
+Gram matrix in double does **not** bring it back toward the Householder run. So the
+difference is not the precision of the Gram matrix. Not understood yet. The reference
+itself is FP32; which variant is closer to the truth needs the double-precision run
+(A2, χ=20 running, χ=40 queued). No default is changed.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic

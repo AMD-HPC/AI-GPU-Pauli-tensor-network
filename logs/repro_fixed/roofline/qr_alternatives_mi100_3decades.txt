@@ -1,0 +1,57 @@
+column scales spread over 3.0 decades
+chi=10  site tensor 1000 x 40
+  householder            0.0012 s   orth 1.1e-06   resid 7.2e-07   info=0
+  cholqr32 reg=1e-8      0.0004 s   orth 8.6e-05   resid 6.9e-08   info=0
+  cholqr32 reg=0         0.0003 s   orth 2.3e-06   resid 6.9e-08   info=0
+  cholqr64 reg=1e-8      0.0007 s   orth 8.6e-05   resid 6.4e-08   info=0
+  cholqr64 reg=1e-14     0.0004 s   orth 1.0e-06   resid 6.4e-08   info=0
+  cholqr64 reg=0         0.0004 s   orth 1.0e-06   resid 6.4e-08   info=0
+  cholqr64x2             0.0012 s   orth 1.0e-06   resid 6.4e-08   info=0
+chi=20  site tensor 8000 x 80
+  householder            0.0061 s   orth 3.9e-06   resid 4.0e-06   info=0
+  cholqr32 reg=1e-8      0.0006 s   orth 1.2e-05   resid 7.9e-08   info=0
+  cholqr32 reg=0         0.0009 s   orth 4.5e-06   resid 7.9e-08   info=0
+  cholqr64 reg=1e-8      0.0021 s   orth 1.3e-05   resid 7.6e-08   info=0
+  cholqr64 reg=1e-14     0.0020 s   orth 3.9e-06   resid 7.6e-08   info=0
+  cholqr64 reg=0         0.0021 s   orth 3.9e-06   resid 7.6e-08   info=0
+  cholqr64x2             0.0046 s   orth 3.9e-06   resid 7.6e-08   info=0
+chi=30  site tensor 27000 x 120
+  householder            0.0235 s   orth 8.9e-06   resid 7.4e-06   info=0
+  cholqr32 reg=1e-8      0.0015 s   orth 1.0e-05   resid 8.4e-08   info=0
+  cholqr32 reg=0         0.0021 s   orth 1.0e-05   resid 8.4e-08   info=0
+  cholqr64 reg=1e-8      0.0061 s   orth 8.9e-06   resid 9.7e-08   info=0
+  cholqr64 reg=1e-14     0.0063 s   orth 8.9e-06   resid 9.7e-08   info=0
+  cholqr64 reg=0         0.0054 s   orth 8.9e-06   resid 9.7e-08   info=0
+  cholqr64x2             0.0132 s   orth 8.9e-06   resid 9.6e-08   info=0
+chi=40  site tensor 64000 x 160
+  householder            0.0789 s   orth 1.7e-05   resid 9.4e-06   info=0
+  cholqr32 reg=1e-8      0.0027 s   orth 1.7e-05   resid 7.2e-08   info=0
+  cholqr32 reg=0         0.0032 s   orth 1.7e-05   resid 7.2e-08   info=0
+  cholqr64 reg=1e-8      0.0152 s   orth 1.8e-05   resid 8.3e-08   info=0
+  cholqr64 reg=1e-14     0.0142 s   orth 1.6e-05   resid 8.3e-08   info=0
+  cholqr64 reg=0         0.0151 s   orth 1.6e-05   resid 8.3e-08   info=0
+  cholqr64x2             0.0303 s   orth 1.6e-05   resid 9.1e-08   info=0
+chi=50  site tensor 125000 x 200
+  householder            0.1858 s   orth 2.6e-05   resid 1.3e-05   info=0
+  cholqr32 reg=1e-8      0.0108 s   orth 2.4e-05   resid 1.3e-07   info=0
+  cholqr32 reg=0         0.0102 s   orth 2.4e-05   resid 1.3e-07   info=0
+  cholqr64 reg=1e-8      0.0287 s   orth 2.7e-05   resid 1.2e-07   info=0
+  cholqr64 reg=1e-14     0.0288 s   orth 2.7e-05   resid 1.2e-07   info=0
+  cholqr64 reg=0         0.0301 s   orth 2.7e-05   resid 1.2e-07   info=0
+  cholqr64x2             0.0586 s   orth 2.7e-05   resid 1.2e-07   info=0
+chi=60  site tensor 216000 x 240
+  householder            0.3987 s   orth 5.0e-05   resid 1.3e-05   info=0
+  cholqr32 reg=1e-8      0.0211 s   orth 3.1e-05   resid 9.7e-08   info=0
+  cholqr32 reg=0         0.0209 s   orth 3.1e-05   resid 9.7e-08   info=0
+  cholqr64 reg=1e-8      0.0524 s   orth 5.0e-05   resid 8.3e-08   info=0
+  cholqr64 reg=1e-14     0.0530 s   orth 5.0e-05   resid 8.3e-08   info=0
+  cholqr64 reg=0         0.0533 s   orth 5.0e-05   resid 8.3e-08   info=0
+  cholqr64x2             0.1047 s   orth 5.0e-05   resid 9.4e-08   info=0
+chi=70  site tensor 343000 x 280
+  householder            0.8466 s   orth 8.5e-05   resid 2.2e-05   info=0
+  cholqr32 reg=1e-8      0.0340 s   orth 4.9e-05   resid 1.3e-07   info=0
+  cholqr32 reg=0         0.0338 s   orth 4.9e-05   resid 1.3e-07   info=0
+  cholqr64 reg=1e-8      0.0838 s   orth 8.5e-05   resid 1.1e-07   info=0
+  cholqr64 reg=1e-14     0.0871 s   orth 8.5e-05   resid 1.1e-07   info=0
+  cholqr64 reg=0         0.0848 s   orth 8.5e-05   resid 1.1e-07   info=0
+  cholqr64x2             0.1718 s   orth 8.5e-05   resid 1.1e-07   info=0

@@ -1,0 +1,295 @@
+[2GPU-11x11] chi=70  n_steps=40  cutoff=1e-03  centers=1
+[2GPU-11x11] GPU0: added 11 ghost sites (GHOST0_BASE=66) → row5 is 4-leg
+[Workspace] allocated 1588.8 MB (chi_max=70 m_max=343001 n_max=280)
+[Workspace] Trotter buffers: 9.9 MB (n_bonds=126 chi_max=70)
+[gate] SVD of the bond matrix: gram64
+[Measures] f64 BP scratch: 1536.6 MB (chi_max=70)
+[2GPU-11x11] GPU0: 1 centers (rows 0-5)  GPU1: 1 centers (rows 5-10)
+[2GPU-11x11] GPU1: added 11 ghost sites (GHOST1_BASE=66) → local row0 is 4-leg
+[Workspace] allocated 1588.8 MB (chi_max=70 m_max=343001 n_max=280)
+[Workspace] Trotter buffers: 9.9 MB (n_bonds=126 chi_max=70)
+[Measures] f64 BP scratch: 1536.6 MB (chi_max=70)
+[2GPU-11x11] GPU1: 6×11 rows 5-10, v_row_offset=5, cut bond at boff1=60 (Color 3)
+[2GPU-11x11] P2P scratch: 384.2 MB each GPU
+[HeavyHexState] D=4 centers=1 all chi=1
+[HeavyHexState] D=4 centers=1 all chi=1
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=5  delta=2.98e-06
+STEP 1  chi 4  bp0 5/2.98e-06  bp1 5/2.98e-06  t 1.09
+PLOGCT 1  gpu0 sign -1 log -6.7709190e-02 valid 1  gpu1 sign +1 log -2.2539679e-02 valid 1
+TIME 1  gates 0.91  bp_diag 0.00  bp_il 0.00  ct_bp 0.17  ct_prod 0.01  profile 0.00  total 1.10
+CHISTAT 1  min 1  mean 1.31  max 4  rms4 2.29  bonds 252
+C_NL 1 -0.913704
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=6  delta=8.34e-07
+STEP 2  chi 28  bp0 6/8.34e-07  bp1 6/8.34e-07  t 0.26
+PLOGCT 2  gpu0 sign -1 log -1.1820514e-01 valid 1  gpu1 sign -1 log -7.1914020e-02 valid 1
+TIME 2  gates 0.19  bp_diag 0.00  bp_il 0.00  ct_bp 0.07  ct_prod 0.02  profile 0.00  total 0.28
+CHISTAT 2  min 1  mean 4.01  max 28  rms4 11.79  bonds 252
+C_NL 2 +0.826861
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=6  delta=6.26e-06
+STEP 3  chi 66  bp0 6/6.26e-06  bp1 6/6.26e-06  t 1.25
+PLOGCT 3  gpu0 sign -1 log -1.7135658e-01 valid 1  gpu1 sign +1 log -1.1927884e-01 valid 1
+TIME 3  gates 1.00  bp_diag 0.00  bp_il 0.00  ct_bp 0.25  ct_prod 0.64  profile 0.00  total 1.89
+CHISTAT 3  min 1  mean 9.62  max 66  rms4 28.33  bonds 252
+C_NL 3 -0.747788
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=7  delta=6.00e-07
+STEP 4  chi 70  bp0 7/6.00e-07  bp1 7/6.00e-07  t 8.19
+PLOGCT 4  gpu0 sign +1 log -2.9926553e-01 valid 1  gpu1 sign +1 log -1.9209507e-01 valid 1
+TIME 4  gates 7.19  bp_diag 0.00  bp_il 0.00  ct_bp 1.00  ct_prod 3.43  profile 0.00  total 11.62
+CHISTAT 4  min 1  mean 16.14  max 70  rms4 39.39  bonds 252
+C_NL 4 +0.611793
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=7  delta=3.22e-06
+STEP 5  chi 70  bp0 7/3.22e-06  bp1 7/3.22e-06  t 22.98
+PLOGCT 5  gpu0 sign +1 log -4.5483413e-01 valid 1  gpu1 sign -1 log -2.3645292e-01 valid 1
+TIME 5  gates 21.13  bp_diag 0.00  bp_il 0.00  ct_bp 1.85  ct_prod 7.49  profile 0.00  total 30.47
+CHISTAT 5  min 1  mean 22.75  max 70  rms4 45.30  bonds 252
+C_NL 5 -0.500931
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=8  delta=4.77e-07
+STEP 6  chi 70  bp0 8/4.77e-07  bp1 8/4.77e-07  t 38.15
+PLOGCT 6  gpu0 sign -1 log -5.7653571e-01 valid 1  gpu1 sign -1 log -2.9868178e-01 valid 1
+TIME 6  gates 34.98  bp_diag 0.00  bp_il 0.00  ct_bp 3.17  ct_prod 11.82  profile 0.00  total 49.97
+CHISTAT 6  min 1  mean 29.35  max 70  rms4 49.45  bonds 252
+C_NL 6 +0.416771
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=9  delta=1.43e-06
+STEP 7  chi 70  bp0 9/1.43e-06  bp1 9/1.43e-06  t 54.95
+PLOGCT 7  gpu0 sign -1 log -6.9758425e-01 valid 1  gpu1 sign +1 log -3.6567798e-01 valid 1
+TIME 7  gates 50.24  bp_diag 0.00  bp_il 0.00  ct_bp 4.71  ct_prod 16.54  profile 0.00  total 71.49
+CHISTAT 7  min 1  mean 35.63  max 70  rms4 53.27  bonds 252
+C_NL 7 -0.345327
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=8  delta=5.13e-06
+STEP 8  chi 70  bp0 8/5.13e-06  bp1 8/5.13e-06  t 72.01
+PLOGCT 8  gpu0 sign -1 log -1.0165493e+00 valid 1  gpu1 sign -1 log -2.1083291e-01 valid 1
+TIME 8  gates 66.73  bp_diag 0.00  bp_il 0.00  ct_bp 5.28  ct_prod 21.84  profile 0.00  total 93.85
+CHISTAT 8  min 2  mean 41.58  max 70  rms4 56.24  bonds 252
+C_NL 8 +0.293059
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=11  delta=4.53e-06
+STEP 9  chi 70  bp0 11/4.53e-06  bp1 11/4.53e-06  t 92.09
+PLOGCT 9  gpu0 sign -1 log -8.2809235e-01 valid 1  gpu1 sign +1 log -5.3398109e-01 valid 1
+TIME 9  gates 83.28  bp_diag 0.00  bp_il 0.00  ct_bp 8.81  ct_prod 26.50  profile 0.00  total 118.58
+CHISTAT 9  min 5  mean 46.88  max 70  rms4 58.84  bonds 252
+C_NL 9 -0.256129
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=12  delta=9.54e-07
+STEP 10  chi 70  bp0 12/9.54e-07  bp1 12/9.54e-07  t 109.06
+PLOGCT 10  gpu0 sign -1 log -8.0208237e-01 valid 1  gpu1 sign -1 log -6.6880569e-01 valid 1
+TIME 10  gates 98.02  bp_diag 0.00  bp_il 0.00  ct_bp 11.04  ct_prod 31.69  profile 0.00  total 140.75
+CHISTAT 10  min 5  mean 51.58  max 70  rms4 60.98  bonds 252
+C_NL 10 +0.229721
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=9  delta=9.11e-06
+STEP 11  chi 70  bp0 9/9.11e-06  bp1 9/9.11e-06  t 121.23
+PLOGCT 11  gpu0 sign +1 log -4.9856396e-01 valid 1  gpu1 sign -1 log -1.0582659e+00 valid 1
+TIME 11  gates 112.12  bp_diag 0.00  bp_il 0.00  ct_bp 9.11  ct_prod 35.14  profile 0.00  total 156.37
+CHISTAT 11  min 9  mean 55.33  max 70  rms4 62.45  bonds 252
+C_NL 11 -0.210803
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=10  delta=6.91e-06
+STEP 12  chi 70  bp0 10/6.91e-06  bp1 10/6.91e-06  t 135.05
+PLOGCT 12  gpu0 sign +1 log -7.5360196e-01 valid 1  gpu1 sign +1 log -8.7093734e-01 valid 1
+TIME 12  gates 123.97  bp_diag 0.00  bp_il 0.00  ct_bp 11.08  ct_prod 39.21  profile 0.00  total 174.26
+CHISTAT 12  min 10  mean 58.98  max 70  rms4 64.27  bonds 252
+C_NL 12 +0.197002
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=11  delta=2.62e-06
+STEP 13  chi 70  bp0 11/2.62e-06  bp1 11/2.62e-06  t 148.80
+PLOGCT 13  gpu0 sign +1 log -1.1412795e+00 valid 1  gpu1 sign -1 log -5.3239031e-01 valid 1
+TIME 13  gates 135.93  bp_diag 0.00  bp_il 0.00  ct_bp 12.87  ct_prod 41.55  profile 0.00  total 190.35
+CHISTAT 13  min 13  mean 61.76  max 70  rms4 65.71  bonds 252
+C_NL 13 -0.187558
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=11  delta=4.77e-06
+STEP 14  chi 70  bp0 11/4.77e-06  bp1 11/4.77e-06  t 156.08
+PLOGCT 14  gpu0 sign -1 log -2.8739612e-01 valid 1  gpu1 sign -1 log -1.4192388e+00 valid 1
+TIME 14  gates 142.62  bp_diag 0.00  bp_il 0.00  ct_bp 13.46  ct_prod 44.76  profile 0.00  total 200.83
+CHISTAT 14  min 15  mean 64.04  max 70  rms4 66.88  bonds 252
+C_NL 14 +0.181475
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=11  delta=5.84e-06
+STEP 15  chi 70  bp0 11/5.84e-06  bp1 11/5.84e-06  t 162.63
+PLOGCT 15  gpu0 sign +1 log -9.2197105e-01 valid 1  gpu1 sign -1 log -8.0589090e-01 valid 1
+TIME 15  gates 148.96  bp_diag 0.00  bp_il 0.00  ct_bp 13.67  ct_prod 44.50  profile 0.00  total 207.13
+CHISTAT 15  min 18  mean 65.52  max 70  rms4 67.62  bonds 252
+C_NL 15 -0.177664
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=11  delta=7.99e-06
+STEP 16  chi 70  bp0 11/7.99e-06  bp1 11/7.99e-06  t 166.57
+PLOGCT 16  gpu0 sign +1 log -1.1947021e+00 valid 1  gpu1 sign +1 log -5.4631554e-01 valid 1
+TIME 16  gates 152.65  bp_diag 0.00  bp_il 0.00  ct_bp 13.91  ct_prod 44.90  profile 0.00  total 211.47
+CHISTAT 16  min 22  mean 66.69  max 70  rms4 68.21  bonds 252
+C_NL 16 +0.175342
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=12  delta=7.15e-06
+STEP 17  chi 70  bp0 12/7.15e-06  bp1 12/7.15e-06  t 170.76
+PLOGCT 17  gpu0 sign +1 log -1.2670387e+00 valid 1  gpu1 sign -1 log -4.8273054e-01 valid 1
+TIME 17  gates 155.39  bp_diag 0.00  bp_il 0.00  ct_bp 15.37  ct_prod 46.29  profile 0.00  total 217.05
+CHISTAT 17  min 26  mean 67.47  max 70  rms4 68.61  bonds 252
+C_NL 17 -0.173814
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=13  delta=7.15e-06
+STEP 18  chi 70  bp0 13/7.15e-06  bp1 13/7.15e-06  t 174.12
+PLOGCT 18  gpu0 sign -1 log -7.4684954e-01 valid 1  gpu1 sign -1 log -1.0070178e+00 valid 1
+TIME 18  gates 157.35  bp_diag 0.00  bp_il 0.00  ct_bp 16.77  ct_prod 46.03  profile 0.00  total 220.15
+CHISTAT 18  min 30  mean 68.04  max 70  rms4 68.87  bonds 252
+C_NL 18 +0.173103
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=14  delta=5.01e-06
+STEP 19  chi 70  bp0 14/5.01e-06  bp1 14/5.01e-06  t 176.14
+PLOGCT 19  gpu0 sign +1 log -2.5938086e-01 valid 1  gpu1 sign -1 log -1.4990222e+00 valid 1
+TIME 19  gates 158.03  bp_diag 0.00  bp_il 0.00  ct_bp 18.12  ct_prod 48.29  profile 0.00  total 224.43
+CHISTAT 19  min 34  mean 68.56  max 70  rms4 69.18  bonds 252
+C_NL 19 -0.172320
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=14  delta=1.43e-06
+STEP 20  chi 70  bp0 14/1.43e-06  bp1 14/1.43e-06  t 177.72
+PLOGCT 20  gpu0 sign -1 log -4.3502446e-02 valid 1  gpu1 sign -1 log -1.7277130e+00 valid 1
+TIME 20  gates 159.53  bp_diag 0.00  bp_il 0.00  ct_bp 18.20  ct_prod 46.95  profile 0.00  total 224.67
+CHISTAT 20  min 36  mean 68.87  max 70  rms4 69.41  bonds 252
+C_NL 20 +0.170126
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=13  delta=1.37e-06
+STEP 21  chi 70  bp0 13/1.37e-06  bp1 13/1.37e-06  t 177.19
+PLOGCT 21  gpu0 sign +1 log -7.0018937e-03 valid 1  gpu1 sign -1 log -1.7807579e+00 valid 1
+TIME 21  gates 160.30  bp_diag 0.00  bp_il 0.00  ct_bp 16.89  ct_prod 47.19  profile 0.00  total 224.39
+CHISTAT 21  min 37  mean 69.05  max 70  rms4 69.50  bonds 252
+C_NL 21 -0.167335
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=18  delta=9.54e-06
+STEP 22  chi 70  bp0 18/9.54e-06  bp1 18/9.54e-06  t 183.39
+PLOGCT 22  gpu0 sign +1 log -1.3941572e+00 valid 1  gpu1 sign +1 log -4.1722613e-01 valid 1
+TIME 22  gates 159.93  bp_diag 0.00  bp_il 0.00  ct_bp 23.47  ct_prod 47.32  profile 0.00  total 230.72
+CHISTAT 22  min 40  mean 69.10  max 70  rms4 69.51  bonds 252
+C_NL 22 +0.163428
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=14  delta=4.05e-06
+STEP 23  chi 70  bp0 14/4.05e-06  bp1 14/4.05e-06  t 178.21
+PLOGCT 23  gpu0 sign -1 log -1.5782682e+00 valid 1  gpu1 sign +1 log -2.6425789e-01 valid 1
+TIME 23  gates 159.98  bp_diag 0.00  bp_il 0.00  ct_bp 18.22  ct_prod 47.53  profile 0.00  total 225.74
+CHISTAT 23  min 43  mean 69.19  max 70  rms4 69.53  bonds 252
+C_NL 23 -0.158417
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=19  delta=5.72e-06
+STEP 24  chi 70  bp0 19/5.72e-06  bp1 19/5.72e-06  t 184.91
+PLOGCT 24  gpu0 sign +1 log -9.7738046e-01 valid 1  gpu1 sign +1 log -9.0150996e-01 valid 1
+TIME 24  gates 160.16  bp_diag 0.00  bp_il 0.00  ct_bp 24.76  ct_prod 47.27  profile 0.00  total 232.18
+CHISTAT 24  min 45  mean 69.26  max 70  rms4 69.55  bonds 252
+C_NL 24 +0.152760
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=15  delta=4.77e-06
+STEP 25  chi 70  bp0 15/4.77e-06  bp1 15/4.77e-06  t 179.65
+PLOGCT 25  gpu0 sign -1 log -1.2291996e+00 valid 1  gpu1 sign +1 log -6.8794269e-01 valid 1
+TIME 25  gates 160.12  bp_diag 0.00  bp_il 0.00  ct_bp 19.53  ct_prod 47.38  profile 0.00  total 227.03
+CHISTAT 25  min 46  mean 69.32  max 70  rms4 69.57  bonds 252
+C_NL 25 -0.147027
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=15  delta=4.53e-06
+STEP 26  chi 70  bp0 15/4.53e-06  bp1 15/4.53e-06  t 179.75
+PLOGCT 26  gpu0 sign -1 log -5.0181566e-01 valid 1  gpu1 sign -1 log -1.4525090e+00 valid 1
+TIME 26  gates 160.22  bp_diag 0.00  bp_il 0.00  ct_bp 19.53  ct_prod 47.04  profile 0.00  total 226.79
+CHISTAT 26  min 48  mean 69.36  max 70  rms4 69.58  bonds 252
+C_NL 26 +0.141660
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=15  delta=9.06e-06
+STEP 27  chi 70  bp0 15/9.06e-06  bp1 15/9.06e-06  t 179.76
+PLOGCT 27  gpu0 sign -1 log -8.1662677e-01 valid 1  gpu1 sign +1 log -1.1742899e+00 valid 1
+TIME 27  gates 160.24  bp_diag 0.00  bp_il 0.00  ct_bp 19.52  ct_prod 47.22  profile 0.00  total 226.98
+CHISTAT 27  min 50  mean 69.41  max 70  rms4 69.60  bonds 252
+C_NL 27 -0.136570
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=19  delta=6.68e-06
+STEP 28  chi 70  bp0 19/6.68e-06  bp1 19/6.68e-06  t 184.80
+PLOGCT 28  gpu0 sign -1 log -1.0530286e-01 valid 1  gpu1 sign -1 log -1.9188809e+00 valid 1
+TIME 28  gates 160.04  bp_diag 0.00  bp_il 0.00  ct_bp 24.76  ct_prod 47.30  profile 0.00  total 232.10
+CHISTAT 28  min 51  mean 69.45  max 70  rms4 69.62  bonds 252
+C_NL 28 +0.132102
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=17  delta=2.38e-06
+STEP 29  chi 70  bp0 17/2.38e-06  bp1 17/2.38e-06  t 182.41
+PLOGCT 29  gpu0 sign -1 log -2.1235261e+00 valid 1  gpu1 sign +1 log 6.9221153e-02 valid 1
+TIME 29  gates 160.27  bp_diag 0.00  bp_il 0.00  ct_bp 22.14  ct_prod 47.96  profile 0.00  total 230.37
+CHISTAT 29  min 52  mean 69.49  max 70  rms4 69.64  bonds 252
+C_NL 29 -0.128182
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=23  delta=2.38e-06
+STEP 30  chi 70  bp0 23/2.38e-06  bp1 23/2.38e-06  t 190.05
+PLOGCT 30  gpu0 sign -1 log -1.3432435e+00 valid 1  gpu1 sign -1 log -7.3953475e-01 valid 1
+TIME 30  gates 160.08  bp_diag 0.00  bp_il 0.00  ct_bp 29.97  ct_prod 47.89  profile 0.00  total 237.94
+CHISTAT 30  min 52  mean 69.52  max 70  rms4 69.65  bonds 252
+C_NL 30 +0.124584
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=21  delta=2.86e-06
+STEP 31  chi 70  bp0 21/2.86e-06  bp1 21/2.86e-06  t 187.67
+PLOGCT 31  gpu0 sign -1 log -2.9536687e+00 valid 1  gpu1 sign +1 log 8.4371430e-01 valid 1
+TIME 31  gates 160.32  bp_diag 0.00  bp_il 0.00  ct_bp 27.35  ct_prod 46.76  profile 0.00  total 234.43
+CHISTAT 31  min 52  mean 69.52  max 70  rms4 69.65  bonds 252
+C_NL 31 -0.121243
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=21  delta=7.63e-06
+STEP 32  chi 70  bp0 21/7.63e-06  bp1 21/7.63e-06  t 187.55
+PLOGCT 32  gpu0 sign -1 log -8.2056455e-01 valid 1  gpu1 sign -1 log -1.3163305e+00 valid 1
+TIME 32  gates 160.18  bp_diag 0.00  bp_il 0.00  ct_bp 27.36  ct_prod 46.99  profile 0.00  total 234.54
+CHISTAT 32  min 52  mean 69.53  max 70  rms4 69.66  bonds 252
+C_NL 32 +0.118021
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=30  delta=5.72e-06
+STEP 33  chi 70  bp0 30/5.72e-06  bp1 30/5.72e-06  t 199.54
+PLOGCT 33  gpu0 sign -1 log -4.6980055e-01 valid 1  gpu1 sign +1 log -1.6948463e+00 valid 1
+TIME 33  gates 160.37  bp_diag 0.00  bp_il 0.00  ct_bp 39.16  ct_prod 48.09  profile 0.00  total 247.63
+CHISTAT 33  min 52  mean 69.53  max 70  rms4 69.66  bonds 252
+C_NL 33 -0.114790
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=23  delta=9.54e-06
+STEP 34  chi 70  bp0 23/9.54e-06  bp1 23/9.54e-06  t 190.12
+PLOGCT 34  gpu0 sign -1 log -1.5306843e+00 valid 1  gpu1 sign -1 log -6.6254419e-01 valid 1
+TIME 34  gates 160.12  bp_diag 0.00  bp_il 0.00  ct_bp 30.00  ct_prod 47.83  profile 0.00  total 237.95
+CHISTAT 34  min 52  mean 69.52  max 70  rms4 69.65  bonds 252
+C_NL 34 +0.111556
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=26  delta=5.96e-06
+STEP 35  chi 70  bp0 26/5.96e-06  bp1 26/5.96e-06  t 194.23
+PLOGCT 35  gpu0 sign -1 log -1.2386542e+00 valid 1  gpu1 sign +1 log -9.8293761e-01 valid 1
+TIME 35  gates 160.31  bp_diag 0.00  bp_il 0.00  ct_bp 33.92  ct_prod 46.67  profile 0.00  total 240.90
+CHISTAT 35  min 52  mean 69.52  max 70  rms4 69.65  bonds 252
+C_NL 35 -0.108436
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=25  delta=7.15e-06
+STEP 36  chi 70  bp0 25/7.15e-06  bp1 25/7.15e-06  t 193.23
+PLOGCT 36  gpu0 sign -1 log -1.4270144e+00 valid 1  gpu1 sign -1 log -8.2305578e-01 valid 1
+TIME 36  gates 160.61  bp_diag 0.00  bp_il 0.00  ct_bp 32.62  ct_prod 47.03  profile 0.00  total 240.26
+CHISTAT 36  min 52  mean 69.53  max 70  rms4 69.66  bonds 252
+C_NL 36 +0.105392
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=20  delta=7.87e-06
+STEP 37  chi 70  bp0 20/7.87e-06  bp1 20/7.87e-06  t 186.50
+PLOGCT 37  gpu0 sign -1 log -8.5599275e-01 valid 1  gpu1 sign +1 log -1.4224947e+00 valid 1
+TIME 37  gates 160.42  bp_diag 0.00  bp_il 0.00  ct_bp 26.08  ct_prod 46.34  profile 0.00  total 232.84
+CHISTAT 37  min 52  mean 69.52  max 70  rms4 69.65  bonds 252
+C_NL 37 -0.102439
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=25  delta=9.54e-06
+STEP 38  chi 70  bp0 25/9.54e-06  bp1 25/9.54e-06  t 193.28
+PLOGCT 38  gpu0 sign -1 log -1.8523079e+00 valid 1  gpu1 sign -1 log -4.5387271e-01 valid 1
+TIME 38  gates 160.57  bp_diag 0.00  bp_il 0.00  ct_bp 32.70  ct_prod 47.66  profile 0.00  total 240.94
+CHISTAT 38  min 53  mean 69.52  max 70  rms4 69.65  bonds 252
+C_NL 38 +0.099641
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=28  delta=6.91e-06
+STEP 39  chi 70  bp0 28/6.91e-06  bp1 28/6.91e-06  t 197.11
+PLOGCT 39  gpu0 sign +1 log -9.3614888e-01 valid 1  gpu1 sign -1 log -1.3978820e+00 valid 1
+TIME 39  gates 160.45  bp_diag 0.00  bp_il 0.00  ct_bp 36.66  ct_prod 47.90  profile 0.00  total 245.01
+CHISTAT 39  min 53  mean 69.53  max 70  rms4 69.66  bonds 252
+C_NL 39 -0.096904
+[bp_interleaved] iter=0  delta=1.00e+30
+[ct_bp] iter=26  delta=8.11e-06
+STEP 40  chi 70  bp0 26/8.11e-06  bp1 26/8.11e-06  t 194.42
+PLOGCT 40  gpu0 sign -1 log -1.1754900e+00 valid 1  gpu1 sign -1 log -1.1863884e+00 valid 1
+TIME 40  gates 160.41  bp_diag 0.00  bp_il 0.00  ct_bp 34.01  ct_prod 47.10  profile 0.00  total 241.52
+CHISTAT 40  min 53  mean 69.53  max 70  rms4 69.66  bonds 252
+C_NL 40 +0.094243

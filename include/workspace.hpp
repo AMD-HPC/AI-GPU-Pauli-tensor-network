@@ -196,6 +196,27 @@ struct Workspace {
     double* g64_W = nullptr;        // [kd]
     double* g64_E = nullptr;        // [kd]
 
+    /* ── Scratch for the mixed-precision Cholesky QR (QrMode::Cholesky64) ──
+     * A double copy of the site tensor [m × n] and its Gram matrix [n × n].
+     * Allocated on first use only (two "large" buffers, 0.8 GB at chi=70), so the
+     * other QR modes do not pay for it. */
+    double* q64_A = nullptr;
+    double* q64_G = nullptr;
+    size_t  q64_cap = 0;            // elements allocated in q64_A
+    void ensure_q64(size_t elems, int n) {
+        if (elems > q64_cap) {
+            if (q64_A) HIP_CHECK(hipFree(q64_A));
+            size_t want = std::max(elems, (size_t)m_max * n_max);
+            HIP_CHECK(hipMalloc(&q64_A, want * sizeof(double)));
+            q64_cap = want; total_bytes += want * sizeof(double);
+        }
+        if (!q64_G) {
+            HIP_CHECK(hipMalloc(&q64_G, (size_t)n_max * n_max * sizeof(double)));
+            total_bytes += (size_t)n_max * n_max * sizeof(double);
+        }
+        (void)n;
+    }
+
     /* ── Scalar scratch — single float for reductions ────────────────── */
     Scalar* d_delta_scalar = nullptr;  // 1 float on GPU — max diagonal reduction
 
@@ -291,6 +312,8 @@ struct Workspace {
     }
 
     ~Workspace() {
+        if (q64_A) hipFree(q64_A);
+        if (q64_G) hipFree(q64_G);
         if (g64_A) hipFree(g64_A);
         if (g64_G) hipFree(g64_G);
         if (g64_X) hipFree(g64_X);

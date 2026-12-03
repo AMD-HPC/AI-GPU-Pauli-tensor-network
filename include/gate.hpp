@@ -260,7 +260,37 @@ enum class QrMode {
     Adaptive,    // Cholesky for large tall-thin matrices, Householder otherwise (default)
     Cholesky,    // always attempt Cholesky (may fall back if SPOTRF fails)
     Householder, // always Householder (backward stable, avoids float32 conditioning issues)
+    Cholesky64,  // mixed precision: Gram matrix and Cholesky factor in double, Q = A R^-1 in Scalar;
+                 // falls back to Householder if the factorization fails
 };
+
+// CPPSIM_QR = householder | cholesky | adaptive | cholesky64 (programs set it from --qr=...).
+inline QrMode qr_mode_from_env() {
+    const char* e = getenv("CPPSIM_QR");
+    if (!e) return QrMode::Householder;
+    std::string v(e);
+    QrMode m = QrMode::Householder;
+    if      (v == "cholesky")   m = QrMode::Cholesky;
+    else if (v == "adaptive")   m = QrMode::Adaptive;
+    else if (v == "cholesky64") m = QrMode::Cholesky64;
+    else if (v != "householder") fprintf(stderr, "[gate] unknown CPPSIM_QR=%s, using householder\n", e);
+    static bool said = false;
+    if (!said) { said = true; printf("[gate] QR of the site tensor: %s\n", v == "cholesky" || v == "adaptive" || v == "cholesky64" ? e : "householder"); }
+    return m;
+}
+
+// Cholesky64 helpers: G (double, n x n, upper triangle valid) -> R (Scalar, upper triangular)
+__global__ void c64_upper_to_scalar(const double* __restrict__ g, Scalar* __restrict__ r, int n) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= n * n) return;
+    int i = idx % n, j = idx / n;
+    r[idx] = (i <= j) ? (Scalar)g[idx] : (Scalar)0;
+}
+// G[i,i] *= (1 + rel): a relative shift keeps the Gram matrix positive definite at any scale.
+__global__ void c64_scale_diagonal(double* g, int n, double rel) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) g[i + (size_t)n * i] *= (1.0 + rel);
+}
 
 /* ── GATE_TIMING=1 : wall time of each phase of apply_binary_gate, summed over all gates ──
  * Prints a [GTIME] table when the program exits. Each phase boundary synchronizes the
@@ -352,7 +382,7 @@ __global__ void g64_rows(const double* __restrict__ src, int ld_src, const doubl
 struct GateOps {
     rocblas_handle handle;
     Scalar* d_G = nullptr;  // device copy of current gate matrix [D²×D²]
-    QrMode qr_mode = QrMode::Householder;
+    QrMode qr_mode = qr_mode_from_env();
     SvdMode svd_mode = svd_mode_from_env();
 
     GateOps(rocblas_handle h) : handle(h) {
@@ -367,6 +397,7 @@ struct GateOps {
     // in the Vidal-normalized messages (Σλ²=1 at chi=400 has many small entries).
     static constexpr Scalar PSEUDO_SQRT_CUT = 10.f * FLT_EPSILON;
     Scalar CHOL_DIAG_REG = 1e-8f;  // runtime-settable: gate_ops.CHOL_DIAG_REG = X
+    double CHOL64_REL_REG = 1e-14; // Cholesky64: relative shift of the Gram diagonal, in double
     static constexpr int    CHOL_QR_MIN_N   = 150;
     static constexpr float  CHOL_QR_ASPECT  = 150.f;
 
@@ -686,13 +717,54 @@ struct GateOps {
     }
 
     /* ── adaptive_qr ─────────────────────────────────────────────────── */
+    /* ── cholesky_qr64 ───────────────────────────────────────────────────
+     * Mixed-precision Cholesky QR. The Gram matrix A^T A is formed in double
+     * (A converted once, dgemm), shifted by a relative 1e-14 on the diagonal,
+     * factored in double (dpotrf); R goes back to Scalar and Q = A R^-1 is
+     * computed in Scalar (trsm). Forming the Gram matrix squares the condition
+     * number; in double that leaves about 16 - 2*log10(cond) digits, where single
+     * precision leaves 7 - 2*log10(cond). Returns false if the factorization
+     * fails (the caller falls back to Householder). */
+    bool cholesky_qr64(const Scalar* A, int m, int n, Scalar* Q, Scalar* R,
+                       Workspace& ws, int& k_out)
+    {
+        hipStream_t rbstream; rocblas_get_stream(handle, &rbstream);
+        k_out = n;
+        if (m < n) { k_out = 0; return false; }
+        ws.ensure_q64((size_t)m * n, n);
+        { size_t tot = (size_t)m * n; int b = (int)((tot + 255) / 256);
+          g64_to_double<<<b,256,0,rbstream>>>(A, ws.q64_A, tot); }
+        const double one = 1.0, zero = 0.0;
+        RB_CHECK(rocblas_dgemm(handle, rocblas_operation_transpose, rocblas_operation_none,
+            n, n, m, &one, ws.q64_A, m, ws.q64_A, m, &zero, ws.q64_G, n));
+        { int b = (n + 255) / 256; c64_scale_diagonal<<<b,256,0,rbstream>>>(ws.q64_G, n, CHOL64_REL_REG); }
+        RB_CHECK(rocsolver_dpotrf(handle, rocblas_fill_upper, n, ws.q64_G, n, ws.potrf_info));
+        HIP_CHECK(hipStreamSynchronize(rbstream));
+        int hinfo; HIP_CHECK(hipMemcpy(&hinfo, ws.potrf_info, sizeof(int), hipMemcpyDeviceToHost));
+        if (hinfo != 0) { k_out = 0; return false; }
+        { int b = (n * n + 255) / 256; c64_upper_to_scalar<<<b,256,0,rbstream>>>(ws.q64_G, R, n); }
+        HIP_CHECK(hipMemcpy(Q, A, (size_t)m * n * sizeof(Scalar), hipMemcpyDeviceToDevice));
+        Scalar alpha = 1;
+        RB_CHECK(sblas::trsm(handle, rocblas_side_right, rocblas_fill_upper,
+            rocblas_operation_none, rocblas_diagonal_non_unit, m, n, &alpha, R, n, Q, m));
+        return true;
+    }
+
     int adaptive_qr(const Scalar* A, int m, int n,
                     Scalar* Q, Scalar* R,
                     Scalar* gram, int* potrf_info,
-                    int& chol_attempted, int& chol_fallback, int& chol_skipped)
+                    int& chol_attempted, int& chol_fallback, int& chol_skipped,
+                    Workspace* wsp = nullptr)
     {
         int k=0;
         bool try_chol = false;
+        if (qr_mode == QrMode::Cholesky64 && wsp) {
+            chol_attempted++;
+            if (cholesky_qr64(A,m,n,Q,R,*wsp,k) && k==n) return k;
+            chol_fallback++;   // not positive definite (or m < n) → Householder
+            householder_qr(A,m,n,Q,R,k);
+            return k;
+        }
         switch (qr_mode) {
             case QrMode::Cholesky:   try_chol = true; break;
             case QrMode::Householder: try_chol = false; break;
@@ -851,11 +923,11 @@ struct GateOps {
         }
         cks("cv1", ws.cv1, (size_t)m1*n1);
         int k1_out = adaptive_qr(ws.cv1,m1,n1,ws.Q1,ws.R1,ws.gram,ws.potrf_info,
-                                 ws.chol_attempted,ws.chol_fallback,ws.chol_skipped);
+                                 ws.chol_attempted,ws.chol_fallback,ws.chol_skipped,&ws);
         cks("R1", ws.R1, (size_t)k1_out*n1);
         cks("cv2", ws.cv2, (size_t)m2*n2);
         int k2_out = adaptive_qr(ws.cv2,m2,n2,ws.Q2,ws.R2,ws.gram,ws.potrf_info,
-                                 ws.chol_attempted,ws.chol_fallback,ws.chol_skipped);
+                                 ws.chol_attempted,ws.chol_fallback,ws.chol_skipped,&ws);
         cks("R2", ws.R2, (size_t)k2_out*n2);
         k1=k1_out; k2=k2_out;
 
