@@ -869,6 +869,32 @@ lines, χ=40, both mixed-precision routines):
   production binaries. Bit-identical output is our race detector; giving it up needs a
   reason, not a tolerance.
 
+## 6r. Lanes non-reproducibility: the library routines are not the cause (2026-12-03, night)
+
+Paolo's reading: the differences are rounding-size (1e-7 to 2e-6) and appear only at
+saturation, so they look like a reduction done in a different order.
+
+- Our gate kernels (`gate.hpp`, `permute_gpu.hpp`, `trotter.hpp`, `workspace.hpp`,
+  `scalar_blas.hpp`) contain no atomics and no explicit reductions. A reordered reduction
+  could only be inside a library routine.
+- Test `logs/repro_fixed/roofline/concurrency_determinism.cpp`: sgemm, dgemm (Gram),
+  dpotrf, strsm, dsyevd, dgemm (bond size) at the χ=40 gate shapes, two host threads, each
+  with its own stream, handle and buffers, same input, every result compared bit for bit
+  with a single-stream reference.
+  Result: 0 of 3000 results differ, for each of the six routines (149 s on one MI100;
+  `concurrency_determinism_chi40_T2_r1500.txt`).
+- The lanes runs differ in about 1 of 6 runs after step 11, i.e. roughly 1 in 2000
+  saturated gates; 3000 samples per routine would very likely have shown such a rate.
+  Limits of the test: χ=40 shapes only, fixed full-size inputs (a real run has varying
+  sizes), gesvd/Householder not included.
+- Conclusion: concurrent library calls on separate buffers are deterministic. The cause is
+  in how a lane run differs from a one-lane run in our code. Next suspects, not yet tested:
+  (a) a path switch, the Cholesky64 fall-back to Householder on a borderline gate (gives a
+  rounding-size difference, only at saturation); (b) a remaining ordering hazard between a
+  lane stream and a blocking copy. Test for (a): fall-back counter per lane on paired runs.
+
+---
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic

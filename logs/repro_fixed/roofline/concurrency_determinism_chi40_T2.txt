@@ -1,0 +1,7 @@
+chi=40: site tensor 64000 x 160, bond matrix 640 x 640; 2 threads, 40 repetitions each
+  sgemm  (chi^3 x 4chi)(4chi x 4chi)     alone twice: identical   concurrent: 0 of 80 results differ from the reference
+  dgemm  Gram A^T A (double)             alone twice: identical   concurrent: 0 of 80 results differ from the reference
+  dpotrf of the Gram matrix              alone twice: identical   concurrent: 0 of 80 results differ from the reference
+  strsm  Q = A R^-1 (float)              alone twice: identical   concurrent: 0 of 80 results differ from the reference
+  dsyevd (16chi x 16chi, double)         alone twice: identical   concurrent: 0 of 80 results differ from the reference
+  dgemm  (16chi x 16chi)^2 (double)      alone twice: identical   concurrent: 0 of 80 results differ from the reference
