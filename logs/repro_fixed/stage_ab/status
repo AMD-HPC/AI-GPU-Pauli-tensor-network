@@ -1,0 +1,6 @@
+START 2026-12-02_22:38:34
+B1 two cards gram64 ct chi=40 exit=0 2026-12-02_22:53:19
+A1 1gpu gram64 chi=40 exit=0 2026-12-02_23:26:09
+B1 two cards gram64 ct chi=50 exit=0 2026-12-02_23:27:05
+B1 two cards gram64 ct chi=60 exit=0 2026-12-03_00:31:31
+A1 1gpu gram64 chi=50 exit=0 2026-12-03_01:00:12
