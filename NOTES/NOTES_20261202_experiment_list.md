@@ -4,6 +4,16 @@
 are free. Background: `NOTES_20261130_timing_and_scaling.md` (§6c–6j) and
 `NOTES_20261130_next_session_plan.md`. Order and scope are Paolo's to change.*
 
+## Priorities (Paolo, 2026-12-02)
+
+1. The QR (stage A4): benchmark, then the best QR next to the mixed-precision SVD.
+2. Then architecture, with the best QR and SVD in every stream:
+   a. two cards × two streams (stage B6);
+   b. three cards × two streams (stage C).
+Other trimming comes after these. Noted for later: with the faster gates the C(t) product
+is no longer negligible (χ=70 on two cards, step 28: gates 160 s, C(t) BP 25 s, C(t)
+product 47 s).
+
 ## Where we start from
 
 | what | measured |
