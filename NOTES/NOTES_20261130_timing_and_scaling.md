@@ -732,6 +732,42 @@ alone, 833 s for two (throughput 1.44), 1216 s for three (1.48).
 Not run yet with both mixed-precision routines: two cards at χ = 40…70, the χ=70 showcase,
 the seismic runs.
 
+## 6o. The single-precision error is systematic and grows with χ (Paolo's reading, 2026-12-03)
+
+Paolo: as χ grows the inner products become prohibitive for single precision, and the
+error is systematic. Checked on the campaign runs (FP32, `gesvd`, Householder) against the
+double-precision references:
+
+| χ | \|C(t)\| relative error at steps 10 / 20 / 30 / 40 | mean local weight f | median over sites of ln(n/n_double) | same sign at |
+|---|---|---|---|---|
+| 20 | −1.5e-5 / −8.3e-5 / +1.4e-3 / +6.2e-3 | −1.4e-5 … +8.4e-4 | +6.7e-5 … −1.6e-3 | mixed |
+| 40 | +1.0e-3 / +4.7e-3 / +7.9e-3 / +1.1e-2 | +2.6e-4 … +4.0e-3 | −1.2e-3 … −6.1e-3 | 36–37 of 40 steps |
+| 50 | +3.0e-3 / +1.4e-2 / +1.5e-2 / +2.2e-2 | +7.0e-4 … +1.2e-2 | −3.1e-3 … −1.5e-2 | 36–38 of 40 steps |
+
+It is a bias, not noise: at χ=40 and 50 the FP32 Householder runs have \|C(t)\| too large,
+the local weight too large and n(v,t) too small at nearly every step, growing smoothly
+with the step and with χ (1.1% → 2.2% in C(t) at step 40 from χ=40 to 50).
+
+Where it enters, from the QR benchmark (§6k; matrix χ³ × 4χ, FP32):
+
+| χ | 10 | 20 | 30 | 40 | 50 | 60 | 70 |
+|---|---|---|---|---|---|---|---|
+| Householder: residual max\|A − QR\| / max\|A\| | 7e-7 | 4e-6 | 7e-6 | 9e-6 | 1.3e-5 | 1.3e-5 | 2.2e-5 |
+| Cholesky, Gram in double: residual | 6e-8 | 8e-8 | 1e-7 | 8e-8 | 1e-7 | 8e-8 | 1e-7 |
+
+The FP32 Householder factorization of a matrix with χ³ rows does not reproduce the matrix
+to working precision: its residual grows with χ and is about 100 times that of the
+Cholesky QR at χ=40–70. Every gate replaces the site tensors by Q times something, so
+this error is injected 220 times per step, always the same way. With the Gram matrix in
+double the factorization is exact to FP32 rounding, and the run follows the
+double-precision one (§6m, §6n). (Orthogonality of Q is the same in all variants, 1e-6 at
+χ=10 to 9e-5 at χ=70: it is set by the FP32 arithmetic on columns of length χ³, and it
+also grows with χ.)
+
+No double-precision reference exists above χ=50 (χ=60 does not fit on one card in
+double), so the size of the bias at χ=60 and 70 is not measured; by the trend it is
+larger than 2% in the late C(t) of the campaign runs.
+
 ## 7. Open at the time of writing
 
 - Final χ=70 run and the three cross-checks: done. Still running: the 16×32 seismic
