@@ -515,6 +515,26 @@ int main(int argc, char** argv) {
                        *wss[g], gate_ops, chi_max, cutoff, &lm_arr[g],
                        &states[g]->messages_v);
             tm_gates += now_ms() - tg0;
+            // Diagnostic: STATE_CKSUM=1 prints, after the gates and before any measurement,
+            // a bit-exact hash of all site tensors and their sum of squares. Two runs with the
+            // same STATECK lines have the same state; used to tell a difference made by the
+            // gates from one made by the measurement.
+            static const bool state_cksum = getenv("STATE_CKSUM") != nullptr;
+            if (state_cksum) {
+                HIP_CHECK(hipDeviceSynchronize());
+                uint64_t h = 1469598103934665603ULL; double ss = 0.0;
+                std::vector<Scalar> host;
+                Grid& gr = static_cast<Grid&>(*grids[g]);
+                for (int v = 0; v < gr.n_sites; v++) {
+                    const size_t n = (size_t)gr.sites[v].tensor_size(gr.bonds);
+                    host.resize(n);
+                    HIP_CHECK(hipMemcpy(host.data(), states[g]->psi[v], n * sizeof(Scalar), hipMemcpyDeviceToHost));
+                    const unsigned char* b = (const unsigned char*)host.data();
+                    for (size_t i = 0; i < n * sizeof(Scalar); i++) { h ^= b[i]; h *= 1099511628211ULL; }
+                    for (size_t i = 0; i < n; i++) ss += (double)host[i] * (double)host[i];
+                }
+                printf("STATECK %d  hash %016llx  sumsq %.17g\n", step, (unsigned long long)h, ss);
+            }
             double t_ctbp = 0.0, t_ctprod = 0.0;
             C[g] = meas[g]->autocorrelation_with_bp(
                 static_cast<Grid&>(*grids[g]), states[g]->psi,

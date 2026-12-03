@@ -893,6 +893,47 @@ saturation, so they look like a reduction done in a different order.
   rounding-size difference, only at saturation); (b) a remaining ordering hazard between a
   lane stream and a blocking copy. Test for (a): fall-back counter per lane on paired runs.
 
+## 6s. Lanes: what actually differs, and two cards × two lanes (2026-12-03, late night)
+
+**Correction to 6q.** The two-lane runs that differ from the others do NOT differ in C(t).
+Line-by-line diff of `fix_chi40_streams2_card0_rep4.log` against `..._rep1.log`:
+
+- C(t): identical in all 14 steps (six digits printed).
+- n_loc: identical through step 12; steps 13 and 14 differ in the 7th–8th significant digit
+  (3.1209903e-02 against 3.1209894e-02, relative 3e-7).
+- FMEAN: 3.0296970e-01 against 3.0296975e-01. BP residual at convergence: 6.68e-06 against
+  6.91e-06, same number of iterations.
+
+A few units of single-precision rounding (one unit is 6e-8). Paolo's reading: a rounding
+effect (a sum in a different order), not something to worry about if it is not found today;
+priority goes to the speed of the colour streams.
+
+**Tests in progress** (χ=40, 14 steps, two lanes, 1GPU program, 4 repetitions per card):
+
+1. Householder QR, no Cholesky, no fall-back (Paolo's test): `lanes/hh_chi40_streams2_*`.
+   At the time of writing 6 of 6 finished runs are identical; 6 more running.
+2. Mixed precision with `STATE_CKSUM=1`: is the state different after the gates, or only
+   the measurement? `lanes/ck_mixed_*`.
+3. Double-precision build with `STATE_CKSUM=1` (Paolo's test): `lanes/ck_f64_*`.
+
+`STATE_CKSUM=1` (new, `examples/main_pauli_sweep.cpp`, off by default): after the gates of a
+step and before any measurement, prints `STATECK step hash sumsq`, a bit-exact hash of all
+site tensors and their sum of squares to 17 digits. Needed because n_loc is printed through
+single precision with 8 digits, so a double-precision difference would not show in the log.
+
+**Two cards × two lanes.** `do_trotter_one_color` (`include/trotter_2gpu.hpp`) now uses the
+lanes when `CPPSIM_STREAMS` > 1; each card gets its own set of lanes (keyed by physical
+device). Not for `--one-card`, where both halves share a device. Still off by default, test
+binary `_lanes2gpu` only; the generated programs have no `--streams=` option yet (use the
+environment variable). Smoke test, χ=10, 12 steps, two cards: two lanes per card give output
+identical to one lane (`lanes/2gpu_chi10_s12_streams{1,2}.log`).
+
+Timing series queued (`lanes/run_night_1203.sh`): two cards × two lanes, both mixed
+routines, C(t) only, 40 steps, χ = 40, 60, 70, against the one-lane runs in
+`stage_b_mixed/twocards_ct_chi*.log` (19.8, 70.9, 131 s/step). The TIME line gives gates,
+C(t) BP and C(t) product separately, so the gain is read per column and for the whole step.
+Results: to be added here.
+
 ---
 
 ## 7. Open at the time of writing

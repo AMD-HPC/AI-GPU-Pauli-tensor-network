@@ -109,6 +109,26 @@ inline void do_trotter_one_color(
     }
 
     // Apply bond gates for this color
+    const int n_lanes = lanes_requested();
+    if (n_lanes > 1) {
+        // Colour streams inside this grid (lanes.hpp): the lanes belong to the physical
+        // device of the calling thread, so each card has its own set. Not for --one-card,
+        // where both halves share a device and would share the lanes.
+        auto& lanes = lanes_for_current_device(n_lanes, chi_max, gate_ops);
+        using GateT = typename std::remove_reference<decltype(grid.colors[color_id])>::type::value_type;
+        apply_color_gates_lanes<GateT>(grid.colors[color_id], lanes, n_lanes, lm,
+            [&](const GateT& gate, GateLane& ln) {
+                if (grid.bonds[gate.bond_id].chi_alloc == 1) return;
+                const float* G = bond_ptm ? bond_ptm(gate.bond_id)
+                                           : nl_ptm + gate.bond_id * 256;
+                ln.ops->apply_binary_gate(
+                    psi[gate.site_a], psi[gate.site_b],
+                    gate, grid,
+                    ctx.new_msg, ctx.frozen_msg, ctx.frozen_chi,
+                    G, *ln.ws,
+                    chi_max, cutoff, &ln.lm, nullptr, nullptr);
+            });
+    } else
     for (auto& gate : grid.colors[color_id]) {
         if (grid.bonds[gate.bond_id].chi_alloc == 1) continue;
         const float* G = bond_ptm ? bond_ptm(gate.bond_id)
