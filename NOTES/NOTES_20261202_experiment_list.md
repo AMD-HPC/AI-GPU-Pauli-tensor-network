@@ -60,6 +60,14 @@ layout × an algorithm choice), so both are applied at a higher level:
   pushes the card to its power cap. So S = 2 is the value to design and test for; other
   values stay possible through the flag.
 
+- **The number of lanes depends on the card** (Paolo, 2026-12-03). Planned: a short test
+  that suggests the number of streams for a given GPU, χ and choice of routines. It can
+  be built from what exists: a few steps of the one-grid program with `--streams=1,2,3,…`
+  on that card, reading the `gates` column of the `TIME` line (or the independent-runs
+  capacity test, which needs no lanes at all); it reports the best S and the gain, and
+  the generator or the run script takes that as the default. On an MI100 the answer today
+  is 2.
+
 One step at a time. Step now: lanes in the shared one-colour routine, tested on the 1GPU
 program behind `--streams=S` (default 1).
 
