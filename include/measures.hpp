@@ -590,7 +590,114 @@ static double vertex_scalar_d(
  *
  * messages_v: chi-vector per bond direction (diagonal of Vidal message)
  * ========================================================= */
+/* One-pass version of the vertex scalar (2026-12-04).
+ *
+ * The reference routine below upcasts the whole site tensor (4·chi^4 doubles), makes one
+ * full pass per bond to scale it, multiplies by the D×D selector, copies all 4·chi^4
+ * doubles to the host and sums them there (768 MB per site at chi=70). The result is
+ *
+ *     vs = sum_p w[p] · sum_{a,b,c,d} psi[a,b,c,d,p] · m0[a]·m1[b]·m2[c]·m3[d]
+ *
+ * with w[p] = sum_j O[j,p] (column sums of the selector; a single 1 for I and for Z).
+ * This kernel computes that sum directly from psi: one thread per chunk of VS_CHUNK
+ * consecutive elements of a physical slice, summed in double in a fixed order; the
+ * partial sums (one double per chunk) go to the host, which adds them in order.
+ * Deterministic; no scratch tensors; reads only the slices with w[p] != 0.
+ * CT_PROD_REF=1 selects the reference routine (for comparison). */
+#ifndef VS_CHUNK
+#define VS_CHUNK 64
+#endif
+/* Diagonal environment of a site: for each of the (up to 4) bond modes its size c[j], the
+ * message m[j] (nullptr = factor 1) and the stride ms[j] between consecutive message
+ * entries: 1 for a chi-vector, chi+1 for the diagonal of a chi×chi matrix. */
+struct DiagEnv {
+    const Scalar* m[4];
+    int c[4];
+    int ms[4];
+};
+__global__ void vs_diag_partial_kernel(
+    const Scalar* __restrict__ slice,           // psi[..., p]: n = c0·c1·c2·c3 elements
+    DiagEnv e, long long n, double w, double* partial, int accumulate,
+    int sq)                                     // 1: use psi^2 (norm network)
+{
+    long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    long long beg = t * VS_CHUNK;
+    if (beg >= n) return;
+    long long end = beg + VS_CHUNK; if (end > n) end = n;
+    int i0 = (int)(beg % e.c[0]); long long q = beg / e.c[0];
+    int i1 = (int)(q % e.c[1]); q /= e.c[1];
+    int i2 = (int)(q % e.c[2]); int i3 = (int)(q / e.c[2]);
+    double acc = 0.0;
+    for (long long i = beg; i < end; i++) {
+        double v = (double)slice[i];
+        if (sq) v *= v;
+        if (e.m[0]) v *= (double)e.m[0][(long long)i0 * e.ms[0]];
+        if (e.m[1]) v *= (double)e.m[1][(long long)i1 * e.ms[1]];
+        if (e.m[2]) v *= (double)e.m[2][(long long)i2 * e.ms[2]];
+        if (e.m[3]) v *= (double)e.m[3][(long long)i3 * e.ms[3]];
+        acc += v;
+        if (++i0 == e.c[0]) { i0 = 0; if (++i1 == e.c[1]) { i1 = 0; if (++i2 == e.c[2]) { i2 = 0; ++i3; } } }
+    }
+    if (accumulate) partial[t] += w * acc; else partial[t] = w * acc;
+}
+
+static double vertex_scalar_diag_ref(
+    rocblas_handle handle, const Site& site, const Scalar* psi, const Grid& grid,
+    const std::vector<Scalar*>& messages_v, const double* O_gpu_d, double* dbl_a, double* dbl_b);
+
 static double vertex_scalar_diag(
+    rocblas_handle handle,
+    const Site& site,
+    const Scalar* psi,
+    const Grid& grid,
+    const std::vector<Scalar*>& messages_v,  // chi-vectors (Scalar)
+    const double* O_gpu_d,                    // D×D operator in float64
+    double* dbl_a,                            // float64 scratch (>= total doubles)
+    double* dbl_b)                            // float64 scratch (>= total doubles)
+{
+    static const bool use_ref = getenv("CT_PROD_REF") != nullptr;
+    if (use_ref) return vertex_scalar_diag_ref(handle, site, psi, grid, messages_v, O_gpu_d, dbl_a, dbl_b);
+
+    DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+    for (int d = 0; d < MAX_DEGREE; d++) {
+        if (site.bond_id[d] < 0) continue;
+        const Bond& b = grid.bonds[site.bond_id[d]];
+        const int li = site.bond_local[d];
+        e.c[li] = b.chi;
+        if (b.chi_alloc == 1) continue;            // outside lightcone: identity message
+        e.m[li] = messages_v[b.msg_incoming(site.id)];   // may be nullptr: factor 1
+    }
+    const long long n = (long long)e.c[0] * e.c[1] * e.c[2] * e.c[3];
+    const long long nchunk = (n + VS_CHUNK - 1) / VS_CHUNK;
+
+    hipStream_t rbstream; rocblas_get_stream(handle, &rbstream);
+    // Column sums of the selector (host copy of a D×D matrix: 128 bytes).
+    double O_h[D * D];
+    HIP_CHECK(hipStreamSynchronize(rbstream));
+    HIP_CHECK(hipMemcpy(O_h, O_gpu_d, D * D * sizeof(double), hipMemcpyDeviceToHost));
+    const unsigned blocks = (unsigned)((nchunk + 255) / 256);
+    int launched = 0;
+    for (int p = 0; p < D; p++) {
+        double w = 0.0;
+        for (int j = 0; j < D; j++) w += O_h[j + D * p];
+        if (w == 0.0) continue;
+        vs_diag_partial_kernel<<<blocks, 256, 0, rbstream>>>(
+            psi + (size_t)p * n, e, n, w, dbl_a, launched, 0);
+        launched = 1;
+    }
+    if (!launched) return 0.0;
+    HIP_CHECK(hipStreamSynchronize(rbstream));
+    std::vector<double> h((size_t)nchunk);
+    HIP_CHECK(hipMemcpy(h.data(), dbl_a, (size_t)nchunk * sizeof(double), hipMemcpyDeviceToHost));
+    double sd = 0.0;
+    for (double x : h) sd += x;
+    (void)dbl_b;
+    return sd;
+}
+
+/* Reference implementation (the one used until 2026-12-04): full double-precision copy,
+ * one scaling pass per bond, selector by DGEMM, sum on the host. */
+static double vertex_scalar_diag_ref(
     rocblas_handle handle,
     const Site& site,
     const Scalar* psi,
@@ -831,6 +938,66 @@ __global__ void normalize_and_delta(
     } else {
         new_msg[idx] = (Scalar)0;
     }
+}
+
+/* ── One-pass BP message (2026-12-04) ─────────────────────────────────────
+ * Unnormalized outgoing message of a site along mode `kmode`, diagonal (chi-vector) BP:
+ *
+ *     mu[k] = sum over the other bond indices of  psi[.., k, .., p] · prod_other m_j[i_j]
+ *
+ * p = the physical component picked by the selector. The reference path copies the whole
+ * site tensor (4·chi^4), makes one full pass per neighbour bond, a GEMM for the selector
+ * and one or two GEMV, all in Scalar precision. Here: one pass over the slice p only,
+ * products and sums in double. bp_msg_partial_kernel: one thread per (k, chunk of
+ * BPM_CHUNK other-index combinations); bp_msg_reduce_kernel: one thread per k adds its
+ * chunks in order. Deterministic. CT_BP_REF=1 selects the reference path. */
+#ifndef BPM_CHUNK
+#define BPM_CHUNK 64
+#endif
+__global__ void bp_msg_partial_kernel(
+    const Scalar* __restrict__ slice,   // first physical slice to use
+    DiagEnv e, int kmode, long long n_other,
+    long long n_slice, int np,          // np consecutive physical slices are summed
+    int sq,                             // 1: use psi^2 (norm BP)
+    double* partial)
+{
+    const int* cs = e.c;
+    long long st[4]; st[0] = 1; for (int j = 1; j < 4; j++) st[j] = st[j-1] * cs[j-1];
+    int om[3]; { int q = 0; for (int j = 0; j < 4; j++) if (j != kmode) om[q++] = j; }
+    const int chi_k = cs[kmode];
+    long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    int k = (int)(t % chi_k);
+    long long chunk = t / chi_k;
+    long long beg = chunk * BPM_CHUNK;
+    if (beg >= n_other) return;
+    long long end = beg + BPM_CHUNK; if (end > n_other) end = n_other;
+    int i0 = (int)(beg % cs[om[0]]); long long q = beg / cs[om[0]];
+    int i1 = (int)(q % cs[om[1]]);   int i2 = (int)(q / cs[om[1]]);
+    const long long base = (long long)k * st[kmode];
+    double acc = 0.0;
+    for (long long o = beg; o < end; o++) {
+        const long long idx = base + i0 * st[om[0]] + i1 * st[om[1]] + i2 * st[om[2]];
+        double v = 0.0;
+        for (int pp = 0; pp < np; pp++) {
+            double x = (double)slice[idx + pp * n_slice];
+            v += sq ? x * x : x;
+        }
+        if (e.m[om[0]]) v *= (double)e.m[om[0]][(long long)i0 * e.ms[om[0]]];
+        if (e.m[om[1]]) v *= (double)e.m[om[1]][(long long)i1 * e.ms[om[1]]];
+        if (e.m[om[2]]) v *= (double)e.m[om[2]][(long long)i2 * e.ms[om[2]]];
+        acc += v;
+        if (++i0 == cs[om[0]]) { i0 = 0; if (++i1 == cs[om[1]]) { i1 = 0; ++i2; } }
+    }
+    partial[k + (long long)chi_k * chunk] = acc;
+}
+__global__ void bp_msg_reduce_kernel(const double* __restrict__ partial, int chi_k,
+                                     long long nchunk, Scalar* mu)
+{
+    int k = blockIdx.x * blockDim.x + threadIdx.x;
+    if (k >= chi_k) return;
+    double acc = 0.0;
+    for (long long c = 0; c < nchunk; c++) acc += partial[k + (long long)chi_k * c];
+    mu[k] = (Scalar)acc;
 }
 
 /* ── normalize_and_delta_v ───────────────────────────────────────────────────
@@ -1193,6 +1360,46 @@ struct Measures {
                 int ndim=(int)shape.size();
                 int total=1; for(auto s:shape) total*=s;
 
+                // One-pass path (see bp_msg_partial_kernel): diagonal BP with a chi-vector on
+                // every neighbour bond and on the outgoing bond.
+                static const bool bp_ref = getenv("CT_BP_REF") != nullptr;
+                if (!bp_ref && !full_bp && messages_v) {
+                    DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+                    int* cdim = e.c;
+                    bool ok = true;
+                    for (int d = 0; d < MAX_DEGREE; d++) {
+                        if (src.bond_id[d] < 0) continue;
+                        const Bond& eb = grid.bonds[src.bond_id[d]];
+                        const int li = src.bond_local[d];
+                        cdim[li] = eb.chi;
+                        if (d == src_dir) continue;
+                        e.m[li] = (*messages_v)[eb.msg_incoming(src_id)];
+                        if (!e.m[li]) ok = false;
+                    }
+                    const int out_idx = (dir==0) ? bond.msg_from_a() : bond.msg_from_b();
+                    if (ok && (*messages_v)[out_idx]) {
+                        const int kmode = src.bond_local[src_dir];
+                        const long long n_slice = (long long)cdim[0] * cdim[1] * cdim[2] * cdim[3];
+                        const long long n_other = n_slice / chi;
+                        const long long nchunk  = (n_other + BPM_CHUNK - 1) / BPM_CHUNK;
+                        const int p_sel = (src_id == center_site) ? D - 1 : 0;   // Z : I
+                        double* partial = reinterpret_cast<double*>(ws.cv1);    // chi·nchunk doubles
+                        const unsigned pb = (unsigned)(((long long)chi * nchunk + 255) / 256);
+                        bp_msg_partial_kernel<<<pb, 256, 0, rbstream>>>(
+                            psi[src_id] + (size_t)p_sel * n_slice,
+                            e, kmode, n_other, n_slice, 1, 0, partial);
+                        bp_msg_reduce_kernel<<<(chi + 255) / 256, 256, 0, rbstream>>>(
+                            partial, chi, nchunk, d_mu);
+                        RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_device));
+                        RB_CHECK(sblas::dot(handle, chi, d_mu, 1, d_ones, 1, d_s));
+                        RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host));
+                        normalize_and_delta_v<<<(chi + 255) / 256, 256, 0, rbstream>>>(
+                            d_mu, (*messages_v)[out_idx], (*messages_v)[out_idx],
+                            d_s, d_delta, chi, alpha);
+                        continue;
+                    }
+                }
+
                 HIP_CHECK(hipMemcpy(ws.cv1,psi[src_id],
                     total*sizeof(Scalar),hipMemcpyDeviceToDevice));
                 Scalar* cur=ws.cv1, *nxt=ws.cv2;
@@ -1456,6 +1663,43 @@ struct Measures {
                 shape.push_back(D);
                 int ndim  = (int)shape.size();
                 int total = 1; for (auto s : shape) total *= s;
+
+                // One-pass path (bp_msg_partial_kernel with psi^2, all D physical slices, the
+                // diagonals of the chi×chi norm messages). NV_REF=1 selects the reference path.
+                static const bool nv_ref = getenv("NV_REF") != nullptr;
+                if (!nv_ref) {
+                    DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+                    bool ok = true;
+                    for (int d = 0; d < MAX_DEGREE; d++) {
+                        if (src.bond_id[d] < 0) continue;
+                        const Bond& eb = grid.bonds[src.bond_id[d]];
+                        const int li = src.bond_local[d];
+                        e.c[li] = eb.chi;
+                        if (d == src_dir) continue;
+                        e.m[li]  = messages[eb.msg_incoming(src_id)];
+                        e.ms[li] = eb.chi + 1;                       // diagonal of chi×chi
+                        if (!e.m[li]) ok = false;
+                    }
+                    const int out_idx = (dir==0) ? bond.msg_from_a() : bond.msg_from_b();
+                    if (ok && messages[out_idx]) {
+                        const int kmode = src.bond_local[src_dir];
+                        const long long n_slice = (long long)e.c[0] * e.c[1] * e.c[2] * e.c[3];
+                        const long long n_other = n_slice / chi;
+                        const long long nchunk  = (n_other + BPM_CHUNK - 1) / BPM_CHUNK;
+                        double* partial = reinterpret_cast<double*>(ws.cv1);
+                        const unsigned pb = (unsigned)(((long long)chi * nchunk + 255) / 256);
+                        bp_msg_partial_kernel<<<pb, 256, 0, rbstream>>>(
+                            psi[src_id], e, kmode, n_other, n_slice, D, 1, partial);
+                        bp_msg_reduce_kernel<<<(chi + 255) / 256, 256, 0, rbstream>>>(
+                            partial, chi, nchunk, d_mu);
+                        RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_device));
+                        RB_CHECK(sblas::dot(handle, chi, d_mu, 1, d_ones, 1, d_s));
+                        RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host));
+                        normalize_and_delta<<<(chi*chi + 255) / 256, 256, 0, rbstream>>>(
+                            d_mu, messages[out_idx], messages[out_idx], d_s, d_delta, chi, 1.0f);
+                        continue;
+                    }
+                }
 
                 // Square ψ elementwise into cv1 — turns linear env sum into ψ²-weighted sum
                 int sq_blocks = (total + 255) / 256;
@@ -2053,10 +2297,48 @@ struct Measures {
         std::vector<float> w((size_t)grid.n_sites * D, 0.f);
         double total_w = 0.0;
 
+        static const bool nv_ref = getenv("NV_REF") != nullptr;
         for (auto& site : grid.sites) {
             int total = D;
             for (int bd = 0; bd < MAX_DEGREE; bd++)
                 if (site.bond_id[bd] >= 0) total *= grid.bonds[site.bond_id[bd]].chi;
+
+            // One-pass path: w[d] = sum of psi^2 over the physical slice d, weighted by the
+            // diagonals of the norm messages (vs_diag_partial_kernel); the D slices of a site
+            // are launched together and read back with one copy. NV_REF=1: reference path.
+            if (!nv_ref) {
+                DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+                bool ok = true;
+                for (int bd = 0; bd < MAX_DEGREE; bd++) {
+                    if (site.bond_id[bd] < 0) continue;
+                    const Bond& b = grid.bonds[site.bond_id[bd]];
+                    const int li = site.bond_local[bd];
+                    e.c[li]  = b.chi;
+                    e.m[li]  = norm_bp_msg[b.msg_incoming(site.id)];
+                    e.ms[li] = b.chi + 1;
+                    if (!e.m[li]) ok = false;
+                }
+                if (ok) {
+                    const long long n = (long long)total / D;
+                    const long long nchunk = (n + VS_CHUNK - 1) / VS_CHUNK;
+                    double* partial = reinterpret_cast<double*>(ws.cv1);   // D·nchunk doubles
+                    const unsigned blocks = (unsigned)((nchunk + 255) / 256);
+                    for (int d = 0; d < D; d++)
+                        vs_diag_partial_kernel<<<blocks, 256, 0, rbstream>>>(
+                            psi[site.id] + (size_t)d * n, e, n, 1.0, partial + (size_t)d * nchunk, 0, 1);
+                    HIP_CHECK(hipStreamSynchronize(rbstream));
+                    std::vector<double> h((size_t)D * nchunk);
+                    HIP_CHECK(hipMemcpy(h.data(), partial, h.size() * sizeof(double), hipMemcpyDeviceToHost));
+                    for (int d = 0; d < D; d++) {
+                        double sd = 0.0;
+                        for (long long c = 0; c < nchunk; c++) sd += h[(size_t)d * nchunk + c];
+                        float wv = std::abs((float)sd);
+                        w[(size_t)site.id * D + d] = wv;
+                        total_w += wv;
+                    }
+                    continue;
+                }
+            }
 
             int sq_blocks = (total + 255) / 256;
             square_elements<<<sq_blocks, 256, 0, rbstream>>>(

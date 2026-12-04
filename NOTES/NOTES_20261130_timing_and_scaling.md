@@ -1011,6 +1011,86 @@ formula, estimates). Needs the k-strip generator (middle strip, two cuts, cut ro
 First step agreed in principle, not started: a short interface note for Paolo to correct,
 then three strips on 11×11 against the known answers, then the 21.
 
+## 6t. One-pass measurements: C(t) and n(v,t) (2026-12-04)
+
+Paolo: "C(t) optimization first", then "can you speed up also n(v,t)".
+
+**What was slow.** All four measurement routines worked on whole copies of the site tensor:
+
+- C(t) product (`vertex_scalar_diag`): tensor to double (4χ⁴), one full pass per bond, DGEMM
+  with the selector, then ALL 4χ⁴ doubles copied to the host and summed there (768 MB per
+  site at χ=70). This was the host-side part of the step seen with rocm-smi.
+- BP for C(t) (`bp_update`): copy of the tensor, one pass per neighbour bond, GEMM with the
+  selector, one or two GEMV; single precision.
+- Norm BP for n(v,t) (`bp_update_norm`): ψ² of the whole tensor, then a GEMM with a χ×χ
+  matrix per neighbour bond, although the norm messages are diagonal.
+- Profile (`compute_pauli_profile`): per site and per Pauli, the same χ×χ contractions,
+  then 4χ⁴ floats to the host.
+
+**What it does now** (`include/measures.hpp`): two kernels, one pass over the stored tensor,
+only the physical slice(s) needed, messages used as diagonals (`DiagEnv`: pointer, size and
+stride per bond; stride 1 for a chi-vector, χ+1 for the diagonal of a χ×χ matrix), products
+and sums in double, fixed summation order (deterministic):
+
+- `vs_diag_partial_kernel`: scalar of a site (C(t) product; n(v,t) profile with ψ²).
+- `bp_msg_partial_kernel` + `bp_msg_reduce_kernel`: outgoing message of a site (BP for
+  C(t); norm BP with ψ² and all D slices).
+
+Chunk per GPU thread: 64 elements (`VS_CHUNK`, `BPM_CHUNK`). With 256 the BP kernel was 3×
+slower than the old path at χ=20 (too long a sequential run per thread).
+The old paths remain: `CT_PROD_REF=1`, `CT_BP_REF=1`, `NV_REF=1` (environment variables).
+Fallback to the old path is automatic when a neighbour message is missing.
+
+**One card, χ=40, step 14, both mixed routines, C(t) and n(v,t)** (`logs/repro_fixed/ct_opt/nv_1gpu_chi40_*`):
+
+| phase | before | now |
+|---|---|---|
+| gates | 15.6 | 15.4 |
+| BP for C(t) | 4.65 | 1.52 |
+| C(t) product | 5.37 | 0.03 |
+| norm BP | 31.2 | 4.96 |
+| profile | 11.8 | 0.08 |
+| whole step | 68.6 s | 22.0 s |
+
+Agreement with the old code, 14 steps: C(t) identical (6 digits); FMEAN 3e-7; n_loc 3.6e-6
+absolute, 6e-5 relative at worst (4.5e-6 at χ=20). The new sums are in double; which side is
+closer to the truth at the 1e-5 level is not verified.
+
+**Two cards, two lanes, C(t) only, steps 26–40** (`ct_opt/twocards_lanes2_ctopt_chi*.log`
+against `lanes/twocards_lanes2_ct_chi*.log`):
+
+| χ | code | gates | BP for C(t) | C(t) product | sum | 40 steps |
+|---|---|---|---|---|---|---|
+| 40 | 6s | 7.3 | 4.96 | 5.62 | 17.8 | |
+| 40 | one-pass | 7.0 | 1.50 | 0.03 | 8.5 | 4.5 min |
+| 60 | 6s | 16.6 | 25.2 | 26.4 | 68.3 | |
+| 60 | one-pass | 16.7 | 7.91 | 0.12 | 24.7 | 13.1 min |
+| 70 | 6s | 25.6 | 36.6 | 48.2 | 110.3 | 55 min |
+| 70 | one-pass | 25.6 | 17.4 | 0.21 | 43.3 | 21.7 min |
+
+C(t) against the 6s runs: 1e-6 (χ=40, 60), 4e-6 (χ=70) over 40 steps. Against the campaign
+setting on one card (510 s at χ=60) the step is 20× shorter on the same cards.
+Plots updated: `stage_ab/step_time_by_layout_and_svd.png` (black stars),
+`lanes/twocards_lanes_by_phase.png` (third bar).
+
+**BP iterations at late steps (answers the loose end of 6s).** At χ=70 most steps need about
+21 iterations of the BP for C(t); steps 33, 37, 38 need many more, and how many depends on
+the run: step 37: 180 / 63 / 33, step 38: 100 / 69 / 40 (two cards one lane / two lanes /
+two lanes one-pass). That is why the BP column moved between runs; not the lanes. BP
+convergence at late steps and high χ is the thing to watch (Paolo, 30 Nov).
+
+**Gate efficiency, back of the envelope (Paolo's question).** Work per interior gate with
+both mixed routines ≈ 160χ⁵ + 37000χ³ flops (QR Gram 64χ⁵ double, Q = A R⁻¹ 32χ⁵, rebuild
+64χ⁵, bond SVD ≈ 9(16χ)³); about 162 full gates per step on 11×11. Rate per card: 0.22
+TFLOPS at χ=40, 0.64 at χ=60, 0.89 at χ=70, i.e. 2–7% of the 12 TFLOPS SGEMM reaches at the
+gate shape (34.6 TFLOPS peak). Good to a factor 1.5. Paolo: "5–10% efficiency is not bad ...
+overall we are reaching the limit". Remaining headroom is in copies/permutations and the
+eigen-solver, a guess of 1.5–2×; `GATE_TIMING=1` would measure it.
+
+**State.** New measurement code is the default path in `measures.hpp` (old paths by
+environment variable). Production binaries NOT rebuilt; test binaries `_ct1gpu`, `_ct2gpu`,
+`_nv1gpu`. Two-card n(v,t) with the new code: not yet timed.
+
 ---
 
 ## 7. Open at the time of writing

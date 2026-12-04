@@ -82,6 +82,7 @@ CONFIGS = [  # name, path pattern, reference pattern
     ("two cards, gram64", A + "B1_twocards_gram64_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("two cards, gram64+cholesky64", R + "stage_b_mixed/twocards_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("two cards two lanes, gram64+cholesky64", R + "lanes/twocards_lanes2_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
+    ("two cards two lanes one-pass, gram64+cholesky64", R + "ct_opt/twocards_lanes2_ctopt_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
 ]
 CHIS = [40, 50, 60, 70]
 
@@ -122,11 +123,12 @@ def main():
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
-        col = {"1GPU": "#898781", "one card, two streams": "#2a78d6", "two cards": "#1baf7a", "two cards two lanes": "#eb6834"}
-        mk = {"1GPU": "s", "one card, two streams": "o", "two cards": "^", "two cards two lanes": "D"}
+        col = {"1GPU": "#898781", "one card, two streams": "#2a78d6", "two cards": "#1baf7a", "two cards two lanes": "#eb6834", "two cards two lanes one-pass": "#0b0b0b"}
+        mk = {"1GPU": "s", "one card, two streams": "o", "two cards": "^", "two cards two lanes": "D", "two cards two lanes one-pass": "*"}
         shown = {"1GPU": "one card, one stream", "one card, two streams": "one card, two streams",
                  "two cards": "two cards, one stream each",
-                 "two cards two lanes": "two cards, two colour lanes each"}
+                 "two cards two lanes": "two cards, two colour lanes each",
+                 "two cards two lanes one-pass": "two cards, two lanes, one-pass C(t)"}
         fig, ax = plt.subplots(figsize=(10.4, 7.2), facecolor=SURFACE)
         ax.set_facecolor(SURFACE)
         for s in ("top", "right"):
@@ -144,7 +146,7 @@ def main():
             xs = [c for c in sorted(by) if by[c]]
             if not xs:
                 continue
-            ax.plot(xs, [by[c] for c in xs], color=col[layout], linewidth=2, marker=mk[layout], markersize=6.5,
+            ax.plot(xs, [by[c] for c in xs], color=col[layout], linewidth=2, marker=mk[layout], markersize=11 if mk[layout] == "*" else 6.5,
                     markeredgecolor=SURFACE, markeredgewidth=1.0, linestyle=ls)
             ends.append([xs[-1], by[xs[-1]], f"{shown[layout]}, {what}: {by[xs[-1]]:.0f} s"])
         ends.sort(key=lambda e: -e[1])
@@ -154,15 +156,16 @@ def main():
         for x, y, label in ends:
             ax.text(x + 1.0, y, label, color=INK2, fontsize=9, va="center")
         ax.set_yscale("log")
-        ax.set_yticks([15, 20, 30, 50, 100, 200, 300, 500])
-        ax.set_yticklabels(["15", "20", "30", "50", "100", "200", "300", "500"])
+        ax.set_yticks([7, 10, 15, 20, 30, 50, 100, 200, 300, 500])
+        ax.set_yticklabels(["7", "10", "15", "20", "30", "50", "100", "200", "300", "500"])
         ax.minorticks_off()
         ax.set_xticks(CHIS)
         ax.set_xlim(37, 118)
         ax.set_xlabel("χ", color=INK2, fontsize=10)
         ax.set_ylabel("seconds per step, gates + BP for C(t) (steady state)", color=INK2, fontsize=10)
         ax.set_title("11×11 lattice on MI100 cards: time per step by layout and by SVD of the bond matrix\n"
-                     "Dashed: campaign setting (FP32). Solid: mixed-precision SVD. Dotted: mixed-precision SVD and QR",
+                     "Dashed: campaign setting (FP32). Solid: mixed-precision SVD. Dotted: mixed-precision SVD and QR.\n"
+                     "Black stars: the same plus the one-pass C(t) code (2026-12-04)",
                      color=INK, fontsize=12, loc="left", pad=10)
         fig.savefig(a.plot, dpi=150, bbox_inches="tight", facecolor=SURFACE)
         print("wrote", a.plot)
