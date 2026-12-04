@@ -70,11 +70,33 @@ three cards (`--cuts 7,13`: rows 0–7, 7–13, 13–20) against two cards (`--c
 - Time per step at step 40 (default algorithms, small χ, not a scaling number): 36.7 s on
   three cards, 46.1 s on two.
 
+Rung 5 — 21×11, three cards against two, `--svd=gram64 --qr=cholesky64 --streams=2
+--observables=ct`, 40 steps, centre 116 (logs `21x11_k{3,2}_chi{40,60}_mixed_lanes2_ct.log`).
+Seconds per step, steps 26–40:
+
+| χ | cards (strip rows) | gates | BP for C(t) | C(t) product | sum |
+|---|---|---|---|---|---|
+| 40 | 2 (12, 10) | 13.0 | 2.95 | 0.06 | 16.0 |
+| 40 | 3 (8, 7, 8) | 8.4 | 2.03 | 0.06 | 10.4 |
+| 60 | 2 (12, 10) | 30.0 | 15.2 | 0.21 | 45.4 |
+| 60 | 3 (8, 7, 8) | 21.1 | 10.7 | 0.19 | 31.9 |
+
+- Three cards against two: 1.54× at χ=40, 1.42× at χ=60. The ideal for these layouts is
+  12/8 = 1.5 (the step waits for the tallest strip), so the third card is used fully.
+- C(t), three cards against two: 2e-6 (χ=40) and 3e-6 (χ=60) over 40 steps, with a
+  different placement of the cuts. Sign alternates. (At χ=20 with the default FP32
+  routines the same comparison gave 1.1e-4.)
+- C(t) BP rounds, max: 33 and 31 with two cuts.
+- For scale: 11×11 (121 sites) on two cards takes 24.7 s per step at χ=60 (§6t of the
+  timing notes); 21×11 (231 sites) on three cards takes 31.9 s.
+- Bond dimensions at step 40 (CHISTAT): mean 35.5 of 40, 51.6 of 60; min 7 and 9 (edge
+  bonds), so the lattice is not fully saturated at χ=60.
+
 ## Next
 
 1. One-strip program from the generator (then a one-card 21×11 reference at χ=20).
-2. 21×11 at χ = 40, 60 with `--svd=gram64 --qr=cholesky64 --streams=2`: the scaling point
-   (two cards against three), timing by phase.
+2. (done, rung 5) Remaining for the scaling figure: one card on 21×11 (needs item 1; fits
+   up to χ≈58 in FP32), and χ=70 on three cards.
 3. Double-precision build of the split programs (check that they compile and run).
 4. Largest χ on three cards (memory estimate: 73 single, 62 double).
 
