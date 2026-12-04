@@ -987,7 +987,29 @@ printed with `STATE_CKSUM=1`, cumulative attempts and fall-backs per lane).**
   installation (rocBLAS 5.0.0, `rocblas_get_atomics_mode` returns not allowed); each lane has
   its own handle, stream, workspace and status word.
 
-Double-precision two-lane runs (test 3): still running at the time of writing.
+**Result: accounting, all 12 two-lane runs.** 11 of 12 have the same state hash and the
+same fall-back counts at every step; the odd one is `k0_rep2` above (one extra fall-back,
+1407 against 1406 by step 14). Paolo: "this one lonely soul can get away with it".
+
+**Result: double precision, two lanes (test 3).** 12 of 12 runs have bit-identical state
+hashes at all 14 steps (`lanes/ck_f64_chi40_streams2_*`), including the four on card 2 that
+shared the card with other runs. C(14) = +0.181042 (mixed precision: +0.181044).
+Limit of this test: the double-precision build ran with its defaults, gesvd and Householder,
+so it confirms that the lanes are bit-reproducible on a path with no fall-back decision; it
+does not test Cholesky in double precision.
+
+**Where the question stands (closed unless reopened).** Lanes with Householder: bit-for-bit
+reproducible in single (12/12) and double (12/12) precision. Lanes with Cholesky64:
+reproducible to single-precision rounding; about 1 run in 6–12 differs in the 7th digit of
+n_loc, C(t) unchanged, sometimes with one fall-back more. One one-lane Cholesky64 run on a
+shared card was also odd, so the effect is not specific to the lanes. Origin of the first
+differing bit: not found. Candidate if it ever matters: the diagonal shift 1e-14 → 1e-12.
+
+**Next (Paolo, 2026-12-04):** "we reached the bottom"; the experiment left is three cards
+with a 21 somewhere (three strips of 7 rows; 21×11 fits χ≈68, 21×21 χ≈58 by the memory
+formula, estimates). Needs the k-strip generator (middle strip, two cuts, cut rows odd).
+First step agreed in principle, not started: a short interface note for Paolo to correct,
+then three strips on 11×11 against the known answers, then the 21.
 
 ---
 
