@@ -81,6 +81,7 @@ CONFIGS = [  # name, path pattern, reference pattern
     ("two cards, gesvd", N + "twocards_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("two cards, gram64", A + "B1_twocards_gram64_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
     ("two cards, gram64+cholesky64", R + "stage_b_mixed/twocards_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
+    ("two cards two lanes, gram64+cholesky64", R + "lanes/twocards_lanes2_ct_chi{c}.log", R + "2gpu_chi{c}_s40.log"),
 ]
 CHIS = [40, 50, 60, 70]
 
@@ -121,10 +122,11 @@ def main():
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
-        col = {"1GPU": "#898781", "one card, two streams": "#2a78d6", "two cards": "#1baf7a"}
-        mk = {"1GPU": "s", "one card, two streams": "o", "two cards": "^"}
+        col = {"1GPU": "#898781", "one card, two streams": "#2a78d6", "two cards": "#1baf7a", "two cards two lanes": "#eb6834"}
+        mk = {"1GPU": "s", "one card, two streams": "o", "two cards": "^", "two cards two lanes": "D"}
         shown = {"1GPU": "one card, one stream", "one card, two streams": "one card, two streams",
-                 "two cards": "two cards, one stream each"}
+                 "two cards": "two cards, one stream each",
+                 "two cards two lanes": "two cards, two colour lanes each"}
         fig, ax = plt.subplots(figsize=(10.4, 7.2), facecolor=SURFACE)
         ax.set_facecolor(SURFACE)
         for s in ("top", "right"):
