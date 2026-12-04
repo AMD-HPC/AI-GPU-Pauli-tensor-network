@@ -592,7 +592,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
 
         // ── n(v,t): norm BP. Warm-up per strip, then sweep + exchange to convergence ──
         int ct_iter = 0; float ct_delta = 1e30f;
-        for (auto& s : strips) { use(*s); if (do_nvt) s->meas->bp_converge_norm(*s->grid, s->state->psi, 20); }
+        if (do_nvt) for_all_strips(strips, [&](Strip& s) { s.meas->bp_converge_norm(*s.grid, s.state->psi, 20); });
         for (auto& c : cuts) set_stub_alloc(*c, 1);
         {
             const float bp_tol    = (bp_il_arg >= 0) ? -1.f : 1e-5f;
@@ -631,13 +631,16 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         // ── C(t) product: every real site and bond once; a cut row belongs to the strip above ──
         if (do_ct) {
             bool valid = true; double log_ct = 0.0, sign = 1.0;
-            printf("PLOGCT %d", step);
-            for (auto& sp : strips) {
-                Strip& s = *sp; use(s);
+            std::vector<decltype(strips[0]->meas->partial_log_ct(*strips[0]->grid, strips[0]->state->psi, 0, {}, {}, nullptr))> part(K);
+            for_all_strips(strips, [&](Strip& s) {
                 std::vector<bool> is(s.grid->n_sites, false), ib(s.grid->n_bonds, false);
                 for (int i = (s.above ? NX : 0);     i < s.n_real_sites; i++) is[i] = true;
                 for (int i = (s.above ? NX - 1 : 0); i < s.n_real_bonds; i++) ib[i] = true;
-                auto p = s.meas->partial_log_ct(*s.grid, s.state->psi, s.ct_center(), is, ib, &s.ctv);
+                part[s.index] = s.meas->partial_log_ct(*s.grid, s.state->psi, s.ct_center(), is, ib, &s.ctv);
+            });
+            printf("PLOGCT %d", step);
+            for (auto& sp : strips) {
+                Strip& s = *sp; const auto& p = part[s.index];
                 valid = valid && p.valid; log_ct += p.log_mag; sign *= p.sign;
                 printf("  gpu%d sign %+.0f log %.7e valid %d", s.index, p.sign, p.log_mag, (int)p.valid);
             }
@@ -652,11 +655,10 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
 
         // ── n(v,t) profile (the norm messages are converged and exchanged) ──────────
         if (do_nvt) {
-            for (auto& sp : strips) {
-                Strip& s = *sp; use(s);
+            for_all_strips(strips, [&](Strip& s) {
                 s.meas->compute_pauli_profile(*s.grid, s.state->psi, s.nid.data(),
                                               /*skip_bp_converge=*/K > 1, s.nloc.data(), s.f.data());
-            }
+            });
             // Share: each strip normalizes over its own rows; weight = its rows / all rows.
             printf("PAULI_NL %d", step);
             for (auto& sp : strips) {
