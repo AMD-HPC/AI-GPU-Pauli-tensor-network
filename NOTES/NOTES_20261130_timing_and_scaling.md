@@ -932,7 +932,62 @@ Timing series queued (`lanes/run_night_1203.sh`): two cards × two lanes, both m
 routines, C(t) only, 40 steps, χ = 40, 60, 70, against the one-lane runs in
 `stage_b_mixed/twocards_ct_chi*.log` (19.8, 70.9, 131 s/step). The TIME line gives gates,
 C(t) BP and C(t) product separately, so the gain is read per column and for the whole step.
-Results: to be added here.
+
+**Result: two cards × two lanes** (seconds per step, steps 26–40, both mixed routines, C(t) only;
+one-lane rows from `stage_b_mixed/`, two-lane rows from `lanes/twocards_lanes2_ct_chi*.log`):
+
+| χ | lanes | gates | C(t) BP | C(t) product | sum |
+|---|---|---|---|---|---|
+| 40 | 1 | 9.4 | 4.8 | 5.6 | 19.8 |
+| 40 | 2 | 7.3 | 5.0 | 5.6 | 17.8 |
+| 60 | 1 | 22.2 | 22.2 | 26.4 | 70.9 |
+| 60 | 2 | 16.6 | 25.2 | 26.4 | 68.3 |
+| 70 | 1 | 33.6 | 49.5 | 47.5 | 130.7 |
+| 70 | 2 | 25.6 | 36.6 | 48.2 | 110.3 |
+
+- Gates: 1.29×, 1.34×, 1.31× faster with two lanes per card. Whole step: 1.11×, 1.04×, 1.18×.
+  40 steps at χ=70: 0.91 h against 1.02 h.
+- C(t) agrees with the one-lane run to 1e-6 (χ=40, 60) and 4e-6 (χ=70) over 40 steps.
+- The C(t) BP column moves between runs (χ=60: +3 s; χ=70: −13 s) although it does not use
+  the lanes: not understood; probably a different number of BP iterations. To check.
+- The gates are now the smallest column at χ=60 and 70. Seen with rocm-smi during the χ=70
+  run: stretches with both cards at 0% load while the process uses more than two CPU cores,
+  so part of the step runs on the host. Which phase: not checked (the C(t) product is the
+  suspect). Check before planning the next step.
+
+**Result: Householder, no Cholesky (test 1).** 12 of 12 two-lane runs identical
+(`lanes/hh_chi40_streams2_*`). If the rate were still 1 in 6, that happens by chance 11% of
+the time.
+
+**Result: accounting of Cholesky fall-backs (tests 2 and Paolo's counting; `CHOLFB` lines,
+printed with `STATE_CKSUM=1`, cumulative attempts and fall-backs per lane).**
+
+- Fall-backs are routine, not exceptional: 1406 of 6160 attempts in 14 steps at χ=40, most
+  in the first steps (426 of 440 in step 1). `cholesky_qr64` counts as a fall-back both a
+  tensor wider than tall and a failed dpotrf; the split is not measured.
+- One lane against two lanes (normal runs): attempts and fall-backs identical at every step.
+- The state hash is bit-exact and sees differences earlier than the printed digits: of the 12
+  checksum runs, 3 are odd, state first different at steps 8, 9 and 14.
+- The one odd run with counters (`fb_..._k0_rep2`): state first different at step 13, and at
+  the same step one extra fall-back (1399 against 1398).
+- The ONE-lane run with counters (`fb_mixed_chi40_streams1.log`) is odd too: state different
+  from step 9, output different from the earlier one-lane run, fall-back counts identical.
+  That run shared card 2 with two or three other processes; the earlier 8 of 8 reproducible
+  one-lane runs each had a card alone.
+- Reading (one run, to be confirmed): the bit-level difference comes with other work on the
+  same card (a second lane or another process), not from the lanes code and not from the
+  fall-back; the fall-back sometimes flips as a consequence. The standalone library test of
+  6r (0 of 3000) used fixed inputs and did not cover our own kernels.
+- Relative diagonal shift of the Gram matrix, `CHOL64_REL_REG` = 1e-14, is the same size as
+  the rounding of the Gram matrix and dpotrf (n·eps ≈ 1.6e-14 at n = 160), so dependent
+  columns land on the edge of dpotrf succeeding. Candidate test, NOT run, plan with Paolo
+  first: shift 1e-12 (fewer fall-backs? reproducible? agreement with double unchanged?).
+- Paolo: a random 1e-6 difference is a partial concern only; plan after the accounting.
+- gemini's suggestions checked: rocBLAS atomics are already off by default in this
+  installation (rocBLAS 5.0.0, `rocblas_get_atomics_mode` returns not allowed); each lane has
+  its own handle, stream, workspace and status word.
+
+Double-precision two-lane runs (test 3): still running at the time of writing.
 
 ---
 

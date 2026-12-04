@@ -534,6 +534,16 @@ int main(int argc, char** argv) {
                     for (size_t i = 0; i < n; i++) ss += (double)host[i] * (double)host[i];
                 }
                 printf("STATECK %d  hash %016llx  sumsq %.17g\n", step, (unsigned long long)h, ss);
+                // Cholesky QR calls and fall-backs to Householder so far (cumulative), per lane
+                // when colour streams are on: tells whether two runs took the same path.
+                if (lanes_requested() > 1) {
+                    auto& lanes = lanes_for_current_device(lanes_requested(), chi_max, gate_ops);
+                    for (size_t l = 0; l < lanes.size(); l++)
+                        printf("CHOLFB %d  lane %zu  attempted %d  fallback %d\n", step, l,
+                               lanes[l]->ws->chol_attempted, lanes[l]->ws->chol_fallback);
+                } else
+                    printf("CHOLFB %d  lane 0  attempted %d  fallback %d\n", step,
+                           wss[g]->chol_attempted, wss[g]->chol_fallback);
             }
             double t_ctbp = 0.0, t_ctprod = 0.0;
             C[g] = meas[g]->autocorrelation_with_bp(
