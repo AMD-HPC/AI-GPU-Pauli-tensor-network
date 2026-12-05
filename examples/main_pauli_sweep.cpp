@@ -78,6 +78,18 @@
   static PtmFn s_ptm_n2 = [](int b)->const float*{ return RECT_11X11_IDEAL_KICK_EPS010[b]; };
   static PtmFn s_ptm_n3 = [](int b)->const float*{ return RECT_11X11_IDEAL_KICK_EPS010[b]; };
   static const float* s_site_ptm = RECT_11X11_IDEAL_KICK_EPS010_SITE_PTM;
+#elif defined(GRAPH_rect_21x21)
+  // One-card 21x21 (2026-12-05): reference for the split programs main_split_rect21x21_*.
+  #include "rect_21x21.hpp"
+  #include "rect_21x21_ideal_kick_eps010_data.hpp"
+  #define GRID_TAG   "rect_21x21"
+  #define GRID_CLASS FlatRect21x21Grid
+  #define N_COLORS   4
+  static PtmFn s_ptm_nl = [](int b)->const float*{ return RECT_21X21_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n1 = [](int b)->const float*{ return RECT_21X21_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n2 = [](int b)->const float*{ return RECT_21X21_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n3 = [](int b)->const float*{ return RECT_21X21_IDEAL_KICK_EPS010[b]; };
+  static const float* s_site_ptm = RECT_21X21_IDEAL_KICK_EPS010_SITE_PTM;
 #elif defined(GRAPH_rect_17x32)
   #include "rect_17x32.hpp"
   #include "rect_17x32_ideal_kick_eps010_data.hpp"

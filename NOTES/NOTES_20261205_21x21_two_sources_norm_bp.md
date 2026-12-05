@@ -125,6 +125,34 @@ Open, in this order: which map is closer to the true n(v,t) of the state (needs 
 other than this BP, e.g. the full χ×χ norm BP or an exact contraction on a small case);
 why the BP's own answer changes at step 27 while the state changes smoothly.
 
+## One GPU, no cuts: the same jump (5 Dec, evening; Paolo: "eliminate some variables")
+
+One-card program for the 21×21 added (`-DGRAPH_rect_21x21`, `main_pauli_sweep_rect21x21`;
+lattice files generated). `NV_DIAG=1` prints per step the number of norm-BP messages that do
+not come from the previous step (their bond changed dimension), where those bonds are, and
+the rounds. χ=20, one source at (5,5), 40 steps (`normbp/21x21_1gpu_chi20_{warm,cold}.log`):
+
+| run | first jump | where | mean n at step 40 | note |
+|---|---|---|---|---|
+| one GPU, warm start (the algorithm) | step 27 | rows 3–15, cols 0–12 | 0.471 | equal to the three-strip run to 1e-5 through step 26 |
+| one GPU, cold start (probe) | step 25 | rows 6–15, cols 1–8 | 0.471 | |
+| three strips, warm (last night) | step 28 | rows 3–15, cols 0–12 | 0.471 | |
+| two strips, warm (last night) | step 29 | rows 1–8, cols 3–15 | 0.471 | |
+
+- **The cuts are innocent.** Without any cut, stub or exchange the map jumps at step 27, in
+  the same block of sites as with three strips, and ends on the same map.
+- Rounds on one GPU: 15–25 up to step 21, then 27, 29, 31, 38, 30, 16, 43 (step 27), 32, 77,
+  ..., 100 (limit, step 33, not converged), then down to 11 by step 40.
+- Fresh messages per step on one GPU: about 150 of 840 bonds while the bonds grow (steps
+  3–15), 30–80 around step 20, and only 8 at the jump (step 27). So the jump is not driven
+  by many fresh messages at the frontier.
+- Clarified with Paolo: warm start is the algorithm (measurement messages kept from the
+  previous step; reset only on bonds whose dimension changed); cold start is a mathematical
+  probe. The gates use their own bond weights and are not affected by any of this.
+
+So what remains is the last of Paolo's three possibilities: a genuine change of the BP
+solution on this state at about step 27 (χ=20), independent of cuts, cards and layout.
+
 ## For the paper
 
 C(t) carries accuracy and performance. n(v,t) is trustworthy before the first jump

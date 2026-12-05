@@ -1778,11 +1778,23 @@ struct Measures {
             norm_bp_msg.assign(nm, nullptr);
             norm_bp_msg_chi.assign(nm, 0);
         }
+        // NV_DIAG=1: report how many messages do not come from the previous step (their bond
+        // changed dimension) and where those bonds are, then the rounds used.
+        static const bool nv_diag = getenv("NV_DIAG") != nullptr;
+        int n_reset = 0, r0 = 1 << 30, r1 = -1, c0 = 1 << 30, c1 = -1;
         for (auto& bond : grid.bonds) {
             for (int d = 0; d < 2; d++) {
                 int idx = (d==0) ? bond.msg_from_a() : bond.msg_from_b();
                 static const bool nv_cold = getenv("NV_COLD") != nullptr;
                 if (norm_bp_msg_chi[idx] != bond.chi || nv_cold) {
+                    if (nv_diag && d == 0) {
+                        n_reset++;
+                        for (int sid : {bond.site_a, bond.site_b}) {
+                            const Site& st = grid.sites[sid];
+                            r0 = std::min(r0, st.row); r1 = std::max(r1, st.row);
+                            c0 = std::min(c0, st.col); c1 = std::max(c1, st.col);
+                        }
+                    }
                     if (norm_bp_msg[idx]) HIP_CHECK(hipFree(norm_bp_msg[idx]));
                     HIP_CHECK(hipMalloc(&norm_bp_msg[idx], (size_t)bond.chi*bond.chi*sizeof(Scalar)));
                     norm_bp_msg_chi[idx] = bond.chi;
@@ -1796,11 +1808,17 @@ struct Measures {
         }
 
         float last_delta = 1e30f;
+        int used = n_sweeps;
         for (int i = 0; i < n_sweeps; i++) {
             last_delta = bp_update_norm(grid, psi, norm_bp_msg);
-            if (last_delta < tol) return {i+1, last_delta};
+            if (last_delta < tol) { used = i + 1; break; }
         }
-        return {n_sweeps, last_delta};
+        if (nv_diag) {
+            if (n_reset) printf("[bp_norm] reset %d bonds (rows %d-%d, cols %d-%d)  rounds %d  delta %.2e\n",
+                                n_reset, r0, r1, c0, c1, used, (double)last_delta);
+            else         printf("[bp_norm] reset 0 bonds  rounds %d  delta %.2e\n", used, (double)last_delta);
+        }
+        return {used, last_delta};
     }
 
     /* Set norm_bp_msg for one bond direction from a device-side chi×chi diagonal matrix.
