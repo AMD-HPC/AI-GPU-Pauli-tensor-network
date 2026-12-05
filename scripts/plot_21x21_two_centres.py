@@ -74,11 +74,17 @@ def main():
     series = [("gates", "gates", BLUE), ("bp_il", "BP for n(v,t)", ORANGE), ("ct_bp", "BP for C(t)", "#1baf7a")]
     for key, name, col in series:
         axt.plot(ts, [T[s][key] for s in ts], color=col, linewidth=2)
-        axt.text(ts[-1] + 0.5, T[ts[-1]][key], name, color=INK2, fontsize=9, va="center")
     axt.plot(ts, [T[s]["total"] for s in ts], color=INK, linewidth=1.4, linestyle=(0, (4, 2)))
-    axt.text(ts[-1] + 0.5, T[ts[-1]]["total"], "whole step", color=INK2, fontsize=9, va="center")
     axt.set_xlim(0.5, max(ts) * 1.28)
     axt.set_ylim(0, None)
+    # end labels, pushed apart when two curves end close together
+    labels = sorted([[T[ts[-1]][key], name] for key, name, _ in series] + [[T[ts[-1]]["total"], "whole step"]])
+    gap = 0.06 * axt.get_ylim()[1]
+    for i in range(1, len(labels)):
+        if labels[i][0] - labels[i - 1][0] < gap:
+            labels[i][0] = labels[i - 1][0] + gap
+    for y, name in labels:
+        axt.text(ts[-1] + 0.5, y, name, color=INK2, fontsize=9, va="center")
     axt.set_xlabel("step", color=INK2, fontsize=10)
     axt.set_ylabel("seconds per step", color=INK2, fontsize=10)
     st = sorted(C)
