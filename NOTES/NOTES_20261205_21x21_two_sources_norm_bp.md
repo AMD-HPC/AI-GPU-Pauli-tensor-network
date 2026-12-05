@@ -98,6 +98,33 @@ On the fast reproducer (one source, 21×21, χ=20):
 Only if 3 says so: a full χ×χ norm BP as a validation mode at selected steps.
 Do not touch the C(t) BP.
 
+## First diagnostics on the reproducer (one source, 21×21, χ=20, 60 steps; 5 Dec, 05:30)
+
+Switches added to `measures.hpp`, off by default: `NV_COLD=1` (norm BP of every step starts
+from uniform messages), `NV_DAMP=a` (damped message update). Logs `logs/repro_fixed/normbp/`,
+plot `21x21_one_source_norm_bp.png` (`scripts/plot_normbp_reproducer.py`).
+
+| variant | first jump | where the map first changes | mean n at step 40 / 60 |
+|---|---|---|---|
+| three strips (baseline) | step 28 | rows 3–15, cols 0–12 (below the source) | 0.471 / 0.527 |
+| three strips on one card | step 28 | same; output equal to baseline (4e-6) | 0.471 / 0.527 |
+| two strips, cut 11 | step 29 | rows 1–8, cols 3–15 (right of the source) | 0.471 / 0.527 |
+| cold start every step | step 27 | rows 3–15, cols 0–12 | 0.471 / 0.527 |
+| damping 0.5 | step 57 | whole opened region at once | 0.020 / 0.527 |
+
+- Every variant ends on the SAME "filled" map (same mean to three digits at step 60).
+- Cold start does not return to the blob map: from step 27 the BP started from scratch goes
+  to the filled map by itself. Before step 27 it gives the blob map. So the blob map after
+  step 27 is held only by the warm start (and by damping, which delays the jump to step 57).
+- Where the map changes first depends on the layout (below the source with cuts 7,13; to the
+  right with cut 11); when it changes hardly does (28 against 29); where it ends does not.
+- Card placement is irrelevant, as it should be.
+- Paolo: "the problem is geometrical". Stopped here at his request; next steps together.
+
+Open, in this order: which map is closer to the true n(v,t) of the state (needs something
+other than this BP, e.g. the full χ×χ norm BP or an exact contraction on a small case);
+why the BP's own answer changes at step 27 while the state changes smoothly.
+
 ## For the paper
 
 C(t) carries accuracy and performance. n(v,t) is trustworthy before the first jump

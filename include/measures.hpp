@@ -1696,7 +1696,7 @@ struct Measures {
                         RB_CHECK(sblas::dot(handle, chi, d_mu, 1, d_ones, 1, d_s));
                         RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host));
                         normalize_and_delta<<<(chi*chi + 255) / 256, 256, 0, rbstream>>>(
-                            d_mu, messages[out_idx], messages[out_idx], d_s, d_delta, chi, 1.0f);
+                            d_mu, messages[out_idx], messages[out_idx], d_s, d_delta, chi, nv_damp());
                         continue;
                     }
                 }
@@ -1747,13 +1747,23 @@ struct Measures {
                 RB_CHECK(sblas::dot(handle, chi, d_mu, 1, d_ones, 1, d_s));
                 RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host));
                 normalize_and_delta<<<blocks, 256, 0, rbstream>>>(
-                    d_mu, messages[msg_idx], messages[msg_idx], d_s, d_delta, chi, 1.0f);
+                    d_mu, messages[msg_idx], messages[msg_idx], d_s, d_delta, chi, nv_damp());
             }
         }
 
         float max_change;
         HIP_CHECK(hipMemcpy(&max_change, d_delta, sizeof(float), hipMemcpyDeviceToHost));
         return max_change;
+    }
+
+    /* Diagnostics for the norm BP (2026-12-05, see NOTES_20261205_21x21_two_sources_norm_bp.md):
+     *   NV_DAMP=a  : damping of the message update, new = (1-a)·old + a·computed (default 1 = none)
+     *   NV_COLD=1  : start the norm BP of every step from uniform messages instead of the
+     *                messages of the previous step */
+    static float nv_damp() {
+        static const float a = [] { const char* e = getenv("NV_DAMP"); float v = e ? (float)atof(e) : 1.0f;
+                                    if (e) printf("[norm BP] damping %.3f\n", v); return v; }();
+        return a;
     }
 
     /* Runs norm BP to convergence and stores messages in norm_bp_msg. */
@@ -1771,7 +1781,8 @@ struct Measures {
         for (auto& bond : grid.bonds) {
             for (int d = 0; d < 2; d++) {
                 int idx = (d==0) ? bond.msg_from_a() : bond.msg_from_b();
-                if (norm_bp_msg_chi[idx] != bond.chi) {
+                static const bool nv_cold = getenv("NV_COLD") != nullptr;
+                if (norm_bp_msg_chi[idx] != bond.chi || nv_cold) {
                     if (norm_bp_msg[idx]) HIP_CHECK(hipFree(norm_bp_msg[idx]));
                     HIP_CHECK(hipMalloc(&norm_bp_msg[idx], (size_t)bond.chi*bond.chi*sizeof(Scalar)));
                     norm_bp_msg_chi[idx] = bond.chi;
