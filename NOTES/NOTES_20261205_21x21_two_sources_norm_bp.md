@@ -1,0 +1,109 @@
+# 21×21 on three cards, two sources; the norm BP for n(v,t) has several solutions (2026-12-04/05)
+
+Night of 4–5 December. Follows `NOTES_20261204_kstrip_results.md`. Logs and plots:
+`logs/repro_fixed/kstrip/21x21_*`, `logs/repro_fixed/normbp/`. Scripts:
+`scripts/plot_21x21_two_centres.py`, `logs/repro_fixed/kstrip/run_21x21.sh`.
+
+## Set-up (Paolo's idea)
+
+21×21 lattice (441 qubits), two mirror-image sources at (5,5) and (15,15) (sites 111 and
+331, 1-based; "symmetry is beauty"), `--svd=gram64 --qr=cholesky64 --streams=2`, C(t) and
+n(v,t) every step, 40 steps. Three cards: cuts 7,13 (rows 0–7, 7–13, 13–20). Two cards:
+cut 11 (rows 0–11, 11–20).
+
+- Initial operator Z_a·Z_b. Each strip puts the Z selector at its own centre, so C(t) is the
+  autocorrelation of the pair, C_ab. It is positive (product of two alternating curves).
+  Two centres in one strip would use only the first (not supported yet).
+- **χ=58 runs on three cards and does not fit on two** ("out of memory" at start-up on two
+  cards); memory estimate: 61 on three cards, 55 on two.
+- Per-strip warm-up BP, C(t) product and profile now run on all strips at once
+  (`strips.hpp`; output unchanged).
+
+## C(t): solid
+
+- Three cards against two: max |ΔC| = 3e-6 at χ=40 and at χ=50, 40 steps.
+- Product rule: C_ab = C_a·C_b to 3e-7 through step 6; the difference then grows smoothly to
+  0.35% at step 40 (χ=40). No jump anywhere. C_a and C_b (mirror images) agree to 3e-6 at
+  step 1 and drift to 0.5% by step 40: the mirror symmetry is approximate (gate order).
+- χ=58: plateau at steps 16–21 with a tiny rise at 19–20. One source alone at χ=58 shows the
+  same plateau (0.1688 → 0.1690 → 0.1690), so it is single-wave physics (C_ab = C_a²).
+- BP for C(t): at most 33–40 rounds at χ=40; one spike of 59 rounds at χ=50 (step 24) and
+  one of 98 rounds at χ=58 (step 18) with two sources. One source alone at χ=58: 17 rounds
+  at step 18, max 32. Paolo: "C(t) is solid like a German tank".
+
+## Time (three cards, two sources, both observables)
+
+| χ | 40 steps | gates at saturation | note |
+|---|---|---|---|
+| 40 | 19 min | 17 s/step | norm BP 12–15 s/step while it behaves |
+| 50 | 51 min | 27 s/step | |
+| 58 | about 100 min | 37 s/step | norm BP 50–340 s/step from step 20 |
+
+Two cards: 30 min (χ=40), 72 min (χ=50). The norm BP costs more than the gates at χ=58 even
+when it converges in 13 rounds: it still stores χ×χ messages. Candidate for optimization.
+
+## n(v,t): the norm BP stops being trustworthy
+
+Maps classified per step ('.' two blobs, 'U' band through the upper right, 'L' band through
+the lower left, 'B' both):
+
+    χ=40, three cards   ......................................UU
+    χ=40, two cards     .......................UUBBU.UU..UBBBBBB
+    χ=50, three cards   .......................L.........UUUUUBB
+    χ=50, two cards     ..................U..BBBBB..UUUUBBBBBBBB
+    χ=58, three cards   ...................U.BLLL.....UUUUUUUUU
+
+- Same state (C(t) equal to 3e-6), different maps: from the first jump the two layouts give
+  different n(v,t), by up to 0.98 at single sites. The BP usually converges, to a different
+  answer; it returns to "two blobs" and leaves again.
+- U and L are mirror images of each other: the BP picks a side.
+- First jump: step 39 / 24 / 20 on three cards at χ = 40 / 50 / 58; step 24 / 19 on two cards
+  at χ = 40 / 50. (Paolo's bet "earlier at higher χ": true for two sources.)
+- Before the first jump the map near each source matches the single-source 11×11 run at the
+  same χ to three digits.
+- Signs a run can check on itself: round count jumps; map changes discontinuously while C(t)
+  and the gate time are smooth; mirror symmetry breaks; two layouts disagree.
+
+## It is NOT the two waves touching (tests of Paolo's and my hypothesis)
+
+| test (three cards) | result |
+|---|---|
+| one source at (5,5), χ=40, with n(v,t) | same failure at the same step 39; rounds identical to the two-source run through step 38; n = 0.93 at (5,15), ten sites from the source |
+| two sources closer, (6,6) and (14,14), χ=40 | no jump in 40 steps, rounds 6–24, midpoint weight 0.10 (five times the bridge of the original run) |
+| 11×11, one card, χ=30, sources (3,3),(7,7) and (4,4),(6,6) | no jump, symmetric to 2%, midpoint 0.5–0.7 |
+| one source, 21×21, χ=20, 60 steps (fast reproducer, 15 min) | calm to step 27; rounds 35–200 during steps 28–38; then calm again, but the map stays "filled" (n ≈ 0.9 over a disc of radius about 10, larger than at the source) |
+| one source, 21×21, χ=30, 60 steps | one jump at step 45 |
+
+So one wave on a large lattice is enough, and strong overlap of two waves is harmless.
+With one source the first jump is at step 28 / 45 / 39 for χ = 20 / 30 / 40: not monotone.
+
+## Reading (hypothesis, not established)
+
+The norm BP keeps only the diagonal of its χ×χ messages and uses the element-wise square of
+the tensors. From some step on it has at least two self-consistent answers for the same
+state: "blob" (continuous in time from the exact initial state, same in every layout) and
+"filled". Which one is closer to the true n(v,t) of the state is NOT known: every run uses
+the same BP. Open candidates for the mechanism: (a) the diagonal restriction; (b) bonds at
+the front of the wave whose small weights make the far field ill-conditioned (the site
+tensors are stored divided by the bond weights); (c) loops.
+
+## Plan approved by Paolo (4 Dec, late)
+
+On the fast reproducer (one source, 21×21, χ=20):
+1. Does the starting point decide the answer (start the BP from scratch at each step)?
+2. Does damping keep it on one branch?
+3. How far from diagonal are the true χ×χ messages near the place where the map changes?
+4. Where do the first bad messages appear? (At χ=20, step 28: 131 sites change by more than
+   0.1 in one step, rows 3–15, columns 0–12.)
+Only if 3 says so: a full χ×χ norm BP as a validation mode at selected steps.
+Do not touch the C(t) BP.
+
+## For the paper
+
+C(t) carries accuracy and performance. n(v,t) is trustworthy before the first jump
+(single-source maps, early two-source maps). The seismic runs used few cycles and small χ.
+The bound n(centre) ≥ C² reads n(v,t) and is only as good as the map.
+
+---
+
+*Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*

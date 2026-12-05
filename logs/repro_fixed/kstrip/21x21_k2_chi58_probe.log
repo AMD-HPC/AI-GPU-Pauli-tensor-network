@@ -1,0 +1,7 @@
+[HIP] out of memory at ./include/heavyhex_physics.hpp:128
+[split rect21x21_k2_c11] 21x21 lattice, 2 strips, chi=58  n_steps=2  cutoff=1e-03  centers=2  observables=C(t) n(v,t)
+[Workspace] allocated 760.0 MB (chi_max=58 m_max=195113 n_max=232)
+[Workspace] Trotter buffers: 26.5 MB (n_bonds=492 chi_max=58)
+[gate] QR of the site tensor: cholesky64
+[gate] SVD of the bond matrix: gram64
+[Measures] f64 BP scratch: 724.3 MB (chi_max=58)
