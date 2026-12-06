@@ -1,0 +1,19 @@
+[HIP] out of memory at ./include/strips.hpp:547
+[split rect21x21_k3_c7_13] 21x21 lattice, 3 strips, chi=62  n_steps=80  cutoff=1e-03  centers=1  observables=C(t) n(v,t)
+[Workspace] allocated 986.6 MB (chi_max=62 m_max=238329 n_max=248)
+[Workspace] Trotter buffers: 20.2 MB (n_bonds=328 chi_max=62)
+[gate] QR of the site tensor: cholesky64
+[gate] SVD of the bond matrix: gram64
+[Measures] f64 BP scratch: 945.7 MB (chi_max=62)
+[HeavyHexState] D=4 centers=0 all chi=1
+[split] strip 0: card 0, rows 0-7 (168 sites, 307 bonds + 21 stubs), 0 centre(s)
+[Workspace] allocated 986.6 MB (chi_max=62 m_max=238329 n_max=248)
+[Workspace] Trotter buffers: 18.9 MB (n_bonds=308 chi_max=62)
+[Measures] f64 BP scratch: 945.7 MB (chi_max=62)
+[HeavyHexState] D=4 centers=1 all chi=1
+[split] strip 1: card 1, rows 7-13 (147 sites, 266 bonds + 42 stubs), 1 centre(s)
+[Workspace] allocated 986.6 MB (chi_max=62 m_max=238329 n_max=248)
+[Workspace] Trotter buffers: 20.2 MB (n_bonds=328 chi_max=62)
+[Measures] f64 BP scratch: 945.7 MB (chi_max=62)
+[HeavyHexState] D=4 centers=0 all chi=1
+[split] strip 2: card 2, rows 13-20 (168 sites, 307 bonds + 21 stubs), 0 centre(s)

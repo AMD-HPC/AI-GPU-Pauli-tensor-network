@@ -328,6 +328,32 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
         site and the detection with the legacy 3-GPU logs (`logs/repro_fixed/seismic_32x32/`)
         and with a 1GPU 32×32 run where it fits (χ ≤ 31 by the estimate).
 
+- [x] H5  DONE 2026-12-06 with the strip generator (`gen_rect_split.py`), which closes H1–H4:
+        `--v_hop` added to `include/strips.hpp` (cones counted on the whole lattice, so they
+        cross the cuts; stubs get the allocation of the bond they stand for; C(t) is switched
+        off with `--v_hop`). Programs `main_split_rect32x32_k3_c11_21` (strips of 12, 11, 11
+        rows) and `main_split_rect32x32_k2_c15`; script `scripts/run_seismic_period6_32x32_split.sh`
+        (`CUTS=11_21` or `CUTS=15`). Bond 200, J=0.8, chi=30, 3 steps, `--v_hop=0.9`, n(v,t) only,
+        default SVD/QR. Logs `logs/repro_fixed/seismic_32x32_split/`.
+        | program | rank of bond 200 | score | runner-up (201) | one scan run |
+        |---|---|---|---|---|
+        | older 3-card program | 1 | 5.758 | 3.475 | about 2 min |
+        | strips, 3 cards (cuts 11, 21) | 1 | 5.767 | 3.474 | 35–40 s |
+        | strips, 2 cards (cut 15) | 1 | 5.943 | 3.552 | 48–51 s |
+        About half of the bonds are allocated (3 strips: 390/756, 379/725, 362/693). Step 3
+        is the whole cost (gates 29 s on 3 cards, 40 s on 2). The detection reads PAULI_NL
+        (the share, normalised per strip), so the score depends a little on the layout (3%
+        between 2 and 3 strips); not checked with PAULI_NLOC.
+        Checks of `--v_hop` on 11×11, chi=10 (`logs/repro_fixed/vhop/`): without the option the
+        output is unchanged (2 strips identical; 3 strips n(v,t) identical, C(t) BP differs in
+        the 7th digit at step 6, not checked against run-to-run rounding of the old binary);
+        a cone covering the lattice gives identical n(v,t); 3 centres with cones across the
+        cuts: 2 strips == 3 strips to 5e-7; against no cone the largest difference is 4e-3 at
+        a site outside the cone.
+        Generator: takes the PTM table name from an existing header (the 16×32 table is
+        spelled RECT_16x32). Do not use `--force` for 32×32 cut 15: it overwrites the tracked
+        16×32 / 17×32 graph and table of the older programs.
+
 ## Status board (2026-11-29, 23:55 UTC) — done / running / to do
 
 *Update 2026-11-30 05:50 UTC: per-phase timing, BP convergence, the step-by-step record

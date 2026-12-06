@@ -26,6 +26,7 @@ gen_rect_2gpu_split.py, so a strip is exactly the sub-grid the two-card generato
 import argparse
 import json
 import os
+import re
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -110,7 +111,7 @@ def make_cpp(nx, ny, cuts, eps, eps_tag):
     L.append(" *            [--center=N[,N..]] (1-based lattice site)  [--perturb-bond=B,J]")
     L.append(f" *            [--observables=both|ct|nvt] [--cards={','.join(str(i) for i in range(k))}]")
     L.append(" *            [--svd=gesvd|jacobi|gram64] [--qr=householder|cholesky|adaptive|cholesky64]")
-    L.append(" *            [--streams=S] [--bp-il=N]")
+    L.append(" *            [--streams=S] [--bp-il=N] [--v_hop=V] (lightcone allocation, n(v,t) only)")
     L.append(" */")
     for h in heights:
         L.append(f'#include "{hpp_name(h, nx)}"')
@@ -118,6 +119,13 @@ def make_cpp(nx, ny, cuts, eps, eps_tag):
     L.append('#include "strips.hpp"')
     L.append("")
     T = f"RECT_{grid_TAG(first_h, nx)}_IDEAL_KICK_{eps_tag.upper()}"
+    # A table written earlier by another generator may spell its name differently
+    # (RECT_16x32_...): take the name from the header when it is already there.
+    data_hpp = os.path.join(REPO_ROOT, "include", f"rect_{grid_tag(first_h, nx)}_ideal_kick_{eps_tag}_data.hpp")
+    if os.path.exists(data_hpp):
+        m = re.search(r"static const float (\w+)\[\d+\]\[\d+\]", open(data_hpp).read())
+        if m:
+            T = m.group(1)
     L.append("// Bond PTM of each strip, by local bond id. Uniform couplings (J=1): every bond has the")
     L.append(f"// same PTM, entry 0 of the table, except the bond given by --perturb-bond.")
     L.append("static int " + ", ".join(f"s_perturb{i} = -1" for i in range(k)) + ";")

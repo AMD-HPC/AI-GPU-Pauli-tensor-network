@@ -112,6 +112,7 @@ struct Cut {
     int lo_boff1 = 0, lo_stub0 = 0, lo_ghost0 = 0;
     std::vector<Scalar*> lam_up, lam_lo;                   // Lambda for the stubs of up / lo (chi_max^2 each)
     std::vector<int>     chi_up, chi_lo;                   // their current bond dimensions
+    std::vector<int>     alloc_up, alloc_lo;               // allocated dimension of the stubs (1 outside the lightcone)
     Scalar* scratch_up = nullptr;                          // one site tensor, on up's card
 };
 
@@ -289,7 +290,8 @@ static inline void reverse_copy(Cut& c) {
 
 /* ── Ghost sites: tensor = diagonal of Lambda in the I component (after the kick) ── */
 static inline void refresh_ghosts_side(Strip& s, int ghost0, const std::vector<Scalar*>& lam,
-                                       const std::vector<int>& chis, int nx, int chi_max) {
+                                       const std::vector<int>& chis, const std::vector<int>& alloc,
+                                       int nx, int chi_max) {
     std::vector<Scalar> lam_h((size_t)chi_max * chi_max), psi_h((size_t)chi_max * D, 0);
     use(s);
     for (int col = 0; col < nx; col++) {
@@ -297,28 +299,29 @@ static inline void refresh_ghosts_side(Strip& s, int ghost0, const std::vector<S
         HIP_CHECK(hipMemcpy(lam_h.data(), lam[col], (size_t)chi * chi * sizeof(Scalar), hipMemcpyDeviceToHost));
         std::fill(psi_h.begin(), psi_h.end(), (Scalar)0);
         for (int i = 0; i < chi; i++) psi_h[(size_t)i * D + 0] = lam_h[(size_t)i * chi + i];
-        HIP_CHECK(hipMemset(s.state->psi[ghost0 + col], 0, (size_t)chi_max * D * sizeof(Scalar)));
+        HIP_CHECK(hipMemset(s.state->psi[ghost0 + col], 0, (size_t)alloc[col] * D * sizeof(Scalar)));
         HIP_CHECK(hipMemcpy(s.state->psi[ghost0 + col], psi_h.data(), (size_t)chi * D * sizeof(Scalar), hipMemcpyHostToDevice));
     }
 }
 static inline void refresh_ghosts(Cut& c, int chi_max) {
-    refresh_ghosts_side(*c.up, c.up_ghost0, c.lam_up, c.chi_up, c.nx, chi_max);
-    refresh_ghosts_side(*c.lo, c.lo_ghost0, c.lam_lo, c.chi_lo, c.nx, chi_max);
+    refresh_ghosts_side(*c.up, c.up_ghost0, c.lam_up, c.chi_up, c.alloc_up, c.nx, chi_max);
+    refresh_ghosts_side(*c.lo, c.lo_ghost0, c.lam_lo, c.chi_lo, c.alloc_lo, c.nx, chi_max);
 }
-static inline void zero_ghosts(Cut& c, int chi_max) {
+static inline void zero_ghosts(Cut& c) {
     use(*c.up);
     for (int col = 0; col < c.nx; col++)
-        HIP_CHECK(hipMemset(c.up->state->psi[c.up_ghost0 + col], 0, (size_t)chi_max * D * sizeof(Scalar)));
+        HIP_CHECK(hipMemset(c.up->state->psi[c.up_ghost0 + col], 0, (size_t)c.alloc_up[col] * D * sizeof(Scalar)));
     use(*c.lo);
     for (int col = 0; col < c.nx; col++)
-        HIP_CHECK(hipMemset(c.lo->state->psi[c.lo_ghost0 + col], 0, (size_t)chi_max * D * sizeof(Scalar)));
+        HIP_CHECK(hipMemset(c.lo->state->psi[c.lo_ghost0 + col], 0, (size_t)c.alloc_lo[col] * D * sizeof(Scalar)));
 }
 /* During the BPs the stubs are frozen (chi_alloc = 1): they are not updated by a sweep,
- * so the messages received from the other side are kept. */
-static inline void set_stub_alloc(Cut& c, int value) {
+ * so the messages received from the other side are kept. Afterwards each stub gets back
+ * the dimension it was allocated with. */
+static inline void freeze_stubs(Cut& c, bool frozen) {
     for (int col = 0; col < c.nx; col++) {
-        c.up->grid->bonds[c.up_stub0 + col].chi_alloc = value;
-        c.lo->grid->bonds[c.lo_stub0 + col].chi_alloc = value;
+        c.up->grid->bonds[c.up_stub0 + col].chi_alloc = frozen ? 1 : c.alloc_up[col];
+        c.lo->grid->bonds[c.lo_stub0 + col].chi_alloc = frozen ? 1 : c.alloc_lo[col];
     }
 }
 
@@ -412,6 +415,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
     int   perturb_bond = -1; float perturb_J = 0.8f;
     bool  do_ct = true, do_nvt = true;
     int   bp_il_arg = -1;
+    float v_hop = -1.f;                                    // lightcone allocation (off by default)
     std::vector<int> cards(K);
     for (int i = 0; i < K; i++) cards[i] = i;
 
@@ -429,6 +433,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             continue;
         }
         if (a.substr(0,8) == "--bp-il=")  { bp_il_arg = atoi(argv[i]+8); continue; }
+        if (a.substr(0,8) == "--v_hop=")  { v_hop = atof(argv[i]+8); continue; }
         if (a.substr(0,9) == "--bp-max=") { continue; }   // accepted for script compatibility; not used
         if (a.substr(0,8) == "--cards=") {
             const char* p = argv[i]+8; int k = 0;
@@ -450,6 +455,18 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         fprintf(stderr, "unknown option %s\n", a.c_str()); return 1;
     }
     if (centers_full.empty()) centers_full.push_back((NY/2) * NX + NX/2);
+    if (v_hop > 0.f && do_ct) {
+        printf("[split] --v_hop: C(t) is switched off (its BP is not written for a partial allocation)\n");
+        do_ct = false;
+    }
+    // Lightcone: a site is inside if it is within (int)(v_hop*n_steps) hops of a centre,
+    // counted on the whole lattice, so a cone crosses the cuts.
+    const int lc_radius = (v_hop > 0.f) ? (int)(v_hop * n_steps) : -1;
+    auto in_cone = [&](int r, int c) {
+        if (lc_radius < 0) return true;
+        for (int g : centers_full) if (std::abs(r - g / NX) + std::abs(c - g % NX) <= lc_radius) return true;
+        return false;
+    };
 
     printf("[split %s] %dx%d lattice, %d strips, chi=%d  n_steps=%d  cutoff=%.0e  centers=%zu  observables=%s%s\n",
            P.tag.c_str(), NY, NX, K, chi_max, n_steps, (double)cutoff, centers_full.size(),
@@ -522,6 +539,29 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         }
         if (s.above) add_stubs(*s.grid, 0, NX, chi_max, s.above->lo_stub0, s.above->lo_ghost0);
 
+        // Lightcone allocation, same rule as Grid::apply_lightcone: a bond keeps chi_max if
+        // either end is inside a cone. A ghost stands for the site of the neighbouring strip,
+        // so a stub gets the allocation of the bond it stands for.
+        if (lc_radius >= 0) {
+            auto inside = [&](int sid) {
+                if (sid < s.n_real_sites) return in_cone(s.row0 + sid / NX, sid % NX);
+                if (s.below && sid >= s.below->up_ghost0 && sid < s.below->up_ghost0 + NX)
+                    return in_cone(s.last_row() + 1, sid - s.below->up_ghost0);
+                return in_cone(s.row0 - 1, sid - s.above->lo_ghost0);
+            };
+            int n_full = 0;
+            for (auto& b : s.grid->bonds) {
+                b.chi_alloc = (inside(b.site_a) || inside(b.site_b)) ? chi_max : 1;
+                n_full += (b.chi_alloc > 1);
+            }
+            printf("[split] strip %d: lightcone v_hop=%.3f radius %d: %d of %d bonds allocated\n",
+                   s.index, (double)v_hop, lc_radius, n_full, s.grid->n_bonds);
+        }
+        if (s.below) { s.below->alloc_up.resize(NX);
+            for (int col = 0; col < NX; col++) s.below->alloc_up[col] = s.grid->bonds[s.below->up_stub0 + col].chi_alloc; }
+        if (s.above) { s.above->alloc_lo.resize(NX);
+            for (int col = 0; col < NX; col++) s.above->alloc_lo[col] = s.grid->bonds[s.above->lo_stub0 + col].chi_alloc; }
+
         s.ws = std::make_unique<Workspace>(chi_max, MAX_DEGREE);
         s.ws->alloc_trotter_buffers(s.grid->n_bonds);
         RB_CHECK((rocblas_create_handle)(&s.handle));
@@ -593,7 +633,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         // ── n(v,t): norm BP. Warm-up per strip, then sweep + exchange to convergence ──
         int ct_iter = 0; float ct_delta = 1e30f;
         if (do_nvt) for_all_strips(strips, [&](Strip& s) { s.meas->bp_converge_norm(*s.grid, s.state->psi, 20); });
-        for (auto& c : cuts) set_stub_alloc(*c, 1);
+        for (auto& c : cuts) freeze_stubs(*c, true);
         {
             const float bp_tol    = (bp_il_arg >= 0) ? -1.f : 1e-5f;
             const int   bp_max_il = (bp_il_arg >= 0) ? bp_il_arg : 200;
@@ -622,7 +662,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             printf("[ct_bp] iter=%d  delta=%.2e\n", ct_iter, (double)ct_delta);
             tm_ct = now_ms();
         }
-        for (auto& c : cuts) set_stub_alloc(*c, chi_max);
+        for (auto& c : cuts) freeze_stubs(*c, false);
 
         printf("STEP %d  chi %d  bp0 %d/%.2e  bp1 %d/%.2e  t %.2f\n", step, chi_actual,
                ct_iter, (double)(ct_iter > 0 ? ct_delta : 0.f), ct_iter, (double)(ct_iter > 0 ? ct_delta : 0.f),
@@ -650,7 +690,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         for (auto& s : strips) { use(*s); s->meas->free_ct_bp_v(s->ctv); }
 
         // Ghost sites must not contribute to the profile.
-        for (auto& c : cuts) zero_ghosts(*c, chi_max);
+        for (auto& c : cuts) zero_ghosts(*c);
         const double tm_ctprod = now_ms();
 
         // ── n(v,t) profile (the norm messages are converged and exchanged) ──────────
