@@ -180,9 +180,39 @@ After the jump all runs reach a "filled" map with mean ~0.5–0.8 at step 40 and
 same round counts; the BP is settled. The blob solution is held only by the warm start, as
 already established with one source at (5,5).
 
-What remains open: why the BP's own answer changes on this lattice size (diagonal-only messages,
-loop closure, or bond-weight conditioning at the frontier — no test yet distinguishes these);
-whether the blob or the filled map is physically closer to the true n(v,t).
+## Mechanism: chi growth as the anchor (6 Dec)
+
+The diagonal approximation is NOT the cause. For our diagonal ψ state (chi-vector
+representation), the full chi×chi norm BP message M[i,j] factors as ψ[i]×ψ[j]×∏_bonds M[i,j]
+at every update step (elementwise in (i,j)). If messages start diagonal (M[i,j]=0 for i≠j),
+they stay diagonal: the diagonal approximation is self-consistent and exact for our state.
+
+The cause is the **loopy graph** (every 1×1 square of the 2D lattice is a loop), combined
+with the warm start losing its anchor when chi growth stops.
+
+Evidence: chi statistics at the jump step, from two runs with different chi_max.
+
+| run | mean chi peaks | jump step | gap |
+|---|---|---|---|
+| chi=20 one GPU, source (10,10) | step 25 (12.18) | step 25 | 0 steps |
+| chi=20 three strips, source (5,5) | step 26 (9.23) | step 28 | 2 steps |
+| chi=30 three strips, source (5,5) | step 34 (14.27) | step 45 | ~11 steps |
+
+Pattern: **larger chi_max → chi grows longer → jump is delayed**. At chi=20, the BP
+loses its anchor at almost the exact step the mean chi peaks. At chi=30, the warm start
+has some extra inertia (~11 steps) beyond the plateau before it switches.
+
+Mechanism: while fresh bonds are entering the opened region and existing bonds are gaining
+dimension, the previous step's messages are informative and the BP stays on the blob
+(the physically correct propagating solution). Once the chi distribution stabilises, the
+warm start provides no drive, the BP equations on the loopy lattice relax to the filled
+fixed point. The filled solution is a stable fixed point of the BP equations on this graph
+regardless of the state; the chi growth is what keeps the BP anchored to the blob.
+
+**Practical consequence for the paper:** n(v,t) is trustworthy while the mean chi is
+actively growing. The seismic runs used few steps and small chi — they stay in the growing
+phase. For longer runs, the jump step is predictable from the CHISTAT output: watch for
+the mean chi plateau.
 
 ## For the paper
 

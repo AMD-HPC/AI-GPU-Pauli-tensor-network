@@ -36,6 +36,10 @@ SETS = {
             "More central source → earlier BP transition. (10,10) jumps at step 25; (5,5) at step 27; corner (2,2) at step 30.",
             [("21x21_1gpu_chi20_warm_c10_10.log", "source (10,10): jumps step 25 (C4-symmetric, 60 steps)", (10, 10), [20, 24, 25, 40]),
              ("21x21_1gpu_chi20_warm.log", "source (5,5): jumps step 27 (off-center, 40 steps)", (5, 5), [20, 26, 27, 40])]),
+    "c10f64": ("21×21 lattice, one card, χ = 20, warm start, DOUBLE PRECISION: C4-symmetric center vs off-center source\n"
+               "FP64 runs: same jump steps as mixed precision. (10,10) step 25; (5,5) step 27.",
+               [("21x21_1gpu_chi20_warm_f64_c10_10.log", "source (10,10) FP64: jumps step 25 (C4-symmetric, 40 steps)", (10, 10), [20, 24, 25, 40]),
+                ("21x21_1gpu_chi20_warm_f64.log", "source (5,5) FP64: jumps step 27 (off-center, 40 steps)", (5, 5), [20, 26, 27, 40])]),
 }
 SEQ = LinearSegmentedColormap.from_list("seq", ["#f3f6fb", "#b9d3f2", "#6fa5e6", "#2a78d6", "#134a8e", "#0a2a55"])
 
@@ -81,7 +85,8 @@ def main():
     rest = [a for a in sys.argv[1:] if a not in SETS]
     out = rest[0] if rest else R + {"strips": "21x21_one_source_norm_bp.png", "onegpu": "21x21_one_source_norm_bp_1gpu.png",
                                     "centres": "21x21_one_source_norm_bp_centres.png",
-                                    "c10": "21x21_one_source_norm_bp_c10.png"}[which]
+                                    "c10": "21x21_one_source_norm_bp_c10.png",
+                                    "c10f64": "21x21_one_source_norm_bp_c10f64.png"}[which]
     title, runs = SETS[which]
     data = [(label, src, steps, *read(f)) for f, label, src, steps in runs]
     nrow = len(data)
@@ -103,7 +108,7 @@ def main():
     a1.set_xlabel("step", color=INK2, fontsize=10); a2.set_xlabel("step", color=INK2, fontsize=10)
     a1.set_ylabel("rounds of the BP for n(v,t)", color=INK2, fontsize=10)
     a2.set_ylabel("mean of the n(v,t) map", color=INK2, fontsize=10)
-    if which == "c10":
+    if which in ("c10", "c10f64"):
         a2.set_yscale("log")
         a2.set_ylabel("mean of the n(v,t) map  [log scale]", color=INK2, fontsize=10)
     a2.yaxis.set_label_position("right"); a2.yaxis.tick_right()
@@ -126,7 +131,7 @@ def main():
     cb.set_label("n(v,t): non-identity share of the local weight", color=INK2, fontsize=9)
     cb.ax.tick_params(colors=MUTED, labelsize=8)
     cb.outline.set_edgecolor(AXIS)
-    subtitle = "" if which == "c10" else "\nThe BP for n(v,t) leaves its first solution: the map jumps in one step while the state changes smoothly"
+    subtitle = "" if which in ("c10", "c10f64") else "\nThe BP for n(v,t) leaves its first solution: the map jumps in one step while the state changes smoothly"
     fig.suptitle(title + subtitle, color=INK, fontsize=11, x=0.07, ha="left", y=0.975)
     fig.savefig(out, dpi=150, bbox_inches="tight", facecolor=SURFACE)
     print("wrote", out)
