@@ -155,36 +155,33 @@ solution on this state at about step 27 (χ=20), independent of cuts, cards and 
 
 ## Source-position survey and FP64 comparison (5–6 Dec; "eliminate variables")
 
-One card, one source, χ=20, 40 steps. Four warm starts at different source positions
-(mixed precision), then the same four in double precision (`main_pauli_sweep_rect21x21_f64`).
-Logs `normbp/21x21_1gpu_chi20_warm_c*.log` and `*_f64_c*.log`.
+One card, one source, χ=20, warm start. Four positions in mixed precision (40 steps each,
+except (10,10) which ran 60 steps), then the same four in double precision (40 steps).
+Logs `normbp/21x21_1gpu_chi20_warm_c*.log` and `*_f64_c*.log`. Mean of the n(v,t) map
+= (sum of all 441 site values) / 441 measured directly from PAULI_NLOC.
 
-Round count spikes indicate the BP is struggling; "mean n jump" is when the PAULI_NLOC
-mean crosses 0.1 (a filled map is settling).
-
-| source | mixed: round-count spike | mixed: mean n jump | FP64: round-count spike | FP64: mean n jump |
+| source | mixed: mean jump step | mixed: mean before → after | FP64: jump step | FP64: mean diff vs mixed |
 |---|---|---|---|---|
-| (10,10) center | steps 24–28, hits **100** (steps 27, 28) | **none** in 60 steps (mean ≤ 10⁻¹⁶) | steps 24–28, hits **100** (steps 27, 28) | **none** in 40 steps |
-| (5,5) | step 27 (43 rds), 29 (77 rds), 33 (100 rds, limit) | step 36–37 (0.16 → 0.39) | step 27 (43 rds), 29 (78 rds), 33 (100 rds) | step 36–37 (0.16 → 0.39) |
-| (5,10) | step 28 (42 rds), 29 (56 rds), 33 (53 rds) | step 30 (5×10⁻⁷ → 2×10⁻³) | step 28 (42 rds), 29 (56 rds), 33 (53 rds) | step 30 (same) |
-| (2,2) | gradual rise to step 25–26, then drops | step 30 (0.21 → 0.58) | gradual rise, same pattern | step 30 (0.21 → 0.58) — **bit-for-bit** |
+| (10,10) center | **step 25** (0.028 → 0.089), big at step 28 (0.14 → 0.40) | — | step 25 (same) | identical to 3 digits |
+| (5,5) | step 27 (0.026 → 0.205) | — | step 27 (0.026 → 0.205) | identical |
+| (5,10) | step 28 (0.025 → 0.225) | — | step 28 (0.025 → 0.225) | identical |
+| (2,2) corner | step 30 (0.019 → 0.270) | — | step 30 (0.019 → 0.270) | bit-for-bit |
 
-**FP64 and mixed agree perfectly:** same round count at every step, same mean n to 3 digits,
+**FP64 and mixed agree perfectly:** same round counts at every step, same mean n to 3 digits,
 same jump steps. Single precision, underflow in the far tail, and the normalization guard are
-all ruled out.
+all ruled out as causes.
 
-**The C4-symmetric center never transitions.** At (10,10) the BP round count hits 100 at steps
-27 and 28 (the maximum), then drops immediately to 12–17 for the remaining steps: the BP
-struggles, finds no better answer, and stays on the blob solution for all 60 (mixed) or 40
-(FP64) steps. The mean stays at ~10⁻¹⁸. Every off-centre source eventually transitions to
-the filled map; the symmetric source does not.
+**Trend: more central source → earlier jump.** (10,10) is first (step 25); the corner (2,2)
+is last (step 30). The C4-symmetric center has the most open space in all four directions, so
+the BP finds the filled solution easiest and earliest. The corner source is hemmed in and
+transitions latest.
 
-**Trend: closer to the corner → earlier mean-n jump** (2,2) and (5,10) both jump at step 30;
-(5,5) spikes round count at 27 but its mean only jumps at 36–37; (10,10) never. The (10,10)
-result makes "distance to corner" too simple: C4 symmetry of the state is the protecting factor.
+After the jump all runs reach a "filled" map with mean ~0.5–0.8 at step 40 and all use the
+same round counts; the BP is settled. The blob solution is held only by the warm start, as
+already established with one source at (5,5).
 
 What remains open: why the BP's own answer changes on this lattice size (diagonal-only messages,
-loop closure, or the bond-weight conditioning at the frontier — no test yet distinguishes these);
+loop closure, or bond-weight conditioning at the frontier — no test yet distinguishes these);
 whether the blob or the filled map is physically closer to the true n(v,t).
 
 ## For the paper
