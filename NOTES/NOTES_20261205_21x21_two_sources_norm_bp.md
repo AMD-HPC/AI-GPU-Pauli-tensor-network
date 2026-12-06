@@ -214,11 +214,46 @@ actively growing. The seismic runs used few steps and small chi — they stay in
 phase. For longer runs, the jump step is predictable from the CHISTAT output: watch for
 the mean chi plateau.
 
+## Summary of findings (6 Dec 2026)
+
+Three results, all from the 21×21 one-card warm-start reproducer (chi=20 and chi=30),
+source-position survey (mixed and FP64), and chi-statistics analysis.
+
+**1. Frontier speed (chi growth) governs BP anchor loss.**
+The norm BP stays on the physically correct blob solution as long as the mean chi is
+actively growing — i.e., while fresh bonds are entering the opened region. The jump to
+the wrong (filled) fixed point occurs at or shortly after the mean chi plateau.
+
+| chi_max | mean chi plateau | BP jump step | n(v,t) trustworthy through |
+|---|---|---|---|
+| 20 | step 25 | step 25–28 | ~25 steps |
+| 30 | step 34 | step 45 | ~34 steps |
+| 58 (21×21, 3 cards) | ~step 65 (estimated) | ~step 80 | ~65 steps |
+
+Practical rule: **n(v,t) is trustworthy while CHISTAT mean chi is rising.**
+The plateau step and hence the trustworthy window scale with chi_max.
+
+**2. BP convergence is not a function of precision.**
+Double precision (FP64) gives bit-identical jump steps, round counts, and map shapes
+compared to mixed precision (FP32 state/FP64 SVD). The error is structural — a property
+of the BP equations on the loopy 2D lattice graph — not numerical. The diagonal-only
+message approximation is also exact for our diagonal ψ state: off-diagonal entries
+would be zero at every step, so a full chi×chi BP would give the same result.
+
+**3. Source geometry (self-interference with the boundary) affects the jump step far less
+than chi.**
+The jump step varies by only 5 steps across source positions at fixed chi=20:
+(10,10) center at step 25, (5,5) at step 27, (2,2) corner at step 30. The boundary
+reflections from (5,5) reaching the upper-left corner add at most 2 steps.
+In contrast, raising chi from 20 to 30 delays the jump by ~20 steps. Chi is the
+dominant variable; source geometry is a small perturbation.
+
 ## For the paper
 
-C(t) carries accuracy and performance. n(v,t) is trustworthy before the first jump
-(single-source maps, early two-source maps). The seismic runs used few cycles and small χ.
-The bound n(centre) ≥ C² reads n(v,t) and is only as good as the map.
+C(t) carries accuracy and performance. n(v,t) is trustworthy before the mean-chi
+plateau (see CHISTAT). The seismic runs used few steps and small chi — they stay in
+the growing phase and are unaffected. The bound n(centre) ≥ C² reads n(v,t) and is
+only as good as the map before the plateau.
 
 ---
 
