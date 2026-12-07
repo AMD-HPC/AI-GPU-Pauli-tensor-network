@@ -25,7 +25,7 @@ are cut from this table; everything below it is the detail.
 
 **Open**
 - A stopping rule for n(v,t): none tested ("mean chi rising" failed at χ=60).
-- Seismic survey rerun with mixed precision, detection on share and on n_loc: running.
+- Seismic: a tie-break for the rank-2 cases (neighbouring bond); the edge bond out of reach of the period-6 centres.
 - True one-strip program for the one-card scaling point.
 - Figures; README; paper skeleton.
 - Not pushed: commit 562135e.
@@ -410,7 +410,14 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
         true bond at rank 1 for 52 of 64 (81%); at rank 1 or 2 for 63 of 64 (98%).
         The 11 rank-2 cases lose to a neighbouring bond by 3% to 25% of the score. One bond gives no signal: 1311 = (9,31)–(10,31), on the right
         edge, 4 hops from the nearest centre. 16×32 (13 Nov): 81% at rank 1, 94% after
-        the second pass. Rerun with mixed precision and both detection measures: running.
+        the second pass.
+        Rerun with `--svd=gram64 --qr=cholesky64` (`survey_k3_chi30_mixed/`, 33 min for the
+        64 bonds, 31 s per bond): on the share the result is the same bond for bond
+        (52 at rank 1, 11 at rank 2, same scores). On `PAULI_NLOC`: 39 at rank 1, 24 at
+        rank 2, bond 1311 no signal. The extra rank-2 cases are near ties with a
+        neighbouring bond (scores within about 1%). So the share is the better measure for
+        naming the bond; n_loc is the one that does not depend on the layout. Both put
+        the true bond in the first two for 63 of 64.
 
 ## I. One node, 1 → 2 → 3 cards, same problem (2026-12-06 night)
 
