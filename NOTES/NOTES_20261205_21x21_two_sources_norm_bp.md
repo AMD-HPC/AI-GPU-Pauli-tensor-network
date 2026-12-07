@@ -295,6 +295,21 @@ C(t) (Paolo: "C(t) has also a different response as a function of the chi"):
   that a feature of C(t) predicts the jump step: the flat stretch ends at step 20 (χ=20,
   jump 28), 28 (χ=30, jump 37 or 45) and 20 (χ=60, jump 26–28).
 
+Addendum (night of 6 Dec): χ=40 and χ=50, source (10,10), 60 steps
+(`21x21_k3_chi{40,50}_c10_10_ct.log`; figure redrawn with five χ).
+
+| source (10,10) | χ=20 | χ=30 | χ=40 | χ=50 | χ=60 |
+|---|---|---|---|---|---|
+| jump step | 28 | 37 | 31–32 | 29 | 26 |
+| \|C\| at step 30 | 0.264 | 0.166 | 0.080 | 0.100 | 0.120 |
+| \|C\| at step 60 | 0.138 | 0.092 | 0.0316 | 0.0318 | 0.0387 |
+
+- From χ=30 up the jump comes earlier as χ grows (37, 31–32, 29, 26); χ=20 does not
+  follow (28). At χ=40 the jump is spread over steps 31–37 instead of one step.
+- |C(t)| on 21×21 is not converged in χ at late steps and not monotonic: at step 30 the
+  order is χ=20 > 30 > 60 > 50 > 40. χ=40 and 50 agree at step 60 (0.0316, 0.0318);
+  χ=60 is 20% above them. There is no double-precision reference at these χ.
+
 Memory: χ=60 is the largest that fits 21×21 on three cards with these options (33.5 of
 34.3 GB per card); 61 fails at the first gate and 62 at start (`*_OOM.log`).
 
