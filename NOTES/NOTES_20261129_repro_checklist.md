@@ -20,7 +20,7 @@ are cut from this table; everything below it is the detail.
 | n(v,t) | Limit: the norm BP leaves the right solution | 21×21, step 26–45 depending on χ (not monotonic) and source; same in double, with or without cuts | `NOTES_20261205_21x21_two_sources_norm_bp.md` |
 | Seismic | 1024 qubits, perturbed bond at rank 1 | score 5.767 (3 cards), 5.943 (2 cards), 5.758 (older program); flat for χ=20–40 | sections G, H5 |
 | Seismic | Time for a full trial (two scans, base and perturbed) | 61 s on 3 cards with mixed-precision SVD/QR; 149 s with the default routines; older program about 8.3 min | H6 |
-| Seismic | Success rate, 64 random bonds, 1024 qubits | rank 1: 83%; rank 1 or 2: 98%; one edge bond out of reach | H7 |
+| Seismic | Success rate, 64 random bonds, 1024 qubits | rank 1: 81% (52/64); rank 1 or 2: 98% (63/64); one edge bond out of reach | H7 |
 | Seismic | Same score on 2 and 3 cards, three repeats, χ=20–40 | 5.899 on the unnormalised n(v,t); flat to 0.3% in χ | H6 |
 
 **Open**
@@ -407,9 +407,8 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
 - [x] H7  Seismic success rate, 32×32, 3 strips, 64 random bonds (seed 20261206), J=0.8,
         χ=30, `--v_hop=0.9`, default SVD/QR, detection on the share
         (`scripts/run_seismic_survey_32x32_split.sh`; `survey_k3_chi30/summary.txt`):
-        true bond at rank 1 for 53 of 64 (83%); at rank 1 or 2 for 63 of 64 (98%).
-        The 10 rank-2 cases lose to a neighbouring bond, most by 15–35% of the score
-        (two by 3% and 12%). One bond gives no signal: 1311 = (9,31)–(10,31), on the right
+        true bond at rank 1 for 52 of 64 (81%); at rank 1 or 2 for 63 of 64 (98%).
+        The 11 rank-2 cases lose to a neighbouring bond by 3% to 25% of the score. One bond gives no signal: 1311 = (9,31)–(10,31), on the right
         edge, 4 hops from the nearest centre. 16×32 (13 Nov): 81% at rank 1, 94% after
         the second pass. Rerun with mixed precision and both detection measures: running.
 
