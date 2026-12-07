@@ -4,6 +4,31 @@ Code: commit 7ac8e36 (QR sign-fix race fixed, per-site `PAULI_NLOC`, fixed 2GPU 
 All runs: 11×11, center=61 (site (5,5)), cutoff 1e-3, unless stated.
 Logs: `logs/repro_fixed/`. Status: [ ] to do, [~] running, [x] done, [!] problem.
 
+## One page (6 December 2026): what we have, by branch
+
+Each row is one claim, its number, and where the evidence is. The paper and the README
+are cut from this table; everything below it is the detail.
+
+| Branch | Claim | Number | Evidence |
+|---|---|---|---|
+| Performance | Mixed-precision SVD and QR are faster and closer to double | 5–9× per step; matches double | `NOTES_20261202_experiment_list.md` |
+| Performance | One node, 1 → 2 → 3 cards, generated programs | 21×11 step: 16.0 → 10.4 s (χ=40), 45.4 → 31.9 s (χ=60), 2 → 3 cards | `NOTES_20261204_kstrip_results.md` |
+| Performance | Largest 21×21 on three cards | χ=60 (measured; 61 and 62 do not fit) | `logs/repro_fixed/normbp/*_OOM.log` |
+| C(t) | Same answer on 1, 2, 3 cards | 2 cards 0.14% (0.5% at χ=50); 3 cards 0.30%; 2 vs 3 cards 2e-6 absolute | sections A–C below, k-strip notes |
+| C(t) | Limit | no double reference above χ=50; late C(t) 1–2% at χ=50 | experiment list |
+| n(v,t) | Wave maps equal on 1 and 2 cards; n(centre) ≥ C² holds | to ~1e-4 early, ≤1e-2 late | sections A–C, `NOTES_20261129_ct_nloc_bound.md` |
+| n(v,t) | Limit: the norm BP leaves the right solution | 21×21, step 25–29; same in double, with or without cuts, at χ=20 and χ=60 (same source) | `NOTES_20261205_21x21_two_sources_norm_bp.md` |
+| Seismic | 1024 qubits, perturbed bond at rank 1 | score 5.767 (3 cards), 5.943 (2 cards), 5.758 (older program); flat for χ=20–40 | sections G, H5 |
+| Seismic | Time for a full trial (two scans, base and perturbed) | about 2.5 min on 3 cards (was 8.3 min) | H5 |
+
+**Open**
+- chi=60, source (5,5), 60 steps: running. Then correct finding 1 ("chi sets the jump") in the norm-BP notes.
+- A stopping rule for n(v,t): "mean chi rising" failed at χ=60.
+- Seismic detection on the unnormalised n(v,t) (2 and 3 strips differ by 3% on the share).
+- χ scan and more trials of the 32×32 seismic on the strip program.
+- Figures; README; paper skeleton.
+- Not pushed: commit 562135e.
+
 ## Summary of what was done (28–30 November 2026)
 
 Logs: `logs/repro_fixed/`. Timing detail: `NOTES_20261130_timing_and_scaling.md`.
