@@ -180,7 +180,7 @@ After the jump all runs reach a "filled" map with mean ~0.5–0.8 at step 40 and
 same round counts; the BP is settled. The blob solution is held only by the warm start, as
 already established with one source at (5,5).
 
-## Mechanism: chi growth as the anchor (6 Dec)
+## Mechanism: chi growth as the anchor (6 Dec) — WITHDRAWN, see the correction at the end
 
 The diagonal approximation is NOT the cause. For our diagonal ψ state (chi-vector
 representation), the full chi×chi norm BP message M[i,j] factors as ψ[i]×ψ[j]×∏_bonds M[i,j]
@@ -214,15 +214,23 @@ actively growing. The seismic runs used few steps and small chi — they stay in
 phase. For longer runs, the jump step is predictable from the CHISTAT output: watch for
 the mean chi plateau.
 
-## Summary of findings (6 Dec 2026)
+## Summary of findings (6 Dec 2026) — findings 1 and 3 WITHDRAWN, see the correction below
 
 Three results, all from the 21×21 one-card warm-start reproducer (chi=20 and chi=30),
 source-position survey (mixed and FP64), and chi-statistics analysis.
 
-**1. Frontier speed (chi growth) governs BP anchor loss.**
-The norm BP stays on the physically correct blob solution as long as the mean chi is
-actively growing — i.e., while fresh bonds are entering the opened region. The jump to
-the wrong (filled) fixed point occurs at or shortly after the mean chi plateau.
+**1. Chi_max saturation and wave steady speed govern BP anchor loss.**
+Bonds near the source saturate at chi_max first; the saturation front then propagates
+outward. The mean chi rises while the saturation front spreads faster than new chi=1
+bonds open at the frontier. The plateau occurs when both rates balance — the wave has
+reached its steady propagation speed with a fully saturated interior. After the plateau
+the frontier opens new chi=1 bonds faster than the saturation front can keep up, so the
+mean chi decreases slightly (observed in CHISTAT: 12.18 → 12.17 → 12.12 for chi=20).
+
+The norm BP stays on the physically correct blob solution while the chi distribution is
+still changing (before the plateau). Once the chi distribution reaches its steady
+travelling-wave shape the warm start no longer provides a drive and the BP finds the
+wrong (filled) fixed point.
 
 | chi_max | mean chi plateau | BP jump step | n(v,t) trustworthy through |
 |---|---|---|---|
@@ -231,7 +239,7 @@ the wrong (filled) fixed point occurs at or shortly after the mean chi plateau.
 | 58 (21×21, 3 cards) | ~step 65 (estimated) | ~step 80 | ~65 steps |
 
 Practical rule: **n(v,t) is trustworthy while CHISTAT mean chi is rising.**
-The plateau step and hence the trustworthy window scale with chi_max.
+Larger chi_max = longer time to saturate the interior = later plateau = later jump.
 
 **2. BP convergence is not a function of precision.**
 Double precision (FP64) gives bit-identical jump steps, round counts, and map shapes
@@ -248,12 +256,55 @@ reflections from (5,5) reaching the upper-left corner add at most 2 steps.
 In contrast, raising chi from 20 to 30 delays the jump by ~20 steps. Chi is the
 dominant variable; source geometry is a small perturbation.
 
+## CORRECTION (6 Dec, evening): chi does not set the jump step
+
+Findings 1 and 3 above are withdrawn as written. Finding 2 (precision) stands.
+New runs, 21×21 on three cards, one source, mixed-precision SVD/QR, 2 lanes:
+`21x21_k3_chi60_c10_10.log` (80 steps), `21x21_k3_chi60_c5_5.log`,
+`21x21_k3_chi{20,30}_{c5_5,c10_10}_ct.log` (60 steps, with C(t)).
+Figure: `logs/repro_fixed/normbp/21x21_ct_and_norm_bp_vs_chi.png`
+(`scripts/plot_normbp_ct_vs_chi.py`).
+
+Step where the mean of the n(v,t) map jumps:
+
+| source | χ=20 | χ=30 | χ=60 |
+|---|---|---|---|
+| (5,5)   | 28 | 45 | 28 |
+| (10,10) | 28 (one card: 25) | 37 | 26 (excursions at 18 and 23–24) |
+
+- The prediction for the largest χ (plateau ~65, jump ~80) failed: χ=60 jumps at the same
+  step as χ=20, for both sources.
+- χ=30 is later for both sources, and the (5,5) run repeats to the step (45 in the 5 Dec
+  run and in the rerun). So the delay at χ=30 is real, and not monotonic in χ.
+- "n(v,t) is trustworthy while the mean chi is rising" is wrong: at χ=60 the map jumps
+  while the mean chi is still rising (38.3 → 39.8 over steps 26–29). The mean chi flattens
+  for a while after the jump (χ=60, (10,10): 40.5 over steps 34–41) and then rises again
+  (46.2 at step 80): a shoulder, not a plateau.
+- Source position: at χ=20 on three cards both sources jump at 28; at χ=30 they differ by
+  8 steps. So "geometry matters less than chi" is not a statement we can make either.
+
+C(t) (Paolo: "C(t) has also a different response as a function of the chi"):
+- |C(t)| is the same for the two sources to 3 digits at χ=20 and χ=30, and it separates by
+  χ from about step 8: at step 30, 0.262 (χ=20), 0.164 (χ=30), 0.120 (χ=60).
+- Shape: χ=20 rises from step 12 to 20 and then decays about 2% per step; χ=30 decays,
+  with a flat stretch at steps 26–28; χ=60 is flat at steps 16–20 and then decays about
+  4% per step.
+- C(t) has no jump at the step where n(v,t) jumps, at any χ.
+- So the truncated state is different at each χ well before the n(v,t) jump, and the norm
+  BP is solved on that state. This is consistent with Paolo's reading. It is not shown
+  that a feature of C(t) predicts the jump step: the flat stretch ends at step 20 (χ=20,
+  jump 28), 28 (χ=30, jump 37 or 45) and 20 (χ=60, jump 26–28).
+
+Memory: χ=60 is the largest that fits 21×21 on three cards with these options (33.5 of
+34.3 GB per card); 61 fails at the first gate and 62 at start (`*_OOM.log`).
+
 ## For the paper
 
-C(t) carries accuracy and performance. n(v,t) is trustworthy before the mean-chi
-plateau (see CHISTAT). The seismic runs used few steps and small chi — they stay in
-the growing phase and are unaffected. The bound n(centre) ≥ C² reads n(v,t) and is
-only as good as the map before the plateau.
+C(t) carries accuracy and performance. n(v,t) on 21×21 is trustworthy for about 25 steps;
+after that the norm BP can leave the right solution, at a step that depends on χ in a
+non-monotonic way (26–45 in our runs) and not on precision or on the cuts. There is no
+tested stopping rule yet. The seismic runs use 3 steps and are unaffected. The bound
+n(centre) ≥ C² reads n(v,t) and is only as good as the map before the jump.
 
 ---
 
