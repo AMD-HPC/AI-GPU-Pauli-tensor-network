@@ -1,0 +1,258 @@
+%% review.tex — short review of the 2D simulator: performance, C(t), n(v,t), seismic 32x32
+%% Build: pdflatex review && bibtex review && pdflatex review && pdflatex review
+%% Source of every number: NOTES/NOTES_20261129_repro_checklist.md (one-page table at the top).
+%% Rules: uniform J=1 only; no ranking of hardware; timings of other cards stay in the notes.
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\title{\textbf{\todo{Title: 2D operator dynamics on one node with three GPUs:
+performance, $C(t)$, $n(v,t)$ and a 1024-qubit seismic scan}}}
+
+\author{Paolo D'Alberto\thanks{Developed in collaboration with Claude (Anthropic).}\\
+  \texttt{paolo.dalberto@amd.com}\\
+  Advanced Micro Devices, Inc.
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{Abstract, written last. Four sentences: what the code is; performance (mixed-precision
+SVD and QR, one node with one to three cards); what is trustworthy ($C(t)$ across layouts,
+$n(v,t)$ for about 25 steps on $21\times21$); the application (1024-qubit seismic scan,
+81\% at rank 1, a trial in about one minute).}
+\end{abstract}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+
+\todo{One paragraph: why 2D operator dynamics, and why on GPUs
+\cite{dalberto2026ising}. One paragraph: the two observables, the autocorrelation $C(t)$
+and the non-identity Pauli weight $n(v,t)$ \cite{nahum2018operator,Swingle2016Measuring},
+and the seismic scan that uses $n(v,t)$ to find a perturbed coupling. Cite the tomography
+paper once its arXiv number is in the bib.}
+
+This note collects what the code does today, how fast, and where it stops being
+trustworthy. Every number comes from one node with three AMD Instinct MI100 cards
+(34~GB each), uniform couplings $J=1$, truncation cutoff $10^{-3}$.
+
+Contributions:
+\begin{itemize}
+\item Mixed-precision SVD and QR that are faster than the single-precision routines and
+      closer to double precision (Section~\ref{sec:perf}).
+\item One generated program for any split of a rectangular lattice into horizontal strips,
+      one strip per card, with the same $C(t)$ on one, two and three cards
+      (Sections~\ref{sec:perf} and~\ref{sec:ct}).
+\item A stated limit of the belief-propagation estimate of $n(v,t)$ on a $21\times21$
+      lattice (Section~\ref{sec:nvt}).
+\item A 1024-qubit seismic scan in about one minute, with its success rate over 64 random
+      bonds (Section~\ref{sec:seismic}).
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{The simulator in one page}
+\label{sec:method}
+
+\todo{Paolo: check every sentence of this section; it is written from the code comments.}
+
+\paragraph{State.} An operator in the Heisenberg picture, written in the Pauli basis
+(local dimension 4), as a tensor network on the lattice with bond dimension at most $\chi$.
+Bonds carry belief-propagation messages that act as the gauge.
+
+\paragraph{Step.} One step applies the two-site gates in four colour classes, then a
+one-site kick. Each gate is a QR of the two site tensors, an SVD of the bond matrix, and a
+truncation at $\chi$ and at the cutoff.
+
+\paragraph{Observables.} $C(t)$ is the autocorrelation at the source site, computed with a
+belief propagation that is aware of the source. $n(v,t)$ is the non-identity Pauli weight at
+site $v$, computed with a second belief propagation on the norm network.
+
+\paragraph{Strips.} A rectangular lattice is cut into $k$ horizontal strips, one per card.
+A cut row is stored on both sides and exchanged twice per step. The layout is an option of a
+generator; the algorithms are run-time flags.
+
+\paragraph{Lightcone allocation.} For short runs, a bond is allocated at full $\chi$ only
+if one of its ends is within $\lfloor v_{\rm hop}\, t\rfloor$ hops of a source, counted on
+the whole lattice \cite{liebrobinson1972}.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Performance}
+\label{sec:perf}
+
+\subsection{Mixed-precision SVD and QR}
+
+\todo{Two or three sentences: where the time was (the SVD of the bond matrix, then the QR),
+and the idea: form the Gram matrix in double precision, keep the state in single precision.
+Numbers from NOTES\_20261130 \S6h--6p.}
+
+On $11\times11$ at $\chi=60$ a step goes from 510~s to 97~s on one card and 71~s on two
+(Figure~\ref{fig:steptime}). Against a double-precision run at $\chi=40$, $C(t)$ agrees to
+$4\times10^{-6}$ over 40 steps (Figure~\ref{fig:accuracy}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/step_time_by_layout_and_svd.png}
+\caption{\todo{Time per step by layout and by SVD/QR routine, $11\times11$, $\chi=40$--$70$.}}
+\label{fig:steptime}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/accuracy_vs_double_chi40.png}
+\caption{\todo{Distance from the double-precision run, step by step, $\chi=40$.}}
+\label{fig:accuracy}
+\end{figure}
+
+\subsection{One node, one to three cards}
+
+Table~\ref{tab:scaling} is the same problem on one, two and three cards with the same
+options. $C(t)$ at step 40 is the same to six digits.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Cards & Gates (s) & $C(t)$ BP (s) & Step (s) & Speed-up \\
+\midrule
+1 & 29.5 & 6.3 & 35.9 & 1 \\
+2 & 16.0 & 2.9 & 19.0 & 1.89 \\
+3 & 11.1 & 2.0 & 13.1 & 2.73 \\
+\bottomrule
+\end{tabular}
+\caption{$21\times11$ lattice, $\chi=40$, mean of steps 26--40, mixed-precision SVD and QR.
+The one-card run is the three-strip program with all strips on one card.
+\todo{Replace by a one-strip run when the program exists.}}
+\label{tab:scaling}
+\end{table}
+
+The third card buys lattice size more than bond dimension: the largest $21\times21$ run that
+fits on three cards is $\chi=60$ (33.5 of 34.3~GB per card).
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{$C(t)$}
+\label{sec:ct}
+
+\paragraph{Same answer on every layout.} On $11\times11$, two cards agree with one card to
+0.14\% (0.5\% at $\chi=50$) and three strips to 0.30\%. On $21\times11$, two and three cards
+agree to $2\times10^{-6}$.
+
+\paragraph{Limits.} There is no double-precision reference above $\chi=50$, and late $C(t)$
+at $\chi=50$ is good to 1--2\% on $11\times11$. On $21\times21$ late $C(t)$ is not converged
+in $\chi$ and not monotonic (Table~\ref{tab:ct21}, Figure~\ref{fig:ctchi}, left).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+ & $\chi=20$ & $\chi=30$ & $\chi=40$ & $\chi=50$ & $\chi=60$ \\
+\midrule
+$|C|$ at step 30 & 0.264 & 0.166 & 0.080 & 0.100 & 0.120 \\
+$|C|$ at step 60 & 0.138 & 0.092 & 0.0316 & 0.0318 & 0.0387 \\
+Step where the $n(v,t)$ map jumps & 28 & 37 & 31--32 & 29 & 26 \\
+\bottomrule
+\end{tabular}
+\caption{$21\times21$ lattice, three cards, one source at the centre.}
+\label{tab:ct21}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/21x21_ct_and_norm_bp_vs_chi.png}
+\caption{\todo{$|C(t)|$ (left) and the mean of the $n(v,t)$ map (right) by $\chi$,
+$21\times21$. Dots: the step where the map jumps.}}
+\label{fig:ctchi}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{$n(v,t)$ and its limit}
+\label{sec:nvt}
+
+\paragraph{What holds.} On $11\times11$ the maps on one and two cards agree to about
+$10^{-4}$ early and $10^{-2}$ late, and the bound $n(\text{centre},t)\ge C(t)^2$ holds.
+
+\paragraph{The limit.} On $21\times21$ the belief propagation for $n(v,t)$ leaves the
+correct solution after 26 to 45 steps: the map fills in one step while the state changes
+smoothly (Figure~\ref{fig:jump}). The step is the same in double precision, with or without
+cuts, and with one or two sources. It depends on $\chi$, not monotonically
+(Table~\ref{tab:ct21}), and on the position of the source. We have no tested rule to stop
+before the jump. \todo{Paolo: one or two sentences on the reading (the truncated state
+differs with $\chi$, and the BP is solved on that state).}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/21x21_one_source_norm_bp_c10.png}
+\caption{\todo{BP rounds, mean of the map, and maps around the jump, $\chi=20$, one card.}}
+\label{fig:jump}
+\end{figure}
+
+The seismic scan below uses three steps and is not affected.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Seismic scan on $32\times32$}
+\label{sec:seismic}
+
+\todo{Two sentences on the method and a citation of the tomography paper: two scans of
+sources on a period-6 grid (36 and 25 sources), each run once with the nominal couplings and
+once with one bond at $J=0.8$; the bond is named from the ratio of the two $n(v,t)$ fields
+\cite{Mi2021Information}.}
+
+\paragraph{Result.} 1024 qubits, $\chi=30$, three steps, lightcone allocation with
+$v_{\rm hop}=0.9$. The perturbed bond is at rank 1 on two and three cards, with the same
+score in three repeats and flat to 0.3\% for $\chi=20$--$40$.
+
+\paragraph{Speed.} Table~\ref{tab:seismic}. A trial is four runs (two scans, nominal and
+perturbed).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Layout and options & Step 3 gates (s) & One run (s) & Trial (s) \\
+\midrule
+3 cards, no lightcone & 40.4 & 54.8 & 215 \\
+2 cards, lightcone & 39.7 & 50.4 & 200 \\
+3 cards, lightcone & 28.9 & 36.9 & 149 \\
+2 cards, lightcone, mixed precision & 8.6 & 18.8 & 75 \\
+3 cards, lightcone, mixed precision & 6.2 & 14.0 & 61 \\
+\bottomrule
+\end{tabular}
+\caption{$32\times32$, one perturbed bond, $\chi=30$, three steps. Scores are identical with
+and without the mixed-precision routines.}
+\label{tab:seismic}
+\end{table}
+
+\paragraph{Success rate.} Over 64 random bonds, the perturbed bond is at rank 1 for 52
+(81\%) and within the first two for 63 (98\%). In the 11 rank-2 cases it loses to a
+neighbouring bond. One bond on the edge of the lattice is out of reach of every source.
+The 64 bonds take 33 minutes.
+
+\todo{Figure: map of the 64 bonds on the lattice, coloured by rank. Not drawn yet.}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Limits and outlook}
+
+\begin{itemize}
+\item $C(t)$ on $21\times21$ needs a reference at large $\chi$; today the values at
+      $\chi=40$--$60$ differ by 20\% at late steps.
+\item $n(v,t)$ needs either a stopping rule or a different estimator for long runs.
+\item The seismic scan needs a tie-break between neighbouring bonds, and sources that reach
+      the edge.
+\item \todo{Paolo: outlook.}
+\end{itemize}
+
+\paragraph{Code and data.} \todo{Repository name and licence, once the release is approved.
+Each table above has a script and a log folder; list them in the README.}
+
+\bibliographystyle{plain}
+\bibliography{review}
+
+\end{document}
