@@ -19,13 +19,13 @@ are cut from this table; everything below it is the detail.
 | n(v,t) | Wave maps equal on 1 and 2 cards; n(centre) ≥ C² holds | to ~1e-4 early, ≤1e-2 late | sections A–C, `NOTES_20261129_ct_nloc_bound.md` |
 | n(v,t) | Limit: the norm BP leaves the right solution | 21×21, step 25–29; same in double, with or without cuts, at χ=20 and χ=60 (same source) | `NOTES_20261205_21x21_two_sources_norm_bp.md` |
 | Seismic | 1024 qubits, perturbed bond at rank 1 | score 5.767 (3 cards), 5.943 (2 cards), 5.758 (older program); flat for χ=20–40 | sections G, H5 |
-| Seismic | Time for a full trial (two scans, base and perturbed) | about 2.5 min on 3 cards (was 8.3 min) | H5 |
+| Seismic | Time for a full trial (two scans, base and perturbed) | 61 s on 3 cards with mixed-precision SVD/QR; 149 s with the default routines; older program about 8.3 min | H6 |
+| Seismic | Same score on 2 and 3 cards, three repeats, χ=20–40 | 5.899 on the unnormalised n(v,t); flat to 0.3% in χ | H6 |
 
 **Open**
 - chi=60, source (5,5), 60 steps: running. Then correct finding 1 ("chi sets the jump") in the norm-BP notes.
 - A stopping rule for n(v,t): "mean chi rising" failed at χ=60.
-- Seismic detection on the unnormalised n(v,t) (2 and 3 strips differ by 3% on the share).
-- χ scan and more trials of the 32×32 seismic on the strip program.
+- Running (night of 6 Dec, `logs/repro_fixed/night_1206.status`): 64-bond seismic survey; 21×11 on 1, 2, 3 cards at χ=40; 21×21 C(t) at χ=40 and 50.
 - Figures; README; paper skeleton.
 - Not pushed: commit 562135e.
 
@@ -378,6 +378,30 @@ wave physics. Checked on 2026-11-29 (`--mem-estimate`, `--dry-run`), three gaps:
         Generator: takes the PTM table name from an existing header (the 16×32 table is
         spelled RECT_16x32). Do not use `--force` for 32×32 cut 15: it overwrites the tracked
         16×32 / 17×32 graph and table of the older programs.
+
+- [x] H6  Seismic 32×32 on strips, speed and repeats (2026-12-06 evening; bond 200, J=0.8,
+        3 steps; logs `logs/repro_fixed/seismic_32x32_split/`, speed runs in `speed/`).
+        A trial = two scans, each base and perturbed (four runs).
+        | layout, options | step 3 gates | one 36-centre run | full trial | score (share) | score (n_loc) |
+        |---|---|---|---|---|---|
+        | older 3-card program, `--v_hop` | | about 2 min | about 8.3 min | 5.758 | not printed |
+        | 3 strips, no lightcone | 40.4 s | 54.8 s | 215 s | 5.381 | 5.787 |
+        | 2 strips, `--v_hop=0.9` | 39.7 s | 50.4 s | 200 s | 5.943 | 5.899 |
+        | 3 strips, `--v_hop=0.9` | 28.9 s | 36.9 s | 149 s | 5.767 | 5.899 |
+        | 2 strips, `--v_hop`, gram64 + cholesky64 | 8.6 s | 18.8 s | 75 s | 5.943 | 5.899 |
+        | 3 strips, `--v_hop`, gram64 + cholesky64 | 6.2 s | 14.0 s | 61 s | 5.767 | 5.899 |
+        | the same with 2 lanes per card | 5.4 s | 13.7 s | 61 s | 5.767 | 5.899 |
+        - Mixed-precision SVD/QR: gates of step 3 4.7× faster, whole trial 2.4× (3 strips);
+          scores unchanged to 4 decimals. With it the BP and the start-up are about half of
+          a run, so lanes add nothing here.
+        - Lightcone: 1.5× on the run; the score without it is lower (as on 16×32).
+        - Detection on `PAULI_NLOC` (`detect_delta_logT.py --state NLOC`, new option): 2 and 3
+          strips give the same score, 5.8989 (runner-up 3.7277). The 3% difference on the
+          share was the per-strip normalisation.
+        - Repeats: trials 1–3 on 3 strips give 5.7669 / 3.4739 each; n(v,t) lines identical.
+        - χ scan, 3 strips (share / n_loc; one run): χ=10 5.646 / 6.014, 16–18 s; χ=20
+          5.758 / 5.914, 31–34 s; χ=30 5.767 / 5.899, 35–40 s; χ=40 5.774 / 5.897, 37–40 s.
+          Flat to 0.3% for χ=20–40; time saturates because bonds do not pass ~30 in 3 steps.
 
 ## Status board (2026-11-29, 23:55 UTC) — done / running / to do
 

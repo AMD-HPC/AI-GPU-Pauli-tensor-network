@@ -1,0 +1,21 @@
+=== Period-6 32x32 seismic, strip program ./main_split_rect32x32_k3_c11_21  Trial=1  Bond=200  J=0.800  chi=30  steps=3  v_hop=0.9 ===
+  scan 1 base exit=0  15 s
+  scan 1 pert exit=0  16 s
+CHISTAT 3  min 1  mean 11.75  max 30  rms4 21.04  bonds 2174
+  scan 2 base exit=0  15 s
+  scan 2 pert exit=0  15 s
+CHISTAT 3  min 1  mean 10.44  max 30  rms4 20.42  bonds 2174
+--- Detection: dlnT ---
+Log pairs found: 4
+δlnT detection  thr=0.01  top_k=1
+
+Top-1 declared bonds:
+ Rank  Bond        Sites      Score   TRUE?
+---------------------------------------------
+    1    200  (207,208)      5.7669        <--
+    2    201  (208,209)      3.4739        
+    3   1166  (175,207)      0.3884        
+    4   1198  (207,239)      0.3872        
+    5    199  (206,207)      0.3840        
+    6   1168  (177,209)      0.1556        
+Done. Logs: logs/repro_fixed/seismic_32x32_split/speed/k3_mixed_lanes2

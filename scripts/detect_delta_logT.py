@@ -54,15 +54,15 @@ def collect_log_pairs(logdir, plan=None):
     return pairs
 
 
-def compute_scores(pairs, g, site_idx, thr_signal):
+def compute_scores(pairs, g, site_idx, thr_signal, state='NL'):
     """Compute δlnT bond scores from any list of (base, pert) log pairs."""
     n_bonds = len(g['edges'])
     scores = np.zeros(n_bonds)
 
     for base_log, pert_log in pairs:
         try:
-            _, _, db = parse_pauli_log(base_log, 'NL')
-            _, _, dp = parse_pauli_log(pert_log, 'NL')
+            _, _, db = parse_pauli_log(base_log, state)
+            _, _, dp = parse_pauli_log(pert_log, state)
         except Exception:
             continue
 
@@ -96,6 +96,8 @@ def main():
     ap.add_argument('--top_k',   type=int,   default=1)
     ap.add_argument('--thr',     type=float, default=0.01,
                     help='Minimum |δlnT| to count toward score')
+    ap.add_argument('--state',   default='NL',
+                    help="which line to read: NL (share, default) or NLOC (per-site n(v,t), not normalised)")
     args = ap.parse_args()
 
     g    = load_graph(args.graph)
@@ -110,7 +112,7 @@ def main():
 
     pairs   = collect_log_pairs(args.logdir, plan)
     print(f"Log pairs found: {len(pairs)}")
-    scores  = compute_scores(pairs, g, site_idx, args.thr)
+    scores  = compute_scores(pairs, g, site_idx, args.thr, args.state)
     ranked  = np.argsort(-scores)
     declared = set(int(ranked[i]) for i in range(args.top_k))
 
