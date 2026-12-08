@@ -525,9 +525,19 @@ truncation to be mild, as at $\chi=40$ above, the difference disappears. A disag
 between layouts is thus a cheap warning that $\chi$ is too small, available without any
 reference run.
 
-\paragraph{Limits.} There is no double-precision reference above $\chi=50$, and late $C(t)$
-at $\chi=50$ is good to 1--2\% on $11\times11$. On $21\times21$ late $C(t)$ is not converged
-in $\chi$ and not monotonic (Table~\ref{tab:ct21}, Figure~\ref{fig:ctchi}, left).
+\paragraph{Limits.} They are of two kinds, and they concern different lattices.
+
+\emph{Precision, on $11\times11$.} This is the only lattice on which we have runs entirely
+in double precision, at $\chi=40$ and $\chi=50$; $\chi=60$ in double does not fit on one
+card. At $\chi=40$ the mixed-precision run stays within $4\times10^{-6}$ of the double one
+for all 40 steps (Section~\ref{sec:perf}). At $\chi=50$ it stays within $3\times10^{-5}$
+for the first 12 steps and then drifts, to $1.3\times10^{-3}$ at step 40, which is 1.7\%
+of $C(t)$ at the worst step. So at $\chi=50$ the late $C(t)$ of a single-precision state
+is good to 1--2\% whatever the routines, and above $\chi=50$ we have no reference at all.
+
+\emph{Bond dimension, on $21\times21$.} Here there is no double-precision run, and the
+question comes before precision: the late $C(t)$ is not converged in $\chi$, and not
+monotonic in it (Table~\ref{tab:ct21}, Figure~\ref{fig:ctchi}, left).
 
 \begin{table}[H]
 \centering
