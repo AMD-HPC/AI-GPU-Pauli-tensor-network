@@ -81,8 +81,8 @@ intermediate case.
 source operator, and the Pauli weight $n(v,t)$, the non-identity weight of the evolved
 operator at site $v$ \cite{nahum2018operator,Swingle2016Measuring}. The first is our
 measure of accuracy. The second draws the wave, and it is the input of a scan that finds a
-perturbed coupling on a 1024-qubit lattice (Section~\ref{sec:seismic}).
-\todo{Cite the tomography paper when its arXiv number is in the bib.}
+perturbed coupling on a 1024-qubit lattice \cite{dalberto2026tomography}
+(Section~\ref{sec:seismic}).
 
 \paragraph{Setting.} Every number comes from one node with three AMD Instinct MI100 cards
 (34~GB each), uniform couplings $J=1$, Trotter step $\epsilon=0.1$, truncation cutoff
@@ -250,10 +250,12 @@ The seismic scan below uses three steps and is not affected.
 \section{Seismic scan on $32\times32$}
 \label{sec:seismic}
 
-\todo{Two sentences on the method and a citation of the tomography paper: two scans of
-sources on a period-6 grid (36 and 25 sources), each run once with the nominal couplings and
-once with one bond at $J=0.8$; the bond is named from the ratio of the two $n(v,t)$ fields
-\cite{Mi2021Information}.}
+The scan is the detection method of \cite{dalberto2026tomography}, in the spirit of
+\cite{Mi2021Information}. Sources are placed on two shifted grids of period 6 (36 and 25
+sources), and each grid is simulated twice: with the nominal couplings, and with one bond
+weakened to $J=0.8$. The bond is named from the ratio of the two Pauli-weight fields, with
+no knowledge of where or how large the perturbation is.
+\todo{Paolo: check these three sentences against the tomography paper.}
 
 \paragraph{Result.} 1024 qubits, $\chi=30$, three steps, lightcone allocation with
 $v_{\rm hop}=0.9$. The perturbed bond is at rank 1 on two and three cards, with the same
