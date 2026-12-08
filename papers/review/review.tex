@@ -654,8 +654,18 @@ per radian of change the $XX+YY$ angle is the more sensitive one (2.0 against 0.
 two kinds differ at second order: the sites beside the near end of the bond gain weight
 for a $ZZ$ error ($L\approx-0.01$) and lose it for an $XX+YY$ error ($L\approx+0.007$).
 These are effects of one percent, visible in the simulation and demanding for a
-measurement. \todo{One bond and one distance from the source; repeat elsewhere before
-claiming it in general.}
+measurement.
+
+\paragraph{Position matters more than the kind of error.} We repeated the test on the
+vertical bond $(6,14)$--$(7,14)$, at the same distance from the same source. The bond is
+again at rank 1 with every gate, and the signal is again a deficit at its far end, but the
+runner-up is now within 3 to 14\% of the score, where it was at half the score for the
+horizontal bond. The runner-up is the horizontal bond that enters the same far site from
+the side. That site is off the row of the source, so two shortest paths reach it, and the
+scan sees the deficit without being able to tell well which of the two bonds caused it. On
+this bond the $XX+YY$ change even scores higher than the $ZZ$ change (0.88 against 0.53),
+the opposite of the first bond. Statements about which term is stronger therefore hold
+bond by bond, not in general.
 
 \paragraph{Success rate for a 20\% weaker coupling.} We repeat the survey of the 64 bonds
 with both angles multiplied by 0.8 (Table~\ref{tab:survey}). The scores are five times

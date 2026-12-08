@@ -153,6 +153,32 @@ values are differences of the simulation, not noise.
   (0.001). These are 1% effects: traceable in the simulation, hard with shot noise.
 - One bond, one distance from the source: not checked elsewhere.
 
+### The same test on a vertical bond (8 Dec): bond 1198 = (6,14)–(7,14)
+
+Same source (6,12), near end two hops away, as bond 200. Logs `gates_v1198/`.
+
+| gate on the bond | score | runner-up (bond 230 = (7,13)–(7,14)) | margin | L at the far end (7,14), steps 2 / 3 |
+|---|---|---|---|---|
+| ZZ removed, XX+YY × 0.8 | 5.422 | 4.898 | 1.11 | 0.755 / 0.578 |
+| ZZ removed only | 4.093 | 3.700 | 1.11 | 0.647 / 0.531 |
+| both × 0.8 | 1.451 | 1.293 | 1.12 | 0.183 / 0.063 |
+| ZZ × 0.8 only | 0.525 | 0.512 | 1.03 | 0.122 / 0.038 |
+| XX+YY × 0.8 only | 0.881 | 0.773 | 1.14 | 0.052 / 0.022 |
+
+- Bond 1198 is at rank 1 with every gate, but the runner-up is within 3–14% (for bond
+  200 the margin was 1.8×). The runner-up is the horizontal bond that enters the same far
+  site (7,14) from (7,13). That site is off the row of the source, so two shortest paths
+  reach it, through (6,14) and through (7,13): the scan sees the deficit at (7,14) and
+  cannot say well which of the two bonds caused it. For bond 200 the far site (6,15) is on
+  the row of the source and the path is unique.
+- This is the likely reason for the near ties and for the lower rank-1 rate of the weak
+  error: a small signal with a 1.1× margin. It is a matter of position relative to the
+  sources (on a source row/column or not), not of orientation as such; the split of the
+  64 survey bonds by this criterion is not done.
+- The order ZZ against XX+YY is not general: here the XX+YY change scores higher
+  (0.881) than the ZZ change (0.525), the opposite of bond 200, although L at the far end
+  is still larger for ZZ. The side site (6,15) responds to XX+YY (L = +0.026) and not to ZZ.
+
 ### Survey of the 64 bonds with a real 20% weaker coupling (both angles × 0.8)
 
 `survey_k3_chi30_scaled/` (same bonds, seed 20261206, 3 strips, χ=30, mixed precision,
