@@ -284,7 +284,29 @@ Score of the true bond and its ratio to the runner-up:
   not widen the margin.
 - Bond 440 is the mirror image of 1198 and 1446 of 200; the bonds 440 and 1446 share the
   site (14,6), which is why each appears in the other's list.
-- Not done: the 64 survey bonds split into along / across.
+- The 64 survey bonds split by position (done 8 Dec, no new runs; nearest source of
+  either scan, "along" = the far end of the bond is on the row or column of that source).
+  Rank 1 out of n:
+
+  | group | n | ZZ removed | both × 0.8 |
+  |---|---|---|---|
+  | near end at distance 0 (bond touches a source) | 6 | 6 | 2 |
+  | near end at distance 1 | 20 | 20 | 9 |
+  | near end at distance 2 | 37 | 26 | 27 |
+  | horizontal, across | 21 | 20 | 19 |
+  | horizontal, along | 8 | 6 | 4 |
+  | vertical, across | 26 | 19 | 12 |
+  | vertical, along | 9 | 7 | 3 |
+
+  Distance from the source is the clearest factor, and it acts in opposite ways: the
+  strong error is always found within one hop (26 of 26) and 70% of the time at two hops;
+  the weak error is found 73% of the time at two hops (and always in the first two) but
+  only 11 of 26 times within one hop. The along / across split of the four test bonds
+  does not carry over to the survey as a rule (across is not worse overall), and the
+  difference between horizontal and vertical sits in the across bonds (39 of 42 against
+  31 of 52 over the two surveys). So Paolo's reading holds (the position of the source
+  relative to the bond decides, through the shape of n(v,t) as it arrives), but a simple
+  geometric rule for it is not established.
 
 ## Open, for Paolo
 
