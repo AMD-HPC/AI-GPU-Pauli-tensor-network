@@ -422,6 +422,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
     int   bp_il_arg = -1;
     float v_hop = -1.f;                                    // lightcone allocation (off by default)
     int   rung_period = 1;                                 // keep the vertical bonds of every K-th column only
+    bool  brick = false;                                   // brick wall: a hexagonal lattice drawn on the square one
     std::vector<int> cards(K);
     for (int i = 0; i < K; i++) cards[i] = i;
 
@@ -441,6 +442,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         if (a.substr(0,8) == "--bp-il=")  { bp_il_arg = atoi(argv[i]+8); continue; }
         if (a.substr(0,8) == "--v_hop=")  { v_hop = atof(argv[i]+8); continue; }
         if (a.substr(0,8) == "--rungs=")  { rung_period = atoi(argv[i]+8); continue; }
+        if (a == "--brick")               { brick = true; continue; }
         if (a.substr(0,9) == "--bp-max=") { continue; }   // accepted for script compatibility; not used
         if (a.substr(0,8) == "--cards=") {
             const char* p = argv[i]+8; int k = 0;
@@ -592,6 +594,17 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
                 if (((b - s.n_h) % NX) % rung_period != 0) { s.grid->bonds[b].chi_alloc = 1; n_off++; }
             printf("[split] --rungs=%d: %d vertical bonds switched off, shortest loop %d bonds\n",
                    rung_period, n_off, 2 * rung_period + 2);
+        }
+        // --brick: the vertical bond (r,c)-(r+1,c) is kept only when r+c is even. Every site
+        // then has its two horizontal bonds and one vertical bond, alternately up and down:
+        // the hexagonal lattice in its brick-wall drawing, shortest loop 6 bonds. One strip only.
+        if (brick && K == 1) {
+            int n_off = 0;
+            for (int b = s.n_h; b < s.n_real_bonds; b++) {
+                int r = (b - s.n_h) / NX, c = (b - s.n_h) % NX;
+                if ((r + c) % 2 != 0) { s.grid->bonds[b].chi_alloc = 1; n_off++; }
+            }
+            printf("[split] --brick: %d vertical bonds switched off, hexagonal lattice, shortest loop 6 bonds\n", n_off);
         }
         if (s.below) { s.below->alloc_up.resize(NX);
             for (int col = 0; col < NX; col++) s.below->alloc_up[col] = s.grid->bonds[s.below->up_stub0 + col].chi_alloc; }

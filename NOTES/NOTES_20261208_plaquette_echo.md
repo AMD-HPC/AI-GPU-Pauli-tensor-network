@@ -101,9 +101,30 @@ bonds. 2×41, χ=20, 80 steps.
 Only the plaquettes give the jump. With loops of six bonds or more n̄ stays flat for 80
 steps (the wave stalls, the estimate does not jump).
 
-Prediction: no jump on these time scales on the hexagonal lattice (shortest loop 6) or on
-heavy-hex (12). Not tested on those lattices. Caveat: removing rungs also weakens the
-coupling between the two legs.
+What this test does not control: removing rungs also thins the connections between the
+two rows; the source is on a rung for K = 2, 5, 10 and not for K = 3; in the sparse
+ladders the wave is stalled (total weight 4–6 sites' worth from step 20 to 80, reach 7–12
+hops), so the test shows that a stalled wave with loops of six or more does not jump in
+60 further steps, where the full ladder jumps five steps after stalling.
+
+**Hexagonal lattice** (`--brick`, one strip): the vertical bond (r,c)–(r+1,c) is kept only
+when r+c is even. Every site keeps its two horizontal bonds and one vertical bond: the
+hexagonal lattice in its brick-wall drawing, three neighbours everywhere, shortest loop 6.
+21×21, source (10,10), nominal gate, 80 steps (`brick_21x21_chi{20,40}_c10_10.log`).
+
+| lattice 21×21, χ=20 | shortest loop | largest change of n̄ in one step | jump |
+|---|---|---|---|
+| square | 4 | 0.06–0.25 | step 25–28 |
+| hexagonal (brick wall) | 6 | 0.0012 | none in 80 steps |
+
+The hexagonal run at χ=40 had reached step 34 without a jump when this was written
+(largest change 0.0015). On the hexagonal lattice the wave also stalls early at χ=20
+(n̄ between 0.011 and 0.018, reach 8 hops), so the same limit applies as for the sparse
+ladders. Heavy-hex (loop 12) is not tested.
+
+Summary of yes / no (χ=20, 80 steps, nominal gate): chain no; two chains joined once no;
+ladder with every 2nd to 10th rung no; hexagonal 21×21 no; ladder with every rung yes;
+strips of 3 and 5 rows yes; square 21×21 yes. **No four-bond loops, no jump.**
 
 ## 6. It depends on the strength of the gate
 
@@ -167,12 +188,43 @@ ZZ series at a = 0.1 (all are abrupt: 0.12–0.24 in one step against at most 0.
   self-interference that changes the effective action of a Trotter step, independently
   of any BP?
 
+## 10. Questions for the community (to send out with the paper; Paolo, 8 Dec: "we will write the paper then we will ask the community and the physicists")
+
+Paolo is not after the timing ("like the stock market"): the step depends on several
+factors we have not sorted out. The questions are about existence and cause.
+
+1. **Is this known?** BP on a loopy graph is expected to be approximate. Here it is
+   accurate for about twenty steps and then fails in one step, and only when the loops
+   have four bonds. Is there a name for it, or a criterion for when a second fixed point
+   of the messages takes over?
+2. **Why four and not six?** On the hexagonal lattice and on ladders with loops of six
+   bonds or more nothing happens in 80 steps. What makes the shortest loop special? Is it
+   the length, or that on the square lattice two sites of a plaquette share two
+   neighbours?
+3. **What sets the time?** Strongly the hopping (XX+YY) angle: 71, 27, 9 steps for 0.05,
+   0.1, 0.2. Not monotonically the ZZ angle (19, 27, 57, 28, 43, 60 for 1.5 … 0), nor χ
+   (28, 37, 31, 29, 26 for 20 … 60), nor the width (27, 36, 53, 25–30 for 2, 3, 5, 21
+   rows). Hardly the boundary.
+4. **Is there a cheap repair?** A BP that treats a plaquette as one region (generalised
+   BP, a 2×2 cluster), or a loop correction to the messages. Has it been done for operator
+   weights (a squared, non-negative network with diagonal messages)?
+5. **Is anything physical behind it?** The jump is an artifact of the estimator; the true
+   n(v,t) has no jump. Do the echoes around plaquettes leave a trace a device could
+   measure, for instance in how a Trotter step acts over many cycles?
+6. **Why does C(t) not jump?** It is computed from the same tensors by a BP of the same
+   shape, without the square. Its curves stall and cross (C_χ(t)), but never jump.
+
+What we can offer a reader who wants to look: the ladder 2×41 at χ=20 reproduces the jump
+in minutes on one card; every table in Section 5 of the paper has its logs under
+`logs/repro_fixed/normbp/`; the options are listed in section 9.
+
 ## 9. Code added for these tests
 
 | option | where | what |
 |---|---|---|
 | generator without `--cuts`, any height | `scripts/gen_rect_split.py` | one-strip programs, chains and ladders included |
 | `--rungs=K` | `include/strips.hpp` | keep every K-th rung (one strip) |
+| `--brick` | `include/strips.hpp` | hexagonal lattice as a brick wall (one strip) |
 | `--gate-ptm=FILE` | `include/strips.hpp` | one gate on every bond |
 | `--perturb-ptm=FILE` | `include/strips.hpp` | the gate of one bond |
 | `scripts/make_perturb_ptm.py` | | writes a gate for a pair of angles |
