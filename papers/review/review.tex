@@ -78,6 +78,155 @@ intermediate case.
       the kicked circuit of Section~\ref{sec:model}.
 \end{itemize}
 
+\paragraph{Observables.} We follow two quantities: the autocorrelation $C(t)$ of the
+source operator, and the Pauli weight $n(v,t)$, the non-identity weight of the evolved
+operator at site $v$ \cite{nahum2018operator,Swingle2016Measuring}. Both are observables in their own right, and they are computed from the
+same state by two different contractions, so each can be used to check the other: for
+example $n(\text{centre},t)\ge C(t)^2$ must hold, and a jump in one that the other does
+not share is a warning (Section~\ref{sec:nvt}). The Pauli weight also draws the wave, and
+it is the input of a scan that finds a perturbed coupling on a 1024-qubit lattice
+\cite{dalberto2026tomography} (Section~\ref{sec:seismic}).
+
+\paragraph{Setting.} Every number comes from one node with three AMD Instinct MI100 cards
+(32~GB each), uniform couplings $J=1$, Trotter step $\epsilon=0.1$, truncation cutoff
+$\tau=10^{-3}$. The bond dimension $\chi$ and the cutoff $\tau$ are the two parameters of the
+truncation; $\chi$ varies from run to run and $\tau$ is kept fixed.
+The model is stated in full in Section~\ref{sec:model}.
+
+\paragraph{What the reader will find.}
+\begin{itemize}
+\item The time of a step by algorithm, by number of cards and by number of streams
+      (Section~\ref{sec:perf}).
+\item The same $C(t)$ on one, two and three cards, and where it is not yet converged in
+      the bond dimension (Section~\ref{sec:ct}).
+\item A limit of the belief-propagation estimate of $n(v,t)$ on a $21\times21$ lattice,
+      and how the run itself reveals it (Section~\ref{sec:nvt}).
+\item A 1024-qubit scan in about one minute, with its success rate over 64 random bonds
+      (Section~\ref{sec:seismic}).
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{The model and the simulator}
+\label{sec:method}
+
+Two things have to be fixed before any number can be read: the dynamics we simulate and the
+way the program represents them. We state the first completely, gate by gate, so that the
+results can be reproduced with any other code. We describe the second only as far as it is
+needed to understand where the time and the memory go; the details are in
+\cite{dalberto2026ising}.
+
+\subsection{The model}
+\label{sec:model}
+
+We simulate a periodically kicked XXZ circuit on an $N_y\times N_x$ square lattice with
+open boundaries. With $X$, $Y$, $Z$ the Pauli matrices, the rotations are
+\[
+R_x(\theta)=e^{-i\theta X/2},\qquad R_y(\theta)=e^{-i\theta Y/2},\qquad
+R_{zz}(\theta)=e^{-i\theta\, Z\otimes Z/2}.
+\]
+
+\paragraph{Bond gate.} Each nearest-neighbour bond carries a gate built from four groups of
+native gates (first qubit $\otimes$ second qubit; the rightmost factor acts first):
+\begin{align*}
+G_1 &= \bigl[R_x(\pi)\,R_y(\tfrac{\pi}{2})\bigr]\otimes\bigl[R_y(-\tfrac{\pi}{2})\,R_x(-\pi)\bigr],\\
+G_2(\alpha) &= \bigl[R_x(-\tfrac{\pi}{2})\,R_y(\tfrac{\pi}{2})\bigr]\otimes
+               \bigl[R_x(-\tfrac{\pi}{2})\,R_y(\tfrac{\pi}{2})\bigr]\; R_{zz}(\alpha),\\
+G_3(\alpha) &= \bigl[R_x(-\tfrac{\pi}{2})\otimes R_x(-\tfrac{\pi}{2})\bigr]\; R_{zz}(\alpha),\\
+G_4(\delta) &= R_{zz}(\delta),
+\end{align*}
+\begin{equation}
+U_b = G_4(\delta)\,G_3(\alpha)\,G_2(\alpha)\,G_1,\qquad \alpha=-J\epsilon,\quad \delta=-J .
+\label{eq:bond}
+\end{equation}
+Multiplying the four groups gives, up to a global phase,
+\begin{equation}
+U_b \;=\; \exp\!\Bigl[\,i\,\tfrac{J\epsilon}{2}\,(XX+YY)\Bigr]\;
+          \exp\!\Bigl[\,i\,\tfrac{J}{2}\,ZZ\Bigr].
+\label{eq:closed}
+\end{equation}
+We use $J=1$ on every bond and $\epsilon=0.1$: an $XX+YY$ rotation of angle $0.1$ and a
+$ZZ$ rotation of angle $1$. The step $\epsilon$ multiplies the $XX$ and $YY$ angles only.
+Read as a time step of length $\epsilon$, Eq.~\eqref{eq:closed} is the evolution under an
+XXZ bond, $h_b=-\tfrac{J}{2}\,[XX+YY+\Delta\,ZZ]$, with anisotropy $\Delta=1/\epsilon=10$.
+We call it the kicked XXZ circuit. It is the circuit of \cite{dalberto2026tomography},
+where the gate is not written out.
+
+\paragraph{The weight of the specification.} For the purposes of this paper the exact
+form of the model weighs little. The same dynamics can be written in more than one way, as a Hamiltonian with a kick or as a
+sequence of native gates, and a slightly different but equally valid choice of angles would
+serve as well. What we measure does not hinge on it: the cost of a gate is set by the
+shapes of the tensors, that is by the bond dimension and the degree of the lattice, and the
+accuracy of the factorisations by the matrices they are given, not by the angles of the
+gate. The specification decides how fast the bonds fill and what the observables are; it
+is given in full so that the numbers can be reproduced, not because the conclusions on
+time and precision depend on it.
+
+\paragraph{Kick.} After the bond gates every site is rotated:
+$K=\bigotimes_v R_x(2\phi)$, with $2\phi=0.9\pi$.
+
+\paragraph{One step.} The bonds are split into four colour classes so that two bonds of a
+class share no site: horizontal bonds $(r,c)$--$(r,c+1)$ with $c$ even (class 0) and $c$
+odd (class 1), vertical bonds $(r,c)$--$(r+1,c)$ with $r$ even (class 2) and $r$ odd
+(class 3). A step applies the classes in this order and then the kick:
+\begin{equation}
+S \;=\; K\;\prod_{b\in 3}U_b\;\prod_{b\in 2}U_b\;\prod_{b\in 1}U_b\;\prod_{b\in 0}U_b .
+\end{equation}
+
+\paragraph{Evolution and observables.} We evolve an operator, not a state:
+$O(t+1)=S\,O(t)\,S^\dagger$, starting from $O(0)=Z_c$, the Pauli $Z$ at the source site $c$
+and the identity elsewhere. Writing $O(t)=\sum_P c_P(t)\,P$ over Pauli strings $P$,
+\begin{equation}
+C(t)=2^{-N}\,\mathrm{Tr}\bigl[O(t)\,Z_c\bigr],\qquad
+n(v,t)=\sum_{P:\;P_v\neq I} c_P(t)^2 ,
+\end{equation}
+the autocorrelation and the Pauli weight at site $v$. They obey
+$n(c,t)\ge C(t)^2$. Replacing every gate by its inverse gives the complex-conjugate circuit
+and the same $C(t)$ and $n(v,t)$, so the sign convention of the angles is immaterial.
+
+\paragraph{Two exact values.} For a source with four neighbours the first two steps can be
+computed exactly on the 13 sites within two hops: $C(1)=-0.913704$ and $C(2)=+0.827008$.
+The simulator gives $-0.913704$ and $+0.826859$ at cutoff $\tau=10^{-3}$. A reader can use them
+to check an implementation of Eqs.~\eqref{eq:bond}--\eqref{eq:closed}.
+
+\subsection{The simulator}
+
+\paragraph{Representation.} The coefficients of $O(t)=\sum_P c_P\,P$ are real numbers of
+either sign. They are stored as a tensor network with the shape of the lattice, made of
+two kinds of objects.
+
+\emph{Site tensors.} Site $v$ holds a real tensor $\psi_v$, with entries of either sign,
+with one Pauli index $p_v\in\{I,X,Y,Z\}$ and one index for each of its bonds: left, right,
+up and down, $i_L,i_R,i_U,i_D\in\{1,\dots,\chi_b\}$ with $\chi_b\le\chi$ (a site on the
+boundary has fewer). The four bonds of an interior site are one of each colour class of
+Section~\ref{sec:model}. The coefficients are the contraction of the site tensors over the
+bond indices, the index $i_R$ of a site being the index $i_L$ of its right neighbour, and
+$i_D$ the $i_U$ of the site below:
+\begin{equation}
+c_{p_1\dots p_N}=\sum_{\text{bond indices}}\;\prod_{v}\psi_v\bigl[i_L,i_R,i_U,i_D;\,p_v\bigr].
+\label{eq:tn}
+\end{equation}
+An interior site takes $4\chi^4$ numbers: the site tensors are the memory that limits
+$\chi$.
+
+\emph{Bond vectors.} Each bond $b$ also holds one vector $\lambda_b$ of length $\chi_b$.
+It is not a set of coefficients of the operator: it is the list of singular values kept by
+the last gate on that bond, normalised,
+\begin{equation}
+\lambda_b[i]\ge 0,\qquad \sum_{i=1}^{\chi_b}\lambda_b[i]^2=1 ,
+\end{equation}
+and singular values are non-negative by definition. The signs of the operator are all in
+the $\psi_v$. The vector starts at $\lambda_b=(1)$ and plays the role of the gauge
+\cite{dalberto2026ising}.
+
+\paragraph{Gate.} A gate acts on the two tensors of a bond. The vectors $\lambda$ of the other bonds are absorbed
+into the two tensors, a QR factorisation of each separates the part that the gate touches,
+the $16\times16$ real matrix of the gate is applied, and an SVD of the resulting bond
+matrix gives the new tensors and the new $\lambda_b$. The SVD keeps at most $\chi$ singular
+values and drops those below a fraction $\tau$ of the largest; $\tau$ is a parameter of
+the run, $10^{-3}$ throughout this paper. These two factorisations are where
+the time goes (Section~\ref{sec:perf}). Bonds of the same colour share no site, so they
+are independent and can be processed concurrently.
+
 \paragraph{Observables.} Both are computed once per step, after the kick, by a BP with
 vector messages on the tensors of Eq.~\eqref{eq:tn}. A site receives one message along each
 of its bonds, $\mu^{\rm in}_{v,d}$ with $d\in\{L,R,U,D\}$, and sends one back along each;
@@ -93,10 +242,10 @@ and the same with the roles exchanged for the other three directions. At the fix
 \begin{equation}
 C(t)=\frac{\prod_v s_v}{\prod_b z_b},\qquad
 s_v=\sum_{i_L,i_R,i_U,i_D}\psi_v[i_L,i_R,i_U,i_D;\,p^\ast_v]\prod_{d}\mu^{\rm in}_{v,d}[i_d],
-\qquad z_b=\sum_i \mu_{b}^{\rightarrow}[i]\,\mu_{b}^{\leftarrow}[i],
 \end{equation}
-where $z_b$ is the overlap of the two messages that travel along bond $b$ in opposite
-directions. For the Pauli weight the tensors enter squared and the Pauli index is summed:
+where $z_b=\sum_i \mu_{b}^{\rightarrow}[i]\,\mu_{b}^{\leftarrow}[i]$ is the overlap of the
+two messages that travel along bond $b$ in opposite directions. For the Pauli weight the
+tensors enter squared and the Pauli index is summed:
 \begin{equation}
 m^{\rm out}_{v,R}[i_R]\;\propto\;\sum_{p}\sum_{i_L,i_U,i_D}\psi_v[i_L,i_R,i_U,i_D;\,p]^2\;
 m^{\rm in}_{v,L}[i_L]\,m^{\rm in}_{v,U}[i_U]\,m^{\rm in}_{v,D}[i_D],
