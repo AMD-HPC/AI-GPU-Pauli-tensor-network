@@ -484,8 +484,23 @@ The one-card run is the three-strip program with all strips on one card.
 \label{tab:scaling}
 \end{table}
 
-The third card buys lattice size more than bond dimension: the largest $21\times21$ run that
-fits on three cards is $\chi=60$ (31.2 of 32.0~GB per card).
+\paragraph{What the cards buy in memory.} The state takes $4\chi^4$ single-precision
+numbers per site, that is $16\,\chi^4 N$ bytes for a lattice of $N$ sites, and the split
+distributes the sites evenly. With $k$ cards of $V$ bytes each,
+\begin{equation}
+16\,\chi^4\,\frac{N}{k}\;\lesssim\;V
+\qquad\Longrightarrow\qquad
+\chi_{\max}\;\approx\;\Bigl(\frac{V}{16}\cdot\frac{k}{N}\Bigr)^{1/4}.
+\label{eq:memory}
+\end{equation}
+The largest bond dimension is a function of the number of sites per card, $N/k$, alone,
+and it grows only as its inverse fourth root: two cards raise $\chi$ by $2^{1/4}=1.19$ and
+three by $3^{1/4}=1.32$, while at fixed $\chi$ they hold two and three times the sites. For
+the $21\times21$ lattice ($N=441$) and $V=32$~GB, Eq.~\eqref{eq:memory} gives $\chi_{\max}=47$,
+$56$ and $62$ for one, two and three cards. On three cards we measured $60$ (31.2 of
+32.0~GB per card; $61$ does not fit): the difference is the workspace of the gate and the
+rows at the cuts, which are stored twice. More cards are therefore a way to larger
+lattices much more than to larger bond dimensions.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{$C(t)$}
