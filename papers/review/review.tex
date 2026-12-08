@@ -35,7 +35,7 @@ node, the role of the precision of the linear-algebra routines, and the numerica
 and pitfalls that appear as the lattice grows toward the scale of today's largest quantum
 processors, about a thousand qubits.
 A mixed-precision SVD and QR make a step about $5\times$ faster on one card and closer to
-double precision; two and three cards add about $2\times$ and $2.5\times$.
+double precision; two and three cards add about $1.7\times$ and $2.5\times$.
 We follow lattices of up to $21\times21$ sites for tens of Trotter steps
 ($\epsilon=0.1$), and 1024 qubits for a short perturbed-coupling scan.
 Where the estimate of the Pauli weight fails, the simulation shows it from the inside: the
@@ -69,7 +69,7 @@ precision, makes a step about five times faster on one card, and brings the resu
 to a double-precision run (Section~\ref{sec:perf}).
 
 \paragraph{Then the cards.} A lattice is cut into strips, one strip per GPU, and the strips
-advance in parallel. Two and three cards add about $2\times$ and $2.5\times$, and they add
+advance in parallel. Two and three cards add about $1.7\times$ and $2.5\times$, and they add
 memory, which is what limits the bond dimension.
 
 \paragraph{Then the streams.} Within a card, independent gates run on concurrent streams
@@ -465,22 +465,24 @@ single stream of fast factorisations already keeps the card busy.
 \subsection{One node, one to three cards}
 
 Table~\ref{tab:scaling} is the same problem on one, two and three cards with the same
-options. $C(t)$ at step 40 is the same to six digits.
+options. The one-card run is a single strip, with no cut. $C(t)$ at step 40 agrees to
+$10^{-6}$ on the three layouts.
 
 \begin{table}[H]
 \centering
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrr}
 \toprule
-Cards & Gates (s) & $C(t)$ BP (s) & Step (s) & Speed-up \\
+Cards & Gates (s) & $C(t)$ BP (s) & Step (s) & Speed-up & Per card \\
 \midrule
-1 & 29.5 & 6.3 & 35.9 & 1 \\
-2 & 16.0 & 2.9 & 19.0 & 1.89 \\
-3 & 11.1 & 2.0 & 13.1 & 2.73 \\
+1 & 27.7 & 5.2 & 32.9 & 1 & 1 \\
+2 & 16.0 & 2.9 & 19.0 & 1.73 & 0.87 \\
+3 & 11.1 & 2.0 & 13.1 & 2.51 & 0.84 \\
 \bottomrule
 \end{tabular}
-\caption{$21\times11$ lattice, $\chi=40$, mean of steps 26--40, mixed-precision SVD and QR.
-The one-card run is the three-strip program with all strips on one card.
-\todo{Replace by a one-strip run when the program exists.}}
+\caption{$21\times11$ lattice, $\chi=40$, mean of steps 26--40, mixed-precision SVD and QR,
+one stream per card. ``Per card'' is the speed-up divided by the number of cards. The
+three-strip program with all its strips on one card takes 35.9~s: the cuts cost 9\% on
+one card.}
 \label{tab:scaling}
 \end{table}
 

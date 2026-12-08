@@ -12,7 +12,7 @@ are cut from this table; everything below it is the detail.
 | Branch | Claim | Number | Evidence |
 |---|---|---|---|
 | Performance | Mixed-precision SVD and QR are faster and closer to double | 5–9× per step; matches double | `NOTES_20261202_experiment_list.md` |
-| Performance | One node, 1 → 2 → 3 cards, generated programs | 21×11, χ=40, step 35.9 → 19.0 → 13.1 s (1.89×, 2.73×); same C(t) to 6 digits | section I |
+| Performance | One node, 1 → 2 → 3 cards, generated programs | 21×11, χ=40, step 32.9 → 19.0 → 13.1 s (1.73×, 2.51×); C(40) equal to 1e-6 | section I |
 | Performance | Largest 21×21 on three cards | χ=60 (measured; 61 and 62 do not fit) | `logs/repro_fixed/normbp/*_OOM.log` |
 | C(t) | Same answer on 1, 2, 3 cards | 2 cards 0.14% (0.5% at χ=50); 3 cards 0.30%; 2 vs 3 cards 2e-6 absolute | sections A–C below, k-strip notes |
 | C(t) | Limit | no double reference above χ=50; late C(t) 1–2% at χ=50 (11×11). On 21×21 late C(t) is not converged in χ (step 30: 0.264 … 0.080 for χ=20 … 60, not monotonic) | experiment list; norm-BP notes, addendum |
@@ -28,7 +28,6 @@ are cut from this table; everything below it is the detail.
 **Open**
 - A stopping rule for n(v,t): none tested ("mean chi rising" failed at χ=60).
 - Seismic: a tie-break for the rank-2 cases (neighbouring bond); the edge bond out of reach of the period-6 centres.
-- True one-strip program for the one-card scaling point.
 - Figures; README; paper skeleton.
 - Not pushed: commit 562135e.
 
@@ -428,13 +427,13 @@ Mean of steps 26–40 (`logs/repro_fixed/kstrip/21x11_k*_chi40_mixed_lanes1_ct*.
 
 | cards | gates | C(t) BP | step | speed-up | C(40) |
 |---|---|---|---|---|---|
-| 1 (three strips on one card, `--cards=0,0,0`) | 29.5 s | 6.3 s | 35.9 s | 1 | +0.052784 |
-| 2 (cut 11) | 16.0 s | 2.9 s | 19.0 s | 1.89 | +0.052784 |
-| 3 (cuts 7, 13) | 11.1 s | 2.0 s | 13.1 s | 2.73 | +0.052784 |
+| 1, one strip (`main_split_rect21x11_k1`, 8 Dec) | 27.7 s | 5.2 s | 32.9 s | 1 | +0.052785 |
+| 1, three strips on one card (`--cards=0,0,0`) | 29.5 s | 6.3 s | 35.9 s | 0.92 | +0.052784 |
+| 2 (cut 11) | 16.0 s | 2.9 s | 19.0 s | 1.73 | +0.052784 |
+| 3 (cuts 7, 13) | 11.1 s | 2.0 s | 13.1 s | 2.51 | +0.052784 |
 
-The one-card point is the three-strip program with all strips on one card (a one-strip
-program is not generated yet), so it carries the cut overhead; a true one-strip run may
-be a little faster. With 2 lanes per card (4 Dec): 2 cards 16.0 s, 3 cards 10.4 s.
+The reference is the one-strip program (generator without `--cuts`, 8 Dec); speed-ups are
+against it. Against three strips on one card they were 1.89 and 2.73. With 2 lanes per card (4 Dec): 2 cards 16.0 s, 3 cards 10.4 s.
 
 ## Status board (2026-11-29, 23:55 UTC) — done / running / to do
 
