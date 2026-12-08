@@ -711,10 +711,11 @@ Lattice & $\chi$ & Largest change of $\bar n$ in one step & Jump \\
 Chain, $1\times41$ & 2, 3, 4, 8, 20 & 0.013 to 0.015 & none in 80 steps \\
 Ladder, $2\times41$ & 20 & 0.16 & step 27, and again at step 40 \\
 Three rows, $3\times41$ & 20 & 0.19 & step 36 \\
+Five rows, $5\times41$ & 20 & 0.48 & step 53 \\
 $21\times21$ (Table~\ref{tab:notboundary}) & 20 & 0.06 to 0.25 & steps 25 to 30 \\
 \bottomrule
 \end{tabular}
-\caption{The jump needs loops. On the chain $\bar n(t)$ grows by about 0.012 per step for
+\caption{The jump needs loops, and short ones (see also Table~\ref{tab:rungs}). On the chain $\bar n(t)$ grows by about 0.012 per step for
 80 steps at every bond dimension, including $\chi=2$, where every bond is saturated and
 the wave is slowed to a third of its speed.}
 \label{tab:ladders}
@@ -728,6 +729,35 @@ mean stays at 0.083 from step 22 to 26 on the ladder, and falls from 0.092 to 0.
 three rows) and then the map jumps. So truncation alone does not cause the jump, and
 loops are necessary. This agrees with the hypothesis and does not prove it: it shows where
 the failure lives, in the returns around loops, and not yet how they add up.
+
+\paragraph{The length of the loop.} If the returns travel around loops, the length of the
+shortest loop should matter. On the ladder we can choose it: keeping only every $K$-th
+rung leaves loops of $2K+2$ bonds (Table~\ref{tab:rungs}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrll}
+\toprule
+Ladder $2\times41$, $\chi=20$ & Shortest loop & Largest change of $\bar n$ in one step & Jump \\
+\midrule
+Every rung & 4 bonds & 0.16 & step 27 \\
+Every 2nd rung & 6 bonds & 0.006 & none in 80 steps \\
+Every 3rd rung & 8 bonds & 0.006 & none \\
+Every 5th rung & 12 bonds & 0.005 & none \\
+Every 10th rung & 22 bonds & 0.005 & none \\
+One rung (two chains joined once) & no loop & 0.007 & none \\
+\bottomrule
+\end{tabular}
+\caption{Only the loops of four bonds produce the jump. A loop of six bonds, the length of
+a hexagon, is already long enough to avoid it for 80 steps.}
+\label{tab:rungs}
+\end{table}
+
+The result is sharper than expected: the jump belongs to the loops of four bonds, the
+plaquettes of the square lattice. With loops of six bonds or more the mean $\bar n(t)$
+stays flat for 80 steps, as on a tree. On a hexagonal lattice, whose shortest loop has six
+bonds, and on the heavy-hex lattice, with twelve, this failure should therefore not
+appear on these time scales. \todo{Dependence on the angles of the gate: running.}
 
 \begin{figure}[H]
 \centering

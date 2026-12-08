@@ -363,7 +363,7 @@ allows any height without cuts), source in the middle, 80 steps
 | chain 1×41 | 2, 3, 4, 8, 20 | 0.013–0.015 | none in 80 steps |
 | ladder 2×41 | 20 | 0.16 (step 27), 0.20 (step 40) | 27, again 40, 50, 78 |
 | 3×41 | 20 | 0.19 | 36 |
-| 5×41 | 20 | running | |
+| 5×41 | 20 | 0.48 | 53 |
 
 - Chain: n̄ grows 0.0115 per step, smoothly, to both ends (reach 20 at step 40). At χ=2
   every bond is saturated and the wave is slow (reach 5 at step 20): still no jump.
@@ -371,6 +371,33 @@ allows any height without cuts), source in the middle, 80 steps
   from 0.092 (step 20) to 0.049 (step 35), then 0.238, 0.407.
 - So truncation alone does not give the jump; loops are necessary; one row of loops is
   enough. Consistent with the hypothesis, not a proof of the mechanism.
+
+## The length of the loop decides (8 Dec, Paolo: "of a hex you have a distance of 6 hops")
+
+`--rungs=K` (new, one strip): only the vertical bonds of the columns that are multiples of
+K are kept; the others get dimension 1, are never fired and are skipped by the BPs. On the
+ladder the shortest loop then has 2K+2 bonds. 2×41, χ=20, 80 steps, source (1,20)
+(`ladder_2x41_chi20_rungs{K}.log`).
+
+| rungs kept | shortest loop | largest change of the mean in one step | jump | mean at 20 / 40 / 80 |
+|---|---|---|---|---|
+| every one | 4 | 0.16 (27), 0.20 (40) | 27, 40 | 0.082 / 0.486 / 0.597 |
+| every 2nd | 6 | 0.006 | none | 0.054 / 0.059 / 0.049 |
+| every 3rd | 8 | 0.006 | none | 0.072 / 0.060 / 0.060 |
+| every 5th | 12 | 0.005 | none | 0.068 / 0.053 / 0.050 |
+| every 10th | 22 | 0.005 | none | 0.073 / 0.067 / 0.063 |
+| one rung | no loop | 0.007 | none | 0.117 / 0.232 / 0.393 |
+
+- Only the 4-bond loops (plaquettes) give the jump. With loops of 6 bonds or more the
+  mean stays flat near 0.05–0.07 for 80 steps: the wave stalls (truncation at χ=20) but
+  the estimate does not jump. So "stall" and "jump" are separable: the stall is the
+  truncation, the jump needs plaquettes.
+- With one rung (a tree) the mean grows linearly, as on the chain.
+- Prediction: hexagonal (loop 6) and heavy-hex (loop 12) lattices should not show the
+  jump on these time scales. Not tested on those lattices.
+- Caveat: removing rungs also weakens the coupling between the two legs; the comparison
+  is not at equal connectivity.
+- Width: jump at 27 (2 rows), 36 (3 rows), 53 (5 rows), 25–30 (21 rows): not monotonic.
 
 ## For the paper
 

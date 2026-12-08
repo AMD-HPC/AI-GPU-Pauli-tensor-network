@@ -396,6 +396,9 @@ static inline std::vector<float> perturbed_ptm(float J, float eps) {
 }
 /* The perturbed PTM, shared by the per-strip PTM functions of the generated program. */
 inline std::vector<float>& perturb_ptm_storage() { static std::vector<float> v; return v; }
+/* --gate-ptm=FILE: one gate for every bond, in place of the generated table. */
+inline std::vector<float>& gate_ptm_storage() { static std::vector<float> v; return v; }
+static inline const float* gate_ptm_all(int) { return gate_ptm_storage().data(); }
 
 /* ── Everything the generated program passes to run_split ────────────────────── */
 struct SplitProgram {
@@ -414,9 +417,11 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
     std::vector<int> centers_full;
     int   perturb_bond = -1; float perturb_J = 0.8f;
     std::string perturb_ptm_file;                          // 256 numbers: the gate of the perturbed bond, table layout
+    std::string gate_ptm_file;                             // 256 numbers: the gate of every bond
     bool  do_ct = true, do_nvt = true;
     int   bp_il_arg = -1;
     float v_hop = -1.f;                                    // lightcone allocation (off by default)
+    int   rung_period = 1;                                 // keep the vertical bonds of every K-th column only
     std::vector<int> cards(K);
     for (int i = 0; i < K; i++) cards[i] = i;
 
@@ -435,6 +440,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         }
         if (a.substr(0,8) == "--bp-il=")  { bp_il_arg = atoi(argv[i]+8); continue; }
         if (a.substr(0,8) == "--v_hop=")  { v_hop = atof(argv[i]+8); continue; }
+        if (a.substr(0,8) == "--rungs=")  { rung_period = atoi(argv[i]+8); continue; }
         if (a.substr(0,9) == "--bp-max=") { continue; }   // accepted for script compatibility; not used
         if (a.substr(0,8) == "--cards=") {
             const char* p = argv[i]+8; int k = 0;
@@ -454,6 +460,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             continue;
         }
         if (a.substr(0,14) == "--perturb-ptm=") { perturb_ptm_file = a.substr(14); continue; }
+        if (a.substr(0,11) == "--gate-ptm=")    { gate_ptm_file = a.substr(11); continue; }
         fprintf(stderr, "unknown option %s\n", a.c_str()); return 1;
     }
     if (centers_full.empty()) centers_full.push_back((NY/2) * NX + NX/2);
@@ -502,12 +509,22 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         }
     }
 
+    if (!gate_ptm_file.empty()) {
+        gate_ptm_storage().assign(256, 0.f);
+        FILE* f = fopen(gate_ptm_file.c_str(), "r");
+        int got = 0;
+        if (f) { for (; got < 256 && fscanf(f, "%f", &gate_ptm_storage()[got]) == 1; got++) {} fclose(f); }
+        if (got != 256) { fprintf(stderr, "--gate-ptm=%s: need 256 numbers, read %d\n", gate_ptm_file.c_str(), got); return 1; }
+        printf("[split] every bond uses the gate read from %s\n", gate_ptm_file.c_str());
+    }
+
     // ── Strips ───────────────────────────────────────────────────────────────
     std::vector<std::unique_ptr<Strip>> strips;
     for (int i = 0; i < K; i++) {
         auto s = std::make_unique<Strip>();
         s->index = i; s->card = cards[i];
         s->row0 = P.strips[i].row0; s->ny = P.strips[i].ny; s->nx = NX; s->ptm = P.strips[i].ptm;
+        if (!gate_ptm_file.empty()) s->ptm = gate_ptm_all;
         use(*s);
         s->grid = P.strips[i].make_grid(chi_max, s->row0);
         s->n_real_sites = s->grid->n_sites; s->n_real_bonds = s->grid->n_bonds;
@@ -565,6 +582,16 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             }
             printf("[split] strip %d: lightcone v_hop=%.3f radius %d: %d of %d bonds allocated\n",
                    s.index, (double)v_hop, lc_radius, n_full, s.grid->n_bonds);
+        }
+        // --rungs=K: a lattice with longer loops. The vertical bonds of the columns that are
+        // not multiples of K are switched off (dimension 1, never fired, skipped by the BPs),
+        // so the shortest loop has 2K+2 bonds. One strip only.
+        if (rung_period > 1 && K == 1) {
+            int n_off = 0;
+            for (int b = s.n_h; b < s.n_real_bonds; b++)
+                if (((b - s.n_h) % NX) % rung_period != 0) { s.grid->bonds[b].chi_alloc = 1; n_off++; }
+            printf("[split] --rungs=%d: %d vertical bonds switched off, shortest loop %d bonds\n",
+                   rung_period, n_off, 2 * rung_period + 2);
         }
         if (s.below) { s.below->alloc_up.resize(NX);
             for (int col = 0; col < NX; col++) s.below->alloc_up[col] = s.grid->bonds[s.below->up_stub0 + col].chi_alloc; }
