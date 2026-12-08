@@ -626,8 +626,70 @@ $\bar n(t)$ jumps, while $|C(t)|$, computed from the same state,
 changes by the same factor as in the step before (for example 0.989 and 0.989 at
 $\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps under a smooth $C(t)$ is the
 signature. The number of BP rounds is a weaker signal: it at least doubles at the jump in
-7 of the 13 runs, and later or not at all in the others. \todo{Paolo: one or two sentences on the reading (the truncated state
-differs with $\chi$, and the BP is solved on that state).}
+7 of the 13 runs, and later or not at all in the others.
+
+\paragraph{What the jump is not about.} This is a failure of the simulation, and the most
+instructive one we have. It is easier to say what it does not depend on.
+
+\begin{itemize}
+\item \emph{Not the precision.} A run entirely in double precision jumps at the same step,
+      with the same maps.
+\item \emph{Not the cuts.} One card with no cut and three cards jump alike.
+\item \emph{Not a second source.} One source is enough.
+\item \emph{Not the boundary.} Table~\ref{tab:notboundary}: at $\chi=20$ a source at the
+      centre has touched no edge when the map jumps, a source at $(5,5)$ has been against
+      two edges for twenty steps, and a source at $(2,2)$ since the start. They jump within
+      five steps of each other.
+\item \emph{Not the area covered.} In the same four runs the wave covers 157, 147, 137 and
+      81 sites one step before the jump.
+\item \emph{Not causality.} Before and after the jump the weight outside the light cone of
+      the source is zero (below $10^{-31}$). The jump takes the map from 9 hops to 13--15
+      hops in one step, but the light cone at step 25 has a radius of 25: the filled map is
+      wrong and still causal. No rule that confines the weight to the light cone can
+      prevent it.
+\item \emph{Not the bond dimension in any simple way.} It comes at step 26--28 for
+      $\chi=20$ and $\chi=60$, and later in between (Table~\ref{tab:ct21}).
+\item \emph{Not the starting point of the iteration alone.} Started from uniform messages
+      at every step, the BP gives the filled map from the beginning; a damped update
+      delays the jump (from step 27 to step 57 with a factor 0.5) and does not remove it.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Source & $(10,10)$ & $(5,10)$ & $(5,5)$ & $(2,2)$ \\
+\midrule
+Edges of the lattice touched & none & 1 & 2 & 2 \\
+Sites with $n>10^{-3}$ one step before the jump & 157 & 147 & 137 & 81 \\
+Reach of the wave, in hops, one step before the jump & 9 & 9 & 9 & 9 \\
+Step of the jump & 25 & 28 & 27 & 30 \\
+\bottomrule
+\end{tabular}
+\caption{$21\times21$ lattice, one card, $\chi=20$, four positions of the source. The reach
+is the largest distance from the source of a site with $n>10^{-3}$.}
+\label{tab:notboundary}
+\end{table}
+
+\paragraph{What the runs have in common.} The length of the wave. One step before the
+jump the wave reaches 9 hops from the source in all four runs of
+Table~\ref{tab:notboundary}, whatever the edges and the area; at $\chi=30$ it reaches 10,
+and at $\chi=40$ to 60 it reaches 11 or 12. That reach is already attained around step 20:
+the front stops advancing, $C_\chi(t)$ stalls (Section~\ref{sec:ct}), and some steps
+later the map jumps. At the jump the diamond that the wave has drawn so far is lost in a
+single step, and the weight then spreads over the rest of the light cone.
+
+\paragraph{Our reading.} The BP of Eq.~\eqref{eq:normbp} is exact when what a site
+receives from one neighbour is independent of what it receives from the others, as on a
+tree. A wave that expands into empty sites is close to that situation, and for twenty
+steps the estimate behaves accordingly. This is the first time we follow a wave for so
+long with neither a boundary nor a second source in play, and the estimate still fails,
+although $n(v,t)$ is a probability and the system it is computed from is well formed. What
+breaks is therefore the assumption behind the BP, once the region behind the front is
+long enough, and not anything we can repair by more digits, more bond dimension or a
+different layout. \todo{The back-wave hypothesis (each site returns a little; over a long
+enough path the returns add up) and the chain and ladder test go here once the runs are
+in.}
 
 \begin{figure}[H]
 \centering
