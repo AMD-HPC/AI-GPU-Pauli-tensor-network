@@ -197,6 +197,12 @@ wave carries 11–12 sites' worth and reaches 9 hops one step before the jump.
   C(t)), and the plaquette echoes as the cause. Seismic runs use 3 steps and are unaffected.
 - Possible fixes, none tried: a BP that treats a plaquette as one region (generalised BP,
   a 2×2 cluster), or a loop correction to the messages; both cost more per sweep.
+- Where a quantitative law may come from (Paolo, 8 Dec): the explanation is partial and
+  mostly observational; a later analysis may find an integral of the wave (its weight,
+  its spread, its reach) that reaches a constant at the jump, with the constant tied to
+  the number of loops. Starting facts: on the ladder the weight of the wave is 5.6–6.8
+  sites one step before the jump for five gates whose jump steps go from 9 to 71 (ZZ ≥
+  0.5), and 17–20 for ZZ ≤ 0.25; on 21×21 at χ=20 it is 11–12 with a reach of 9 hops.
 - Cheap laboratory: the ladder 2×41 at χ=20 jumps like the full lattice and runs in
   minutes. Vary a, d, the length, the position of the source.
 - Open physics question (Paolo): are the plaquette echoes visible on a device, as a
