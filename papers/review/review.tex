@@ -331,7 +331,7 @@ double-precision run above $\chi=50$, where it no longer fits on one card.
 \caption{Distance from the double-precision run at $\chi=40$, step by step: $C(t)$ (top)
 and the largest relative difference of the Pauli weight over the sites (bottom). The
 mixed-precision SVD alone leaves the distance unchanged; the mixed-precision QR removes
-it.}
+it. $C(t)$ is printed to $10^{-6}$; exact agreement is drawn at $5\times10^{-7}$.}
 \label{fig:accuracy}
 \end{figure}
 
@@ -397,8 +397,10 @@ Step where the $n(v,t)$ map jumps & 28 & 37 & 31--32 & 29 & 26 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figs/21x21_ct_and_norm_bp_vs_chi.png}
-\caption{\todo{$|C(t)|$ (left) and the mean of the $n(v,t)$ map (right) by $\chi$,
-$21\times21$. Dots: the step where the map jumps.}}
+\caption{$21\times21$ lattice on three cards, one source: $|C(t)|$ (left) and the mean of the
+$n(v,t)$ map (right) for each $\chi$; source at $(5,5)$ (top) and at the centre $(10,10)$
+(bottom). Dots mark the step where the map jumps. No $C(t)$ was recorded for $\chi=60$
+with the source at $(5,5)$.}
 \label{fig:ctchi}
 \end{figure}
 
@@ -428,7 +430,10 @@ differs with $\chi$, and the BP is solved on that state).}
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figs/21x21_one_source_norm_bp_c10.png}
-\caption{\todo{BP rounds, mean of the map, and maps around the jump, $\chi=20$, one card.}}
+\caption{$21\times21$ lattice on one card, $\chi=20$, for two positions of the source.
+Top: rounds of the BP for $n(v,t)$ at every step, and the mean of the map (log scale).
+Below: the map well before the jump, one step before, at the jump, and at step 40; the
+cross marks the source.}
 \label{fig:jump}
 \end{figure}
 
