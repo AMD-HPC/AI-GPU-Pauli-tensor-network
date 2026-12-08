@@ -159,6 +159,21 @@ ZZ series at a = 0.1 (all are abrupt: 0.12–0.24 in one step against at most 0.
   d ≤ 0.25 there is no stall, n̄ grows steadily and the jump comes out of a moving wave.
   So the stall is not a precondition of the jump either.
 
+**The gate is the speed of the wave; the jump follows the size of the wave** (Paolo, 8 Dec:
+"I read this as the other tool to speed up / slow down the wave"). One step before the
+jump, on the ladder:
+
+| XY, ZZ | 0.05, 1.0 | 0.10, 1.0 | 0.20, 1.0 | 0.10, 1.5 | 0.10, 0.5 | 0.10, 0.25 | 0.10, 0.10 | 0.10, 0 |
+|---|---|---|---|---|---|---|---|---|
+| jump step | 71 | 27 | 9 | 19 | 57 | 28 | 43 | 60 |
+| weight of the wave Σ n (sites) | 5.6 | 6.8 | 5.6 | 6.8 | 5.9 | 17.0 | 19.8 | 16.5 |
+| reach (hops) | 9 | 7 | 6 | 7 | 8 | 10 | 12 | 11 |
+
+For ZZ ≥ 0.5 the jump comes when the wave carries about six sites' worth of weight
+(5.6–6.8) and reaches 6–9 hops, whether that takes 9 steps or 71. For ZZ ≤ 0.25 the wave
+is larger at the jump (17–20 sites, 10–12 hops) and has not stalled. On 21×21 at χ=20 the
+wave carries 11–12 sites' worth and reaches 9 hops one step before the jump.
+
 ## 7. The reading, and what is and is not shown
 
 - BP is exact when what a site receives from one neighbour is independent of what it

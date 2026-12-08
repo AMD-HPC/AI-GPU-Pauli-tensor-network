@@ -765,14 +765,20 @@ The result is sharper than expected: the jump belongs to the loops of four bonds
 plaquettes of the square lattice. With loops of six bonds or more the mean $\bar n(t)$
 stays flat for 80 steps, as on a tree. On a hexagonal lattice, whose shortest loop has six
 bonds, and on the heavy-hex lattice, with twelve, this failure should therefore not
-appear on these time scales. \paragraph{The strength of the gate.} The step of the jump is set by the gate. On the full
-ladder, halving the $XX+YY$ angle moves it from step 27 to step 71, and doubling the angle
-brings it to step 9 (Table~\ref{tab:angles}): the weaker the hopping, the longer the
-estimate holds. The jump is there at every $ZZ$ angle we tried, including the isotropic
-gate and the gate with no $ZZ$ rotation at all, so it is not a feature of our anisotropic
-circuit. Its step does not vary monotonically with the $ZZ$ angle. For $ZZ$ angles of 0.5
-and more the wave first stalls and then the map jumps; for 0.25 and less the map jumps
-while the wave is still advancing, so the stall is not a precondition.
+appear on these time scales. \paragraph{The strength of the gate.} The angles of the gate are the other way, besides
+the lattice, to speed the wave up or slow it down, and the jump follows the wave. On the
+full ladder, halving the $XX+YY$ angle moves the jump from step 27 to step 71, and
+doubling it brings it to step 9 (Table~\ref{tab:angles}). What does not change is the wave
+at the moment of the jump: in all three runs it carries about six sites' worth of weight
+and reaches six to nine hops. The same holds when the $ZZ$ angle is changed to 1.5 or 0.5.
+The jump is thus tied to the size the wave has reached, and the gate decides how many
+steps it takes to get there.
+
+The jump is there at every $ZZ$ angle we tried, including the isotropic gate and the gate
+with no $ZZ$ rotation at all, so it is not a feature of our anisotropic circuit. For $ZZ$
+angles of 0.25 and less the picture is different in one respect: the wave does not stall
+first, and it is larger when the map jumps (17 to 20 sites' worth, 10 to 12 hops). So the
+stall is not a precondition of the jump.
 
 \begin{table}[H]
 \centering
@@ -782,10 +788,12 @@ $XX{+}YY$ angle & 0.05 & 0.10 & 0.20 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 \\
 $ZZ$ angle      & 1.0  & 1.0  & 1.0  & 1.5  & 0.5  & 0.25 & 0.10 & 0 \\
 \midrule
 Step of the jump & 71 & 27 & 9 & 19 & 57 & 28 & 43 & 60 \\
+Weight of the wave one step before (sites) & 5.6 & 6.8 & 5.6 & 6.8 & 5.9 & 17.0 & 19.8 & 16.5 \\
+Reach one step before (hops) & 9 & 7 & 6 & 7 & 8 & 10 & 12 & 11 \\
 \bottomrule
 \end{tabular}
 \caption{Ladder $2\times41$, $\chi=20$, 80 steps, the same gate on every bond. The second
-column is the nominal gate.}
+column is the nominal gate. The weight of the wave is $\sum_v n(v,t)$.}
 \label{tab:angles}
 \end{table}
 
