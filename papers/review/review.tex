@@ -39,7 +39,9 @@ double precision; two and three cards add about $1.7\times$ and $2.5\times$.
 We follow lattices of up to $21\times21$ sites for tens of Trotter steps
 ($\epsilon=0.1$), and 1024 qubits for a short perturbed-coupling scan.
 Where the estimate of the Pauli weight fails, the simulation shows it from the inside: the
-weight map jumps in one step while the autocorrelation stays smooth.
+weight map jumps in one step while the autocorrelation stays smooth. We trace the failure
+to the smallest loops of the square lattice, which we call plaquette echoes: a chain never
+fails, and neither does a ladder whose loops are six bonds long.
 \end{abstract}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -113,7 +115,8 @@ The model is stated in full in Section~\ref{sec:model}.
 \item The same $C(t)$ on one, two and three cards, and where it is not yet converged in
       the bond dimension (Section~\ref{sec:ct}).
 \item A limit of the belief-propagation estimate of $n(v,t)$ on a $21\times21$ lattice,
-      and how the run itself reveals it (Section~\ref{sec:nvt}).
+      how the run itself reveals it, and its cause, the four-bond loops of the square
+      lattice (Section~\ref{sec:nvt}).
 \item A 1024-qubit scan in about one minute, with its success rate over 64 random bonds
       (Section~\ref{sec:seismic}).
 \end{itemize}
