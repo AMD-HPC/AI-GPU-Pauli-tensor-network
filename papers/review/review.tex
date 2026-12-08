@@ -508,9 +508,18 @@ lattices much more than to larger bond dimensions.
 \section{$C(t)$}
 \label{sec:ct}
 
-\paragraph{Same answer on every layout.} On $11\times11$, two cards agree with one card to
-0.14\% (0.5\% at $\chi=50$) and three strips to 0.30\%. On $21\times11$, two and three cards
-agree to $2\times10^{-6}$.
+\paragraph{The layout does not change the answer.} On the $21\times11$ lattice at
+$\chi=40$, the runs on one, two and three cards of Table~\ref{tab:scaling} give the same
+$C(t)$ at every one of the 40 steps to $3\times10^{-6}$, with $|C(t)|$ between 0.05 and
+0.91; the values are printed to $10^{-6}$. The same three strips placed on one card or on
+three give identical output. The cut is therefore not an approximation at this bond
+dimension: it only decides where the work is done.
+
+The one place where layouts differ is at small bond dimension. On $11\times11$ at
+$\chi=10$, where almost every gate truncates, two and three strips differ from the
+one-card run by 0.1 to 0.3\% over 40 steps, and by different amounts for different
+positions of the cut. What is seen there is the truncation, whose details depend on the
+order of operations at the cut, and not the split itself.
 
 \paragraph{Limits.} There is no double-precision reference above $\chi=50$, and late $C(t)$
 at $\chi=50$ is good to 1--2\% on $11\times11$. On $21\times21$ late $C(t)$ is not converged

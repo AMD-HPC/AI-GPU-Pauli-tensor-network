@@ -14,7 +14,7 @@ are cut from this table; everything below it is the detail.
 | Performance | Mixed-precision SVD and QR are faster and closer to double | 5–9× per step; matches double | `NOTES_20261202_experiment_list.md` |
 | Performance | One node, 1 → 2 → 3 cards, generated programs | 21×11, χ=40, step 32.9 → 19.0 → 13.1 s (1.73×, 2.51×); C(40) equal to 1e-6 | section I |
 | Performance | Largest 21×21 on three cards | χ=60 (measured; 61 and 62 do not fit) | `logs/repro_fixed/normbp/*_OOM.log` |
-| C(t) | Same answer on 1, 2, 3 cards | 2 cards 0.14% (0.5% at χ=50); 3 cards 0.30%; 2 vs 3 cards 2e-6 absolute | sections A–C below, k-strip notes |
+| C(t) | Same answer on 1, 2, 3 cards | 21×11, χ=40, generated programs: 1, 2, 3 strips agree to 3e-6 at every one of 40 steps (8 Dec). The older 0.14% / 0.30% are 11×11 at χ=10 against the one-card program (strong truncation), 0.5% is χ=50 with the single-precision routines | section I, k-strip notes |
 | C(t) | Limit | no double reference above χ=50; late C(t) 1–2% at χ=50 (11×11). On 21×21 late C(t) is not converged in χ (step 30: 0.264 … 0.080 for χ=20 … 60, not monotonic) | experiment list; norm-BP notes, addendum |
 | n(v,t) | Wave maps equal on 1 and 2 cards; n(centre) ≥ C² holds | to ~1e-4 early, ≤1e-2 late | sections A–C, `NOTES_20261129_ct_nloc_bound.md` |
 | n(v,t) | Limit: the norm BP leaves the right solution | 21×21, step 26–45 depending on χ (not monotonic) and source; same in double, with or without cuts | `NOTES_20261205_21x21_two_sources_norm_bp.md` |
