@@ -1,4 +1,4 @@
-# The plaquette echo: why the Pauli-weight estimate jumps (8 Dec 2026)
+# The plaquette echoes: why the Pauli-weight estimate jumps (8 Dec 2026)
 
 One place for everything found on 5–8 December about the failure of the belief propagation
 (BP) for n(v,t). Earlier notes with the day-by-day record:
@@ -7,17 +7,19 @@ withdrawn). The paper section is `papers/review/review.tex`, Section 5.
 
 ## The name
 
-**Plaquette echo.** A plaquette is the smallest loop of the square lattice, four bonds
-around a square. The echo is the weight that goes around it and comes back to a site by a
-second way. The observed failure, the abrupt change of the map, is **the jump**; the
-plaquette echo is what we think causes it. (Paolo's hypothesis, 8 Dec: "each site returns
-the favour by a small quantity; what if the chain is long enough that we create a back
-wave strong enough to create interference?")
+**Plaquette echoes** (Paolo, 8 Dec: plural, "because I believe it is the contribution by
+more than one loop"). A plaquette is the smallest loop of the square lattice, four bonds
+around a square. An echo is the weight that goes around one and comes back to a site by a
+second way. Many plaquettes surround the path of the wave, and the hypothesis is that the
+jump is their joint contribution. The observed failure, the abrupt change of the map, is
+**the jump**; the plaquette echoes are what we think causes it. (Paolo's hypothesis: "each
+site returns the favour by a small quantity; what if the chain is long enough that we
+create a back wave strong enough to create interference?")
 
 Two things to keep apart:
 - The jump is an artifact of the estimator. BP is a mathematical device; a quantum
   computer does not run it, and the true n(v,t) has no jump.
-- The echo may still be physical: weight really does go around plaquettes and return.
+- The echoes may still be physical: weight really does go around plaquettes and return.
   Whether that self-interference has a measurable effect on a device (for example on how
   linearly a Trotter step acts) is an open question, separate from the BP failure.
 
@@ -141,7 +143,7 @@ ZZ series at a = 0.1 (all are abrupt: 0.12–0.24 in one step against at most 0.
 - BP is exact when what a site receives from one neighbour is independent of what it
   receives from the others, as on a tree. A wave expanding into empty sites is close to
   that. Around a plaquette a site receives, by its second neighbour, weight that it sent
-  out itself by the first: the echo. When the echo is strong enough the outward-looking
+  out itself by the first: an echo. When the echoes are strong enough the outward-looking
   fixed point of the BP is lost and the iteration falls to another one (the filled map).
 - Shown: loops are necessary (Section 4); they must be plaquettes (5); the time depends
   on the hopping strength, and the jump exists for every ZZ angle (6); the failure is not
@@ -156,12 +158,12 @@ ZZ series at a = 0.1 (all are abrupt: 0.12–0.24 in one step against at most 0.
 
 - For the paper: n(v,t) from this BP is reliable on the square lattice for about 25 steps
   at the nominal gate; state the limit, the internal check (jump of n̄ under a smooth
-  C(t)), and the plaquette as the cause. Seismic runs use 3 steps and are unaffected.
+  C(t)), and the plaquette echoes as the cause. Seismic runs use 3 steps and are unaffected.
 - Possible fixes, none tried: a BP that treats a plaquette as one region (generalised BP,
   a 2×2 cluster), or a loop correction to the messages; both cost more per sweep.
 - Cheap laboratory: the ladder 2×41 at χ=20 jumps like the full lattice and runs in
   minutes. Vary a, d, the length, the position of the source.
-- Open physics question (Paolo): is the plaquette echo visible on a device, as a
+- Open physics question (Paolo): are the plaquette echoes visible on a device, as a
   self-interference that changes the effective action of a Trotter step, independently
   of any BP?
 
