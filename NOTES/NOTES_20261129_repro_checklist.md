@@ -14,7 +14,7 @@ are cut from this table; everything below it is the detail.
 | Performance | Mixed-precision SVD and QR are faster and closer to double | 5–9× per step; matches double | `NOTES_20261202_experiment_list.md` |
 | Performance | One node, 1 → 2 → 3 cards, generated programs | 21×11, χ=40, step 32.9 → 19.0 → 13.1 s (1.73×, 2.51×); C(40) equal to 1e-6 | section I |
 | Performance | Largest 21×21 on three cards | χ=60 (measured; 61 and 62 do not fit) | `logs/repro_fixed/normbp/*_OOM.log` |
-| C(t) | Same answer on 1, 2, 3 cards | 21×11, χ=40, generated programs: 1, 2, 3 strips agree to 3e-6 at every one of 40 steps (8 Dec). The older 0.14% / 0.30% are 11×11 at χ=10 against the one-card program (strong truncation), 0.5% is χ=50 with the single-precision routines | section I, k-strip notes |
+| C(t) | Same answer on 1, 2, 3 cards | 21×11, χ=40, generated programs: 1, 2, 3 strips agree to 3e-6 at every one of 40 steps (8 Dec). With the single-precision routines the layouts differ by 2–7e-4 at χ=10 on 11×11 (the older 0.14% / 0.30%); with the mixed-precision ones by 3e-6: the layout dependence is the routines, not the cut | sections I, J |
 | C(t) | Limit | no double reference above χ=50; late C(t) 1–2% at χ=50 (11×11). On 21×21 late C(t) is not converged in χ (step 30: 0.264 … 0.080 for χ=20 … 60, not monotonic) | experiment list; norm-BP notes, addendum |
 | n(v,t) | Wave maps equal on 1 and 2 cards; n(centre) ≥ C² holds | to ~1e-4 early, ≤1e-2 late | sections A–C, `NOTES_20261129_ct_nloc_bound.md` |
 | n(v,t) | Limit: the norm BP leaves the right solution | 21×21, step 26–45 depending on χ (not monotonic) and source; same in double, with or without cuts | `NOTES_20261205_21x21_two_sources_norm_bp.md` |
@@ -434,6 +434,30 @@ Mean of steps 26–40 (`logs/repro_fixed/kstrip/21x11_k*_chi40_mixed_lanes1_ct*.
 
 The reference is the one-strip program (generator without `--cuts`, 8 Dec); speed-ups are
 against it. Against three strips on one card they were 1.89 and 2.73. With 2 lanes per card (4 Dec): 2 cards 16.0 s, 3 cards 10.4 s.
+
+## J. Layout dependence of C(t) is the single-precision routines, not the cut (2026-12-08)
+
+Largest |ΔC| over 40 steps against one strip (one-strip programs from the generator,
+`gen_rect_split.py` without `--cuts`). Logs `logs/repro_fixed/kstrip/layout11/` and
+`logs/repro_fixed/kstrip/21x11_k{1,2,3}_chi{10,20,30,40}_mixed_lanes1_ct.log`.
+
+| 11×11, χ=10 | k=2 cut 3 | k=2 cut 5 | k=2 cut 7 | k=3 cuts 3, 7 |
+|---|---|---|---|---|
+| library routines (gesvd, Householder, FP32) | 1.9e-4 | 3.2e-4 | 5.4e-4 | 7.0e-4 |
+| mixed precision (gram64, cholesky64) | 3e-6 | 3e-6 | 2e-6 | 3e-6 |
+
+One strip, library against mixed-precision routines: 2.4e-3.
+
+| 21×11, mixed precision | χ=10 | χ=20 | χ=30 | χ=40 |
+|---|---|---|---|---|
+| 1 vs 2 strips | 4e-6 | 3.9e-5 | 1.2e-5 | 3e-6 |
+| 1 vs 3 strips | 5e-6 | 1e-6 | 6e-6 | 2e-6 |
+
+- The first row reproduces the numbers of 4 Dec (0.08–0.30% against the older one-card
+  program) exactly, so those were a property of the routines, not of that program.
+- I had written in the paper (8 Dec, for about an hour) that the layouts differ at small χ
+  because of the truncation at the cut. The runs above show that is wrong: with the
+  mixed-precision routines the layouts agree at every χ, χ=10 included.
 
 ## Status board (2026-11-29, 23:55 UTC) — done / running / to do
 

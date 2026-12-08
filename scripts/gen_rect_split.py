@@ -54,7 +54,7 @@ def check(nx, ny, cuts):
         if not 0 < c < ny - 1:
             sys.exit(f"ERROR: cut row {c} out of range 1..{ny - 2}")
     for row0, rows in strips_from_cuts(ny, cuts):
-        if rows < 3:
+        if rows < 3 and cuts:
             sys.exit(f"ERROR: strip starting at row {row0} has {rows} rows; at least 3 are needed")
 
 

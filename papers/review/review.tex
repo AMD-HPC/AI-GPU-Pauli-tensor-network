@@ -515,14 +515,17 @@ $C(t)$ at every one of the 40 steps to $3\times10^{-6}$, with $|C(t)|$ between 0
 three give identical output. The cut is therefore not an approximation at this bond
 dimension: it only decides where the work is done.
 
-The lesson of this section is that $C(t)$ depends strongly on the bond dimension, and the
-split makes that dependence visible earlier. On $11\times11$ at $\chi=10$, where almost
-every gate truncates, two and three strips differ from the one-card run by 1 to
-$3\times10^{-3}$ over 40 steps, the size of the cutoff $\tau$, and by different amounts
-for different positions of the cut. Every truncation loses information; with a cut, which
-information is lost depends on where the cut is. When $\chi$ is large enough for the
-truncation to be mild, as at $\chi=40$ above, the difference disappears. A disagreement
-between layouts is thus a cheap warning that $\chi$ is too small, available without any
+When layouts do disagree, the cause is the precision of the linear algebra and not the
+cut. On $11\times11$ at $\chi=10$, with the library routines in single precision, two and
+three strips differ from one strip by 2 to $7\times10^{-4}$ over 40 steps, and by
+different amounts for different positions of the cut. With the mixed-precision routines
+the same five runs agree to $3\times10^{-6}$. On $21\times11$ with the mixed-precision
+routines one, two and three strips agree to $4\times10^{-5}$ or better at $\chi=10$, 20,
+30 and 40. The error of the single-precision factorisations enters at every gate
+(Section~\ref{sec:perf}), and a different layout orders the gates differently, so it shows
+up as a dependence on the layout. Changing the routines on a single strip moves $C(t)$ by
+$2.4\times10^{-3}$, more than any change of layout. A disagreement between layouts is thus
+a cheap warning about the precision of the factorisations, available without any
 reference run.
 
 \paragraph{Limits.} They are of two kinds, and they concern different lattices.
