@@ -189,20 +189,29 @@ to check an implementation of Eqs.~\eqref{eq:bond}--\eqref{eq:closed}.
 
 \subsection{The simulator}
 
-\paragraph{Representation.} The coefficients of $O(t)=\sum_P c_P\,P$ are stored as a tensor
-network with the shape of the lattice. Site $v$ holds a real tensor $\psi_v$ with one Pauli
-index $p_v\in\{I,X,Y,Z\}$ and one index $i_b\in\{1,\dots,\chi_b\}$, $\chi_b\le\chi$, for
-each of its (up to four) bonds, and each bond holds one real non-negative vector:
+\paragraph{Representation.} The coefficients of $O(t)=\sum_P c_P\,P$ are real numbers of
+either sign. They are stored as a tensor network with the shape of the lattice, made of
+two kinds of objects.
+
+\emph{Site tensors.} Site $v$ holds a real tensor $\psi_v$, with entries of either sign,
+with one Pauli index $p_v\in\{I,X,Y,Z\}$ and one index $i_b\in\{1,\dots,\chi_b\}$,
+$\chi_b\le\chi$, for each of its (up to four) bonds. The coefficients are the contraction
+of the site tensors over the bond indices:
 \begin{equation}
-c_{p_1\dots p_N}=\sum_{\{i_b\}}\;\prod_{v}\psi_v\bigl[i_{b_1(v)},i_{b_2(v)},i_{b_3(v)},i_{b_4(v)};\,p_v\bigr],
-\qquad \lambda_{b}\in\mathbb{R}_{\ge0}^{\chi_b},\quad \sum_i\lambda_b[i]^2=1 .
+c_{p_1\dots p_N}=\sum_{\{i_b\}}\;\prod_{v}\psi_v\bigl[i_{b_1(v)},i_{b_2(v)},i_{b_3(v)},i_{b_4(v)};\,p_v\bigr].
 \label{eq:tn}
 \end{equation}
 An interior site takes $4\chi^4$ numbers: the site tensors are the memory that limits
-$\chi$. The coefficients $c_P$ are real and of either sign, and so are the entries of
-$\psi_v$, which carry those signs. The vector $\lambda_b$ is different in kind: it is the list of
-singular values kept by the last gate on bond $b$, normalised, and singular values are
-non-negative by definition. It starts at $\lambda_b=(1)$ and plays the role of the gauge
+$\chi$.
+
+\emph{Bond vectors.} Each bond $b$ also holds one vector $\lambda_b$ of length $\chi_b$.
+It is not a set of coefficients of the operator: it is the list of singular values kept by
+the last gate on that bond, normalised,
+\begin{equation}
+\lambda_b[i]\ge 0,\qquad \sum_{i=1}^{\chi_b}\lambda_b[i]^2=1 ,
+\end{equation}
+and singular values are non-negative by definition. The signs of the operator are all in
+the $\psi_v$. The vector starts at $\lambda_b=(1)$ and plays the role of the gauge
 \cite{dalberto2026ising}.
 
 \paragraph{Gate.} A gate acts on the two tensors of a bond. The vectors $\lambda$ of the other bonds are absorbed
