@@ -11,6 +11,8 @@
 \usepackage{float}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
 
 \title{\textbf{A Multi-GPU Study of 2D Operator Dynamics:\\ Timing, Autocorrelation, and Pauli Weight}}
@@ -332,6 +334,72 @@ index and the Pauli index are columns,
 \item \emph{Release.} The vectors absorbed in step 1 are divided out again, which gives
 the new $\psi_v$ and $\psi_w$.
 \end{enumerate}
+
+Figure~\ref{fig:pipeline} places the gate inside one step and names the routine that
+executes each part; it is adapted from the pipeline figure of \cite{dalberto2026ising}.
+
+\newcommand{\sw}[1]{\\[1pt]{\color{gray!60}\footnotesize\ttfamily #1}}
+\begin{figure}[H]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\small,
+  every node/.style={align=left},
+  outerbox/.style={draw, rounded corners=4pt, thick, text width=14.6cm,
+                   inner xsep=7pt, inner ysep=3pt, fill=#1!12, draw=#1!70!black},
+  stepbox/.style={draw, rounded corners=3pt, text width=14.0cm,
+                  inner xsep=7pt, inner ysep=3pt, fill=#1!10, draw=#1!60!black},
+  arr/.style={-{Stealth[length=4pt,width=3pt]}, thick, gray!70},
+  groupfit/.style={draw, rounded corners=6pt, dashed, thick, draw=gray!50, inner sep=6pt},
+  looplabel/.style={font=\footnotesize\itshape, text=gray!70},
+]
+\node[outerbox=gray] (init)
+  {Start: $\psi_c\gets Z$, $\psi_{v\ne c}\gets I$, $\lambda_b\gets(1)$ on every bond.
+   Then, for each step $t=1,\dots,T$:};
+\node[looplabel, below=0.22cm of init] (loop)
+  {four colour classes in turn; for each bond $(v,w)$ of the class:};
+\node[stepbox=teal, below=0.12cm of loop] (s1)
+  {\textbf{1.}\ Absorb $\sqrt{\lambda}$ of the three other bonds into $\psi_v$, $\psi_w$
+   \sw{scaling kernel}};
+\node[stepbox=blue!70!black, below=0.07cm of s1] (s2)
+  {\textbf{2.}\ QR of each tensor as a $\chi^3\times4\chi$ matrix
+   \sw{library: sgeqrf, sorgqr\qquad mixed precision: Gram in double, dpotrf, strsm}};
+\node[stepbox=blue!70!black, below=0.07cm of s2] (s3)
+  {\textbf{3.}\ Bond matrix $\Theta$ of order $16\chi$ from the two $R$ factors
+   \sw{sgemm}};
+\node[stepbox=orange!90!black, below=0.07cm of s3] (s4)
+  {\textbf{4.}\ Apply the $16\times16$ gate matrix $G$ on the Pauli indices
+   \sw{contraction kernel}};
+\node[stepbox=orange!90!black, below=0.07cm of s4] (s5)
+  {\textbf{5.}\ SVD of $\Theta'$, truncation at $\chi$ and $\tau$, new $\lambda_b$
+   \sw{library: sgesvd\qquad mixed precision: Gram in double, dsyevd, dgemm}};
+\node[stepbox=red!70!black, below=0.07cm of s5] (s6)
+  {\textbf{6.}\ Rebuild $\psi_v=Q_v(U\sqrt{\lambda_b})$, $\psi_w=Q_w(V\sqrt{\lambda_b})$
+   \sw{sgemm}};
+\node[stepbox=teal, below=0.07cm of s6] (s7)
+  {\textbf{7.}\ Release the absorbed $\sqrt{\lambda}$
+   \sw{scaling kernel}};
+\node[outerbox=blue, below=0.30cm of s7] (kick)
+  {Kick $R_x(2\phi)$ on every site
+   \sw{4x4 matrix on the Pauli index}};
+\node[outerbox=green!60!black, below=0.14cm of kick] (bp)
+  {Belief propagation for $n(v,t)$, Eq.~\eqref{eq:normbp}, and for $C(t)$, Eq.~\eqref{eq:ctbp};
+   strips exchange the messages of the cut bonds after every sweep};
+\node[outerbox=purple!70!black, below=0.14cm of bp] (meas)
+  {Observables: the map $n(v,t)$; $C(t)$ as a product over sites and bonds, with its sign};
+\foreach \from/\to in {init/loop, loop/s1, s1/s2, s2/s3, s3/s4, s4/s5, s5/s6, s6/s7,
+                       s7/kick, kick/bp, bp/meas}
+  \draw[arr] (\from) -- (\to);
+\begin{pgfonlayer}{background}
+  \node[groupfit, fit=(loop)(s1)(s2)(s3)(s4)(s5)(s6)(s7)] (gatebox) {};
+\end{pgfonlayer}
+\end{tikzpicture}%
+}
+\caption{One step of the simulation. The dashed group is the gate of
+Section~\ref{sec:gate}, executed once per bond; the grey line of each box names the
+routine. Steps 2 and 5 are the two factorisations whose algorithm we change.}
+\label{fig:pipeline}
+\end{figure}
 
 Steps 1, 3, 4 and 7 are scalings and small contractions. The work is in three places: the
 two QR factorisations of $\chi^3\times4\chi$ matrices (step 2), the SVD of a matrix of
