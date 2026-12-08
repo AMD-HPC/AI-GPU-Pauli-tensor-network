@@ -125,6 +125,34 @@ L = −ln(n_pert/n_base) at the far end of the bond, site (6,15), steps 2 / 3.
   change (|L| < 0.006).
 - Survey of the 64 bonds with the "both scaled by 0.8" gate: `survey_k3_chi30_scaled/`.
 
+### Can the kind of error be traced? Is ZZ stronger than XX+YY? (same six runs)
+
+L on the unnormalised n(v,t), both scans, steps 1–3; 15 entries (site, step) have
+|L| > 2e-3 in some variant. The nominal gate from a file gives |Δn| ≤ 1e-7, so these small
+values are differences of the simulation, not noise.
+
+| entry | ZZ removed | both × 0.8 | ZZ × 0.8 | XX+YY × 0.8 |
+|---|---|---|---|---|
+| far end (6,15), step 2 | +0.955 | +0.233 | +0.184 | +0.040 |
+| far end (6,15), step 3 | +0.754 | +0.104 | +0.079 | +0.021 |
+| beside the near end, (5,14) step 3 | −0.032 | −0.004 | −0.011 | +0.007 |
+| beside the near end, (7,14) step 3 | −0.030 | −0.003 | −0.010 | +0.008 |
+| beyond the far end, (6,16) step 3 | +0.003 | +0.006 | +0.001 | +0.005 |
+
+- **Strength.** For the same relative change (20%), ZZ gives 4.6 times the signal of XX+YY
+  (0.184 against 0.040). Per radian of change it is the other way round: XX+YY 2.0 per rad,
+  ZZ 0.92 per rad. ZZ looks stronger only because its angle is ten times larger.
+- **Additive.** "Both × 0.8" is the sum of the two single changes to 0.009 (of 0.233).
+- **Same place, same sign.** Every error shows up as a deficit at the far end of the bond;
+  the patterns have cosine similarity 0.90–1.00. From the main signal alone the kind of
+  error cannot be told: a ZZ change and a larger XX+YY change give the same number.
+- **What does differ** is second order: (a) the sites beside the near end gain weight for a
+  ZZ error (L ≈ −0.01) and lose it for an XX+YY error (L ≈ +0.007); (b) the decay from
+  step 2 to step 3 at the far end: ratio 1.3 with ZZ removed, 2.3 for ZZ × 0.8, 1.9 for
+  XX+YY × 0.8; (c) the site beyond the far end responds to XX+YY (0.005) and hardly to ZZ
+  (0.001). These are 1% effects: traceable in the simulation, hard with shot noise.
+- One bond, one distance from the source: not checked elsewhere.
+
 ## Open, for Paolo
 
 1. Name of the model in the review paper: the gate as composed (kicked XXZ circuit, Δ = 1/ε)
