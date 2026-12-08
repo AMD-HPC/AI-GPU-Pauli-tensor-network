@@ -189,14 +189,21 @@ to check an implementation of Eqs.~\eqref{eq:bond}--\eqref{eq:closed}.
 
 \subsection{The simulator}
 
-The operator $O(t)$ is stored as a tensor network with the shape of the lattice. Each site
-holds one tensor with a Pauli index of dimension 4 and one index of dimension at most
-$\chi$ for each of its bonds, so an interior site of the square lattice takes $4\chi^4$
-numbers; this is the memory that limits $\chi$. Each bond also holds two $\chi\times\chi$
-messages, one per direction, which play the role of the gauge
-\cite{dalberto2026ising}.
+\paragraph{Representation.} The coefficients of $O(t)=\sum_P c_P\,P$ are stored as a tensor
+network with the shape of the lattice. Site $v$ holds a real tensor $\psi_v$ with one Pauli
+index $p_v\in\{I,X,Y,Z\}$ and one index $i_b\in\{1,\dots,\chi_b\}$, $\chi_b\le\chi$, for
+each of its (up to four) bonds, and each bond holds a real non-negative vector in each
+direction:
+\begin{equation}
+c_{p_1\dots p_N}=\sum_{\{i_b\}}\;\prod_{v}\psi_v\bigl[i_{b_1(v)},i_{b_2(v)},i_{b_3(v)},i_{b_4(v)};\,p_v\bigr],
+\qquad \lambda_{u\to v}\in\mathbb{R}_{\ge0}^{\chi_b}\ \text{ for every bond } b=(u,v).
+\label{eq:tn}
+\end{equation}
+An interior site takes $4\chi^4$ numbers and a bond $2\chi$: the site tensors are the
+memory that limits $\chi$. The vectors $\lambda$ are the messages of a belief propagation
+(BP) and play the role of the gauge \cite{dalberto2026ising}.
 
-A gate acts on the two tensors of a bond. The messages of the other bonds are absorbed
+\paragraph{Gate.} A gate acts on the two tensors of a bond. The messages of the other bonds are absorbed
 into the two tensors, a QR factorisation of each separates the part that the gate touches,
 the $16\times16$ real matrix of the gate is applied, and an SVD of the resulting bond
 matrix gives the new tensors and the new message. The SVD keeps at most $\chi$ singular
@@ -204,20 +211,38 @@ values and drops those below $10^{-3}$ of the largest. These two factorisations 
 the time goes (Section~\ref{sec:perf}). Bonds of the same colour share no site, so they
 are independent and can be processed concurrently.
 
-The two observables are computed once per step, after the kick, each with its own belief
-propagation (BP) on the same tensors: one for $C(t)$, which carries the operator $Z_c$ at
-the source, and one on the norm network for $n(v,t)$. Both iterate the messages to a fixed
-point; on a lattice with loops this is an approximation, and Section~\ref{sec:nvt} shows
-where the second one fails.
+\paragraph{Observables.} Both are computed once per step, after the kick, by a BP with
+vector messages on the tensors of Eq.~\eqref{eq:tn}. Let $u$ have neighbours $v,a,b,c$.
+For the autocorrelation the Pauli index is fixed to $p^\ast_v=Z$ at the source and $I$
+elsewhere, and
+\begin{equation}
+\mu_{u\to v}[i]\;\propto\;\sum_{j,k,l}\psi_u[i,j,k,l;\,p^\ast_u]\;\mu_{a\to u}[j]\,\mu_{b\to u}[k]\,\mu_{c\to u}[l],
+\qquad
+C(t)=\frac{\prod_v s_v}{\prod_{(u,v)} \mu_{u\to v}\!\cdot\mu_{v\to u}},
+\label{eq:ctbp}
+\end{equation}
+with $s_v=\sum_{ijkl}\psi_v[i,j,k,l;p^\ast_v]\,\mu[i]\mu[j]\mu[k]\mu[l]$ the contraction of
+site $v$ with its four incoming messages. For the Pauli weight the tensors enter squared
+and the Pauli index is summed:
+\begin{equation}
+m_{u\to v}[i]\;\propto\;\sum_{p}\sum_{j,k,l}\psi_u[i,j,k,l;\,p]^2\;m_{a\to u}[j]\,m_{b\to u}[k]\,m_{c\to u}[l],
+\qquad
+n(v,t)=\frac{\sum_{p\ne I} w_v(p)}{\sum_{p} w_v(p)},
+\label{eq:normbp}
+\end{equation}
+with $w_v(p)=\sum_{ijkl}\psi_v[i,j,k,l;p]^2\,m[i]m[j]m[k]m[l]$. Both sets of messages are
+iterated to a fixed point. On a lattice with loops the fixed point is an approximation and
+need not be unique; Section~\ref{sec:nvt} shows where Eq.~\eqref{eq:normbp} leaves the
+right one.
 
-For several cards the lattice is cut into horizontal strips, one per card. The row at a
+\paragraph{Cards.} For several cards the lattice is cut into horizontal strips, one per card. The row at a
 cut is stored on both sides; it is evolved by the strip above for three of the colour
 classes and by the strip below for the fourth, and it is copied across after each. During
 the BPs the strips exchange the messages of the cut bonds after every sweep. The layout
 (lattice, cuts) is an option of a program generator; the algorithms (SVD, QR, streams) are
 run-time flags of the generated program.
 
-For short runs we allocate memory only where the operator can arrive: a bond gets its full
+\paragraph{Short runs.} For short runs we allocate memory only where the operator can arrive: a bond gets its full
 dimension $\chi$ only if one of its ends is within $\lfloor v_{\rm hop}\,T\rfloor$ hops of
 a source, where $T$ is the number of steps and distances are counted on the whole lattice,
 across the cuts \cite{liebrobinson1972}. The other bonds stay at dimension 1 and their
