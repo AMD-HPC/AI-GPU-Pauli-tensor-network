@@ -1,0 +1,166 @@
+# The plaquette echo: why the Pauli-weight estimate jumps (8 Dec 2026)
+
+One place for everything found on 5–8 December about the failure of the belief propagation
+(BP) for n(v,t). Earlier notes with the day-by-day record:
+`NOTES_20261205_21x21_two_sources_norm_bp.md` (which also keeps two findings that were
+withdrawn). The paper section is `papers/review/review.tex`, Section 5.
+
+## The name
+
+**Plaquette echo.** A plaquette is the smallest loop of the square lattice, four bonds
+around a square. The echo is the weight that goes around it and comes back to a site by a
+second way. The observed failure, the abrupt change of the map, is **the jump**; the
+plaquette echo is what we think causes it. (Paolo's hypothesis, 8 Dec: "each site returns
+the favour by a small quantity; what if the chain is long enough that we create a back
+wave strong enough to create interference?")
+
+Two things to keep apart:
+- The jump is an artifact of the estimator. BP is a mathematical device; a quantum
+  computer does not run it, and the true n(v,t) has no jump.
+- The echo may still be physical: weight really does go around plaquettes and return.
+  Whether that self-interference has a measurable effect on a device (for example on how
+  linearly a Trotter step acts) is an open question, separate from the BP failure.
+
+## 1. What is observed
+
+- n(v,t) is a probability (a Pauli string of the operator, drawn with weight c_P², acts on
+  site v). Its mean over the sites, n̄(t), is the fraction of the lattice the operator
+  occupies.
+- In every run on 21×21, n̄ changes by at most 0.0053 from one step to the next until one
+  step where it changes by 0.06 to 0.47. That step is the jump (criterion: |Δn̄| > 0.05).
+  The Kolmogorov–Smirnov distance between consecutive maps marks the same steps (0.07
+  falling to 0.02 from step 12, then 0.13–0.57), and is useless in the first 10 steps.
+- At the jump the diamond drawn by the wave is lost in one step; the reach goes from 9
+  hops to 13–15 and the weight then spreads over the light cone.
+- C(t), computed from the same state, is smooth across the jump (same ratio to the
+  previous step before and at it). A map that jumps under a smooth C(t) is how a run can
+  recognise the failure by itself. The number of BP rounds at least doubles at the jump
+  in 7 of 13 runs only.
+
+## 2. What the jump is not about
+
+| candidate | evidence against |
+|---|---|
+| precision | a run entirely in double precision jumps at the same step with the same maps |
+| cuts, number of cards | one card without cut and three cards jump alike |
+| a second source | one source is enough |
+| the boundary | χ=20, sources (10,10), (5,10), (5,5), (2,2): edges touched 0, 1, 2, 2; jump at 25, 28, 27, 30 |
+| the area covered | same four runs: 157, 147, 137, 81 sites with n > 1e-3 one step before |
+| causality | weight beyond the light cone below 1e-31 before and after; the filled map is wrong and still causal |
+| χ, simply | jump at 28, 37, 31–32, 29, 26 for χ = 20, 30, 40, 50, 60 (source at the centre) |
+| the start of the iteration | cold start: filled map from the first steps; damping 0.5: jump delayed from 27 to 57, not removed |
+| the diagonal messages | exact for our state (off-diagonal entries stay zero) |
+
+What the four source positions have in common is the length of the wave: reach 9 hops one
+step before the jump (10 at χ=30, 11–12 at χ=40–60), already attained around step 20.
+
+## 3. What goes with it
+
+On 21×21, source at the centre, three things happen in order:
+1. the front stops advancing (reach constant from about step 20);
+2. C_χ(t) stalls (ratio to the previous step ≥ 0.995: steps 13–22 at χ=20, 25–28 at χ=30,
+   17–20 at χ=60; slowest decay at 22 and 20 for χ=40, 50);
+3. 6 to 10 steps later the map jumps.
+
+The stall is the truncation at χ. It also happens where there is no jump (Section 5), so
+stall and jump are different things that we first saw together.
+
+## 4. It needs loops
+
+Lattices 41 sites long, source in the middle, 80 steps (one-strip programs
+`main_split_rect{1,2,3,5}x41_k1`; logs `logs/repro_fixed/normbp/ladder_*.log`).
+
+| lattice | χ | largest change of n̄ in one step | jump |
+|---|---|---|---|
+| chain 1×41 | 2, 3, 4, 8, 20 | 0.013–0.015 | none |
+| ladder 2×41 | 20 | 0.16 | 27, again 40 |
+| 3×41 | 20 | 0.19 | 36 |
+| 5×41 | 20 | 0.48 | 53 |
+| 21×21 | 20 | 0.06–0.25 | 25–30 |
+
+The chain never jumps, not even at χ=2 where every bond is saturated and the wave is
+slowed to a third of its speed: truncation alone does not cause the jump. One row of loops
+is enough. The width does not order the step (27, 36, 53, 25–30).
+
+## 5. It needs loops of four bonds
+
+`--rungs=K`: only every K-th rung of the ladder is kept, so the shortest loop has 2K+2
+bonds. 2×41, χ=20, 80 steps.
+
+| rungs kept | shortest loop | largest change of n̄ | jump | n̄ at 20 / 40 / 80 |
+|---|---|---|---|---|
+| every one | 4 | 0.16 | 27, 40 | 0.082 / 0.486 / 0.597 |
+| every 2nd | 6 | 0.006 | none | 0.054 / 0.059 / 0.049 |
+| every 3rd | 8 | 0.006 | none | 0.072 / 0.060 / 0.060 |
+| every 5th | 12 | 0.005 | none | 0.068 / 0.053 / 0.050 |
+| every 10th | 22 | 0.005 | none | 0.073 / 0.067 / 0.063 |
+| one rung (a tree) | none | 0.007 | none | 0.117 / 0.232 / 0.393 |
+
+Only the plaquettes give the jump. With loops of six bonds or more n̄ stays flat for 80
+steps (the wave stalls, the estimate does not jump).
+
+Prediction: no jump on these time scales on the hexagonal lattice (shortest loop 6) or on
+heavy-hex (12). Not tested on those lattices. Caveat: removing rungs also weakens the
+coupling between the two legs.
+
+## 6. It depends on the strength of the gate
+
+`--gate-ptm=FILE`: one gate, exp[−i(a/2)(XX+YY)]·exp[−i(d/2)ZZ], on every bond
+(`scripts/make_perturb_ptm.py a d file`). Full ladder 2×41, χ=20, 80 steps
+(`ladder_2x41_chi20_gate_*.log`).
+
+| XX+YY angle a | ZZ angle d | jump step | step × a^1.5 |
+|---|---|---|---|
+| 0.05 | 1.0 | 71 | 0.79 |
+| 0.10 | 1.0 | 27 (nominal; the gate read from a file reproduces the table) | 0.85 |
+| 0.20 | 1.0 | 9 | 0.80 |
+
+Halving the hopping angle moves the jump 2.6 times later; doubling it, 3 times earlier.
+Three points fit step ≈ 0.8 / a^1.5; that is a fit, not a law.
+
+ZZ series (d = 1.5, 0.5, 0.25, 0.1, 0 at a = 0.1): **running when this note was written;
+results to be added here.** It crosses the isotropic point (0.1, 0.1), which will say
+whether the jump belongs to our strongly anisotropic circuit or to any kicked circuit.
+
+## 7. The reading, and what is and is not shown
+
+- BP is exact when what a site receives from one neighbour is independent of what it
+  receives from the others, as on a tree. A wave expanding into empty sites is close to
+  that. Around a plaquette a site receives, by its second neighbour, weight that it sent
+  out itself by the first: the echo. When the echo is strong enough the outward-looking
+  fixed point of the BP is lost and the iteration falls to another one (the filled map).
+- Shown: loops are necessary (Section 4); they must be plaquettes (5); the time depends
+  on the hopping strength (6); the failure is not numerical (2).
+- Not shown: how the echoes add up, why it takes about 20 steps at the nominal angles,
+  why the reach at the jump is 9 hops, why the width and χ do not order the step. The
+  constant in "step ≈ 0.8/a^1.5" is three points on one ladder.
+- "BP fails on loopy graphs" would also predict Section 4. What is specific here is that
+  only the shortest loop matters and that the time is set by the gate.
+
+## 8. What to do with it
+
+- For the paper: n(v,t) from this BP is reliable on the square lattice for about 25 steps
+  at the nominal gate; state the limit, the internal check (jump of n̄ under a smooth
+  C(t)), and the plaquette as the cause. Seismic runs use 3 steps and are unaffected.
+- Possible fixes, none tried: a BP that treats a plaquette as one region (generalised BP,
+  a 2×2 cluster), or a loop correction to the messages; both cost more per sweep.
+- Cheap laboratory: the ladder 2×41 at χ=20 jumps like the full lattice and runs in
+  minutes. Vary a, d, the length, the position of the source.
+- Open physics question (Paolo): is the plaquette echo visible on a device, as a
+  self-interference that changes the effective action of a Trotter step, independently
+  of any BP?
+
+## 9. Code added for these tests
+
+| option | where | what |
+|---|---|---|
+| generator without `--cuts`, any height | `scripts/gen_rect_split.py` | one-strip programs, chains and ladders included |
+| `--rungs=K` | `include/strips.hpp` | keep every K-th rung (one strip) |
+| `--gate-ptm=FILE` | `include/strips.hpp` | one gate on every bond |
+| `--perturb-ptm=FILE` | `include/strips.hpp` | the gate of one bond |
+| `scripts/make_perturb_ptm.py` | | writes a gate for a pair of angles |
+| `CPPSIM_COLOR_ORDER` | `include/trotter.hpp` | order of the colour classes (one-card step) |
+
+---
+
+*Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
