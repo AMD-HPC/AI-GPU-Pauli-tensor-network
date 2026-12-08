@@ -551,8 +551,10 @@ truncated operator interfering with itself; their position moves with $\chi$, wh
 the curves cross.
 
 Third, the stall of $C_\chi(t)$ and the failure of the Pauli-weight estimate
-(Section~\ref{sec:nvt}) go together. For the source at the centre the map $n(v,t)$ jumps 6
-to 10 steps after the stall, at every $\chi$, and the latest stall ($\chi=30$) has the
+(Section~\ref{sec:nvt}) go together. By a jump of the map we mean a step at which its mean
+over the sites changes abruptly, by more than 0.05, where it had been changing by less
+than 0.006 per step; the definition is discussed in Section~\ref{sec:nvt}. For the source
+at the centre the map $n(v,t)$ jumps 6 to 10 steps after the stall, at every $\chi$, and the latest stall ($\chi=30$) has the
 latest jump (Table~\ref{tab:ct21}). $C(t)$ itself shows no jump. We take the two as
 symptoms of one cause, the state truncated at $\chi$, seen through two different
 contractions; five bond dimensions are enough to suggest this and not to prove it.
@@ -592,16 +594,28 @@ with the source at $(5,5)$.}
 \paragraph{What holds.} On $11\times11$ the maps on one and two cards agree to about
 $10^{-4}$ early and $10^{-2}$ late, and the bound $n(\text{centre},t)\ge C(t)^2$ holds.
 
-\paragraph{The limit.} On $21\times21$ the belief propagation for $n(v,t)$ leaves the
-correct solution after 26 to 45 steps: the map fills in one step while the state changes
-smoothly (Figure~\ref{fig:jump}). The step is the same in double precision, with or without
-cuts, and with one or two sources. It depends on $\chi$, not monotonically
-(Table~\ref{tab:ct21}), and on the position of the source. We have no tested rule to stop
-before the jump.
+\paragraph{What a jump is.} $n(v,t)$ is a probability: the probability that a Pauli
+string of $O(t)$, drawn with weight $c_P^2$, acts on site $v$. Its mean over the sites,
+\begin{equation}
+\bar n(t)=\frac1N\sum_v n(v,t),
+\end{equation}
+is the fraction of the lattice that the operator occupies. A gate moves weight only
+between neighbouring sites, so the wave advances by at most one site per step and
+$\bar n(t)$ must change smoothly. In all our runs on $21\times21$ it changes by at most
+0.0053 from one step to the next, until a step at which it changes by 0.06 to 0.47. We
+call that step the jump, and we detect it as the first step with
+$|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest change seen before it in any run.
+
+\paragraph{The limit.} A jump is not something the dynamics can produce; it is the belief
+propagation of Eq.~\eqref{eq:normbp} leaving the correct fixed point for another one, in
+which the map is filled (Figure~\ref{fig:jump}). On $21\times21$ it happens after 26 to 45
+steps. The step is the same in double precision, with or without cuts, and with one or two
+sources. It depends on $\chi$, not monotonically (Table~\ref{tab:ct21}), and on the
+position of the source. We have no tested rule to stop before the jump.
 
 \paragraph{Recognising it from inside.} The failure is visible in the output of the run
-itself, with no reference. In each of the 13 runs we made on $21\times21$ the mean of the
-map rises by more than 0.05 in one step, while $|C(t)|$, computed from the same state,
+itself, with no reference. In each of the 13 runs we made on $21\times21$ the mean
+$\bar n(t)$ jumps, while $|C(t)|$, computed from the same state,
 changes by the same factor as in the step before (for example 0.989 and 0.989 at
 $\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps under a smooth $C(t)$ is the
 signature. The number of BP rounds is a weaker signal: it at least doubles at the jump in
