@@ -329,6 +329,49 @@ sites n̄(t). In the 13 runs on 21×21:
   least 3.4 times its value one step earlier at every jump.
 - χ=40, source (10,10): the jump is spread over steps 31–37; KS 0.13, 0.17, 0.17.
 
+## What the jump is not about; the jump needs loops (8 Dec, Paolo's observations)
+
+Paolo's points: (1) the map is inside the light cone before and after the jump, so no
+causality rule can prevent it; (2) the diamond of the wave is lost in one step and the
+weight then spreads over the cone; (3) it is a breakdown of the BP assumption, since
+precision, χ, cuts, source position, symmetry, initialisation and damping do not prevent
+it; (4) first long run with neither self nor boundary interference.
+
+Checked on the logs:
+
+| source (one card, χ=20) | (10,10) | (5,10) | (5,5) | (2,2) |
+|---|---|---|---|---|
+| edges touched before the jump | none | 1 | 2 | 2 |
+| sites with n > 1e-3 one step before | 157 | 147 | 137 | 81 |
+| reach of the wave (hops) one step before | 9 | 9 | 9 | 9 |
+| jump step | 25 | 28 | 27 | 30 |
+
+- Reach one step before the jump: 9 at χ=20 (all positions), 10 at χ=30, 11–12 at χ=40–60.
+  It is already reached around step 20: the front stops, C_χ(t) stalls, the map jumps
+  6–10 steps later.
+- Across the jump the reach goes from 9 to 13–15 in one step; the weight beyond the light
+  cone (distance > t) is below 1e-31 before and after.
+
+Paolo's hypothesis (back-wave): every site returns a little; over a long path the returns
+add up; on a chain they come back the way they went (BP exact), with loops they come back
+another way. Test: one-strip programs `main_split_rect{1,2,3,5}x41_k1` (generator now
+allows any height without cuts), source in the middle, 80 steps
+(`ladder_{ny}x41_chi{chi}.log`).
+
+| lattice | χ | largest change of the mean in one step | jump |
+|---|---|---|---|
+| chain 1×41 | 2, 3, 4, 8, 20 | 0.013–0.015 | none in 80 steps |
+| ladder 2×41 | 20 | 0.16 (step 27), 0.20 (step 40) | 27, again 40, 50, 78 |
+| 3×41 | 20 | 0.19 | 36 |
+| 5×41 | 20 | running | |
+
+- Chain: n̄ grows 0.0115 per step, smoothly, to both ends (reach 20 at step 40). At χ=2
+  every bond is saturated and the wave is slow (reach 5 at step 20): still no jump.
+- Ladder: n̄ flat at 0.083 for steps 22–26, then 0.247 at step 27. Three rows: n̄ falls
+  from 0.092 (step 20) to 0.049 (step 35), then 0.238, 0.407.
+- So truncation alone does not give the jump; loops are necessary; one row of loops is
+  enough. Consistent with the hypothesis, not a proof of the mechanism.
+
 ## For the paper
 
 C(t) carries accuracy and performance. n(v,t) on 21×21 is trustworthy for about 25 steps;

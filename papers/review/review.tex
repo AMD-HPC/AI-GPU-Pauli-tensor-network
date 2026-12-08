@@ -687,9 +687,47 @@ long with neither a boundary nor a second source in play, and the estimate still
 although $n(v,t)$ is a probability and the system it is computed from is well formed. What
 breaks is therefore the assumption behind the BP, once the region behind the front is
 long enough, and not anything we can repair by more digits, more bond dimension or a
-different layout. \todo{The back-wave hypothesis (each site returns a little; over a long
-enough path the returns add up) and the chain and ladder test go here once the runs are
-in.}
+different layout.
+
+\paragraph{A hypothesis and a test.} On a chain the wave moves outward into empty sites
+and nothing comes back by another way: the chain is a tree, and the BP is exact on it.
+But every site also returns a little of what it receives. One step of that is negligible;
+over many steps and a long enough path the returns add up to a wave that travels back
+toward the source. On a chain it can only return along the path it came by, which the BP
+accounts for. On a lattice with loops it can return around a loop, and then what a site
+receives from two neighbours is no longer independent. The hypothesis is that the jump is
+the moment at which this returning wave is strong enough to matter.
+
+It makes a prediction that we can check: no jump without loops, however long the run and
+however strong the truncation. Table~\ref{tab:ladders} is the check, on lattices 41 sites
+long with the source in the middle.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llll}
+\toprule
+Lattice & $\chi$ & Largest change of $\bar n$ in one step & Jump \\
+\midrule
+Chain, $1\times41$ & 2, 3, 4, 8, 20 & 0.013 to 0.015 & none in 80 steps \\
+Ladder, $2\times41$ & 20 & 0.16 & step 27, and again at step 40 \\
+Three rows, $3\times41$ & 20 & 0.19 & step 36 \\
+$21\times21$ (Table~\ref{tab:notboundary}) & 20 & 0.06 to 0.25 & steps 25 to 30 \\
+\bottomrule
+\end{tabular}
+\caption{The jump needs loops. On the chain $\bar n(t)$ grows by about 0.012 per step for
+80 steps at every bond dimension, including $\chi=2$, where every bond is saturated and
+the wave is slowed to a third of its speed.}
+\label{tab:ladders}
+\end{table}
+
+The chain never jumps: not at $\chi=20$, where the wave runs freely to both ends, and not
+at $\chi=2$, where the truncation is as strong as it can be. A single row of loops is
+enough to bring the jump back, at a step close to that of the full lattice. Before it,
+the ladders show the same prelude as the square lattice: the front stops advancing (the
+mean stays at 0.083 from step 22 to 26 on the ladder, and falls from 0.092 to 0.049 on
+three rows) and then the map jumps. So truncation alone does not cause the jump, and
+loops are necessary. This agrees with the hypothesis and does not prove it: it shows where
+the failure lives, in the returns around loops, and not yet how they add up.
 
 \begin{figure}[H]
 \centering
