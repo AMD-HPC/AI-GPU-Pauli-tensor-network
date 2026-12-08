@@ -89,6 +89,13 @@ it is the input of a scan that finds a perturbed coupling on a 1024-qubit lattic
 \paragraph{Setting.} Every number comes from one node with three AMD Instinct MI100 cards
 (32~GB each), uniform couplings $J=1$, Trotter step $\epsilon=0.1$, truncation cutoff
 $10^{-3}$.
+\todo{Model, to be stated here once Paolo decides the wording. Read from the generated
+tables (checked numerically, 7 Dec): the bond gate is
+$\exp[-i\tfrac{\epsilon}{2}(XX+YY)]\,\exp[-i\tfrac{1}{2}ZZ]$ (the $ZZ$ angle is $J$,
+not $J\epsilon$; overall sign convention not resolved), followed by a kick $R_x(0.9\pi)$
+on every site. Earlier texts call it the kicked isotropic Heisenberg model with gate
+$\exp[-i\theta(XX+YY+ZZ)]$. The perturbed bond of the scan is
+$\exp[-i\tfrac{J\epsilon}{2}(XX+YY)]$ with no $ZZ$ factor.}
 
 \paragraph{What the reader will find.}
 \begin{itemize}
