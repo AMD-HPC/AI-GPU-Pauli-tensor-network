@@ -454,19 +454,20 @@ end of the bond.
 
 \begin{table}[H]
 \centering
+\small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccll}
 \toprule
-Gate on the bond & $XX{+}YY$ angle & $ZZ$ angle & Score & Bond found & $L$, steps 2 / 3 \\
+Gate on the bond & $XX{+}YY$ & $ZZ$ & Score & Found & $L$, steps 2 / 3 \\
 \midrule
 Nominal (check)            & 0.10 & 1.0 & 0     & no signal & 0 / 0 \\
-$ZZ$ removed, $XX{+}YY\times0.8$ (as above) & 0.08 & 0 & 5.767 & rank 1 & 1.07 / 0.81 \\
+$ZZ$ removed, $XX{+}YY\times0.8$ & 0.08 & 0 & 5.767 & rank 1 & 1.07 / 0.81 \\
 $ZZ$ removed only          & 0.10 & 0   & 5.232 & rank 1 & 0.96 / 0.75 \\
 Both angles $\times\,0.8$  & 0.08 & 0.8 & 1.114 & rank 1 & 0.23 / 0.10 \\
 $ZZ\times0.8$ only         & 0.10 & 0.8 & 0.866 & rank 1 & 0.18 / 0.08 \\
 $XX{+}YY\times0.8$ only    & 0.08 & 1.0 & $<0.14$ & not found & 0.04 / 0.02 \\
 \bottomrule
 \end{tabular}
-\caption{One bond of the $32\times32$ lattice with six different gates, three cards,
+\caption{One bond of the $32\times32$ lattice with six different gates (the two angles are in radians; the second row is the gate of Section~\ref{sec:seismic}), three cards,
 $\chi=30$, three steps.}
 \label{tab:gates}
 \end{table}
