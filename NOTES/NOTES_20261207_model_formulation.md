@@ -256,6 +256,36 @@ step with the kick; weight on the neighbour whose bond fires 1st / 2nd / 3rd / 4
 - Without XX+YY nothing leaves the source in the first step (Z commutes with ZZ).
 
 
+## Does another colour order help to find the vertical bonds? No (8 Dec)
+
+Paolo's question. A vertical-first order is the default order on the transposed lattice,
+and the grid of sources is symmetric, so the answer comes from mirror-image bonds with the
+code as it is (`gates_b440/`, `gates_b1446/`; five gates each, source (12,6)).
+Score of the true bond and its ratio to the runner-up:
+
+| bond | position | class fires | ZZ removed, XX+YY×0.8 | both × 0.8 | ZZ × 0.8 | XX+YY × 0.8 |
+|---|---|---|---|---|---|---|
+| 200 (6,14)–(6,15) | along the source's row | early (H) | 5.77, 1.66× | 1.11, 1.84× | 0.87, 1.71× | not found |
+| 1446 (14,6)–(15,6) | along the source's column | late (V) | 4.92, 1.65× | 0.96, 1.82× | 0.77, 1.74× | 0.16, 2.6× |
+| 1198 (6,14)–(7,14) | across, off the row | late (V) | 5.42, 1.11× | 1.45, 1.12× | 0.53, 1.03× | 0.88, 1.14× |
+| 440 (14,6)–(14,7) | across, off the column | early (H) | 1.36, 1.24× | 0.36, 1.28× | 0.25, 1.08× | not found |
+
+- **Position decides the margin.** A bond along the axis of its source is found with a
+  margin of 1.7–1.8× in either class; a bond that leaves the axis has a margin of
+  1.0–1.3× in either class. The runner-up of an "across" bond is always the other bond
+  into the same far site (230 for 1198, 1415 for 440): two shortest paths.
+- **The order decides the size of the signal for the across bonds.** The one whose class
+  fires late (1198) scores four times the one whose class fires early (440), and the
+  XX+YY change is found on the late one only. Along the axis the order hardly matters
+  (0.86×).
+- So a vertical-first order would not help the vertical bonds: an across vertical bond
+  would become what 440 is now (a quarter of the score, same thin margin). Two scans with
+  the two orders would raise the scores of the across bonds of both directions, but would
+  not widen the margin.
+- Bond 440 is the mirror image of 1198 and 1446 of 200; the bonds 440 and 1446 share the
+  site (14,6), which is why each appears in the other's list.
+- Not done: the 64 survey bonds split into along / across.
+
 ## Open, for Paolo
 
 1. Name of the model in the review paper: the gate as composed (kicked XXZ circuit, Δ = 1/ε)

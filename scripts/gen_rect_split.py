@@ -5,6 +5,7 @@ one strip per card.
 
     python3 scripts/gen_rect_split.py --nx 11 --ny 21 --cuts 7,13          # three strips
     python3 scripts/gen_rect_split.py --nx 11 --ny 21 --cuts 11            # two strips
+    python3 scripts/gen_rect_split.py --nx 11 --ny 21                      # one strip, one card
     python3 scripts/gen_rect_split.py --nx 11 --ny 21 --cuts 7,13 --mem-estimate
 
 --cuts lists the cut rows (0-based lattice rows), increasing. A cut row is stored by both
@@ -89,7 +90,7 @@ def make_cpp(nx, ny, cuts, eps, eps_tag):
     strips = strips_from_cuts(ny, cuts)
     k = len(strips)
     heights = sorted({rows for _, rows in strips})
-    tag = f"rect{grid_tag(ny, nx)}_k{k}_c" + "_".join(map(str, cuts))   # e.g. rect21x11_k3_c7_13
+    tag = f"rect{grid_tag(ny, nx)}_k{k}" + ("_c" + "_".join(map(str, cuts)) if cuts else "")   # rect21x11_k3_c7_13; one strip: rect21x11_k1
     prog = f"main_split_{tag}"
     first_h = strips[0][1]
     L = []
@@ -170,9 +171,6 @@ def main():
     if a.mem_estimate:
         mem_estimate(a.nx, a.ny, cuts, a.vram, a.streams)
         return
-    if not cuts:
-        sys.exit("ERROR: no cut given. One strip (the one-card program) is not generated yet; "
-                 "use main_pauli_sweep_rect*.")
     eps_tag = f"eps{int(round(a.epsilon * 100)):03d}"
     cpp, prog, heights = make_cpp(a.nx, a.ny, cuts, a.epsilon, eps_tag)
     print(f"=== gen_rect_split  {a.ny}x{a.nx}  cuts {cuts}  ->  {len(cuts) + 1} strips ===")

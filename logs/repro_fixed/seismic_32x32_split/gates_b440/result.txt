@@ -1,0 +1,5 @@
+modified: bond 440 1.3594; bond 1415 1.0957; bond 1414 0.4313; 
+nozz: bond 440 1.2494; bond 1415 1.0128; bond 1414 0.3690; 
+scaled: bond 440 0.3565; bond 1415 0.2791; bond 1446 0.2007; 
+zzonly: bond 440 0.2457; bond 1415 0.2266; bond 1983 0.0000; 
+xyonly: bond 1446 0.1824; bond 1478 0.0822; bond 439 0.0499; 
