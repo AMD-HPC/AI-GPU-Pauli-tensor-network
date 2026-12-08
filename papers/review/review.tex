@@ -185,6 +185,16 @@ odd (class 1), vertical bonds $(r,c)$--$(r+1,c)$ with $r$ even (class 2) and $r$
 S \;=\; K\;\prod_{b\in 3}U_b\;\prod_{b\in 2}U_b\;\prod_{b\in 1}U_b\;\prod_{b\in 0}U_b .
 \end{equation}
 
+The order of the classes is part of the model, not a detail of the discretisation. Gates
+on two bonds that share a site commute when both are $ZZ$ rotations and fail to commute
+only at order $\epsilon^2$ when both are $XX+YY$ rotations, but a $ZZ$ rotation (angle $J$)
+and an $XX+YY$ rotation (angle $J\epsilon$) fail to commute at order $\epsilon$, the order
+of the transfer itself. The effect is visible: after the first step the neighbour of the
+source whose bond fires first holds a Pauli weight of $0.019$, and the next ones $0.033$,
+$0.047$ and $0.060$, whatever their direction; with the vertical classes first the picture
+is rotated exactly. The difference fades in a few steps (2\% at one hop after three
+steps).
+
 \paragraph{Evolution and observables.} We evolve an operator, not a state:
 $O(t+1)=S\,O(t)\,S^\dagger$, starting from $O(0)=Z_c$, the Pauli $Z$ at the source site $c$
 and the identity elsewhere. Writing $O(t)=\sum_P c_P(t)\,P$ over Pauli strings $P$,

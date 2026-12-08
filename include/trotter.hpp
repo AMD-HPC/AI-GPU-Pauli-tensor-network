@@ -115,7 +115,24 @@ inline void do_trotter(
     }
 
     // ── Color loop ────────────────────────────────────────────────────────────
-    for (int c = 0; c < n_colors; c++) {
+    // Order of the colour classes: 0,1,2,... unless CPPSIM_COLOR_ORDER gives another
+    // (one digit per class, e.g. 2301). The order is part of the model: see NOTES_20261207.
+    std::vector<int> color_order(n_colors);
+    for (int i = 0; i < n_colors; i++) color_order[i] = i;
+    if (const char* e = getenv("CPPSIM_COLOR_ORDER")) {
+        if ((int)strlen(e) == n_colors) {
+            std::vector<int> o(n_colors); std::vector<bool> seen(n_colors, false); bool ok = true;
+            for (int i = 0; i < n_colors; i++) {
+                o[i] = e[i] - '0';
+                if (o[i] < 0 || o[i] >= n_colors || seen[o[i]]) { ok = false; break; }
+                seen[o[i]] = true;
+            }
+            if (ok) color_order = o;
+            else fprintf(stderr, "CPPSIM_COLOR_ORDER=%s is not a permutation of the %d classes: ignored\n", e, n_colors);
+        }
+    }
+    for (int ci = 0; ci < n_colors; ci++) {
+        const int c = color_order[ci];
 
         // Snapshot messages (chi×chi) and messages_v (chi-vector)
         for (auto& b : grid.bonds) frozen_chi[b.id] = b.chi;

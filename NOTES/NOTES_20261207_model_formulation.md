@@ -198,6 +198,44 @@ detection on the share), next to the survey with the gate of the code (`survey_k
 - On the unnormalised n(v,t): 32 at rank 1, 53 in the first two.
 - Bond 1311 (edge) has no signal in either survey.
 
+## The order of the colour classes is part of the model (8 Dec)
+
+Paolo's intuition: within a step the horizontal bonds of a site fire before the vertical
+ones, so the two directions cannot be equivalent. Test: `CPPSIM_COLOR_ORDER` (new, one-card
+step in `include/trotter.hpp`, default 0123 unchanged: old binary and new agree to 3e-7 in
+n and exactly in C), 11×11, source (5,5), χ=20, 6 steps; logs `logs/repro_fixed/colors/`.
+
+Pauli weight on the four neighbours of the source after step 1:
+
+| order | right | left | down | up | horizontal / vertical |
+|---|---|---|---|---|---|
+| 0123 (default) | 0.0332 | 0.0194 | 0.0595 | 0.0466 | 0.50 |
+| 1032 | 0.0194 | 0.0332 | 0.0466 | 0.0595 | 0.50 |
+| 2301 (vertical first) | 0.0595 | 0.0466 | 0.0332 | 0.0194 | 2.02 |
+| 3210 | 0.0466 | 0.0595 | 0.0194 | 0.0332 | 2.02 |
+| 0213 (interleaved) | 0.0466 | 0.0194 | 0.0595 | 0.0332 | 0.71 |
+
+- The weight a neighbour receives in the first step depends only on when its bond fires:
+  0.0194, 0.0332, 0.0466, 0.0595 for the first, second, third and fourth bond of the
+  source, whatever the direction. Later is more, by a factor 3 between first and last.
+  (For this source the left bond is class 0, right class 1, up class 2, down class 3.)
+- With the vertical bonds first the anisotropy is reversed exactly (0.50 → 2.02).
+- It fades with time: the ratio is 0.81 / 1.24 at step 2, 0.98 / 1.02 at step 3, 0.99 /
+  1.01 at step 6 at one hop; at two hops 0.88–0.93 against 1.07–1.13 up to step 6.
+- C(t) is the same to 6 digits for 0123, 1032, 2301, 3210 (they are related by symmetries
+  of the lattice) and differs in the 4th digit for the interleaved order (+0.433947
+  against +0.433585 at step 6).
+- Why (reasoning, consistent with the above, not isolated by a test): gates on two bonds
+  that share a site commute if both are ZZ, fail to commute at order ε² if both are
+  XX+YY, and at order ε if one is ZZ (angle 1) and the other XX+YY (angle ε). The source
+  starts as Z, which the ZZ rotation leaves alone; the small XX+YY rotations of the early
+  bonds create X and Y components on the source, and the ZZ rotations of the later bonds
+  carry those to their neighbours (weight sin²1 ≈ 0.7 of the component). If the ZZ angle
+  were Jε the order would matter only at second order (Paolo's point). The kick is a
+  one-qubit gate after all classes and plays no part in this.
+- The strip programs need the cut bonds (class 3) last, so a vertical-first order cannot
+  be run on several cards as the code stands.
+
 ## Open, for Paolo
 
 1. Name of the model in the review paper: the gate as composed (kicked XXZ circuit, Δ = 1/ε)
