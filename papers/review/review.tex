@@ -288,8 +288,8 @@ run, when the time per step has settled (in Table~\ref{tab:scaling} the mean of 
 
 A gate (Section~\ref{sec:method}) factorises two matrices: each of the two site tensors,
 reshaped to $\chi^3$ rows and $4\chi$ columns, by a QR, and the resulting bond matrix, of
-order $4\chi$, by an SVD. With the library routines in single precision (a one-sided SVD
-and a Householder QR) the SVD takes 85\% of the gate at $\chi=40$.
+order $16\chi$, by an SVD. With the library routines in single precision (the standard
+SVD and a Householder QR) the SVD takes 85\% of the gate at $\chi=40$.
 
 \paragraph{The SVD.} We form the Gram matrix of the bond matrix, $G=B^{\!\top}B$, in double
 precision, take its eigendecomposition $G=V\Sigma^2V^{\!\top}$, and recover
