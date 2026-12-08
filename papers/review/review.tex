@@ -527,9 +527,8 @@ reference run.
 
 \paragraph{Limits.} They are of two kinds, and they concern different lattices.
 
-\emph{Precision, on $11\times11$.} This is the only lattice on which we have runs entirely
-in double precision, at $\chi=40$ and $\chi=50$; $\chi=60$ in double does not fit on one
-card. At $\chi=40$ the mixed-precision run stays within $4\times10^{-6}$ of the double one
+\emph{Precision, on $11\times11$.} For this lattice we have double-precision runs at
+$\chi=40$ and $\chi=50$; larger bond dimensions do not fit. At $\chi=40$ the mixed-precision run stays within $4\times10^{-6}$ of the double one
 for all 40 steps (Section~\ref{sec:perf}). At $\chi=50$ it stays within $3\times10^{-5}$
 for the first 12 steps and then drifts, to $1.3\times10^{-3}$ at step 40, which is 1.7\%
 of $C(t)$ at the worst step. So at $\chi=50$ the late $C(t)$ of a single-precision state
