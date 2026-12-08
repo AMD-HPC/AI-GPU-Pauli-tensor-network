@@ -655,16 +655,22 @@ $\chi=30$, three steps.}
       ($|L|<0.006$).
 \end{itemize}
 
-\paragraph{Can the kind of error be traced?} Only partly. Every error appears in the same
-place with the same sign, a deficit at the far end of the bond, and the two single changes
-add up to the combined one (to 0.009 of 0.233). From this main signal a $ZZ$ error and a
-larger $XX+YY$ error cannot be told apart. For the same relative change the $ZZ$ error is
-4.6 times stronger (0.184 against 0.040), but only because its angle is ten times larger:
-per radian of change the $XX+YY$ angle is the more sensitive one (2.0 against 0.92). The
-two kinds differ at second order: the sites beside the near end of the bond gain weight
-for a $ZZ$ error ($L\approx-0.01$) and lose it for an $XX+YY$ error ($L\approx+0.007$).
-These are effects of one percent, visible in the simulation and demanding for a
-measurement.
+\paragraph{Can the kind of error be traced?} The method by itself cannot tell which
+rotation is wrong, and the reason is in its observable. The Pauli weight $n(v,t)$ adds the
+weights of $X$, $Y$ and $Z$ at a site, and $L=-\ln(n_{\rm mod}/n_{\rm nom})$ compares two
+such sums. A $ZZ$ rotation and an $XX+YY$ rotation differ in which Pauli matrix they
+leave on the neighbouring site, and that is exactly the information the sum discards.
+What remains is how much weight crosses the bond, and when. Accordingly every error
+appears in the same place with the same sign, a deficit at the far end of the bond, and
+the two single changes add up to the combined one (to 0.009 of 0.233): a $ZZ$ error and a
+larger $XX+YY$ error give the same main signal. For the same relative change the $ZZ$
+error is 4.6 times stronger on this bond (0.184 against 0.040), because its angle is ten
+times larger; per radian of change the $XX+YY$ angle is the more sensitive one (2.0
+against 0.92). The two kinds leave different traces only indirectly and at the level of
+one percent: the sites beside the near end of the bond gain weight for a $ZZ$ error
+($L\approx-0.01$) and lose it for an $XX+YY$ error ($L\approx+0.007$). Telling the
+rotations apart properly would need the weights of $X$, $Y$ and $Z$ separately, which the
+simulation has at each site and which a measurement would obtain by changing the basis.
 
 \paragraph{Position matters more than the kind of error.} We repeated the test on the
 vertical bond $(6,14)$--$(7,14)$, at the same distance from the same source. The bond is
