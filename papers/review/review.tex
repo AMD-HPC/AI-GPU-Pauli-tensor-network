@@ -1031,8 +1031,17 @@ score is over the bonds found at rank 1.}
       plaquette as one region and not as four independent bonds. We have not built it. On
       lattices without loops of four bonds, such as the hexagonal one, the present
       estimator showed no failure in 80 steps.
-\item The seismic scan needs a tie-break between neighbouring bonds, and sources that reach
-      the edge.
+\item The seismic scan places its sources in the Roman manner, a quincunx: two staggered
+      grids of period 6, so that a wave approaches every bond from two sides. The areas
+      such a placement leaves in the shade can be computed in advance; on the
+      $32\times32$ lattice they are the last row and the last column, 30 of the 1984
+      bonds. They can be lit by a second pass with a few sources placed for them, run one
+      at a time, as in the aperture method of \cite{dalberto2026tomography}. The
+      difficulty of that second pass is not the cost but the weakness of its signal, since
+      one source contributes where the scan has many. The other open point is the tie
+      between a bond and its neighbour, which decides most of the cases the scan does not
+      get at rank 1; the separate weights of $X$, $Y$ and $Z$ of Section~\ref{sec:gates}
+      are the first thing to try there.
 \item \todo{Paolo: outlook.}
 \end{itemize}
 
