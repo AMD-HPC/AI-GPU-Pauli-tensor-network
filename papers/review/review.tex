@@ -1024,7 +1024,13 @@ score is over the bonds found at rank 1.}
       takes 3.2 times and $\chi=100$ 7.7 times what $\chi=60$ takes, and $\chi=60$
       already fills the three cards. It needs a larger machine, which we do not have
       access to at present.
-\item $n(v,t)$ needs either a stopping rule or a different estimator for long runs.
+\item The estimate of $n(v,t)$ fails on the square lattice after a few tens of steps. A
+      run can detect the failure by itself, from the jump of $\bar n(t)$ under a smooth
+      $C(t)$, but only once it has happened: we have no rule that stops before it. Since
+      the cause is the plaquette echoes, the natural repair is an estimator that treats a
+      plaquette as one region and not as four independent bonds. We have not built it. On
+      lattices without loops of four bonds, such as the hexagonal one, the present
+      estimator showed no failure in 80 steps.
 \item The seismic scan needs a tie-break between neighbouring bonds, and sources that reach
       the edge.
 \item \todo{Paolo: outlook.}
