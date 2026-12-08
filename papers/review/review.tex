@@ -32,9 +32,16 @@ investigate three things: the performance available from the several GPUs of a s
 node, the role of the precision of the linear-algebra routines, and the numerical quirks
 and pitfalls that appear as the lattice grows toward the scale of today's largest quantum
 processors, about a thousand qubits.
-\todo{Optional closing sentence with the numbers: 2.7$\times$ on three cards; a 1024-qubit
-scan in about one minute; the Pauli-weight estimate is reliable for about 25 steps on
-$21\times21$.}
+On one card and one stream, an SVD and a QR that form their Gram matrices in double
+precision make a step 5.3 times faster ($11\times11$ lattice, bond dimension 60) and
+bring the result closer to a double-precision run. The same problem runs 1.9 times faster
+on two cards and 2.7 times faster on three, with the same autocorrelation to six digits.
+We follow lattices of up to $21\times21$ sites for up to 80 Trotter steps of size
+$\epsilon=0.1$, and a $32\times32$ lattice (1024 qubits) for the three steps of a
+perturbed-coupling scan, which takes about one minute.
+The simulation can recognise its own inconsistency: when the estimate of the Pauli weight
+fails, after 25 to 45 steps on $21\times21$, the weight map changes discontinuously in a
+single step while the autocorrelation, computed from the same state, stays smooth.
 \end{abstract}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -189,7 +196,15 @@ correct solution after 26 to 45 steps: the map fills in one step while the state
 smoothly (Figure~\ref{fig:jump}). The step is the same in double precision, with or without
 cuts, and with one or two sources. It depends on $\chi$, not monotonically
 (Table~\ref{tab:ct21}), and on the position of the source. We have no tested rule to stop
-before the jump. \todo{Paolo: one or two sentences on the reading (the truncated state
+before the jump.
+
+\paragraph{Recognising it from inside.} The failure is visible in the output of the run
+itself, with no reference. In each of the 13 runs we made on $21\times21$ the mean of the
+map rises by more than 0.05 in one step, while $|C(t)|$, computed from the same state,
+changes by the same factor as in the step before (for example 0.989 and 0.989 at
+$\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps under a smooth $C(t)$ is the
+signature. The number of BP rounds is a weaker signal: it at least doubles at the jump in
+7 of the 13 runs, and later or not at all in the others. \todo{Paolo: one or two sentences on the reading (the truncated state
 differs with $\chi$, and the BP is solved on that state).}
 
 \begin{figure}[H]
