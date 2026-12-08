@@ -413,6 +413,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
     const int NX = P.nx, NY = P.ny, K = (int)P.strips.size();
     std::vector<int> centers_full;
     int   perturb_bond = -1; float perturb_J = 0.8f;
+    std::string perturb_ptm_file;                          // 256 numbers: the gate of the perturbed bond, table layout
     bool  do_ct = true, do_nvt = true;
     int   bp_il_arg = -1;
     float v_hop = -1.f;                                    // lightcone allocation (off by default)
@@ -452,6 +453,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             const char* comma = strchr(p, ','); if (comma) perturb_J = atof(comma+1);
             continue;
         }
+        if (a.substr(0,14) == "--perturb-ptm=") { perturb_ptm_file = a.substr(14); continue; }
         fprintf(stderr, "unknown option %s\n", a.c_str()); return 1;
     }
     if (centers_full.empty()) centers_full.push_back((NY/2) * NX + NX/2);
@@ -491,6 +493,13 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             printf("[split] perturb bond %d (J=%.3f): strip %d local bond %d\n", perturb_bond, perturb_J, i, local);
         }
         perturb_ptm_storage() = perturbed_ptm(perturb_J, P.eps);
+        if (!perturb_ptm_file.empty()) {
+            FILE* f = fopen(perturb_ptm_file.c_str(), "r");
+            int got = 0;
+            if (f) { for (; got < 256 && fscanf(f, "%f", &perturb_ptm_storage()[got]) == 1; got++) {} fclose(f); }
+            if (got != 256) { fprintf(stderr, "--perturb-ptm=%s: need 256 numbers, read %d\n", perturb_ptm_file.c_str(), got); return 1; }
+            printf("[split] perturbed bond gate read from %s\n", perturb_ptm_file.c_str());
+        }
     }
 
     // ── Strips ───────────────────────────────────────────────────────────────

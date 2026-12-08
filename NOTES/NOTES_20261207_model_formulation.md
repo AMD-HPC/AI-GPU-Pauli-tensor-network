@@ -95,6 +95,36 @@ J' = 1: 0.84. "One bond weakened to J = 0.8" does not describe it. Before 19 Nov
 perturbed bond was a rescaling of the nominal table; how the 7×7 runs of the tomography
 paper perturbed their bonds was not checked.
 
+## What the seismic signal is made of (7 Dec, bond 200 on 32×32, 3 strips, χ=30)
+
+New option `--perturb-ptm=FILE` (strip programs): the gate of the perturbed bond is read
+from a file written by `scripts/make_perturb_ptm.py XY_ANGLE ZZ_ANGLE out.txt`
+(nominal = 0.1 1.0). Six gates on bond 200 = (6,14)–(6,15), nearest source (6,12); base
+scans of `speed/k3_mixed`; logs `logs/repro_fixed/seismic_32x32_split/gates/`.
+L = −ln(n_pert/n_base) at the far end of the bond, site (6,15), steps 2 / 3.
+
+| gate on the bond | XX+YY angle | ZZ angle | score (share) | rank of bond 200 | L at (6,15) |
+|---|---|---|---|---|---|
+| nominal (check) | 0.10 | 1.0 | 0 | none | 0 / 0 |
+| as in the code (`--perturb-bond=200,0.8`) | 0.08 | 0 | 5.767 | 1 | 1.07 / 0.81 |
+| ZZ removed only | 0.10 | 0 | 5.232 | 1 | 0.96 / 0.75 |
+| both scaled by 0.8 (a 20% weaker coupling) | 0.08 | 0.8 | 1.114 | 1 (runner-up 0.606) | 0.23 / 0.10 |
+| ZZ scaled only | 0.10 | 0.8 | 0.866 | 1 (runner-up 0.507) | 0.18 / 0.08 |
+| XX+YY scaled only | 0.08 | 1.0 | below 0.14 | not in the first three | 0.04 / 0.02 |
+
+- Checks: the nominal gate from a file gives no signal (max |Δn| 1e-7); the file
+  0.08 / 0 reproduces `--perturb-bond=200,0.8` (same score, max |Δn| 1e-7).
+- About 90% of the signal of the runs so far is the missing ZZ rotation (5.23 of 5.77).
+  At the far end of the bond the weight drops to 34% (step 2) and 44% (step 3) of nominal.
+- A real 20% weaker coupling gives a signal five times smaller (weight at 79% and 90%);
+  bond 200 is still at rank 1 with the same margin over its neighbour (1.8×).
+- A 20% change of the XX+YY angle alone is not seen: the score is below a floor of 0.14
+  (bond 171 scores 0.1404 in every variant, a difference between base and perturbed runs
+  that does not depend on the gate).
+- The signal is on the far side only: the near end (6,14) and the site before it do not
+  change (|L| < 0.006).
+- Survey of the 64 bonds with the "both scaled by 0.8" gate: `survey_k3_chi30_scaled/`.
+
 ## Open, for Paolo
 
 1. Name of the model in the review paper: the gate as composed (kicked XXZ circuit, Δ = 1/ε)

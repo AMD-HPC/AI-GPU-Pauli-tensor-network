@@ -108,7 +108,7 @@ def make_cpp(nx, ny, cuts, eps, eps_tag):
     L.append(" * header comment for how a split works).")
     L.append(" *")
     L.append(f" * Usage: ./{prog} [chi_max=100] [n_steps=40] [cutoff=1e-3]")
-    L.append(" *            [--center=N[,N..]] (1-based lattice site)  [--perturb-bond=B,J]")
+    L.append(" *            [--center=N[,N..]] (1-based lattice site)  [--perturb-bond=B,J [--perturb-ptm=FILE]]")
     L.append(f" *            [--observables=both|ct|nvt] [--cards={','.join(str(i) for i in range(k))}]")
     L.append(" *            [--svd=gesvd|jacobi|gram64] [--qr=householder|cholesky|adaptive|cholesky64]")
     L.append(" *            [--streams=S] [--bp-il=N] [--v_hop=V] (lightcone allocation, n(v,t) only)")
