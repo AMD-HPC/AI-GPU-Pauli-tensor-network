@@ -604,16 +604,11 @@ between neighbouring sites, so the wave advances by at most one site per step an
 $\bar n(t)$ must change smoothly. In all our runs on $21\times21$ it changes by at most
 0.0053 from one step to the next, until a step at which it changes by 0.06 to 0.47. We
 call that step the jump, and we detect it as the first step with
-$|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest change seen before it in any run.
-
-A change of the mean is a change of the distribution, and the mean is only the simplest
-way to see it. The Kolmogorov--Smirnov distance between the maps of two consecutive
-steps, $D(t)=\sup_x|F_t(x)-F_{t-1}(x)|$ with $F_t$ the distribution of $n(v,t)$ over the
-sites, tells the same story without a scale to choose. It is large in the first ten steps,
-while the wave is still reaching new sites; from step 12 on it decreases steadily, from
-0.07 to 0.02, and at the jump it is 0.13 to 0.57, several times its value one step
-earlier. The two detectors mark the same steps; the mean separates the two regimes by a
-factor of eleven and the distance by a factor of two to five.
+$|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest change seen before it in any run.\footnote{A change of the mean is a change of the distribution. The
+Kolmogorov--Smirnov distance between the maps of two consecutive steps marks the same
+steps: from step 12 on it decreases from 0.07 to 0.02, and at the jump it is 0.13 to
+0.57. It is of no use in the first ten steps, while the wave is still reaching new
+sites.}
 
 \paragraph{The limit.} A jump is not something the dynamics can produce; it is the belief
 propagation of Eq.~\eqref{eq:normbp} leaving the correct fixed point for another one, in
