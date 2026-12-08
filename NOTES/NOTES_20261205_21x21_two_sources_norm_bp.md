@@ -313,6 +313,22 @@ Addendum (night of 6 Dec): χ=40 and χ=50, source (10,10), 60 steps
 Memory: χ=60 is the largest that fits 21×21 on three cards with these options (33.5 of
 34.3 GB per card); 61 fails at the first gate and 62 at start (`*_OOM.log`).
 
+## Definition of the jump, and a KS version (8 Dec; Paolo: "a poor man KS")
+
+n(v,t) is a probability (a Pauli string drawn with weight c_P² acts on v). Mean over
+sites n̄(t). In the 13 runs on 21×21:
+
+| detector | before the jump (largest in any run) | at the jump |
+|---|---|---|
+| \|n̄(t) − n̄(t−1)\| | 0.0053 | 0.06 – 0.47 |
+| KS distance between the maps of steps t and t−1, from step 12 | 0.077 (decreasing 0.07 → 0.02) | 0.13 – 0.57 (0.17 or more within the 4 steps of the jump) |
+
+- Jump = first step with |Δn̄| > 0.05 (ten times the largest normal change).
+- The KS distance marks the same steps. It is not usable in the first ~10 steps, where it
+  is 0.1–0.3 because the wave is reaching new sites (many sites leave zero). It is at
+  least 3.4 times its value one step earlier at every jump.
+- χ=40, source (10,10): the jump is spread over steps 31–37; KS 0.13, 0.17, 0.17.
+
 ## For the paper
 
 C(t) carries accuracy and performance. n(v,t) on 21×21 is trustworthy for about 25 steps;
