@@ -90,13 +90,7 @@ it is the input of a scan that finds a perturbed coupling on a 1024-qubit lattic
 \paragraph{Setting.} Every number comes from one node with three AMD Instinct MI100 cards
 (32~GB each), uniform couplings $J=1$, Trotter step $\epsilon=0.1$, truncation cutoff
 $10^{-3}$.
-\todo{Model, to be stated here once Paolo decides the wording. Read from the generated
-tables (checked numerically, 7 Dec): the bond gate is
-$\exp[-i\tfrac{\epsilon}{2}(XX+YY)]\,\exp[-i\tfrac{1}{2}ZZ]$ (the $ZZ$ angle is $J$,
-not $J\epsilon$; overall sign convention not resolved), followed by a kick $R_x(0.9\pi)$
-on every site. Earlier texts call it the kicked isotropic Heisenberg model with gate
-$\exp[-i\theta(XX+YY+ZZ)]$. The perturbed bond of the scan is
-$\exp[-i\tfrac{J\epsilon}{2}(XX+YY)]$ with no $ZZ$ factor.}
+The model is stated in full in Section~\ref{sec:model}.
 
 \paragraph{What the reader will find.}
 \begin{itemize}
@@ -111,10 +105,75 @@ $\exp[-i\tfrac{J\epsilon}{2}(XX+YY)]$ with no $ZZ$ factor.}
 \end{itemize}
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{The simulator in one page}
+\section{The model and the simulator}
 \label{sec:method}
 
-\todo{Paolo: check every sentence of this section; it is written from the code comments.}
+\subsection{The model}
+\label{sec:model}
+
+We simulate a periodically kicked circuit on an $N_y\times N_x$ square lattice with open
+boundaries. With $X$, $Y$, $Z$ the Pauli matrices, the rotations are
+\[
+R_x(\theta)=e^{-i\theta X/2},\qquad R_y(\theta)=e^{-i\theta Y/2},\qquad
+R_{zz}(\theta)=e^{-i\theta\, Z\otimes Z/2}.
+\]
+
+\paragraph{Bond gate.} Each nearest-neighbour bond carries a gate built from four groups of
+native gates (first qubit $\otimes$ second qubit; the rightmost factor acts first):
+\begin{align*}
+G_1 &= \bigl[R_x(\pi)\,R_y(\tfrac{\pi}{2})\bigr]\otimes\bigl[R_y(-\tfrac{\pi}{2})\,R_x(-\pi)\bigr],\\
+G_2(\alpha) &= \bigl[R_x(-\tfrac{\pi}{2})\,R_y(\tfrac{\pi}{2})\bigr]\otimes
+               \bigl[R_x(-\tfrac{\pi}{2})\,R_y(\tfrac{\pi}{2})\bigr]\; R_{zz}(\alpha),\\
+G_3(\alpha) &= \bigl[R_x(-\tfrac{\pi}{2})\otimes R_x(-\tfrac{\pi}{2})\bigr]\; R_{zz}(\alpha),\\
+G_4(\delta) &= R_{zz}(\delta),
+\end{align*}
+\begin{equation}
+U_b = G_4(\delta)\,G_3(\alpha)\,G_2(\alpha)\,G_1,\qquad \alpha=-J\epsilon,\quad \delta=-J .
+\label{eq:bond}
+\end{equation}
+Multiplying the four groups gives, up to a global phase,
+\begin{equation}
+U_b \;=\; \exp\!\Bigl[\,i\,\tfrac{J\epsilon}{2}\,(XX+YY)\Bigr]\;
+          \exp\!\Bigl[\,i\,\tfrac{J}{2}\,ZZ\Bigr].
+\label{eq:closed}
+\end{equation}
+We use $J=1$ on every bond and $\epsilon=0.1$: an $XX+YY$ rotation of angle $0.1$ and a
+$ZZ$ rotation of angle $1$. The step $\epsilon$ multiplies the $XX$ and $YY$ angles only.
+Read as a time step of length $\epsilon$, Eq.~\eqref{eq:closed} is the evolution under an
+XXZ bond, $h_b=-\tfrac{J}{2}\,[XX+YY+\Delta\,ZZ]$, with anisotropy $\Delta=1/\epsilon=10$.
+\todo{Paolo: name of the model. This is the circuit of \cite{dalberto2026tomography}, where
+it is introduced as the kicked Heisenberg model.}
+
+\paragraph{Kick.} After the bond gates every site is rotated:
+$K=\bigotimes_v R_x(2\phi)$, with $2\phi=0.9\pi$.
+
+\paragraph{One step.} The bonds are split into four colour classes so that two bonds of a
+class share no site: horizontal bonds $(r,c)$--$(r,c+1)$ with $c$ even (class 0) and $c$
+odd (class 1), vertical bonds $(r,c)$--$(r+1,c)$ with $r$ even (class 2) and $r$ odd
+(class 3). A step applies the classes in this order and then the kick:
+\begin{equation}
+S \;=\; K\;\prod_{b\in 3}U_b\;\prod_{b\in 2}U_b\;\prod_{b\in 1}U_b\;\prod_{b\in 0}U_b .
+\end{equation}
+
+\paragraph{Evolution and observables.} We evolve an operator, not a state:
+$O(t+1)=S\,O(t)\,S^\dagger$, starting from $O(0)=Z_c$, the Pauli $Z$ at the source site $c$
+and the identity elsewhere. Writing $O(t)=\sum_P c_P(t)\,P$ over Pauli strings $P$,
+\begin{equation}
+C(t)=2^{-N}\,\mathrm{Tr}\bigl[O(t)\,Z_c\bigr],\qquad
+n(v,t)=\sum_{P:\;P_v\neq I} c_P(t)^2 ,
+\end{equation}
+the autocorrelation and the Pauli weight at site $v$. They obey
+$n(c,t)\ge C(t)^2$. Replacing every gate by its inverse gives the complex-conjugate circuit
+and the same $C(t)$ and $n(v,t)$, so the sign convention of the angles is immaterial.
+
+\paragraph{Two exact values.} For a source with four neighbours the first two steps can be
+computed exactly on the 13 sites within two hops: $C(1)=-0.913704$ and $C(2)=+0.827008$.
+The simulator gives $-0.913704$ and $+0.826859$ at cutoff $10^{-3}$. A reader can use them
+to check an implementation of Eqs.~\eqref{eq:bond}--\eqref{eq:closed}.
+
+\subsection{The simulator}
+
+\todo{Paolo: check every sentence of this subsection; it is written from the code comments.}
 
 \paragraph{State.} An operator in the Heisenberg picture, written in the Pauli basis
 (local dimension 4), as a tensor network on the lattice with bond dimension at most $\chi$.
@@ -262,13 +321,16 @@ The seismic scan below uses three steps and is not affected.
 
 The scan is the detection method of \cite{dalberto2026tomography}, in the spirit of
 \cite{Mi2021Information}. Sources are placed on two shifted grids of period 6 (36 and 25
-sources), and each grid is simulated twice: with the nominal couplings, and with one bond
-weakened to $J=0.8$. The bond is named from the ratio of the two Pauli-weight fields, with
-no knowledge of where or how large the perturbation is.
-\todo{Paolo: check these three sentences against the tomography paper.}
+sources), and each grid is simulated twice: with the nominal gates, and with the gate of
+one bond replaced by $U'_b=\exp[\,i\,\tfrac{J'\epsilon}{2}(XX+YY)]$ with $J'=0.8$. This
+modified gate has a smaller $XX+YY$ angle and no $ZZ$ rotation. The bond is named from the
+ratio of the two Pauli-weight fields, with no knowledge of where or what the modification
+is.
+\todo{Paolo: the modified bond is not ``the same gate with $J=0.8$'' (the $ZZ$ factor is
+absent). Keep and describe as here, or rerun with the nominal gate scaled.}
 
 \paragraph{Result.} 1024 qubits, $\chi=30$, three steps, lightcone allocation with
-$v_{\rm hop}=0.9$. The perturbed bond is at rank 1 on two and three cards, with the same
+$v_{\rm hop}=0.9$. The modified bond is at rank 1 on two and three cards, with the same
 score in three repeats and flat to 0.3\% for $\chi=20$--$40$.
 
 \paragraph{Speed.} Table~\ref{tab:seismic}. A trial is four runs (two scans, nominal and
@@ -287,12 +349,12 @@ Layout and options & Step 3 gates (s) & One run (s) & Trial (s) \\
 3 cards, lightcone, mixed precision & 6.2 & 14.0 & 61 \\
 \bottomrule
 \end{tabular}
-\caption{$32\times32$, one perturbed bond, $\chi=30$, three steps. Scores are identical with
+\caption{$32\times32$, one modified bond, $\chi=30$, three steps. Scores are identical with
 and without the mixed-precision routines.}
 \label{tab:seismic}
 \end{table}
 
-\paragraph{Success rate.} Over 64 random bonds, the perturbed bond is at rank 1 for 52
+\paragraph{Success rate.} Over 64 random bonds, the modified bond is at rank 1 for 52
 (81\%) and within the first two for 63 (98\%). In the 11 rank-2 cases it loses to a
 neighbouring bond. One bond on the edge of the lattice is out of reach of every source.
 The 64 bonds take 33 minutes.
