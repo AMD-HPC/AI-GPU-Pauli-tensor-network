@@ -25,10 +25,16 @@
 \maketitle
 
 \begin{abstract}
-\todo{Abstract, written last. Four sentences: what the code is; performance (mixed-precision
-SVD and QR, one node with one to three cards); what is trustworthy ($C(t)$ across layouts,
-$n(v,t)$ for about 25 steps on $21\times21$); the application (1024-qubit seismic scan,
-81\% at rank 1, a trial in about one minute).}
+Simulating the dynamics of an operator on a two-dimensional lattice is a compromise among
+memory, speed, and the accuracy of the observables we want to compute and, eventually,
+measure in practice. We use tensor networks and our own GPU-native implementation to
+investigate three things: the performance available from the several GPUs of a single
+node, the role of the precision of the linear-algebra routines, and the numerical quirks
+and pitfalls that appear as the lattice grows toward the scale of today's largest quantum
+processors, about a thousand qubits.
+\todo{Optional closing sentence with the numbers: 2.7$\times$ on three cards; a 1024-qubit
+scan in about one minute; the Pauli-weight estimate is reliable for about 25 steps on
+$21\times21$.}
 \end{abstract}
 
 % ─────────────────────────────────────────────────────────────────────────────
