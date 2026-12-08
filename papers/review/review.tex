@@ -79,10 +79,12 @@ intermediate case.
 
 \paragraph{Observables.} We follow two quantities: the autocorrelation $C(t)$ of the
 source operator, and the Pauli weight $n(v,t)$, the non-identity weight of the evolved
-operator at site $v$ \cite{nahum2018operator,Swingle2016Measuring}. The first is our
-measure of accuracy. The second draws the wave, and it is the input of a scan that finds a
-perturbed coupling on a 1024-qubit lattice \cite{dalberto2026tomography}
-(Section~\ref{sec:seismic}).
+operator at site $v$ \cite{nahum2018operator,Swingle2016Measuring}. Both are observables in their own right, and they are computed from the
+same state by two different contractions, so each can be used to check the other: for
+example $n(\text{centre},t)\ge C(t)^2$ must hold, and a jump in one that the other does
+not share is a warning (Section~\ref{sec:nvt}). The Pauli weight also draws the wave, and
+it is the input of a scan that finds a perturbed coupling on a 1024-qubit lattice
+\cite{dalberto2026tomography} (Section~\ref{sec:seismic}).
 
 \paragraph{Setting.} Every number comes from one node with three AMD Instinct MI100 cards
 (34~GB each), uniform couplings $J=1$, Trotter step $\epsilon=0.1$, truncation cutoff
