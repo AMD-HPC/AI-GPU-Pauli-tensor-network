@@ -1019,7 +1019,11 @@ score is over the bonds found at rank 1.}
 
 \begin{itemize}
 \item $C(t)$ on $21\times21$ needs a reference at large $\chi$; today the values at
-      $\chi=40$--$60$ differ by 20\% at late steps.
+      $\chi=40$--$60$ differ by 20\% at late steps. That reference is out of reach of the
+      node used here: by Eq.~\eqref{eq:memory} the memory grows as $\chi^4$, so $\chi=80$
+      takes 3.2 times and $\chi=100$ 7.7 times what $\chi=60$ takes, and $\chi=60$
+      already fills the three cards. It needs a larger machine, which we do not have
+      access to at present.
 \item $n(v,t)$ needs either a stopping rule or a different estimator for long runs.
 \item The seismic scan needs a tie-break between neighbouring bonds, and sources that reach
       the edge.
