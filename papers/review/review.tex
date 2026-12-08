@@ -757,7 +757,35 @@ The result is sharper than expected: the jump belongs to the loops of four bonds
 plaquettes of the square lattice. With loops of six bonds or more the mean $\bar n(t)$
 stays flat for 80 steps, as on a tree. On a hexagonal lattice, whose shortest loop has six
 bonds, and on the heavy-hex lattice, with twelve, this failure should therefore not
-appear on these time scales. \todo{Dependence on the angles of the gate: running.}
+appear on these time scales. \paragraph{The strength of the gate.} The step of the jump is set by the gate. On the full
+ladder, halving the $XX+YY$ angle moves it from step 27 to step 71, and doubling the angle
+brings it to step 9 (Table~\ref{tab:angles}): the weaker the hopping, the longer the
+estimate holds. The jump is there at every $ZZ$ angle we tried, including the isotropic
+gate and the gate with no $ZZ$ rotation at all, so it is not a feature of our anisotropic
+circuit. Its step does not vary monotonically with the $ZZ$ angle. For $ZZ$ angles of 0.5
+and more the wave first stalls and then the map jumps; for 0.25 and less the map jumps
+while the wave is still advancing, so the stall is not a precondition.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$XX{+}YY$ angle & 0.05 & 0.10 & 0.20 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 \\
+$ZZ$ angle      & 1.0  & 1.0  & 1.0  & 1.5  & 0.5  & 0.25 & 0.10 & 0 \\
+\midrule
+Step of the jump & 71 & 27 & 9 & 19 & 57 & 28 & 43 & 60 \\
+\bottomrule
+\end{tabular}
+\caption{Ladder $2\times41$, $\chi=20$, 80 steps, the same gate on every bond. The second
+column is the nominal gate.}
+\label{tab:angles}
+\end{table}
+
+We call the weight that goes around a plaquette and returns to a site by a second way the
+\emph{plaquette echo}. The jump is an artifact of the estimator: a quantum computer does
+not run a belief propagation, and the true $n(v,t)$ has no jump. Whether the echo itself
+leaves a measurable trace on a device is a separate question, which we leave open.
+
 
 \begin{figure}[H]
 \centering

@@ -118,9 +118,23 @@ coupling between the two legs.
 Halving the hopping angle moves the jump 2.6 times later; doubling it, 3 times earlier.
 Three points fit step ≈ 0.8 / a^1.5; that is a fit, not a law.
 
-ZZ series (d = 1.5, 0.5, 0.25, 0.1, 0 at a = 0.1): **running when this note was written;
-results to be added here.** It crosses the isotropic point (0.1, 0.1), which will say
-whether the jump belongs to our strongly anisotropic circuit or to any kicked circuit.
+ZZ series at a = 0.1 (all are abrupt: 0.12–0.24 in one step against at most 0.01 before):
+
+| ZZ angle d | jump step | n̄ just before → at the jump | remark |
+|---|---|---|---|
+| 1.5 | 19 | 0.083 → 0.271 | returns to 0.08 at step 20, jumps for good at 24–28 |
+| 1.0 (nominal) | 27 | 0.083 → 0.247 | |
+| 0.5 | 57 | 0.072 → 0.308 | the mean is flat at 0.07 for 30 steps before |
+| 0.25 | 28 | 0.207 → 0.341 | the wave is still advancing when it jumps |
+| 0.1 (isotropic gate) | 43 | 0.242 → 0.361 | still advancing |
+| 0 (XX+YY only) | 60 | 0.201 → 0.336 | still advancing |
+
+- The jump is there at every ZZ angle, the isotropic gate and the pure XX+YY gate
+  included. It is not a property of our strongly anisotropic circuit.
+- The dependence on d is not monotonic (19, 27, 57, 28, 43, 60). There seem to be two
+  regimes: for d ≥ 0.5 the wave stalls first (n̄ flat near 0.07–0.08) and then jumps; for
+  d ≤ 0.25 there is no stall, n̄ grows steadily and the jump comes out of a moving wave.
+  So the stall is not a precondition of the jump either.
 
 ## 7. The reading, and what is and is not shown
 
@@ -130,7 +144,8 @@ whether the jump belongs to our strongly anisotropic circuit or to any kicked ci
   out itself by the first: the echo. When the echo is strong enough the outward-looking
   fixed point of the BP is lost and the iteration falls to another one (the filled map).
 - Shown: loops are necessary (Section 4); they must be plaquettes (5); the time depends
-  on the hopping strength (6); the failure is not numerical (2).
+  on the hopping strength, and the jump exists for every ZZ angle (6); the failure is not
+  numerical (2).
 - Not shown: how the echoes add up, why it takes about 20 steps at the nominal angles,
   why the reach at the jump is 9 hops, why the width and χ do not order the step. The
   constant in "step ≈ 0.8/a^1.5" is three points on one ladder.
