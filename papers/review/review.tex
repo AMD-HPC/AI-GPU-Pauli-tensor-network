@@ -50,7 +50,8 @@ line is the time of one step, and each level moves the line down.
 
 \paragraph{The linear algebra first.} The largest gain comes from the choice of the
 algorithms for the SVD and the QR, because these two factorisations dominate the cost of a
-gate. Computing their Gram matrices in double precision, with the state kept in single
+gate (Figure~1 of \cite{dalberto2026ising} describes the computation of a gate step by
+step). Computing their Gram matrices in double precision, with the state kept in single
 precision, makes a step about five times faster on one card, and brings the result closer
 to a double-precision run (Section~\ref{sec:perf}).
 
