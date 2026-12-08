@@ -142,12 +142,25 @@ A strong error is easiest next to a source, a weak one two hops away.
 
 ## 7. An extension that removes the main limitation
 
-The program computes the weights of X, Y and Z at each site before adding them
+A device can give the weights of X, Y and Z separately, from the same measurements that
+give n (Paolo's question, 8 Dec). With w_P(v) the weight of the strings of O(t) that have
+P at site v, and F_P = 2^{-N} Tr[O(t) P_v O(t) P_v] the out-of-time-order correlator with
+P at v (strings that commute with P_v count +, the others −):
+
+    w_X = (1 + F_X − F_Y − F_Z)/4,   w_Y = (1 − F_X + F_Y − F_Z)/4,   w_Z = (1 − F_X − F_Y + F_Z)/4,
+    w_I = (1 + F_X + F_Y + F_Z)/4,   n = 1 − w_I = (3 − F_X − F_Y − F_Z)/4.
+
+Checked numerically on a random 3-qubit operator. So n is itself assembled from the three
+correlators, and keeping them separate costs no extra measurement; each w is a
+combination of the same three estimates, so its shot noise is comparable to that of n.
+
+The program computes the three weights at each site before adding them
 (`compute_pauli_profile` in `include/measures.hpp`). Printing them separately would give
 three fields instead of one. A ZZ rotation leaves a Z on the neighbouring site and an
 XX+YY rotation leaves X and Y, so the three fields should separate the two kinds of error
-in the main signal, not only in the 1% side effects. On a device this is the same
-measurement in three bases. Not implemented.
+in the main signal, not only in the 1% side effects. The kick mixes Y and Z at every step,
+so the separation should be sharpest in the first steps after the wave crosses the bond.
+Not implemented; the scan has not been run on the separated weights.
 
 ---
 

@@ -947,9 +947,21 @@ error is 4.6 times stronger on this bond (0.184 against 0.040), because its angl
 times larger; per radian of change the $XX+YY$ angle is the more sensitive one (2.0
 against 0.92). The two kinds leave different traces only indirectly and at the level of
 one percent: the sites beside the near end of the bond gain weight for a $ZZ$ error
-($L\approx-0.01$) and lose it for an $XX+YY$ error ($L\approx+0.007$). Telling the
-rotations apart properly would need the weights of $X$, $Y$ and $Z$ separately, which the
-simulation has at each site and which a measurement would obtain by changing the basis.
+($L\approx-0.01$) and lose it for an $XX+YY$ error ($L\approx+0.007$). Telling the rotations apart properly needs the weights of $X$, $Y$ and $Z$ separately,
+and a quantum computer can provide them. Let $w_P(v)$ be the weight of the strings of
+$O(t)$ that carry the Pauli matrix $P$ at site $v$, so that $n=w_X+w_Y+w_Z$ and
+$w_I=1-n$. The out-of-time-order correlator with $P$ at $v$,
+$F_P=2^{-N}\,\mathrm{Tr}[O(t)\,P_v\,O(t)\,P_v]$, counts with a plus sign the strings that
+commute with $P_v$ and with a minus sign those that do not, so
+\begin{equation}
+w_X=\tfrac14\,(1+F_X-F_Y-F_Z),\qquad
+w_Y=\tfrac14\,(1-F_X+F_Y-F_Z),\qquad
+w_Z=\tfrac14\,(1-F_X-F_Y+F_Z),
+\end{equation}
+and $n=\tfrac14\,(3-F_X-F_Y-F_Z)$. The Pauli weight is itself assembled from these three
+correlators, so the separated weights come from the same measurements at no extra cost;
+the sum is a choice of what to keep. The simulation has the three weights at each site
+before adding them. We have not run the scan on them.
 
 \paragraph{Position matters more than the kind of error.} We repeated the test on the
 vertical bond $(6,14)$--$(7,14)$, at the same distance from the same source. The bond is
