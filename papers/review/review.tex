@@ -89,7 +89,8 @@ it is the input of a scan that finds a perturbed coupling on a 1024-qubit lattic
 
 \paragraph{Setting.} Every number comes from one node with three AMD Instinct MI100 cards
 (32~GB each), uniform couplings $J=1$, Trotter step $\epsilon=0.1$, truncation cutoff
-$10^{-3}$.
+$\tau=10^{-3}$. The bond dimension $\chi$ and the cutoff $\tau$ are the two parameters of the
+truncation; $\chi$ varies from run to run and $\tau$ is kept fixed.
 The model is stated in full in Section~\ref{sec:model}.
 
 \paragraph{What the reader will find.}
@@ -184,7 +185,7 @@ and the same $C(t)$ and $n(v,t)$, so the sign convention of the angles is immate
 
 \paragraph{Two exact values.} For a source with four neighbours the first two steps can be
 computed exactly on the 13 sites within two hops: $C(1)=-0.913704$ and $C(2)=+0.827008$.
-The simulator gives $-0.913704$ and $+0.826859$ at cutoff $10^{-3}$. A reader can use them
+The simulator gives $-0.913704$ and $+0.826859$ at cutoff $\tau=10^{-3}$. A reader can use them
 to check an implementation of Eqs.~\eqref{eq:bond}--\eqref{eq:closed}.
 
 \subsection{The simulator}
@@ -218,7 +219,8 @@ the $\psi_v$. The vector starts at $\lambda_b=(1)$ and plays the role of the gau
 into the two tensors, a QR factorisation of each separates the part that the gate touches,
 the $16\times16$ real matrix of the gate is applied, and an SVD of the resulting bond
 matrix gives the new tensors and the new $\lambda_b$. The SVD keeps at most $\chi$ singular
-values and drops those below $10^{-3}$ of the largest. These two factorisations are where
+values and drops those below a fraction $\tau$ of the largest; $\tau$ is a parameter of
+the run, $10^{-3}$ throughout this paper. These two factorisations are where
 the time goes (Section~\ref{sec:perf}). Bonds of the same colour share no site, so they
 are independent and can be processed concurrently.
 
