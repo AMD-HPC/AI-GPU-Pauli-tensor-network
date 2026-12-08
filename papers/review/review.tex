@@ -277,33 +277,70 @@ gates are skipped.
 \section{Performance}
 \label{sec:perf}
 
-We follow the order of the introduction: first the algorithms inside one gate, on one card,
-and then the cards. Times are for one step late in the run (in Table~\ref{tab:scaling}
-the mean of steps 26--40), when the time per step has settled.
+We observe the effect of several optimisations and present them by weight. The most
+significant is the selection of the algorithms, and in particular of the SVD and the QR,
+because these two factorisations dominate the execution time of a gate. Then come the
+number of cards and, last, the streams within a card. Times are for one step late in the
+run, when the time per step has settled (in Table~\ref{tab:scaling} the mean of steps
+26--40).
 
-\subsection{Mixed-precision SVD and QR}
+\subsection{Algorithm selection: the SVD and the QR}
 
-\todo{Two or three sentences: where the time was (the SVD of the bond matrix, then the QR),
-and the idea: form the Gram matrix in double precision, keep the state in single precision.
-Numbers from NOTES\_20261130 \S6h--6p.}
+A gate (Section~\ref{sec:method}) factorises two matrices: each of the two site tensors,
+reshaped to $\chi^3$ rows and $4\chi$ columns, by a QR, and the resulting bond matrix, of
+order $4\chi$, by an SVD. With the library routines in single precision (a one-sided SVD
+and a Householder QR) the SVD takes 85\% of the gate at $\chi=40$.
 
-On $11\times11$ at $\chi=60$ a step goes from 510~s to 97~s on one card and 71~s on two
-(Figure~\ref{fig:steptime}). Against a double-precision run at $\chi=40$, $C(t)$ agrees to
-$4\times10^{-6}$ over 40 steps (Figure~\ref{fig:accuracy}).
+\paragraph{The SVD.} We form the Gram matrix of the bond matrix, $G=B^{\!\top}B$, in double
+precision, take its eigendecomposition $G=V\Sigma^2V^{\!\top}$, and recover
+$U=BV\Sigma^{-1}$. Everything else, the state included, stays in single precision. The
+squaring of the condition number that makes this route unattractive in single precision is
+absorbed by the double-precision Gram matrix. At $\chi=60$ a step goes from 510~s to
+201~s on one card and one stream, and the QR is now 84\% of the gate.
+
+\paragraph{The QR.} The same idea: $G=A^{\!\top}A$ in double precision, a Cholesky
+factorisation $G=R^{\!\top}R$, and $Q=AR^{-1}$. The step goes from 201~s to 97~s, about
+five times faster than where we started (Figure~\ref{fig:steptime}).
+
+\paragraph{Accuracy.} The second replacement is also the one that improves the result.
+The Householder QR in single precision does not reproduce a matrix with $\chi^3$ rows to
+working precision: its residual grows with $\chi$, from $9\times10^{-6}$ at $\chi=40$ to
+$2\times10^{-5}$ at $\chi=70$, about a hundred times that of the Cholesky QR with the Gram
+matrix in double ($10^{-7}$ at every $\chi$). A gate replaces the site tensors by its $Q$
+factors, so this error enters at every gate and always in the same direction: it is a
+bias. Against a run entirely in double precision, the runs with the Householder QR have
+$|C(t)|$ too large by 1.1\% at step 40 for $\chi=40$ and 2.2\% for $\chi=50$, with either
+SVD. With both mixed-precision routines $C(t)$ stays within $4\times10^{-6}$ of the
+double-precision run over the 40 steps (Figure~\ref{fig:accuracy}). We have no
+double-precision run above $\chi=50$, where it no longer fits on one card.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{figs/step_time_by_layout_and_svd.png}
-\caption{\todo{Time per step by layout and by SVD/QR routine, $11\times11$, $\chi=40$--$70$.}}
+\caption{Time of one step on the $11\times11$ lattice against the bond dimension. Dashed
+lines: library SVD and Householder QR in single precision. Solid: mixed-precision SVD.
+Dotted: mixed-precision SVD and QR. Markers give the layout: one card with one stream
+(squares) or two (circles), two cards (triangles, diamonds). Stars: the same with the
+single-pass code for $C(t)$.}
 \label{fig:steptime}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{figs/accuracy_vs_double_chi40.png}
-\caption{\todo{Distance from the double-precision run, step by step, $\chi=40$.}}
+\caption{Distance from the double-precision run at $\chi=40$, step by step: $C(t)$ (top)
+and the largest relative difference of the Pauli weight over the sites (bottom). The
+mixed-precision SVD alone leaves the distance unchanged; the mixed-precision QR removes
+it.}
 \label{fig:accuracy}
 \end{figure}
+
+\subsection{Streams}
+
+Bonds of one colour are independent, so their gates can run on concurrent streams of the
+same card. With the library routines two streams shorten the step from 510~s to 364~s at
+$\chi=60$. With the mixed-precision routines they no longer pay (106~s against 97~s): a
+single stream of fast factorisations already keeps the card busy.
 
 \subsection{One node, one to three cards}
 
