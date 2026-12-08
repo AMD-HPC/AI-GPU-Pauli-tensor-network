@@ -515,11 +515,15 @@ $C(t)$ at every one of the 40 steps to $3\times10^{-6}$, with $|C(t)|$ between 0
 three give identical output. The cut is therefore not an approximation at this bond
 dimension: it only decides where the work is done.
 
-The one place where layouts differ is at small bond dimension. On $11\times11$ at
-$\chi=10$, where almost every gate truncates, two and three strips differ from the
-one-card run by 0.1 to 0.3\% over 40 steps, and by different amounts for different
-positions of the cut. What is seen there is the truncation, whose details depend on the
-order of operations at the cut, and not the split itself.
+The lesson of this section is that $C(t)$ depends strongly on the bond dimension, and the
+split makes that dependence visible earlier. On $11\times11$ at $\chi=10$, where almost
+every gate truncates, two and three strips differ from the one-card run by 1 to
+$3\times10^{-3}$ over 40 steps, the size of the cutoff $\tau$, and by different amounts
+for different positions of the cut. Every truncation loses information; with a cut, which
+information is lost depends on where the cut is. When $\chi$ is large enough for the
+truncation to be mild, as at $\chi=40$ above, the difference disappears. A disagreement
+between layouts is thus a cheap warning that $\chi$ is too small, available without any
+reference run.
 
 \paragraph{Limits.} There is no double-precision reference above $\chi=50$, and late $C(t)$
 at $\chi=50$ is good to 1--2\% on $11\times11$. On $21\times21$ late $C(t)$ is not converged
