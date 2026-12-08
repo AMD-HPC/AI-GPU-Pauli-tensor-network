@@ -236,6 +236,26 @@ Pauli weight on the four neighbours of the source after step 1:
 - The strip programs need the cut bonds (class 3) last, so a vertical-first order cannot
   be run on several cards as the code stands.
 
+Which part of the gate makes the order matter (exact, source + its four neighbours, one
+step with the kick; weight on the neighbour whose bond fires 1st / 2nd / 3rd / 4th):
+
+| gate on every bond | 1st | 2nd | 3rd | 4th | last / first |
+|---|---|---|---|---|---|
+| nominal: XX+YY 0.1, ZZ 1.0 | 0.01983 | 0.03347 | 0.04670 | 0.05953 | 3.00 |
+| ZZ angle = ε (isotropic) | 0.01983 | 0.01983 | 0.01983 | 0.01983 | 1.00 |
+| no ZZ | 0.01983 | 0.01964 | 0.01945 | 0.01926 | 0.97 |
+| no XX+YY | 0 | 0 | 0 | 0 | |
+| simulator, 11×11, χ=20 (nominal) | 0.01942 | 0.03319 | 0.04656 | 0.05953 | 3.07 |
+
+- The first bond always carries the same (0.0198): that is the XX+YY transfer alone.
+- The growth with the firing position is entirely the large ZZ rotation acting on what the
+  earlier bonds prepared. With the ZZ angle at ε the order does not matter (to 5 digits in
+  the first step).
+- Without ZZ the later bonds carry slightly less, 1% per position: Paolo's "the site is
+  depleted" picture, which is the right one for the XX+YY part alone.
+- Without XX+YY nothing leaves the source in the first step (Z commutes with ZZ).
+
+
 ## Open, for Paolo
 
 1. Name of the model in the review paper: the gate as composed (kicked XXZ circuit, Δ = 1/ε)
