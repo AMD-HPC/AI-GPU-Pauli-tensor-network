@@ -32,16 +32,12 @@ investigate three things: the performance available from the several GPUs of a s
 node, the role of the precision of the linear-algebra routines, and the numerical quirks
 and pitfalls that appear as the lattice grows toward the scale of today's largest quantum
 processors, about a thousand qubits.
-On one card and one stream, an SVD and a QR that form their Gram matrices in double
-precision make a step 5.3 times faster ($11\times11$ lattice, bond dimension 60) and
-bring the result closer to a double-precision run. The same problem runs 1.9 times faster
-on two cards and 2.7 times faster on three, with the same autocorrelation to six digits.
-We follow lattices of up to $21\times21$ sites for up to 80 Trotter steps of size
-$\epsilon=0.1$, and a $32\times32$ lattice (1024 qubits) for the three steps of a
-perturbed-coupling scan, which takes about one minute.
-The simulation can recognise its own inconsistency: when the estimate of the Pauli weight
-fails, after 25 to 45 steps on $21\times21$, the weight map changes discontinuously in a
-single step while the autocorrelation, computed from the same state, stays smooth.
+A mixed-precision SVD and QR make a step about $5\times$ faster on one card and closer to
+double precision; two and three cards add about $2\times$ and $2.5\times$.
+We follow lattices of up to $21\times21$ sites for tens of Trotter steps
+($\epsilon=0.1$), and 1024 qubits for a short perturbed-coupling scan.
+Where the estimate of the Pauli weight fails, the simulation shows it from the inside: the
+weight map jumps in one step while the autocorrelation stays smooth.
 \end{abstract}
 
 % ─────────────────────────────────────────────────────────────────────────────
