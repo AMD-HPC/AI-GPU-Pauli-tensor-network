@@ -20,7 +20,9 @@ are cut from this table; everything below it is the detail.
 | n(v,t) | Limit: the norm BP leaves the right solution | 21×21, step 26–45 depending on χ (not monotonic) and source; same in double, with or without cuts | `NOTES_20261205_21x21_two_sources_norm_bp.md` |
 | Seismic | 1024 qubits, perturbed bond at rank 1 | score 5.767 (3 cards), 5.943 (2 cards), 5.758 (older program); flat for χ=20–40 | sections G, H5 |
 | Seismic | Time for a full trial (two scans, base and perturbed) | 61 s on 3 cards with mixed-precision SVD/QR; 149 s with the default routines; older program about 8.3 min | H6 |
-| Seismic | Success rate, 64 random bonds, 1024 qubits | rank 1: 81% (52/64); rank 1 or 2: 98% (63/64); one edge bond out of reach | H7 |
+| Seismic | Success rate, 64 random bonds, 1024 qubits, bond with its ZZ rotation removed (the gate of `--perturb-bond`) | rank 1: 81% (52/64); rank 1 or 2: 98% (63/64); one edge bond out of reach | H7 |
+| Seismic | The same for a real 20% weaker coupling (both angles × 0.8) | rank 1: 59% (38/64); rank 1 or 2: 78% (50/64); scores 5× smaller | `NOTES_20261207_model_formulation.md` |
+| Model | What the kick programs simulate, spelled out and checked | bond gate exp[i(Jε/2)(XX+YY)]·exp[i(J/2)ZZ], kick R_x(0.9π); exact C(2) = 0.827008 vs 0.826859 | `NOTES_20261207_model_formulation.md` |
 | Seismic | Same score on 2 and 3 cards, three repeats, χ=20–40 | 5.899 on the unnormalised n(v,t); flat to 0.3% in χ | H6 |
 
 **Open**

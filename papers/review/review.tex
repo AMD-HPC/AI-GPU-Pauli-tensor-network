@@ -414,9 +414,27 @@ These are effects of one percent, visible in the simulation and demanding for a
 measurement. \todo{One bond and one distance from the source; repeat elsewhere before
 claiming it in general.}
 
-\paragraph{Success rate for a 20\% weaker coupling.}
-\todo{The same 64 bonds with both angles $\times\,0.8$: running. Report rank 1, rank 1 or
-2, and the range of scores, next to the 81\% / 98\% of the modified gate.}
+\paragraph{Success rate for a 20\% weaker coupling.} We repeat the survey of the 64 bonds
+with both angles multiplied by 0.8 (Table~\ref{tab:survey}). The scores are five times
+smaller (median ratio 0.20), and the bond is at rank 1 for 38 of 64 (59\%), within the
+first two for 50 (78\%), and within the first six for 63. Horizontal bonds are found more
+often than vertical ones (23 of 29 against 15 of 35). The bond on the edge of the lattice
+gives no signal in either survey.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Error on the bond & Rank 1 & Rank 1 or 2 & Rank 3--6 & No signal & Median score \\
+\midrule
+$ZZ$ removed, $XX{+}YY\times0.8$ & 52 & 63 & 0 & 1 & 5.45 \\
+Both angles $\times\,0.8$        & 38 & 50 & 13 & 1 & 0.97 \\
+\bottomrule
+\end{tabular}
+\caption{The same 64 random bonds of the $32\times32$ lattice with two errors. The median
+score is over the bonds found at rank 1.}
+\label{tab:survey}
+\end{table}
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Limits and outlook}

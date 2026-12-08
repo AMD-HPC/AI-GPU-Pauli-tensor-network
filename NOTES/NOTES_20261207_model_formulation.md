@@ -153,6 +153,25 @@ values are differences of the simulation, not noise.
   (0.001). These are 1% effects: traceable in the simulation, hard with shot noise.
 - One bond, one distance from the source: not checked elsewhere.
 
+### Survey of the 64 bonds with a real 20% weaker coupling (both angles × 0.8)
+
+`survey_k3_chi30_scaled/` (same bonds, seed 20261206, 3 strips, χ=30, mixed precision,
+detection on the share), next to the survey with the gate of the code (`survey_k3_chi30_mixed/`).
+
+| error on the bond | rank 1 | rank 1 or 2 | rank 3–6 | no signal | median score of the hits |
+|---|---|---|---|---|---|
+| ZZ removed, XX+YY × 0.8 (as in the code) | 52 (81%) | 63 (98%) | 0 | 1 | 5.45 |
+| both angles × 0.8 | 38 (59%) | 50 (78%) | 13 | 1 | 0.97 |
+
+- Scores are five times smaller: median ratio 0.20 (0.05 to 0.36), as for bond 200.
+- 37 bonds are at rank 1 in both surveys; 15 are lost with the weaker error, 1 is gained (310).
+- Horizontal bonds: 23 of 29 at rank 1 (26 with the strong error). Vertical: 15 of 35
+  (26 with the strong error). The weaker error is found less often on vertical bonds;
+  not understood yet (the period-6 centres are placed the same way in both directions,
+  but the colour order is not: horizontal bonds fire before vertical ones in a step).
+- On the unnormalised n(v,t): 32 at rank 1, 53 in the first two.
+- Bond 1311 (edge) has no signal in either survey.
+
 ## Open, for Paolo
 
 1. Name of the model in the review paper: the gate as composed (kicked XXZ circuit, Δ = 1/ε)
