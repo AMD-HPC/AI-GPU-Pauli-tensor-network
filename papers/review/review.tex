@@ -48,6 +48,17 @@ lattice, wrote GPU code that implements it faithfully (to the best of our knowle
 then applied optimisations at three levels. Figure~\ref{fig:steptime} is the summary: each
 line is the time of one step, and each level moves the line down.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figs/step_time_by_layout_and_svd.png}
+\caption{Time of one step on the $11\times11$ lattice against the bond dimension. Dashed
+lines: library SVD and Householder QR in single precision. Solid: mixed-precision SVD.
+Dotted: mixed-precision SVD and QR. Markers give the layout: one card with one stream
+(squares) or two (circles), two cards (triangles, diamonds). Stars: the same with the
+single-pass code for $C(t)$.}
+\label{fig:steptime}
+\end{figure}
+
 \paragraph{The linear algebra first.} The largest gain comes from the choice of the
 algorithms for the SVD and the QR, because these two factorisations dominate the cost of a
 gate (Figure~1 of \cite{dalberto2026ising} describes the computation of a gate step by
@@ -313,17 +324,6 @@ $|C(t)|$ too large by 1.1\% at step 40 for $\chi=40$ and 2.2\% for $\chi=50$, wi
 SVD. With both mixed-precision routines $C(t)$ stays within $4\times10^{-6}$ of the
 double-precision run over the 40 steps (Figure~\ref{fig:accuracy}). We have no
 double-precision run above $\chi=50$, where it no longer fits on one card.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.85\linewidth]{figs/step_time_by_layout_and_svd.png}
-\caption{Time of one step on the $11\times11$ lattice against the bond dimension. Dashed
-lines: library SVD and Householder QR in single precision. Solid: mixed-precision SVD.
-Dotted: mixed-precision SVD and QR. Markers give the layout: one card with one stream
-(squares) or two (circles), two cards (triangles, diamonds). Stars: the same with the
-single-pass code for $C(t)$.}
-\label{fig:steptime}
-\end{figure}
 
 \begin{figure}[H]
 \centering
