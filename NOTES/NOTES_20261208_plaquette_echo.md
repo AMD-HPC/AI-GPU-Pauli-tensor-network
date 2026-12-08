@@ -117,8 +117,8 @@ hexagonal lattice in its brick-wall drawing, three neighbours everywhere, shorte
 | square | 4 | 0.06–0.25 | step 25–28 |
 | hexagonal (brick wall) | 6 | 0.0012 | none in 80 steps |
 
-The hexagonal run at χ=40 had reached step 34 without a jump when this was written
-(largest change 0.0015). On the hexagonal lattice the wave also stalls early at χ=20
+The hexagonal run at χ=40 also finished its 80 steps without a jump (largest change
+0.0015). On the hexagonal lattice the wave also stalls early at χ=20
 (n̄ between 0.011 and 0.018, reach 8 hops), so the same limit applies as for the sparse
 ladders. Heavy-hex (loop 12) is not tested.
 

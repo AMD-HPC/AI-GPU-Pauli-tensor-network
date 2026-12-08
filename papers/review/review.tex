@@ -766,9 +766,20 @@ a hexagon, is already long enough to avoid it for 80 steps.}
 
 The result is sharper than expected: the jump belongs to the loops of four bonds, the
 plaquettes of the square lattice. With loops of six bonds or more the mean $\bar n(t)$
-stays flat for 80 steps, as on a tree. On a hexagonal lattice, whose shortest loop has six
-bonds, and on the heavy-hex lattice, with twelve, this failure should therefore not
-appear on these time scales. \paragraph{The strength of the gate.} The angles of the gate are the other way, besides
+stays flat for 80 steps, as on a tree.
+
+On the ladder, removing rungs also thins the connections between the two rows. A cleaner
+test keeps the connectivity and changes only the loop: if on the $21\times21$ lattice the
+vertical bond below site $(r,c)$ is kept only when $r+c$ is even, every site has its two
+horizontal bonds and one vertical bond, which is the hexagonal lattice drawn as a brick
+wall, with loops of six bonds. With the same source, gate and $\chi=20$ as the square
+lattice that jumps at steps 25 to 28, the hexagonal lattice does not jump in 80 steps:
+$\bar n(t)$ never changes by more than 0.0012 in one step, and by no more than 0.0015 at
+$\chi=40$. On the hexagonal lattice, and on the heavy-hex lattice, whose shortest loop
+has twelve bonds, this failure should therefore not appear on these time scales. One
+limit applies to all these negative results: the wave is stalled by the truncation in
+them, so they show that a stalled wave among longer loops stays as it is, where among
+plaquettes it jumps within a few steps. \paragraph{The strength of the gate.} The angles of the gate are the other way, besides
 the lattice, to speed the wave up or slow it down, and the jump follows the wave. On the
 full ladder, halving the $XX+YY$ angle moves the jump from step 27 to step 71, and
 doubling it brings it to step 9 (Table~\ref{tab:angles}). What does not change is the wave
