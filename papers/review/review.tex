@@ -108,6 +108,12 @@ The model is stated in full in Section~\ref{sec:model}.
 \section{The model and the simulator}
 \label{sec:method}
 
+Two things have to be fixed before any number can be read: the dynamics we simulate and the
+way the program represents them. We state the first completely, gate by gate, so that the
+results can be reproduced with any other code. We describe the second only as far as it is
+needed to understand where the time and the memory go; the details are in
+\cite{dalberto2026ising}.
+
 \subsection{The model}
 \label{sec:model}
 
@@ -208,6 +214,10 @@ the whole lattice \cite{liebrobinson1972}.
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Performance}
 \label{sec:perf}
+
+We follow the order of the introduction: first the algorithms inside one gate, on one card,
+and then the cards. All times are for one step in the steady state, when the bonds have
+reached their largest dimension.
 
 \subsection{Mixed-precision SVD and QR}
 
