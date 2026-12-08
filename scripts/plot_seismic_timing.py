@@ -35,7 +35,7 @@ def run_time(path):
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else R + "seismic_time_by_layout.png"
+    out = sys.argv[1] if len(sys.argv) > 1 else "logs/repro_fixed/seismic_32x32_split/seismic_time_by_layout.png"
     fig, ax = plt.subplots(figsize=(10.4, 6.6), facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
     for s in ("top", "right"):

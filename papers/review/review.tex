@@ -871,6 +871,24 @@ and without the mixed-precision routines.}
 \label{tab:seismic}
 \end{table}
 
+Figure~\ref{fig:seistime} shows the same progression at four bond dimensions and with a
+one-card run added. Every step of the way lowers the curve: the light cone, each further
+card, and above all the mixed-precision routines. With them the time hardly depends on
+$\chi$, because in three steps few bonds grow past 30. On one card the run takes 29~s at
+$\chi=30$, so the three cards are worth a factor of 2.1 here.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/seismic_time_by_layout.png}
+\caption{Time of one run of the scan on the $32\times32$ lattice (36 sources, three steps)
+against the bond dimension. Dashed lines: library SVD and QR in single precision. Solid
+lines: mixed-precision SVD and QR. Colours and markers give the layout: one card
+(squares), two (circles), three (triangles), and three cards without the light-cone
+allocation (diamonds). The star is the earlier hand-written program on three cards, from
+our notes.}
+\label{fig:seistime}
+\end{figure}
+
 \paragraph{Success rate.} Over 64 random bonds, the modified bond is at rank 1 for 52
 (81\%) and within the first two for 63 (98\%). In the 11 rank-2 cases it loses to a
 neighbouring bond. One bond gives no signal at all, and Figure~\ref{fig:survey} shows why: it is on the last

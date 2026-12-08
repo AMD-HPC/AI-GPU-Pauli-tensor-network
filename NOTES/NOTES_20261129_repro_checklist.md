@@ -459,6 +459,23 @@ One strip, library against mixed-precision routines: 2.4e-3.
   because of the truncation at the cut. The runs above show that is wrong: with the
   mixed-precision routines the layouts agree at every χ, χ=10 included.
 
+- [x] H8  Seismic timing figure (2026-12-08): one run of scan 1 (36 sources, 3 steps) at
+        χ = 10, 20, 30, 40 for eight configurations; sum of the three `TIME` totals, seconds.
+        Logs `logs/repro_fixed/seismic_32x32_split/timing/`, figure
+        `seismic_time_by_layout.png` (`scripts/plot_seismic_timing.py`).
+        | configuration | χ=10 | 20 | 30 | 40 |
+        |---|---|---|---|---|
+        | 1 card, light cone, library | 36.4 | 78.7 | 91.0 | 94.1 |
+        | 2 cards, light cone, library | 21.2 | 43.5 | 50.1 | 52.4 |
+        | 3 cards, light cone, library | 16.9 | 31.9 | 36.0 | 38.0 |
+        | 3 cards, no light cone, library | 28.6 | 46.1 | 52.8 | 53.7 |
+        | 1 card, light cone, mixed | 18.9 | 25.2 | 29.2 | 32.6 |
+        | 2 cards, light cone, mixed | 12.9 | 15.2 | 18.1 | 20.6 |
+        | 3 cards, light cone, mixed | 9.7 | 12.3 | 13.9 | 15.3 |
+        | 3 cards, no light cone, mixed | 17.5 | 20.3 | 22.1 | 23.9 |
+        One card is the one-strip program `main_split_rect32x32_k1`. At χ=30, mixed: 29.2 →
+        18.1 → 13.9 s on 1, 2, 3 cards (1.6×, 2.1×).
+
 ## Status board (2026-11-29, 23:55 UTC) — done / running / to do
 
 *Update 2026-11-30 05:50 UTC: per-phase timing, BP convergence, the step-by-step record

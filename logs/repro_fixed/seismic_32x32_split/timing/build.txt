@@ -1,0 +1,216 @@
+hipcc -O3 -std=c++17 -I./include -DPHYS_DIM=4 -o main_split_rect32x32_k2_c15 examples/main_split_rect32x32_k2_c15.cpp -lrocblas -lrocsolver -lm -lpthread
+In file included from examples/main_split_rect32x32_k2_c15.cpp:21:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+In file included from ./include/gate.hpp:30:
+./include/workspace.hpp:315:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  315 |         if (q64_A) hipFree(q64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:316:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  316 |         if (q64_G) hipFree(q64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:317:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  317 |         if (g64_A) hipFree(g64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:318:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  318 |         if (g64_G) hipFree(g64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:319:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  319 |         if (g64_X) hipFree(g64_X);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:320:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  320 |         if (g64_W) hipFree(g64_W);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:321:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  321 |         if (g64_E) hipFree(g64_E);
+      |                    ^~~~~~~ ~~~~~
+In file included from examples/main_split_rect32x32_k2_c15.cpp:21:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1239:9: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<Grid>' requested here
+ 1239 |         apply_binary_gate(psi_v1,psi_v2,gate,grid,
+      |         ^
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:247:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<FlatHeavyHexGrid>' requested here
+  247 |                 gate_ops.apply_binary_gate(
+      |                          ^
+In file included from examples/main_split_rect32x32_k2_c15.cpp:21:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:444:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<NoisyHeavyHexGrid>' requested here
+  444 |                 gate_ops.apply_binary_gate(
+      |                          ^
+11 warnings generated when compiling for gfx908.
+In file included from examples/main_split_rect32x32_k2_c15.cpp:21:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+In file included from ./include/gate.hpp:30:
+./include/workspace.hpp:315:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  315 |         if (q64_A) hipFree(q64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:316:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  316 |         if (q64_G) hipFree(q64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:317:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  317 |         if (g64_A) hipFree(g64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:318:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  318 |         if (g64_G) hipFree(g64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:319:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  319 |         if (g64_X) hipFree(g64_X);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:320:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  320 |         if (g64_W) hipFree(g64_W);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:321:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  321 |         if (g64_E) hipFree(g64_E);
+      |                    ^~~~~~~ ~~~~~
+In file included from examples/main_split_rect32x32_k2_c15.cpp:21:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1239:9: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<Grid>' requested here
+ 1239 |         apply_binary_gate(psi_v1,psi_v2,gate,grid,
+      |         ^
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:247:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<FlatHeavyHexGrid>' requested here
+  247 |                 gate_ops.apply_binary_gate(
+      |                          ^
+In file included from examples/main_split_rect32x32_k2_c15.cpp:21:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:444:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<NoisyHeavyHexGrid>' requested here
+  444 |                 gate_ops.apply_binary_gate(
+      |                          ^
+11 warnings generated when compiling for host.
+Built main_split_rect32x32_k2_c15
+hipcc -O3 -std=c++17 -I./include -DPHYS_DIM=4 -o main_split_rect32x32_k3_c11_21 examples/main_split_rect32x32_k3_c11_21.cpp -lrocblas -lrocsolver -lm -lpthread
+In file included from examples/main_split_rect32x32_k3_c11_21.cpp:22:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+In file included from ./include/gate.hpp:30:
+./include/workspace.hpp:315:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  315 |         if (q64_A) hipFree(q64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:316:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  316 |         if (q64_G) hipFree(q64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:317:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  317 |         if (g64_A) hipFree(g64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:318:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  318 |         if (g64_G) hipFree(g64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:319:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  319 |         if (g64_X) hipFree(g64_X);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:320:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  320 |         if (g64_W) hipFree(g64_W);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:321:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  321 |         if (g64_E) hipFree(g64_E);
+      |                    ^~~~~~~ ~~~~~
+In file included from examples/main_split_rect32x32_k3_c11_21.cpp:22:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1239:9: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<Grid>' requested here
+ 1239 |         apply_binary_gate(psi_v1,psi_v2,gate,grid,
+      |         ^
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:247:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<FlatHeavyHexGrid>' requested here
+  247 |                 gate_ops.apply_binary_gate(
+      |                          ^
+In file included from examples/main_split_rect32x32_k3_c11_21.cpp:22:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:444:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<NoisyHeavyHexGrid>' requested here
+  444 |                 gate_ops.apply_binary_gate(
+      |                          ^
+11 warnings generated when compiling for gfx908.
+In file included from examples/main_split_rect32x32_k3_c11_21.cpp:22:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+In file included from ./include/gate.hpp:30:
+./include/workspace.hpp:315:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  315 |         if (q64_A) hipFree(q64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:316:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  316 |         if (q64_G) hipFree(q64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:317:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  317 |         if (g64_A) hipFree(g64_A);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:318:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  318 |         if (g64_G) hipFree(g64_G);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:319:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  319 |         if (g64_X) hipFree(g64_X);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:320:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  320 |         if (g64_W) hipFree(g64_W);
+      |                    ^~~~~~~ ~~~~~
+./include/workspace.hpp:321:20: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+  321 |         if (g64_E) hipFree(g64_E);
+      |                    ^~~~~~~ ~~~~~
+In file included from examples/main_split_rect32x32_k3_c11_21.cpp:22:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/gate.hpp:1239:9: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<Grid>' requested here
+ 1239 |         apply_binary_gate(psi_v1,psi_v2,gate,grid,
+      |         ^
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:247:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<FlatHeavyHexGrid>' requested here
+  247 |                 gate_ops.apply_binary_gate(
+      |                          ^
+In file included from examples/main_split_rect32x32_k3_c11_21.cpp:22:
+In file included from ./include/strips.hpp:55:
+In file included from ./include/heavyhex_physics.hpp:18:
+./include/gate.hpp:1070:27: warning: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+ 1070 |             int dev = -1; hipGetDevice(&dev);
+      |                           ^~~~~~~~~~~~ ~~~~
+./include/heavyhex_physics.hpp:444:26: note: in instantiation of function template specialization 'GateOps::apply_binary_gate<NoisyHeavyHexGrid>' requested here
+  444 |                 gate_ops.apply_binary_gate(
+      |                          ^
+11 warnings generated when compiling for host.
+Built main_split_rect32x32_k3_c11_21
