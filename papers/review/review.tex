@@ -535,8 +535,27 @@ of $C(t)$ at the worst step. So at $\chi=50$ the late $C(t)$ of a single-precisi
 is good to 1--2\% whatever the routines, and above $\chi=50$ we have no reference at all.
 
 \emph{Bond dimension, on $21\times21$.} Here there is no double-precision run, and the
-question comes before precision: the late $C(t)$ is not converged in $\chi$, and not
-monotonic in it (Table~\ref{tab:ct21}, Figure~\ref{fig:ctchi}, left).
+question comes before precision. What we compute is not $C(t)$ but $C_\chi(t)$, a
+different curve for each bond dimension (Figure~\ref{fig:ctchi}, left), and three things
+can be said about the family.
+
+First, the curves agree for the first eight steps and then separate. At step 30 they span
+a factor of three, and they are not ordered by $\chi$: from the top, $\chi=20$, 30, 60,
+50, 40 (Table~\ref{tab:ct21}). Raising $\chi$ does not move $C_\chi(t)$ steadily toward a
+limit in this range.
+
+Second, every curve has a stretch where it stops decaying, where its derivative is zero or
+nearly so: steps 13--22 at $\chi=20$, 25--28 at $\chi=30$, 17--20 at $\chi=60$, and a
+slowest decay around steps 22 and 20 at $\chi=40$ and 50. We read these stalls as the
+truncated operator interfering with itself; their position moves with $\chi$, which is why
+the curves cross.
+
+Third, the stall of $C_\chi(t)$ and the failure of the Pauli-weight estimate
+(Section~\ref{sec:nvt}) go together. For the source at the centre the map $n(v,t)$ jumps 6
+to 10 steps after the stall, at every $\chi$, and the latest stall ($\chi=30$) has the
+latest jump (Table~\ref{tab:ct21}). $C(t)$ itself shows no jump. We take the two as
+symptoms of one cause, the state truncated at $\chi$, seen through two different
+contractions; five bond dimensions are enough to suggest this and not to prove it.
 
 \begin{table}[H]
 \centering
@@ -544,12 +563,15 @@ monotonic in it (Table~\ref{tab:ct21}, Figure~\ref{fig:ctchi}, left).
 \toprule
  & $\chi=20$ & $\chi=30$ & $\chi=40$ & $\chi=50$ & $\chi=60$ \\
 \midrule
-$|C|$ at step 30 & 0.264 & 0.166 & 0.080 & 0.100 & 0.120 \\
-$|C|$ at step 60 & 0.138 & 0.092 & 0.0316 & 0.0318 & 0.0387 \\
+$|C_\chi|$ at step 30 & 0.264 & 0.166 & 0.080 & 0.100 & 0.120 \\
+$|C_\chi|$ at step 60 & 0.138 & 0.092 & 0.0316 & 0.0318 & 0.0387 \\
+Stall of $|C_\chi(t)|$ (steps) & 13--22 & 25--28 & 22$^\ast$ & 20$^\ast$ & 17--20 \\
 Step where the $n(v,t)$ map jumps & 28 & 37 & 31--32 & 29 & 26 \\
 \bottomrule
 \end{tabular}
-\caption{$21\times21$ lattice, three cards, one source at the centre.}
+\caption{$21\times21$ lattice, three cards, one source at the centre. The stall is the
+range of steps where $|C_\chi(t)|/|C_\chi(t-1)|\ge0.995$; an asterisk marks the step of
+slowest decay when the ratio stays below that (0.96 at $\chi=40$, 0.99 at $\chi=50$).}
 \label{tab:ct21}
 \end{table}
 
