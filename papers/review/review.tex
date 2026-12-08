@@ -189,27 +189,39 @@ to check an implementation of Eqs.~\eqref{eq:bond}--\eqref{eq:closed}.
 
 \subsection{The simulator}
 
-\todo{Paolo: check every sentence of this subsection; it is written from the code comments.}
+The operator $O(t)$ is stored as a tensor network with the shape of the lattice. Each site
+holds one tensor with a Pauli index of dimension 4 and one index of dimension at most
+$\chi$ for each of its bonds, so an interior site of the square lattice takes $4\chi^4$
+numbers; this is the memory that limits $\chi$. Each bond also holds two $\chi\times\chi$
+messages, one per direction, which play the role of the gauge
+\cite{dalberto2026ising}.
 
-\paragraph{State.} An operator in the Heisenberg picture, written in the Pauli basis
-(local dimension 4), as a tensor network on the lattice with bond dimension at most $\chi$.
-Bonds carry belief-propagation messages that act as the gauge.
+A gate acts on the two tensors of a bond. The messages of the other bonds are absorbed
+into the two tensors, a QR factorisation of each separates the part that the gate touches,
+the $16\times16$ real matrix of the gate is applied, and an SVD of the resulting bond
+matrix gives the new tensors and the new message. The SVD keeps at most $\chi$ singular
+values and drops those below $10^{-3}$ of the largest. These two factorisations are where
+the time goes (Section~\ref{sec:perf}). Bonds of the same colour share no site, so they
+are independent and can be processed concurrently.
 
-\paragraph{Step.} One step applies the two-site gates in four colour classes, then a
-one-site kick. Each gate is a QR of the two site tensors, an SVD of the bond matrix, and a
-truncation at $\chi$ and at the cutoff.
+The two observables are computed once per step, after the kick, each with its own belief
+propagation (BP) on the same tensors: one for $C(t)$, which carries the operator $Z_c$ at
+the source, and one on the norm network for $n(v,t)$. Both iterate the messages to a fixed
+point; on a lattice with loops this is an approximation, and Section~\ref{sec:nvt} shows
+where the second one fails.
 
-\paragraph{Observables.} $C(t)$ is the autocorrelation at the source site, computed with a
-belief propagation that is aware of the source. $n(v,t)$ is the non-identity Pauli weight at
-site $v$, computed with a second belief propagation on the norm network.
+For several cards the lattice is cut into horizontal strips, one per card. The row at a
+cut is stored on both sides; it is evolved by the strip above for three of the colour
+classes and by the strip below for the fourth, and it is copied across after each. During
+the BPs the strips exchange the messages of the cut bonds after every sweep. The layout
+(lattice, cuts) is an option of a program generator; the algorithms (SVD, QR, streams) are
+run-time flags of the generated program.
 
-\paragraph{Strips.} A rectangular lattice is cut into $k$ horizontal strips, one per card.
-A cut row is stored on both sides and exchanged twice per step. The layout is an option of a
-generator; the algorithms are run-time flags.
-
-\paragraph{Lightcone allocation.} For short runs, a bond is allocated at full $\chi$ only
-if one of its ends is within $\lfloor v_{\rm hop}\, t\rfloor$ hops of a source, counted on
-the whole lattice \cite{liebrobinson1972}.
+For short runs we allocate memory only where the operator can arrive: a bond gets its full
+dimension $\chi$ only if one of its ends is within $\lfloor v_{\rm hop}\,T\rfloor$ hops of
+a source, where $T$ is the number of steps and distances are counted on the whole lattice,
+across the cuts \cite{liebrobinson1972}. The other bonds stay at dimension 1 and their
+gates are skipped.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Performance}
