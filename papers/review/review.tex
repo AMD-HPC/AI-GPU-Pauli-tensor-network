@@ -74,8 +74,8 @@ intermediate case.
       directions, meets the boundary, and comes back.
 \item \emph{Continuity.} We studied the same lattice sizes on a single GPU with much
       larger memory \cite{dalberto2026ising}. Here we show how a node of smaller cards
-      reaches them. \todo{That paper is the transverse-field Ising model; the runs here
-      are the kicked circuit. Paolo: keep the circuit and say so, or rerun with Ising.}
+      reaches them. That study used the transverse-field Ising model; here we use
+      the kicked circuit of Section~\ref{sec:model}.
 \end{itemize}
 
 \paragraph{Observables.} We follow two quantities: the autocorrelation $C(t)$ of the
@@ -111,8 +111,8 @@ The model is stated in full in Section~\ref{sec:model}.
 \subsection{The model}
 \label{sec:model}
 
-We simulate a periodically kicked circuit on an $N_y\times N_x$ square lattice with open
-boundaries. With $X$, $Y$, $Z$ the Pauli matrices, the rotations are
+We simulate a periodically kicked XXZ circuit on an $N_y\times N_x$ square lattice with
+open boundaries. With $X$, $Y$, $Z$ the Pauli matrices, the rotations are
 \[
 R_x(\theta)=e^{-i\theta X/2},\qquad R_y(\theta)=e^{-i\theta Y/2},\qquad
 R_{zz}(\theta)=e^{-i\theta\, Z\otimes Z/2}.
@@ -141,8 +141,8 @@ We use $J=1$ on every bond and $\epsilon=0.1$: an $XX+YY$ rotation of angle $0.1
 $ZZ$ rotation of angle $1$. The step $\epsilon$ multiplies the $XX$ and $YY$ angles only.
 Read as a time step of length $\epsilon$, Eq.~\eqref{eq:closed} is the evolution under an
 XXZ bond, $h_b=-\tfrac{J}{2}\,[XX+YY+\Delta\,ZZ]$, with anisotropy $\Delta=1/\epsilon=10$.
-\todo{Paolo: name of the model. This is the circuit of \cite{dalberto2026tomography}, where
-it is introduced as the kicked Heisenberg model.}
+We call it the kicked XXZ circuit. It is the circuit of \cite{dalberto2026tomography},
+where the gate is not written out.
 
 \paragraph{Kick.} After the bond gates every site is rotated:
 $K=\bigotimes_v R_x(2\phi)$, with $2\phi=0.9\pi$.
