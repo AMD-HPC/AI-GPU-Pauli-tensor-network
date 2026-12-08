@@ -873,7 +873,13 @@ and without the mixed-precision routines.}
 
 \paragraph{Success rate.} Over 64 random bonds, the modified bond is at rank 1 for 52
 (81\%) and within the first two for 63 (98\%). In the 11 rank-2 cases it loses to a
-neighbouring bond. One bond on the edge of the lattice is out of reach of every source.
+neighbouring bond. One bond gives no signal at all, and Figure~\ref{fig:survey} shows why: it is on the last
+column, three hops from the nearest source, and in three steps the wave does not get
+there. This is a matter of coverage, not of the method. The sources sit on a grid of
+period 6 and the lattice is 32 sites wide, so the last row and the last column are left
+over: 30 of the 1984 bonds (1.5\%) have both ends three or more hops from every source,
+and a survey of 64 bonds is expected to contain one. One more row and column of sources,
+or one or two more steps, would cover them.
 The 64 bonds take 33 minutes.
 
 \begin{figure}[H]
