@@ -233,9 +233,9 @@ The simulator stores the operator $O(t)$ in compressed form, as a tensor network
 shape of the lattice, and does three things with it: it applies the gates of a Trotter
 step, it reads the two observables, and it distributes the work over the cards.
 
-The $4^N$ coefficients $c_P$ of Eq.~\eqref{eq:expansion} are not stored one by one: they
-are held by one tensor per site. We label a string by the matrices it has at the sites,
-$P\leftrightarrow(p_1,\dots,p_N)$ with $p_v\in\{I,X,Y,Z\}$. The \emph{site tensor} $\psi_v$ has a Pauli index
+The coefficients $c_P$ of Eq.~\eqref{eq:expansion} are held by one tensor per site. We
+label a string by the matrices it has at the sites, $P\leftrightarrow(p_1,\dots,p_N)$ with
+$p_v\in\{I,X,Y,Z\}$. The \emph{site tensor} $\psi_v$ has a Pauli index
 $p_v\in\{I,X,Y,Z\}$ and one index for each bond of the site, left, right, up and down,
 $i_L,i_R,i_U,i_D\in\{1,\dots,\chi_b\}$ with $\chi_b\le\chi$; a site on the boundary has
 fewer, and the four bonds of an interior site are one of each class of
