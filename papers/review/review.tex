@@ -505,8 +505,8 @@ are not spent on the same algorithm: they make a different one admissible. In pl
 SVD and a Householder QR, which proceed column by column, each replacement is a matrix
 product to form the Gram matrix, a small symmetric eigenproblem or a Cholesky
 factorisation of order $16\chi$ or $4\chi$, and another matrix product. Matrix products
-are what a GPU does at its best rate, and the part done in double precision is the small
-one.
+are what a GPU does at its best rate, in double precision as well, and the factorisation
+that remains is of a small matrix.
 
 The second replacement is also the one that improves the result. The Householder QR in
 single precision does not reproduce a matrix with $\chi^3$ rows to working precision: its
