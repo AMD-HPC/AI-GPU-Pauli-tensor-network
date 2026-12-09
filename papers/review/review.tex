@@ -151,12 +151,14 @@ G_4(\delta) &= R_{zz}(\delta),
 U_b = G_4(\delta)\,G_3(\alpha)\,G_2(\alpha)\,G_1,\qquad \alpha=-J\epsilon,\quad \delta=-J .
 \label{eq:bond}
 \end{equation}
-Multiplying the four groups gives, up to a global phase,
+Multiplying the four groups gives the same gate in closed form,
 \begin{equation}
-U_b \;=\; \exp\!\Bigl[\,i\,\tfrac{J\epsilon}{2}\,(XX+YY)\Bigr]\;
+U_b \;=\; -\,\exp\!\Bigl[\,i\,\tfrac{J\epsilon}{2}\,(XX+YY)\Bigr]\;
           \exp\!\Bigl[\,i\,\tfrac{J}{2}\,ZZ\Bigr].
 \label{eq:closed}
 \end{equation}
+The two expressions are equal as matrices, for every $J$ and $\epsilon$. The overall sign
+is a global phase and drops out of $U_b\,O\,U_b^\dagger$.
 We use $J=1$ on every bond and $\epsilon=0.1$: an $XX+YY$ rotation of angle $0.1$ and a
 $ZZ$ rotation of angle $1$. The step $\epsilon$ multiplies the $XX$ and $YY$ angles only.
 Read as a time step of length $\epsilon$, Eq.~\eqref{eq:closed} is the evolution under an
