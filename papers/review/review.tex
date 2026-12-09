@@ -371,11 +371,14 @@ seven steps; all sizes are for bonds at their largest dimension $\chi$.
 \tilde\psi_v[e,s;\,p]=\psi_v[e,s;\,p]\,\prod_{k=1}^{3}\sqrt{\lambda_{v,k}[e_k]},\qquad
 \tilde\psi_w[f,s;\,q]=\psi_w[f,s;\,q]\,\prod_{k=1}^{3}\sqrt{\lambda_{w,k}[f_k]} .
 \end{equation}
-\item \emph{QR.} Each tensor is read as a matrix, with the other bonds as its $\chi^3$
-rows and the pair of the bond and the Pauli index as its $4\chi$ columns, and factorised:
+\item \emph{QR.} After step 1, $\tilde\psi_v$ is still a tensor with five indices: three
+other bonds, the bond of the gate and the Pauli index. A factorisation needs a matrix, so
+the five indices are grouped into two, without changing any entry: the triple
+$(e_1,e_2,e_3)$ numbers the $\chi^3$ rows and the pair $(s,p)$ the $4\chi$ columns. That
+matrix is factorised:
 \begin{equation}
-\tilde\psi_v[e,s;\,p]=\sum_{r}Q_v[e,r]\;R_v[r,(s,p)],\qquad
-\tilde\psi_w[f,s;\,q]=\sum_{r'}Q_w[f,r']\;R_w[r',(s,q)],
+\tilde\psi_v[e,s;\,p]=\sum_{r}Q_v[(e_1,e_2,e_3),r]\;R_v[r,(s,p)],\qquad
+\tilde\psi_w[f,s;\,q]=\sum_{r'}Q_w[(f_1,f_2,f_3),r']\;R_w[r',(s,q)],
 \end{equation}
 with $Q\in\mathbb{R}^{\chi^3\times4\chi}$ and $R\in\mathbb{R}^{4\chi\times4\chi}$.
 \item \emph{Bond matrix.} The two triangular factors are contracted over the bond:
