@@ -479,6 +479,12 @@ not, and they decide the time of a gate.
 
 \subsection{Algorithm selection: the SVD and the QR}
 
+The whole computation can be run in double precision, state and factorisations alike, and
+we do so whenever it fits: that run is our reference and our anchor, at twice the memory.
+What is said here about where the time of a gate goes holds for it as well. What follows
+is about the state in single precision, which is what lets the largest lattices fit, and
+about making it as trustworthy as the reference.
+
 With the library routines in single precision, the standard SVD and a Householder QR, the
 SVD of step 5 takes 85\% of the gate at $\chi=40$, so we replace it first. Instead of
 factorising the bond matrix $\Theta'$ directly, we form its Gram matrix
