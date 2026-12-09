@@ -101,8 +101,8 @@ converged in the bond dimension. Section~\ref{sec:nvt} is about a failure: on th
 lattice the estimate of $n(v,t)$ breaks down after a few tens of steps; we show how a run
 reveals it by itself, what it does not depend on, that it needs the four-bond loops of
 the lattice, and we propose an explanation.
-Section~\ref{sec:seismic} applies the code to the scan, which takes about one minute on
-1024 qubits, and measures how often it names the right bond. Every number comes from one
+Section~\ref{sec:seismic} applies the code to a scan that finds a faulty coupling on 1024
+qubits in about one minute, and measures how often it names the right bond. Every number comes from one
 node with three AMD Instinct MI100 cards of 32~GB each.
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -930,25 +930,28 @@ we leave open. And on lattices without loops of four bonds, hexagonal or heavy-h
 failure should not appear on these time scales.
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{Seismic scan on $32\times32$}
+\section{An application: finding a faulty coupling on 1024 qubits}
 \label{sec:seismic}
 
-The scan is the detection method of \cite{dalberto2026tomography}, in the spirit of
-\cite{Mi2021Information}. Sources are placed on two shifted grids of period 6 (36 and 25
-sources), and each grid is simulated twice: with the nominal gates, and with the gate of
-one bond replaced by $U'_b=\exp[\,i\,\tfrac{J'\epsilon}{2}(XX+YY)]$ with $J'=0.8$. This
-modified gate has a smaller $XX+YY$ angle and no $ZZ$ rotation. The bond is named from the
-ratio of the two Pauli-weight fields, with no knowledge of where or what the modification
-is.
-Section~\ref{sec:gates} separates the two changes and repeats the scan for a coupling
-weaker by 20\% in both angles.
+The last section puts the code to work. The task is to find, on a $32\times32$ lattice,
+the one bond whose gate differs from the others, using nothing but the Pauli weight. This
+is the detection method of \cite{dalberto2026tomography}, in the spirit of
+\cite{Mi2021Information}, and we call a run of it a \emph{scan}. Sources are placed on two
+shifted grids of period 6, with 36 and 25 sources, and each grid is simulated twice: with
+the nominal gates, and with the gate of one bond replaced by
+$U'_b=\exp[\,i\,\tfrac{J'\epsilon}{2}(XX+YY)]$ with $J'=0.8$, which has a smaller
+$XX+YY$ angle and no $ZZ$ rotation. The bond is then named from the ratio of the two
+Pauli-weight fields, with no knowledge of where or what the modification is. The four
+runs together are a \emph{trial}. They use $\chi=30$, three steps and the light-cone
+allocation with $v_{\rm hop}=0.9$.
 
-\paragraph{Result.} 1024 qubits, $\chi=30$, three steps, lightcone allocation with
-$v_{\rm hop}=0.9$. The modified bond is at rank 1 on two and three cards, with the same
-score in three repeats and flat to 0.3\% for $\chi=20$--$40$.
+The scan finds the bond. On our test bond the modified gate is at rank 1 on two and on
+three cards, with the same score in three repeats and a score flat to 0.3\% for $\chi$
+between 20 and 40. What the paper adds to \cite{dalberto2026tomography} is how fast this
+can be done, how often it succeeds, and what exactly the scan responds to.
 
-\paragraph{Speed.} Table~\ref{tab:seismic}. A trial is four runs (two scans, nominal and
-perturbed).
+It is fast because everything of Section~\ref{sec:perf} applies
+(Table~\ref{tab:seismic}). A run takes 14~s on three cards and a trial about one minute.
 
 \begin{table}[H]
 \centering
@@ -986,16 +989,16 @@ our notes.}
 \label{fig:seistime}
 \end{figure}
 
-\paragraph{Success rate.} Over 64 random bonds, the modified bond is at rank 1 for 52
-(81\%) and within the first two for 63 (98\%). In the 11 rank-2 cases it loses to a
-neighbouring bond. One bond gives no signal at all, and Figure~\ref{fig:survey} shows why: it is on the last
-column, three hops from the nearest source, and in three steps the wave does not get
-there. This is a matter of coverage, not of the method. The sources sit on a grid of
-period 6 and the lattice is 32 sites wide, so the last row and the last column are left
-over: 30 of the 1984 bonds (1.5\%) have both ends three or more hops from every source,
-and a survey of 64 bonds is expected to contain one. One more row and column of sources,
-or one or two more steps, would cover them.
-The 64 bonds take 33 minutes.
+It succeeds often, and when it does not we can say why. Over 64 random bonds, which take
+33 minutes, the modified bond is at rank 1 for 52 (81\%) and within the first two for 63
+(98\%); in the 11 cases of rank 2 it loses to a neighbouring bond. One bond gives no
+signal at all, and Figure~\ref{fig:survey} shows why: it is on the last column, three hops
+from the nearest source, and in three steps the wave does not get there. This is a matter
+of coverage and not of the method. The sources sit on a grid of period 6 and the lattice
+is 32 sites wide, so the last row and the last column are left over: 30 of the 1984 bonds
+(1.5\%) have both ends three or more hops from every source, and a survey of 64 bonds is
+expected to contain one. One more row and column of sources, or one or two more steps,
+would cover them.
 
 \begin{figure}[H]
 \centering
@@ -1010,11 +1013,11 @@ scans; dashed lines are the cuts between the three cards.}
 \subsection{What the scan responds to}
 \label{sec:gates}
 
-The modified bond above differs from the nominal one in two ways: a smaller $XX+YY$ angle
-and no $ZZ$ rotation. To separate them we put six gates on the same bond,
-$(6,14)$--$(6,15)$, two hops from the nearest source, and repeat the scan
-(Table~\ref{tab:gates}). The local signal is $L=-\ln(n_{\rm mod}/n_{\rm nom})$ at the far
-end of the bond.
+The modified gate differs from the nominal one in two ways, a smaller $XX+YY$ angle and
+no $ZZ$ rotation, and a faulty coupling on a device could be either or both. To separate
+them we put six gates on the same bond, $(6,14)$--$(6,15)$, two hops from the nearest
+source, and repeat the scan (Table~\ref{tab:gates}). The local signal is
+$L=-\ln(n_{\rm mod}/n_{\rm nom})$ at the far end of the bond.
 
 \begin{table}[H]
 \centering
@@ -1036,33 +1039,29 @@ $\chi=30$, three steps.}
 \label{tab:gates}
 \end{table}
 
-\begin{itemize}
-\item Nine tenths of the signal of Section~\ref{sec:seismic} is the missing $ZZ$ rotation.
-      With it, the weight that reaches the far end of the bond falls to 34\% of nominal at
-      step 2 and 44\% at step 3.
-\item A coupling weaker by 20\% in both angles gives a signal five times smaller (79\% and
-      90\% of nominal). The bond is still at rank 1, with the same margin over its
-      neighbour.
-\item A 20\% change of the $XX+YY$ angle alone is below the floor of the scan, a score of
-      about 0.14 that does not depend on the gate.
-\item The signal is downstream only: the near end of the bond does not change
-      ($|L|<0.006$).
-\end{itemize}
+Nine tenths of the signal of the scan above is the missing $ZZ$ rotation: with it, the
+weight that reaches the far end of the bond falls to 34\% of nominal at step 2 and 44\%
+at step 3. A coupling weaker by 20\% in both angles gives a signal five times smaller
+(79\% and 90\% of nominal), and the bond is still at rank 1, with the same margin over
+its neighbour. A 20\% change of the $XX+YY$ angle alone is below the floor of the scan, a
+score of about 0.14 that does not depend on the gate. In every case the signal is
+downstream only: the near end of the bond does not change ($|L|<0.006$).
 
-\paragraph{Can the kind of error be traced?} The method by itself cannot tell which
-rotation is wrong, and the reason is in its observable. The Pauli weight $n(v,t)$ adds the
-weights of $X$, $Y$ and $Z$ at a site, and $L=-\ln(n_{\rm mod}/n_{\rm nom})$ compares two
-such sums. A $ZZ$ rotation and an $XX+YY$ rotation differ in which Pauli matrix they
-leave on the neighbouring site, and that is exactly the information the sum discards.
-What remains is how much weight crosses the bond, and when. Accordingly every error
-appears in the same place with the same sign, a deficit at the far end of the bond, and
-the two single changes add up to the combined one (to 0.009 of 0.233): a $ZZ$ error and a
-larger $XX+YY$ error give the same main signal. For the same relative change the $ZZ$
-error is 4.6 times stronger on this bond (0.184 against 0.040), because its angle is ten
-times larger; per radian of change the $XX+YY$ angle is the more sensitive one (2.0
+The scan by itself cannot tell which rotation is wrong, and the reason is in its
+observable. The Pauli weight $n(v,t)$ adds the weights of $X$, $Y$ and $Z$ at a site, and
+$L$ compares two such sums. A $ZZ$ rotation and an $XX+YY$ rotation differ in which Pauli
+matrix they leave on the neighbouring site, and that is exactly the information the sum
+discards. What remains is how much weight crosses the bond, and when. Accordingly every
+error appears in the same place with the same sign, a deficit at the far end of the bond,
+and the two single changes add up to the combined one (to 0.009 of 0.233): a $ZZ$ error
+and a larger $XX+YY$ error give the same main signal. For the same relative change the
+$ZZ$ error is 4.6 times stronger on this bond (0.184 against 0.040), because its angle is
+ten times larger; per radian of change the $XX+YY$ angle is the more sensitive one (2.0
 against 0.92). The two kinds leave different traces only indirectly and at the level of
 one percent: the sites beside the near end of the bond gain weight for a $ZZ$ error
-($L\approx-0.01$) and lose it for an $XX+YY$ error ($L\approx+0.007$). Telling the rotations apart properly needs the weights of $X$, $Y$ and $Z$ separately,
+($L\approx-0.01$) and lose it for an $XX+YY$ error ($L\approx+0.007$).
+
+Telling the rotations apart properly needs the weights of $X$, $Y$ and $Z$ separately,
 and a quantum computer can provide them. Let $w_P(v)$ be the weight of the strings of
 $O(t)$ that carry the Pauli matrix $P$ at site $v$, so that $n=w_X+w_Y+w_Z$ and
 $w_I=1-n$. The out-of-time-order correlator with $P$ at $v$,
@@ -1078,7 +1077,7 @@ correlators, so the separated weights come from the same measurements at no extr
 the sum is a choice of what to keep. The simulation has the three weights at each site
 before adding them. We have not run the scan on them.
 
-\paragraph{Position matters more than the kind of error.} We repeated the test on the
+Where the bond sits matters more than the kind of error. We repeated the test on the
 vertical bond $(6,14)$--$(7,14)$, at the same distance from the same source. The bond is
 again at rank 1 with every gate, and the signal is again a deficit at its far end, but the
 runner-up is now within 3 to 14\% of the score, where it was at half the score for the
@@ -1089,12 +1088,12 @@ this bond the $XX+YY$ change even scores higher than the $ZZ$ change (0.88 again
 the opposite of the first bond. Statements about which term is stronger therefore hold
 bond by bond, not in general.
 
-\paragraph{Success rate for a 20\% weaker coupling.} We repeat the survey of the 64 bonds
-with both angles multiplied by 0.8 (Table~\ref{tab:survey}). The scores are five times
-smaller (median ratio 0.20), and the bond is at rank 1 for 38 of 64 (59\%), within the
-first two for 50 (78\%), and within the first six for 63. Horizontal bonds are found more
-often than vertical ones (23 of 29 against 15 of 35). The bond on the edge of the lattice
-gives no signal in either survey.
+Finally we repeated the survey of the 64 bonds for a coupling weaker by 20\%, with both
+angles multiplied by 0.8 (Table~\ref{tab:survey}). The scores are five times smaller
+(median ratio 0.20), and the bond is at rank 1 for 38 of 64 (59\%), within the first two
+for 50 (78\%), and within the first six for 63. Horizontal bonds are found more often than
+vertical ones (23 of 29 against 15 of 35). The bond on the edge of the lattice gives no
+signal in either survey.
 
 \begin{table}[H]
 \centering
@@ -1114,33 +1113,33 @@ score is over the bonds found at rank 1.}
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Limits and outlook}
 
-\begin{itemize}
-\item $C(t)$ on $21\times21$ needs a reference at large $\chi$; today the values at
-      $\chi=40$--$60$ differ by 20\% at late steps. That reference is out of reach of the
-      node used here: by Eq.~\eqref{eq:memory} the memory grows as $\chi^4$, so $\chi=80$
-      takes 3.2 times and $\chi=100$ 7.7 times what $\chi=60$ takes, and $\chi=60$
-      already fills the three cards. It needs a larger machine, which we do not have
-      access to at present.
-\item The estimate of $n(v,t)$ fails on the square lattice after a few tens of steps. A
-      run can detect the failure by itself, from the jump of $\bar n(t)$ under a smooth
-      $C(t)$, but only once it has happened: we have no rule that stops before it. Since
-      the failure needs the loops of four bonds, the natural repair is an estimator that
-      treats a
-      plaquette as one region and not as four independent bonds. We have not built it. On
-      lattices without loops of four bonds, such as the hexagonal one, the present
-      estimator showed no failure in 80 steps.
-\item The seismic scan places its sources in the Roman manner, a quincunx: two staggered
-      grids of period 6, so that a wave approaches every bond from two sides. The areas
-      such a placement leaves in the shade can be computed in advance; on the
-      $32\times32$ lattice they are the last row and the last column, 30 of the 1984
-      bonds. They can be lit by a second pass with a few sources placed for them, run one
-      at a time, as in the aperture method of \cite{dalberto2026tomography}. The
-      difficulty of that second pass is not the cost but the weakness of its signal, since
-      one source contributes where the scan has many. The other open point is the tie
-      between a bond and its neighbour, which decides most of the cases the scan does not
-      get at rank 1; the separate weights of $X$, $Y$ and $Z$ of Section~\ref{sec:gates}
-      are the first thing to try there.
-\end{itemize}
+Each of the three results comes with a limit, and each limit points to the next piece of
+work.
+
+The autocorrelation on $21\times21$ needs a reference at large $\chi$: today the values
+at $\chi=40$ to 60 differ by 20\% at late steps. That reference is out of reach of the
+node used here. By Eq.~\eqref{eq:memory} the memory grows as $\chi^4$, so $\chi=80$ takes
+3.2 times and $\chi=100$ 7.7 times what $\chi=60$ takes, and $\chi=60$ already fills the
+three cards. It needs a larger machine, which we do not have access to at present.
+
+The estimate of the Pauli weight fails on the square lattice after a few tens of steps.
+A run can detect the failure by itself, from the jump of $\bar n(t)$ under a smooth
+$C(t)$, but only once it has happened: we have no rule that stops before it. Since the
+failure needs the loops of four bonds, the natural repair is an estimator that treats a
+plaquette as one region and not as four independent bonds. We have not built it. On
+lattices without loops of four bonds, such as the hexagonal one, the present estimator
+showed no failure in 80 steps.
+
+The scan places its sources in the Roman manner, a quincunx: two staggered grids of
+period 6, so that a wave approaches every bond from two sides. The areas such a placement
+leaves in the shade can be computed in advance; on the $32\times32$ lattice they are the
+last row and the last column, 30 of the 1984 bonds. They can be lit by a second pass with
+a few sources placed for them, run one at a time, as in the aperture method of
+\cite{dalberto2026tomography}. The difficulty of that second pass is not the cost but the
+weakness of its signal, since one source contributes where the scan has many. The other
+open point is the tie between a bond and its neighbour, which decides most of the cases
+the scan does not get at rank 1; the separate weights of $X$, $Y$ and $Z$ of
+Section~\ref{sec:gates} are the first thing to try there.
 
 \paragraph{Code and data.} The simulator, the program generator, the scripts and the logs
 behind every table and figure of this paper are in
