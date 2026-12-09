@@ -500,6 +500,14 @@ $A^{\!\top}A$ in double precision, factorise it by Cholesky, $A^{\!\top}A=R^{\!\
 recover $Q=A\,R^{-1}$. The step goes from 201~s to 97~s, about five times faster than
 where we started (Figure~\ref{fig:steptime}).
 
+That more precision makes a step faster is counter-intuitive at first. The extra digits
+are not spent on the same algorithm: they make a different one admissible. In place of an
+SVD and a Householder QR, which proceed column by column, each replacement is a matrix
+product to form the Gram matrix, a small symmetric eigenproblem or a Cholesky
+factorisation of order $16\chi$ or $4\chi$, and another matrix product. Matrix products
+are what a GPU does at its best rate, and the part done in double precision is the small
+one.
+
 The second replacement is also the one that improves the result. The Householder QR in
 single precision does not reproduce a matrix with $\chi^3$ rows to working precision: its
 residual grows with $\chi$, from $9\times10^{-6}$ at $\chi=40$ to $2\times10^{-5}$ at
