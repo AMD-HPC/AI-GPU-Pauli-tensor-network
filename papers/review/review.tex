@@ -192,16 +192,28 @@ $0.047$ and $0.060$, whatever their direction; with the vertical classes first t
 is rotated exactly. The difference fades in a few steps (2\% at one hop after three
 steps).
 
-From this operator we report two observables. Written in the basis of Pauli strings,
-$O(t)=\sum_P c_P(t)\,P$, they are
+From this operator we report two observables. To define them we expand $O(t)$ in Pauli
+strings. A \emph{Pauli string} is a product $P=P_1\otimes P_2\otimes\dots\otimes P_N$ with
+one matrix $P_v\in\{I,X,Y,Z\}$ for each of the $N$ sites. There are $4^N$ of them, and
+every operator on the lattice is a sum over all of them, each with one coefficient:
+\begin{equation}
+O(t)=\sum_{P} c_P(t)\,P,\qquad c_P(t)=2^{-N}\,\mathrm{Tr}\bigl[P\,O(t)\bigr],\qquad
+\sum_P c_P(t)^2=1 .
+\label{eq:expansion}
+\end{equation}
+The coefficients are real because $O(t)$ is Hermitian, and their squares add up to one
+because $O(t)^2$ is the identity. The square $c_P^2$ is thus the weight of the string $P$
+in the operator, and the two observables are
 \begin{equation}
 C(t)=2^{-N}\,\mathrm{Tr}\bigl[O(t)\,Z_c\bigr],\qquad
-n(v,t)=\sum_{P:\;P_v\neq I} c_P(t)^2 ,
+n(v,t)=\sum_{P:\;P_v\neq I} c_P(t)^2 .
 \end{equation}
-the \emph{autocorrelation} of the source and the \emph{Pauli weight} at site $v$, the
-weight of the strings that act on $v$. The two are tied by $n(c,t)\ge C(t)^2$. Replacing
-every gate by its inverse gives the complex-conjugate circuit and the same $C(t)$ and
-$n(v,t)$, so the sign convention of the angles is immaterial.
+The \emph{autocorrelation} $C(t)$ is the coefficient of the one string that is $Z$ at the
+source and the identity elsewhere, the string the operator started from. The \emph{Pauli
+weight} $n(v,t)$ is the total weight of the strings that are not the identity at site
+$v$. The two are tied by $n(c,t)\ge C(t)^2$. Replacing every gate by its inverse gives the
+complex-conjugate circuit and the same $C(t)$ and $n(v,t)$, so the sign convention of the
+angles is immaterial.
 
 As a check for anyone who implements Eqs.~\eqref{eq:evolution}--\eqref{eq:bond}, the first
 two steps can be computed exactly on the 13 sites within two hops of a source with four
@@ -214,8 +226,9 @@ The simulator stores the operator $O(t)$ in compressed form, as a tensor network
 shape of the lattice, and does three things with it: it applies the gates of a Trotter
 step, it reads the two observables, and it distributes the work over the cards.
 
-The coefficients of $O(t)=\sum_P c_P\,P$ are real, and they are held by one tensor per
-site. The \emph{site tensor} $\psi_v$ has a Pauli index
+The $4^N$ coefficients $c_P$ of Eq.~\eqref{eq:expansion} are not stored one by one: they
+are held by one tensor per site. We label a string by the matrices it has at the sites,
+$P\leftrightarrow(p_1,\dots,p_N)$ with $p_v\in\{I,X,Y,Z\}$. The \emph{site tensor} $\psi_v$ has a Pauli index
 $p_v\in\{I,X,Y,Z\}$ and one index for each bond of the site, left, right, up and down,
 $i_L,i_R,i_U,i_D\in\{1,\dots,\chi_b\}$ with $\chi_b\le\chi$; a site on the boundary has
 fewer, and the four bonds of an interior site are one of each class of
