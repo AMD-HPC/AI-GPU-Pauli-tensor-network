@@ -36,9 +36,9 @@ double precision; two and three cards add about $1.7\times$ and $2.5\times$.
 We follow lattices of up to $21\times21$ sites for tens of Trotter steps
 ($\epsilon=0.1$), and 1024 qubits for a short perturbed-coupling scan.
 Where the estimate of the Pauli weight fails, the simulation shows it from the inside: the
-weight map jumps in one step while the autocorrelation stays smooth. We trace the failure
-to the smallest loops of the square lattice, which we call plaquette echoes: a chain never
-fails, and neither does a ladder whose loops are six bonds long.
+weight map jumps in one step while the autocorrelation stays smooth. The failure needs
+the smallest loops of the square lattice: a chain never fails, and neither does a lattice
+whose loops are six bonds long. We propose an explanation, the plaquette echoes.
 \end{abstract}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -99,7 +99,8 @@ of a step by algorithm, by number of cards and by number of streams. Section~\re
 shows that $C(t)$ is the same on one, two and three cards, and where it is not yet
 converged in the bond dimension. Section~\ref{sec:nvt} is about a failure: on the square
 lattice the estimate of $n(v,t)$ breaks down after a few tens of steps; we show how a run
-reveals it by itself and trace it to the four-bond loops of the lattice.
+reveals it by itself, what it does not depend on, that it needs the four-bond loops of
+the lattice, and we propose an explanation.
 Section~\ref{sec:seismic} applies the code to the scan, which takes about one minute on
 1024 qubits, and measures how often it names the right bond. Every number comes from one
 node with three AMD Instinct MI100 cards of 32~GB each.
@@ -673,14 +674,22 @@ slowest decay when the ratio stays below that (0.96 at $\chi=40$, 0.99 at $\chi=
 
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{$n(v,t)$ and its limit}
+\section{The Pauli weight and its failure}
 \label{sec:nvt}
 
-\paragraph{What holds.} On $11\times11$ the maps on one and two cards agree to about
-$10^{-4}$ early and $10^{-2}$ late, and the bound $n(\text{centre},t)\ge C(t)^2$ holds.
+The Pauli weight is where the simulation fails, and this section is about that failure.
+On the $11\times11$ lattice nothing is wrong: the maps on one and two cards agree to
+about $10^{-4}$ early and $10^{-2}$ late over 40 steps, and the bound
+$n(c,t)\ge C(t)^2$ holds. On the $21\times21$ lattice, followed for longer, the estimate
+of $n(v,t)$ breaks down after a few tens of steps, abruptly. We describe what is
+observed, then what it does not depend on, then what it does depend on, and we end with
+the explanation we find most appealing. The scan of Section~\ref{sec:seismic} uses three
+steps and is not affected.
 
-\paragraph{What a jump is.} $n(v,t)$ is a probability: the probability that a Pauli
-string of $O(t)$, drawn with weight $c_P^2$, acts on site $v$. Its mean over the sites,
+\subsection{The jump}
+
+$n(v,t)$ is a probability: the probability that a Pauli string of $O(t)$, drawn with
+weight $c_P^2$, acts on site $v$. Its mean over the sites,
 \begin{equation}
 \bar n(t)=\frac1N\sum_v n(v,t),
 \end{equation}
@@ -688,30 +697,42 @@ is the fraction of the lattice that the operator occupies. A gate moves weight o
 between neighbouring sites, so the wave advances by at most one site per step and
 $\bar n(t)$ must change smoothly. In all our runs on $21\times21$ it changes by at most
 0.0053 from one step to the next, until a step at which it changes by 0.06 to 0.47. We
-call that step the jump, and we detect it as the first step with
-$|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest change seen before it in any run.\footnote{A change of the mean is a change of the distribution. The
+call that step the \emph{jump}, and we detect it as the first step with
+$|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest change seen before it in any
+run.\footnote{A change of the mean is a change of the distribution. The
 Kolmogorov--Smirnov distance between the maps of two consecutive steps marks the same
 steps: from step 12 on it decreases from 0.07 to 0.02, and at the jump it is 0.13 to
 0.57. It is of no use in the first ten steps, while the wave is still reaching new
 sites.}
 
-\paragraph{The limit.} A jump is not something the dynamics can produce; it is the belief
-propagation of Eq.~\eqref{eq:normbp} leaving the correct fixed point for another one, in
-which the map is filled (Figure~\ref{fig:jump}). On $21\times21$ it happens after 26 to 45
-steps. The step is the same in double precision, with or without cuts, and with one or two
-sources. It depends on $\chi$, not monotonically (Table~\ref{tab:ct21}), and on the
-position of the source. We have no tested rule to stop before the jump.
+A jump is not something the dynamics can produce. It is the belief propagation of
+Eq.~\eqref{eq:normbp} leaving the correct fixed point for another one, in which the map is
+filled: the diamond that the wave has drawn so far is lost in a single step, and the
+weight then spreads over the rest of the light cone (Figure~\ref{fig:jump}). On
+$21\times21$ it happens after 25 to 45 steps, and we have no tested rule that stops a run
+before it.
 
-\paragraph{Recognising it from inside.} The failure is visible in the output of the run
-itself, with no reference. In each of the 13 runs we made on $21\times21$ the mean
-$\bar n(t)$ jumps, while $|C(t)|$, computed from the same state,
-changes by the same factor as in the step before (for example 0.989 and 0.989 at
-$\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps under a smooth $C(t)$ is the
-signature. The number of BP rounds is a weaker signal: it at least doubles at the jump in
-7 of the 13 runs, and later or not at all in the others.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/21x21_one_source_norm_bp_c10.png}
+\caption{$21\times21$ lattice on one card, $\chi=20$, for two positions of the source.
+Top: rounds of the BP for $n(v,t)$ at every step, and the mean of the map (log scale).
+Below: the map well before the jump, one step before, at the jump, and at step 40; the
+cross marks the source.}
+\label{fig:jump}
+\end{figure}
 
-\paragraph{What the jump is not about.} This is a failure of the simulation, and the most
-instructive one we have. It is easier to say what it does not depend on.
+A run can nevertheless recognise the failure from its own output, with no reference. In
+each of the 13 runs we made on $21\times21$ the mean $\bar n(t)$ jumps while $|C(t)|$,
+computed from the same state, changes by the same factor as in the step before (for
+example 0.989 and 0.989 at $\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps
+under a smooth $C(t)$ is the signature. The number of BP rounds is a weaker signal: it at
+least doubles at the jump in 7 of the 13 runs, and later or not at all in the others.
+
+\subsection{What it does not depend on}
+
+This is a failure of the simulation, and the most instructive one we have. We first
+removed, one by one, the causes one would suspect.
 
 \begin{itemize}
 \item \emph{Not the precision.} A run entirely in double precision jumps at the same step,
@@ -753,36 +774,20 @@ is the largest distance from the source of a site with $n>10^{-3}$.}
 \label{tab:notboundary}
 \end{table}
 
-\paragraph{What the runs have in common.} The length of the wave. One step before the
-jump the wave reaches 9 hops from the source in all four runs of
-Table~\ref{tab:notboundary}, whatever the edges and the area; at $\chi=30$ it reaches 10,
-and at $\chi=40$ to 60 it reaches 11 or 12. That reach is already attained around step 20:
-the front stops advancing, $C_\chi(t)$ stalls (Section~\ref{sec:ct}), and some steps
-later the map jumps. At the jump the diamond that the wave has drawn so far is lost in a
-single step, and the weight then spreads over the rest of the light cone.
+What the four runs of Table~\ref{tab:notboundary} do have in common is the length of the
+wave. One step before the jump it reaches 9 hops from the source in all four, whatever the
+edges and the area; at $\chi=30$ it reaches 10, and at $\chi=40$ to 60 it reaches 11 or
+12. That reach is already attained around step 20: the front stops advancing, $C_\chi(t)$
+stalls (Section~\ref{sec:ct}), and some steps later the map jumps.
 
-\paragraph{Our reading.} The BP of Eq.~\eqref{eq:normbp} is exact when what a site
-receives from one neighbour is independent of what it receives from the others, as on a
-tree. A wave that expands into empty sites is close to that situation, and for twenty
-steps the estimate behaves accordingly. This is the first time we follow a wave for so
-long with neither a boundary nor a second source in play, and the estimate still fails,
-although $n(v,t)$ is a probability and the system it is computed from is well formed. What
-breaks is therefore the assumption behind the BP, once the region behind the front is
-long enough, and not anything we can repair by more digits, more bond dimension or a
-different layout.
+\subsection{What it does depend on}
 
-\paragraph{A hypothesis and a test.} On a chain the wave moves outward into empty sites
-and nothing comes back by another way: the chain is a tree, and the BP is exact on it.
-But every site also returns a little of what it receives. One step of that is negligible;
-over many steps and a long enough path the returns add up to a wave that travels back
-toward the source. On a chain it can only return along the path it came by, which the BP
-accounts for. On a lattice with loops it can return around a loop, and then what a site
-receives from two neighbours is no longer independent. The hypothesis is that the jump is
-the moment at which this returning wave is strong enough to matter.
+Two things move the jump or remove it: the loops of the lattice and the strength of the
+gate.
 
-It makes a prediction that we can check: no jump without loops, however long the run and
-however strong the truncation. Table~\ref{tab:ladders} is the check, on lattices 41 sites
-long with the source in the middle.
+A BP is exact on a lattice without loops, so the lattice is the first thing to vary.
+Table~\ref{tab:ladders} goes from a chain to the square lattice, on lattices 41 sites long
+with the source in the middle.
 
 \begin{table}[H]
 \centering
@@ -798,7 +803,7 @@ Five rows, $5\times41$ & 20 & 0.48 & step 53 \\
 $21\times21$ (Table~\ref{tab:notboundary}) & 20 & 0.06 to 0.25 & steps 25 to 30 \\
 \bottomrule
 \end{tabular}
-\caption{The jump needs loops, and short ones (see also Table~\ref{tab:rungs}). The third
+\caption{Lattices 41 sites long with the source in the middle, 80 steps. The third
 column is the largest change of $\bar n$ in one step. On the chain $\bar n(t)$ grows by about 0.012 per step for
 80 steps at every bond dimension, including $\chi=2$, where every bond is saturated and
 the wave is slowed to a third of its speed.}
@@ -806,17 +811,14 @@ the wave is slowed to a third of its speed.}
 \end{table}
 
 The chain never jumps: not at $\chi=20$, where the wave runs freely to both ends, and not
-at $\chi=2$, where the truncation is as strong as it can be. A single row of loops is
-enough to bring the jump back, at a step close to that of the full lattice. Before it,
-the ladders show the same prelude as the square lattice: the front stops advancing (the
-mean stays at 0.083 from step 22 to 26 on the ladder, and falls from 0.092 to 0.049 on
-three rows) and then the map jumps. So truncation alone does not cause the jump, and
-loops are necessary. This agrees with the hypothesis and does not prove it: it shows where
-the failure lives, in the returns around loops, and not yet how they add up.
+at $\chi=2$, where the truncation is as strong as it can be. So truncation alone does not
+cause the jump. A single row of loops is enough to bring it back, at a step close to that
+of the full lattice, and with the same prelude: the front stops advancing (the mean stays
+at 0.083 from step 22 to 26 on the ladder, and falls from 0.092 to 0.049 on three rows)
+and then the map jumps.
 
-\paragraph{The length of the loop.} If the returns travel around loops, the length of the
-shortest loop should matter. On the ladder we can choose it: keeping only every $K$-th
-rung leaves loops of $2K+2$ bonds (Table~\ref{tab:rungs}).
+Not every loop will do. On the ladder we can choose the length of the shortest loop:
+keeping only every $K$-th rung leaves loops of $2K+2$ bonds (Table~\ref{tab:rungs}).
 
 \begin{table}[H]
 \centering
@@ -838,35 +840,31 @@ a hexagon, is already long enough to avoid it for 80 steps.}
 \label{tab:rungs}
 \end{table}
 
-The result is sharper than expected: the jump belongs to the loops of four bonds, the
-plaquettes of the square lattice. With loops of six bonds or more the mean $\bar n(t)$
-stays flat for 80 steps, as on a tree.
+Only the loops of four bonds, the plaquettes of the square lattice, produce the jump.
+With loops of six bonds or more the mean $\bar n(t)$ stays flat for 80 steps, as on a
+tree. On the ladder, removing rungs also thins the connections between the two rows, so we
+repeated the test in a way that keeps the connectivity and changes only the loop. If on
+the $21\times21$ lattice the vertical bond below site $(r,c)$ is kept only when $r+c$ is
+even, every site has its two horizontal bonds and one vertical bond: this is the
+hexagonal lattice drawn as a brick wall, with loops of six bonds. With the same source,
+gate and $\chi=20$ as the square lattice that jumps at steps 25 to 28, the hexagonal
+lattice does not jump in 80 steps; $\bar n(t)$ never changes by more than 0.0012 in one
+step, and by no more than 0.0015 at $\chi=40$. One limit applies to all these negative
+results: in them the wave is stalled by the truncation, so they show that a stalled wave
+among longer loops stays as it is, where among plaquettes it jumps within a few steps.
 
-On the ladder, removing rungs also thins the connections between the two rows. A cleaner
-test keeps the connectivity and changes only the loop: if on the $21\times21$ lattice the
-vertical bond below site $(r,c)$ is kept only when $r+c$ is even, every site has its two
-horizontal bonds and one vertical bond, which is the hexagonal lattice drawn as a brick
-wall, with loops of six bonds. With the same source, gate and $\chi=20$ as the square
-lattice that jumps at steps 25 to 28, the hexagonal lattice does not jump in 80 steps:
-$\bar n(t)$ never changes by more than 0.0012 in one step, and by no more than 0.0015 at
-$\chi=40$. On the hexagonal lattice, and on the heavy-hex lattice, whose shortest loop
-has twelve bonds, this failure should therefore not appear on these time scales. One
-limit applies to all these negative results: the wave is stalled by the truncation in
-them, so they show that a stalled wave among longer loops stays as it is, where among
-plaquettes it jumps within a few steps. \paragraph{The strength of the gate.} The angles of the gate are the other way, besides
-the lattice, to speed the wave up or slow it down, and the jump follows the wave. On the
-full ladder, halving the $XX+YY$ angle moves the jump from step 27 to step 71, and
-doubling it brings it to step 9 (Table~\ref{tab:angles}). What does not change is the wave
-at the moment of the jump: in all three runs it carries about six sites' worth of weight
-and reaches six to nine hops. The same holds when the $ZZ$ angle is changed to 1.5 or 0.5.
-The jump is thus tied to the size the wave has reached, and the gate decides how many
-steps it takes to get there.
-
-The jump is there at every $ZZ$ angle we tried, including the isotropic gate and the gate
-with no $ZZ$ rotation at all, so it is not a feature of our anisotropic circuit. For $ZZ$
-angles of 0.25 and less the picture is different in one respect: the wave does not stall
-first, and it is larger when the map jumps (17 to 20 sites' worth, 10 to 12 hops). So the
-stall is not a precondition of the jump.
+The second thing is the gate. Its angles are the other way, besides the lattice, to speed
+the wave up or slow it down, and the jump follows the wave. On the full ladder, halving
+the $XX+YY$ angle moves the jump from step 27 to step 71, and doubling it brings it to
+step 9 (Table~\ref{tab:angles}). What does not change is the wave at the moment of the
+jump: in all three runs it carries about six sites' worth of weight and reaches six to
+nine hops, and the same holds when the $ZZ$ angle is changed to 1.5 or 0.5. The jump is
+thus tied to the size the wave has reached, and the gate decides how many steps it takes
+to get there. The jump is there at every $ZZ$ angle we tried, including the isotropic gate
+and the gate with no $ZZ$ rotation at all, so it is not a feature of our anisotropic
+circuit. For $ZZ$ angles of 0.25 and less the wave does not stall first, and it is larger
+when the map jumps (17 to 20 sites' worth, 10 to 12 hops): the stall is not a
+precondition of the jump.
 
 \begin{table}[H]
 \centering
@@ -886,25 +884,46 @@ column is the nominal gate. The weight of the wave is $\sum_v n(v,t)$.}
 \label{tab:angles}
 \end{table}
 
-We call the weight that goes around the plaquettes and returns to a site by a second way
-the \emph{plaquette echoes}, in the plural: many plaquettes surround the path of the
-wave, and we believe the jump is their joint contribution and not that of a single loop.
-The jump is an artifact of the estimator: a quantum computer does not run a belief
-propagation, and the true $n(v,t)$ has no jump. Whether the echoes themselves leave a
-measurable trace on a device is a separate question, which we leave open.
+\subsection{Plaquette echoes}
 
+The facts are these: the estimate fails in one step; the failure is not numerical and
+not tied to the boundary, the layout or, in any simple way, the bond dimension; it needs
+loops of four bonds; and its step follows the size of the wave. We end with the
+explanation we find most appealing. It is a hypothesis, and we say below what it leaves
+unexplained.
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figs/21x21_one_source_norm_bp_c10.png}
-\caption{$21\times21$ lattice on one card, $\chi=20$, for two positions of the source.
-Top: rounds of the BP for $n(v,t)$ at every step, and the mean of the map (log scale).
-Below: the map well before the jump, one step before, at the jump, and at step 40; the
-cross marks the source.}
-\label{fig:jump}
-\end{figure}
+The BP of Eq.~\eqref{eq:normbp} is exact when what a site receives from one neighbour is
+independent of what it receives from the others, as on a tree. A wave that expands into
+empty sites is close to that situation, and for twenty steps the estimate behaves
+accordingly. But every site also returns a little of what it receives. One step of that
+is negligible; over many steps and a long enough path the returns add up to a wave that
+travels back toward the source. On a chain it can only return along the path it came by,
+which the BP accounts for. Around a plaquette it can return by a second way, and then
+what a site receives from two of its neighbours is no longer independent. We call the
+weight that goes around the plaquettes and comes back the \emph{plaquette echoes}, in the
+plural: many plaquettes surround the path of the wave, and we believe the jump is their
+joint contribution and not that of a single loop. The jump would be the moment at which
+the echoes are strong enough for the outward-looking fixed point of the BP to be lost.
 
-The seismic scan below uses three steps and is not affected.
+This picture accounts for what the failure does not depend on, in one stroke: the cause
+is local to the lattice, so the precision, the cuts and the boundary are beside the point,
+and the bond dimension matters little. It accounts for the chain, for the ladders with
+longer loops and for the hexagonal lattice, where an echo has six bonds or more to travel
+and arrives much weaker. And it accounts for the role of the gate, since a weaker hopping
+sends less around a loop at every step.
+
+It does not account for the timing. We do not know why it takes about twenty steps and a
+wave nine hops long, why the bond dimensions 30 and 40 jump later than 20 and 60, why the
+width of the strip does not order the step, or why small $ZZ$ angles behave differently.
+Above all, it does not say why $C(t)$, computed from the same tensors by a BP of the same
+shape, never jumps. And we have removed the plaquettes and seen the failure disappear,
+but we have not measured an echo.
+
+Two remarks close the section. The jump is an artifact of the estimator: a quantum
+computer does not run a belief propagation, and the true $n(v,t)$ has no jump. Whether
+the echoes themselves leave a measurable trace on a device is a separate question, which
+we leave open. And on lattices without loops of four bonds, hexagonal or heavy-hex, this
+failure should not appear on these time scales.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Seismic scan on $32\times32$}
@@ -1101,7 +1120,8 @@ score is over the bonds found at rank 1.}
 \item The estimate of $n(v,t)$ fails on the square lattice after a few tens of steps. A
       run can detect the failure by itself, from the jump of $\bar n(t)$ under a smooth
       $C(t)$, but only once it has happened: we have no rule that stops before it. Since
-      the cause is the plaquette echoes, the natural repair is an estimator that treats a
+      the failure needs the loops of four bonds, the natural repair is an estimator that
+      treats a
       plaquette as one region and not as four independent bonds. We have not built it. On
       lattices without loops of four bonds, such as the hexagonal one, the present
       estimator showed no failure in 80 steps.
