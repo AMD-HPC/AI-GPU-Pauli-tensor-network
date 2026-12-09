@@ -527,7 +527,8 @@ $\chi=50$, where it no longer fits on one card.
 \caption{Distance from the double-precision run at $\chi=40$, step by step: $C(t)$ (top)
 and the largest relative difference of the Pauli weight over the sites (bottom). The
 mixed-precision SVD alone leaves the distance unchanged; the mixed-precision QR removes
-it. $C(t)$ is printed to $10^{-6}$; exact agreement is drawn at $5\times10^{-7}$.}
+it. The values of $C(t)$ are printed to $10^{-6}$; exact agreement is drawn at
+$5\times10^{-7}$.}
 \label{fig:accuracy}
 \end{figure}
 
@@ -541,8 +542,8 @@ single stream of fast factorisations already keeps the card busy.
 \subsection{One node, one to three cards}
 
 Table~\ref{tab:scaling} is the same problem on one, two and three cards with the same
-options. The one-card run is a single strip, with no cut. $C(t)$ at step 40 agrees to
-$10^{-6}$ on the three layouts.
+options. The one-card run is a single strip, with no cut. The value of $C(t)$ at step 40
+agrees to $10^{-6}$ on the three layouts.
 
 \begin{table}[H]
 \centering
@@ -649,8 +650,7 @@ The stall of $C_\chi(t)$ also announces the failure of the Pauli-weight estimate
 subject of Section~\ref{sec:nvt}. There the map $n(v,t)$ jumps: its mean over the sites
 changes by more than 0.05 in one step, where it had been changing by less than 0.006. For
 the source at the centre the jump comes 6 to 10 steps after the stall, at every $\chi$,
-and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). $C(t)$
-itself shows no jump. We take the two as symptoms of one cause, the state truncated at
+and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). The autocorrelation itself shows no jump. We take the two as symptoms of one cause, the state truncated at
 $\chi$, seen through two different contractions; five bond dimensions are enough to
 suggest this and not to prove it.
 
@@ -688,8 +688,8 @@ steps and is not affected.
 
 \subsection{The jump}
 
-$n(v,t)$ is a probability: the probability that a Pauli string of $O(t)$, drawn with
-weight $c_P^2$, acts on site $v$. Its mean over the sites,
+The Pauli weight $n(v,t)$ is a probability: the probability that a Pauli string of
+$O(t)$, drawn with weight $c_P^2$, acts on site $v$. Its mean over the sites,
 \begin{equation}
 \bar n(t)=\frac1N\sum_v n(v,t),
 \end{equation}
