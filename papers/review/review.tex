@@ -207,20 +207,21 @@ $0.047$ and $0.060$, whatever their direction; with the vertical classes first t
 is rotated exactly. The difference fades in a few steps (2\% at one hop after three
 steps).
 
-\paragraph{Observables.} Writing the operator of Eq.~\eqref{eq:evolution} as
-$O(t)=\sum_P c_P(t)\,P$ over Pauli strings $P$,
+From this operator we report two observables. Written in the basis of Pauli strings,
+$O(t)=\sum_P c_P(t)\,P$, they are
 \begin{equation}
 C(t)=2^{-N}\,\mathrm{Tr}\bigl[O(t)\,Z_c\bigr],\qquad
 n(v,t)=\sum_{P:\;P_v\neq I} c_P(t)^2 ,
 \end{equation}
-the autocorrelation and the Pauli weight at site $v$. They obey
-$n(c,t)\ge C(t)^2$. Replacing every gate by its inverse gives the complex-conjugate circuit
-and the same $C(t)$ and $n(v,t)$, so the sign convention of the angles is immaterial.
+the \emph{autocorrelation} of the source and the \emph{Pauli weight} at site $v$, the
+weight of the strings that act on $v$. The two are tied by $n(c,t)\ge C(t)^2$. Replacing
+every gate by its inverse gives the complex-conjugate circuit and the same $C(t)$ and
+$n(v,t)$, so the sign convention of the angles is immaterial.
 
-\paragraph{Two exact values.} For a source with four neighbours the first two steps can be
-computed exactly on the 13 sites within two hops: $C(1)=-0.913704$ and $C(2)=+0.827008$.
-The simulator gives $-0.913704$ and $+0.826859$ at cutoff $\tau=10^{-3}$. A reader can use them
-to check an implementation of Eqs.~\eqref{eq:evolution}--\eqref{eq:bond}.
+As a check for anyone who implements Eqs.~\eqref{eq:evolution}--\eqref{eq:bond}, the first
+two steps can be computed exactly on the 13 sites within two hops of a source with four
+neighbours: $C(1)=-0.913704$ and $C(2)=+0.827008$. The simulator gives $-0.913704$ and
+$+0.826859$ at cutoff $\tau=10^{-3}$.
 
 \subsection{The simulator}
 
