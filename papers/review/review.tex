@@ -479,31 +479,32 @@ not, and they decide the time of a gate.
 
 \subsection{Algorithm selection: the SVD and the QR}
 
-With the library routines in single precision (the standard SVD and a Householder QR) the
-SVD of step 5 takes 85\% of the gate at $\chi=40$.
+With the library routines in single precision, the standard SVD and a Householder QR, the
+SVD of step 5 takes 85\% of the gate at $\chi=40$, so we replace it first. Instead of
+factorising the bond matrix $\Theta'$ directly, we form its Gram matrix
+$\Theta'^{\top}\Theta'$ in double precision, take the eigendecomposition
+$\Theta'^{\top}\Theta'=V\,S^2\,V^{\!\top}$, and recover $U=\Theta'\,V\,S^{-1}$. Everything
+else, the state included, stays in single precision. Going through the Gram matrix squares
+the condition number, which is why this route is avoided in single precision; in double
+precision the squaring is absorbed. At $\chi=60$ a step goes from 510~s to 201~s on one
+card and one stream, and the QR of step 2 becomes 84\% of the gate.
 
-\paragraph{The SVD.} We form the Gram matrix of the bond matrix, $G=B^{\!\top}B$, in double
-precision, take its eigendecomposition $G=V\Sigma^2V^{\!\top}$, and recover
-$U=BV\Sigma^{-1}$. Everything else, the state included, stays in single precision. The
-squaring of the condition number that makes this route unattractive in single precision is
-absorbed by the double-precision Gram matrix. At $\chi=60$ a step goes from 510~s to
-201~s on one card and one stream, and the QR is now 84\% of the gate.
+The QR yields to the same idea. For the $\chi^3\times4\chi$ matrix $A$ of step 2 we form
+$A^{\!\top}A$ in double precision, factorise it by Cholesky, $A^{\!\top}A=R^{\!\top}R$, and
+recover $Q=A\,R^{-1}$. The step goes from 201~s to 97~s, about five times faster than
+where we started (Figure~\ref{fig:steptime}).
 
-\paragraph{The QR.} The same idea: $G=A^{\!\top}A$ in double precision, a Cholesky
-factorisation $G=R^{\!\top}R$, and $Q=AR^{-1}$. The step goes from 201~s to 97~s, about
-five times faster than where we started (Figure~\ref{fig:steptime}).
-
-\paragraph{Accuracy.} The second replacement is also the one that improves the result.
-The Householder QR in single precision does not reproduce a matrix with $\chi^3$ rows to
-working precision: its residual grows with $\chi$, from $9\times10^{-6}$ at $\chi=40$ to
-$2\times10^{-5}$ at $\chi=70$, about a hundred times that of the Cholesky QR with the Gram
-matrix in double ($10^{-7}$ at every $\chi$). A gate replaces the site tensors by its $Q$
-factors, so this error enters at every gate and always in the same direction: it is a
-bias. Against a run entirely in double precision, the runs with the Householder QR have
-$|C(t)|$ too large by 1.1\% at step 40 for $\chi=40$ and 2.2\% for $\chi=50$, with either
-SVD. With both mixed-precision routines $C(t)$ stays within $4\times10^{-6}$ of the
-double-precision run over the 40 steps (Figure~\ref{fig:accuracy}). We have no
-double-precision run above $\chi=50$, where it no longer fits on one card.
+The second replacement is also the one that improves the result. The Householder QR in
+single precision does not reproduce a matrix with $\chi^3$ rows to working precision: its
+residual grows with $\chi$, from $9\times10^{-6}$ at $\chi=40$ to $2\times10^{-5}$ at
+$\chi=70$, about a hundred times that of the Cholesky QR with the Gram matrix in double
+($10^{-7}$ at every $\chi$). A gate replaces the site tensors by its $Q$ factors, so this
+error enters at every gate and always in the same direction: it is a bias. Against a run
+entirely in double precision, the runs with the Householder QR have $|C(t)|$ too large by
+1.1\% at step 40 for $\chi=40$ and 2.2\% for $\chi=50$, with either SVD. With both
+mixed-precision routines $C(t)$ stays within $4\times10^{-6}$ of the double-precision run
+over the 40 steps (Figure~\ref{fig:accuracy}). We have no double-precision run above
+$\chi=50$, where it no longer fits on one card.
 
 \begin{figure}[H]
 \centering
@@ -517,7 +518,7 @@ it. $C(t)$ is printed to $10^{-6}$; exact agreement is drawn at $5\times10^{-7}$
 
 \subsection{Streams}
 
-Bonds of one colour are independent, so their gates can run on concurrent streams of the
+Bonds of one class are independent, so their gates can run on concurrent streams of the
 same card. With the library routines two streams shorten the step from 510~s to 364~s at
 $\chi=60$. With the mixed-precision routines they no longer pay (106~s against 97~s): a
 single stream of fast factorisations already keeps the card busy.
@@ -546,8 +547,8 @@ one card.}
 \label{tab:scaling}
 \end{table}
 
-\paragraph{What the cards buy in memory.} The state takes $4\chi^4$ single-precision
-numbers per site, that is $16\,\chi^4 N$ bytes for a lattice of $N$ sites, and the split
+Besides time, more cards buy memory, and how much follows from a count. The state takes
+$4\chi^4$ single-precision numbers per site, that is $16\,\chi^4 N$ bytes for a lattice of $N$ sites, and the split
 distributes the sites evenly. With $k$ cards of $V$ bytes each,
 \begin{equation}
 16\,\chi^4\,\frac{N}{k}\;\lesssim\;V
