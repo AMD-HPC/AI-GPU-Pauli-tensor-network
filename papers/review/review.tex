@@ -94,7 +94,7 @@ is a warning. The Pauli weight also draws the wave, and it is the input of a sca
 finds a faulty coupling on a 1024-qubit lattice \cite{dalberto2026tomography}.
 
 The paper follows that order. Section~\ref{sec:method} states the model completely and
-describes the simulator as far as the rest needs it. Section~\ref{sec:perf} gives the time
+describes the simulator. Section~\ref{sec:perf} gives the time
 of a step by algorithm, by number of cards and by number of streams. Section~\ref{sec:ct}
 shows that $C(t)$ is the same on one, two and three cards, and where it is not yet
 converged in the bond dimension. Section~\ref{sec:nvt} is about a failure: on the square
@@ -109,10 +109,9 @@ node with three AMD Instinct MI100 cards of 32~GB each.
 \label{sec:method}
 
 Two things have to be fixed before any number can be read: the dynamics we simulate and the
-way the program represents them. We state the first completely, gate by gate, so that the
-results can be reproduced with any other code. We describe the second only as far as it is
-needed to understand where the time and the memory go; the details are in
-\cite{dalberto2026ising}.
+way the program represents them. The first is stated completely, gate by gate, so that the
+results can be reproduced with any other code. The second explains where the time and the
+memory go; its details are in \cite{dalberto2026ising}.
 
 \subsection{The model}
 \label{sec:model}
@@ -213,8 +212,7 @@ $+0.826859$ at cutoff $\tau=10^{-3}$.
 
 The simulator stores the operator $O(t)$ in compressed form, as a tensor network with the
 shape of the lattice, and does three things with it: it applies the gates of a Trotter
-step, it reads the two observables, and it distributes the work over the cards. We
-describe each as far as the following sections need.
+step, it reads the two observables, and it distributes the work over the cards.
 
 The coefficients of $O(t)=\sum_P c_P\,P$ are real numbers of either sign, and they are
 held by one real tensor per site. The \emph{site tensor} $\psi_v$ has a Pauli index
