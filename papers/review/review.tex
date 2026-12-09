@@ -233,50 +233,52 @@ $+0.826859$ at cutoff $\tau=10^{-3}$.
 
 \subsection{The simulator}
 
-\paragraph{Representation.} The coefficients of $O(t)=\sum_P c_P\,P$ are real numbers of
-either sign. They are stored as a tensor network with the shape of the lattice, made of
-two kinds of objects.
+The simulator stores the operator $O(t)$ in compressed form, as a tensor network with the
+shape of the lattice, and does three things with it: it applies the gates of a Trotter
+step, it reads the two observables, and it distributes the work over the cards. We
+describe each as far as the following sections need.
 
-\emph{Site tensors.} Site $v$ holds a real tensor $\psi_v$, with entries of either sign,
-with one Pauli index $p_v\in\{I,X,Y,Z\}$ and one index for each of its bonds: left, right,
-up and down, $i_L,i_R,i_U,i_D\in\{1,\dots,\chi_b\}$ with $\chi_b\le\chi$ (a site on the
-boundary has fewer). The four bonds of an interior site are one of each colour class of
-Section~\ref{sec:model}. The coefficients are the contraction of the site tensors over the
-bond indices, the index $i_R$ of a site being the index $i_L$ of its right neighbour, and
+The coefficients of $O(t)=\sum_P c_P\,P$ are real numbers of either sign, and they are
+held by one real tensor per site. The \emph{site tensor} $\psi_v$ has a Pauli index
+$p_v\in\{I,X,Y,Z\}$ and one index for each bond of the site, left, right, up and down,
+$i_L,i_R,i_U,i_D\in\{1,\dots,\chi_b\}$ with $\chi_b\le\chi$; a site on the boundary has
+fewer, and the four bonds of an interior site are one of each class of
+Eq.~\eqref{eq:step}. The coefficients are the contraction of the site tensors over the
+bond indices, the index $i_R$ of a site being the index $i_L$ of its right neighbour and
 $i_D$ the $i_U$ of the site below:
 \begin{equation}
 c_{p_1\dots p_N}=\sum_{\text{bond indices}}\;\prod_{v}\psi_v\bigl[i_L,i_R,i_U,i_D;\,p_v\bigr].
 \label{eq:tn}
 \end{equation}
-An interior site takes $4\chi^4$ numbers: the site tensors are the memory that limits
-$\chi$.
-
-\emph{Bond vectors.} Each bond $b$ also holds one vector $\lambda_b$ of length $\chi_b$.
-It is not a set of coefficients of the operator: it is the list of singular values kept by
-the last gate on that bond, normalised,
+An interior site takes $4\chi^4$ numbers, and this is the memory that limits $\chi$. Each
+bond $b$ also carries a \emph{bond vector} $\lambda_b$ of length $\chi_b$, which is of a
+different kind. It is not a set of coefficients of the operator but the list of singular
+values kept by the last gate on that bond, normalised:
 \begin{equation}
-\lambda_b[i]\ge 0,\qquad \sum_{i=1}^{\chi_b}\lambda_b[i]^2=1 ,
+\lambda_b[i]\ge 0,\qquad \sum_{i=1}^{\chi_b}\lambda_b[i]^2=1 .
 \end{equation}
-and singular values are non-negative by definition. The signs of the operator are all in
-the $\psi_v$. The vector starts at $\lambda_b=(1)$ and plays the role of the gauge
-\cite{dalberto2026ising}.
+Singular values are non-negative by definition, so the signs of the operator are all in
+the site tensors. The bond vector starts at $\lambda_b=(1)$ and plays the role of the
+gauge \cite{dalberto2026ising}.
 
-\paragraph{Gate.} A gate acts on the two tensors of a bond and on its vector $\lambda_b$;
-the computation is written out in Section~\ref{sec:gate}, where its cost is the subject.
-Bonds of the same colour share no site, so their gates are independent.
+A bond gate acts on the two site tensors of its bond and renews the bond vector. The
+computation is written out in Section~\ref{sec:gate}, where its cost is the subject; here
+it is enough that bonds of the same class share no site, so their gates are independent
+and can run at the same time.
 
-\paragraph{Observables.} Both are computed once per step, after the kick, by a BP with
-vector messages on the tensors of Eq.~\eqref{eq:tn}. A site receives one message along each
-of its bonds, $\mu^{\rm in}_{v,d}$ with $d\in\{L,R,U,D\}$, and sends one back along each;
-the message a site sends to the right is the one its right neighbour receives from the
-left, and so on. For the autocorrelation the Pauli index is fixed to $p^\ast_v=Z$ at the
-source and $I$ elsewhere. The message sent to the right is
+The observables are read once per step, after the kick, each by a \emph{belief
+propagation} (BP) on the tensors of Eq.~\eqref{eq:tn}. A site receives one message, a
+vector, along each of its bonds, $\mu^{\rm in}_{v,d}$ with $d\in\{L,R,U,D\}$, and sends one
+back along each; what a site sends to the right is what its right neighbour receives from
+the left, and so on. For the autocorrelation the Pauli index is fixed to $p^\ast_v=Z$ at
+the source and $I$ elsewhere, and the message sent to the right is
 \begin{equation}
 \mu^{\rm out}_{v,R}[i_R]\;\propto\;\sum_{i_L,i_U,i_D}\psi_v[i_L,i_R,i_U,i_D;\,p^\ast_v]\;
 \mu^{\rm in}_{v,L}[i_L]\,\mu^{\rm in}_{v,U}[i_U]\,\mu^{\rm in}_{v,D}[i_D],
 \label{eq:ctbp}
 \end{equation}
-and the same with the roles exchanged for the other three directions. At the fixed point
+with the roles exchanged for the other three directions. When the messages no longer
+change,
 \begin{equation}
 C(t)=\frac{\prod_v s_v}{\prod_b z_b},\qquad
 s_v=\sum_{i_L,i_R,i_U,i_D}\psi_v[i_L,i_R,i_U,i_D;\,p^\ast_v]\prod_{d}\mu^{\rm in}_{v,d}[i_d],
@@ -293,23 +295,24 @@ m^{\rm in}_{v,L}[i_L]\,m^{\rm in}_{v,U}[i_U]\,m^{\rm in}_{v,D}[i_D],
 n(v,t)=\frac{\sum_{p\ne I} w_v(p)}{\sum_{p} w_v(p)},\qquad
 w_v(p)=\sum_{i_L,i_R,i_U,i_D}\psi_v[i_L,i_R,i_U,i_D;\,p]^2\prod_{d}m^{\rm in}_{v,d}[i_d].
 \end{equation}
-Both sets of messages are iterated to a fixed point; the $m$ are non-negative by
-construction, the $\mu$ can change sign. On a lattice with loops the fixed point is an
-approximation and need not be unique; Section~\ref{sec:nvt} shows where
+The messages $m$ are non-negative by construction, while the $\mu$ can change sign. A BP
+is exact on a lattice without loops. On a lattice with loops its fixed point is an
+approximation and need not be unique, and Section~\ref{sec:nvt} shows where
 Eq.~\eqref{eq:normbp} leaves the right one.
 
-\paragraph{Cards.} For several cards the lattice is cut into horizontal strips, one per card. The row at a
-cut is stored on both sides; it is evolved by the strip above for three of the colour
-classes and by the strip below for the fourth, and it is copied across after each. During
-the BPs the strips exchange the messages of the cut bonds after every sweep. The layout
-(lattice, cuts) is an option of a program generator; the algorithms (SVD, QR, streams) are
-run-time flags of the generated program.
+With several cards the lattice is cut into horizontal \emph{strips}, one per card. The row
+at a cut is stored on both sides: the strip above evolves it for three of the classes and
+the strip below for the fourth, and it is copied across after each. During the BPs the
+strips exchange the messages of the cut bonds after every sweep. Where to cut is an option
+of a program generator, while the algorithms (SVD, QR, streams) are run-time flags of the
+generated program.
 
-\paragraph{Short runs.} For short runs we allocate memory only where the operator can arrive: a bond gets its full
-dimension $\chi$ only if one of its ends is within $\lfloor v_{\rm hop}\,T\rfloor$ hops of
-a source, where $T$ is the number of steps and distances are counted on the whole lattice,
-across the cuts \cite{liebrobinson1972}. The other bonds stay at dimension 1 and their
-gates are skipped.
+A run of a few steps does not need memory where the operator cannot arrive. In that case
+a bond gets its full dimension $\chi$ only if one of its ends is within
+$\lfloor v_{\rm hop}\,T\rfloor$ hops of a source, with $T$ the number of steps and
+distances counted on the whole lattice, across the cuts \cite{liebrobinson1972}; the
+other bonds stay at dimension 1 and their gates are skipped. We call this the
+\emph{light-cone allocation}.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Performance}
