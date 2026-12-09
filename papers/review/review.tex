@@ -46,8 +46,9 @@ fails, and neither does a ladder whose loops are six bonds long.
 
 This paper presents one observation. We took the physics of an operator evolving on a
 lattice, wrote GPU code that implements it faithfully (to the best of our knowledge), and
-then applied optimisations at three levels. Figure~\ref{fig:steptime} is the summary: each
-line is the time of one step, and each level moves the line down.
+then made it faster at three levels, checking at each level what the answer is and whether
+it changed. Figure~\ref{fig:steptime} is the summary: each line is the time of one step of
+the simulation, and each level moves the line down.
 
 \begin{figure}[H]
 \centering
@@ -60,63 +61,49 @@ single-pass code for $C(t)$.}
 \label{fig:steptime}
 \end{figure}
 
-\paragraph{The linear algebra first.} The largest gain comes from the choice of the
-algorithms for the SVD and the QR, because these two factorisations dominate the cost of a
-gate (Figure~1 of \cite{dalberto2026ising} describes the computation of a gate step by
-step). Computing their Gram matrices in double precision, with the state kept in single
-precision, makes a step about five times faster on one card, and brings the result closer
-to a double-precision run (Section~\ref{sec:perf}).
+The largest gain comes from the linear algebra. A step is a sequence of two-qubit gates,
+and the cost of a gate is dominated by two factorisations, an SVD and a QR
+(Figure~1 of \cite{dalberto2026ising} describes the computation of a gate step by step).
+When their Gram matrices are computed in double precision, with the state kept in single
+precision, a step is about five times faster on one card and the result is closer to a
+double-precision run. The second level is the number of cards: the lattice is cut into
+strips, one strip per GPU, and the strips advance in parallel. Two and three cards add
+about $1.7\times$ and $2.5\times$, and they add memory, which is what limits the bond
+dimension. The third level is inside a card, where independent gates run on concurrent
+streams to keep the GPU busy; this pays with the slow routines and adds little once the
+factorisations are fast.
 
-\paragraph{Then the cards.} A lattice is cut into strips, one strip per GPU, and the strips
-advance in parallel. Two and three cards add about $1.7\times$ and $2.5\times$, and they add
-memory, which is what limits the bond dimension.
+The software does not depend on the lattice, and it runs heavy-hex, square and cubic
+grids. We choose the square lattice because it is the intermediate case in three respects.
+In memory, a site tensor takes $4\chi^4$ numbers, against $4\chi^3$ on the heavy-hex
+lattice and $4\chi^6$ on the cubic one: large enough to be a real constraint, small enough
+to reach interesting bond dimensions $\chi$. In physics, the wave of the operator is not
+trivial: it spreads in two directions and, as we shall see, it meets itself around the
+smallest loops of the lattice. And in continuity with our earlier work, which studied the
+same lattice sizes on a single GPU with much larger memory \cite{dalberto2026ising}: here
+a node of smaller cards reaches them, with the kicked circuit of Section~\ref{sec:model}
+in place of the transverse-field Ising model used there.
 
-\paragraph{Then the streams.} Within a card, independent gates run on concurrent streams
-to raise the utilisation of the GPU. This pays with the slow routines and adds little once
-the factorisations are fast.
+Speed is worth having only if the answer is right, so the same runs are our evidence on
+accuracy. We follow two observables: the autocorrelation $C(t)$ of the source operator,
+and the Pauli weight $n(v,t)$, the weight of the evolved operator on the strings that act
+on site $v$ \cite{nahum2018operator,Swingle2016Measuring}. They are computed from the same
+state by two different contractions, so each can be used to check the other: $n$ at the
+source can never be smaller than $C(t)^2$, and a jump in one that the other does not share
+is a warning. The Pauli weight also draws the wave, and it is the input of a scan that
+finds a faulty coupling on a 1024-qubit lattice \cite{dalberto2026tomography}.
 
-\paragraph{Why two dimensions.} The software does not depend on the lattice: it runs
-heavy-hex, square and cubic grids. We choose the square lattice because it is the
-intermediate case.
-\begin{itemize}
-\item \emph{Memory.} A site tensor takes $4\chi^4$ numbers, against $4\chi^3$ on the
-      heavy-hex lattice and $4\chi^6$ on the cubic one: large enough to be a real
-      constraint, small enough to reach interesting bond dimensions.
-\item \emph{Physics.} The wave of the operator is not trivial: it spreads in two
-      directions, meets the boundary, and comes back.
-\item \emph{Continuity.} We studied the same lattice sizes on a single GPU with much
-      larger memory \cite{dalberto2026ising}. Here we show how a node of smaller cards
-      reaches them. That study used the transverse-field Ising model; here we use
-      the kicked circuit of Section~\ref{sec:model}.
-\end{itemize}
-
-\paragraph{Observables.} We follow two quantities: the autocorrelation $C(t)$ of the
-source operator, and the Pauli weight $n(v,t)$, the non-identity weight of the evolved
-operator at site $v$ \cite{nahum2018operator,Swingle2016Measuring}. Both are observables in their own right, and they are computed from the
-same state by two different contractions, so each can be used to check the other: for
-example $n(\text{centre},t)\ge C(t)^2$ must hold, and a jump in one that the other does
-not share is a warning (Section~\ref{sec:nvt}). The Pauli weight also draws the wave, and
-it is the input of a scan that finds a perturbed coupling on a 1024-qubit lattice
-\cite{dalberto2026tomography} (Section~\ref{sec:seismic}).
-
-\paragraph{Setting.} Every number comes from one node with three AMD Instinct MI100 cards
-(32~GB each), uniform couplings $J=1$, Trotter step $\epsilon=0.1$, truncation cutoff
-$\tau=10^{-3}$. The bond dimension $\chi$ and the cutoff $\tau$ are the two parameters of the
-truncation; $\chi$ varies from run to run and $\tau$ is kept fixed.
-The model is stated in full in Section~\ref{sec:model}.
-
-\paragraph{What the reader will find.}
-\begin{itemize}
-\item The time of a step by algorithm, by number of cards and by number of streams
-      (Section~\ref{sec:perf}).
-\item The same $C(t)$ on one, two and three cards, and where it is not yet converged in
-      the bond dimension (Section~\ref{sec:ct}).
-\item A limit of the belief-propagation estimate of $n(v,t)$ on a $21\times21$ lattice,
-      how the run itself reveals it, and its cause, the four-bond loops of the square
-      lattice (Section~\ref{sec:nvt}).
-\item A 1024-qubit scan in about one minute, with its success rate over 64 random bonds
-      (Section~\ref{sec:seismic}).
-\end{itemize}
+The paper follows that order. Section~\ref{sec:method} states the model completely and
+describes the simulator as far as the rest needs it. Section~\ref{sec:perf} gives the time
+of a step by algorithm, by number of cards and by number of streams. Section~\ref{sec:ct}
+shows that $C(t)$ is the same on one, two and three cards, and where it is not yet
+converged in the bond dimension. Section~\ref{sec:nvt} is about a failure: on the square
+lattice the estimate of $n(v,t)$ breaks down after a few tens of steps; we show how a run
+reveals it by itself and trace it to the four-bond loops of the lattice.
+Section~\ref{sec:seismic} applies the code to the scan, which takes about one minute on
+1024 qubits, and measures how often it names the right bond. Every number comes from one
+node with three AMD Instinct MI100 cards of 32~GB each; the parameters of the model and
+of the truncation are collected in Table~\ref{tab:params}.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{The model and the simulator}
@@ -186,6 +173,27 @@ where a tensor product is first qubit $\otimes$ second qubit and the rightmost f
 acts first. Equations~\eqref{eq:closed} and~\eqref{eq:bond} are the same matrix, for every
 $J$ and $\epsilon$; the minus sign in Eq.~\eqref{eq:closed} is a global phase and drops
 out of $U_b\,O\,U_b^\dagger$.
+
+Table~\ref{tab:params} collects the parameters. The first three define the model; the
+last two belong to the simulation, which keeps at most $\chi$ singular values on a bond
+and drops those below a fraction $\tau$ of the largest (Section~\ref{sec:gate}).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+Symbol & Meaning & Value in this paper \\
+\midrule
+$J$ & coupling of a bond & 1 on every bond \\
+$\epsilon$ & Trotter step, the angle of the $XX+YY$ rotation in units of $J$ & 0.1 \\
+$2\phi$ & angle of the kick & $0.9\pi$ \\
+$\chi$ & bond dimension, the largest number of singular values kept & 10 to 70, as stated \\
+$\tau$ & truncation cutoff, relative to the largest singular value & $10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\caption{Parameters of the model and of the truncation.}
+\label{tab:params}
+\end{table}
 
 For the purposes of this paper the exact form of the model weighs little. The same
 dynamics can be written in more than one way, as a Hamiltonian with a kick or as a
