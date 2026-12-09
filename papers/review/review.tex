@@ -580,67 +580,68 @@ rows at the cuts, which are stored twice. More cards are therefore a way to larg
 lattices much more than to larger bond dimensions.
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{$C(t)$}
+\section{The autocorrelation $C(t)$}
 \label{sec:ct}
 
-\paragraph{The layout does not change the answer.} On the $21\times11$ lattice at
-$\chi=40$, the runs on one, two and three cards of Table~\ref{tab:scaling} give the same
-$C(t)$ at every one of the 40 steps to $3\times10^{-6}$, with $|C(t)|$ between 0.05 and
-0.91; the values are printed to $10^{-6}$. The same three strips placed on one card or on
-three give identical output. The cut is therefore not an approximation at this bond
-dimension: it only decides where the work is done.
+For the autocorrelation we ask three questions, in order from the one we can answer
+completely to the one we cannot: does the result depend on how the lattice is split over
+the cards, on the precision of the arithmetic, on the bond dimension?
 
-When layouts do disagree, the cause is the precision of the linear algebra and not the
-cut. On $11\times11$ at $\chi=10$, with the library routines in single precision, two and
-three strips differ from one strip by 2 to $7\times10^{-4}$ over 40 steps, and by
-different amounts for different positions of the cut. With the mixed-precision routines
-the same five runs agree to $3\times10^{-6}$. On $21\times11$ with the mixed-precision
-routines one, two and three strips agree to $4\times10^{-5}$ or better at $\chi=10$, 20,
-30 and 40. The error of the single-precision factorisations enters at every gate
-(Section~\ref{sec:perf}), and a different layout orders the gates differently, so it shows
-up as a dependence on the layout. Changing the routines on a single strip moves $C(t)$ by
-$2.4\times10^{-3}$, more than any change of layout. A disagreement between layouts is thus
-a cheap warning about the precision of the factorisations, available without any
-reference run.
+It does not depend on the split. On the $21\times11$ lattice at $\chi=40$, the runs on
+one, two and three cards of Table~\ref{tab:scaling} give the same $C(t)$ at every one of
+the 40 steps to $3\times10^{-6}$, with $|C(t)|$ between 0.05 and 0.91 and the values
+printed to $10^{-6}$. The same three strips placed on one card or on three give identical
+output. The cut is therefore not an approximation: it only decides where the work is
+done.
 
-\paragraph{Limits.} They are of two kinds, and they concern different lattices.
+When layouts do disagree, the cause is the precision of the linear algebra. On
+$11\times11$ at $\chi=10$, with the library routines in single precision, two and three
+strips differ from one strip by 2 to $7\times10^{-4}$ over 40 steps, and by different
+amounts for different positions of the cut. With the mixed-precision routines the same
+five runs agree to $3\times10^{-6}$, and on $21\times11$ one, two and three strips agree
+to $4\times10^{-5}$ or better at $\chi=10$, 20, 30 and 40. The error of the
+single-precision factorisations enters at every gate (Section~\ref{sec:perf}), and a
+different layout orders the gates differently, so the error shows up as a dependence on
+the layout. Changing the routines on a single strip moves $C(t)$ by $2.4\times10^{-3}$,
+more than any change of layout. A disagreement between layouts is thus a cheap warning
+about the precision of the factorisations, available without any reference run.
 
-\emph{Precision, on $11\times11$.} For this lattice we have double-precision runs at
-$\chi=40$ and $\chi=50$; larger bond dimensions do not fit. At $\chi=40$ the mixed-precision run stays within $4\times10^{-6}$ of the double one
-for all 40 steps (Section~\ref{sec:perf}). At $\chi=50$ it stays within $3\times10^{-5}$
-for the first 12 steps and then drifts, to $1.3\times10^{-3}$ at step 40, which is 1.7\%
-of $C(t)$ at the worst step. So at $\chi=50$ the late $C(t)$ of a single-precision state
-is good to 1--2\% whatever the routines, and above $\chi=50$ we have no reference at all.
+How far the precision of the state itself matters we can measure on the $11\times11$
+lattice, for which we have runs entirely in double precision at $\chi=40$ and $\chi=50$;
+larger bond dimensions do not fit. At $\chi=40$ the mixed-precision run stays within
+$4\times10^{-6}$ of the double one for all 40 steps (Section~\ref{sec:perf}). At
+$\chi=50$ it stays within $3\times10^{-5}$ for the first 12 steps and then drifts, to
+$1.3\times10^{-3}$ at step 40, which is 1.7\% of $C(t)$ at the worst step. So at $\chi=50$
+the late $C(t)$ of a single-precision state is good to 1--2\% whatever the routines, and
+above $\chi=50$ we have no reference.
 
-\emph{Bond dimension, on $21\times21$.} Here there is no double-precision run, and the
-question comes before precision. What we compute is not $C(t)$ but $C_\chi(t)$, a
-different curve for each bond dimension (Figure~\ref{fig:ctchi}, left), and three things
-can be said about the family.
+The bond dimension is the question we cannot close. On the $21\times21$ lattice the
+autocorrelation depends on $\chi$ so much that it should be written $C_\chi(t)$: each bond
+dimension gives its own curve (Figure~\ref{fig:ctchi}, left).
 
-First, the curves are identical only as long as no bond has reached $\chi$, and that is
-very short: the largest bond dimension is 4 after the first step, 28 after the second, and
-at the cap from the third. From then on the curves separate, in good order at first. At
-step 8, $C_\chi$ differs from $C_{60}$ by 0.028, 0.014, 0.007 and 0.0015 for $\chi=20$,
-30, 40 and 50: the larger the bond dimension, the closer, as convergence should look.
-That order holds for about a dozen steps. It is lost when the stalls described next
-begin, and by step 30 the curves span a factor of three and are no longer ordered by
-$\chi$: from the top, $\chi=20$, 30, 60, 50, 40 (Table~\ref{tab:ct21}). In this range
-raising $\chi$ does not move the late $C_\chi(t)$ steadily toward a limit.
+The curves coincide only while no bond has reached $\chi$, and that is very short: the
+largest bond dimension is 4 after the first step, 28 after the second, and at the cap
+from the third. From then on they separate, in good order at first. At step 8, $C_\chi$
+differs from $C_{60}$ by 0.028, 0.014, 0.007 and 0.0015 for $\chi=20$, 30, 40 and 50: the
+larger the bond dimension, the closer, as convergence should look. That order holds for
+about a dozen steps. By step 30 the curves span a factor of three and are no longer
+ordered by $\chi$: from the top, $\chi=20$, 30, 60, 50, 40 (Table~\ref{tab:ct21}). In
+this range raising $\chi$ does not move the late $C_\chi(t)$ steadily toward a limit.
 
-Second, every curve has a stretch where it stops decaying, where its derivative is zero or
-nearly so: steps 13--22 at $\chi=20$, 25--28 at $\chi=30$, 17--20 at $\chi=60$, and a
-slowest decay around steps 22 and 20 at $\chi=40$ and 50. We read these stalls as the
-truncated operator interfering with itself; their position moves with $\chi$, which is why
-the curves cross.
+What breaks the order is a feature every curve has: a stretch where it stops decaying,
+where its derivative is zero or nearly so. These stalls fall at steps 13--22 for
+$\chi=20$, 25--28 for $\chi=30$ and 17--20 for $\chi=60$, with a slowest decay around
+steps 22 and 20 for $\chi=40$ and 50. We read them as the truncated operator interfering
+with itself. Their position moves with $\chi$, which is why the curves cross.
 
-Third, the stall of $C_\chi(t)$ and the failure of the Pauli-weight estimate
-(Section~\ref{sec:nvt}) go together. By a jump of the map we mean a step at which its mean
-over the sites changes abruptly, by more than 0.05, where it had been changing by less
-than 0.006 per step; the definition is discussed in Section~\ref{sec:nvt}. For the source
-at the centre the map $n(v,t)$ jumps 6 to 10 steps after the stall, at every $\chi$, and the latest stall ($\chi=30$) has the
-latest jump (Table~\ref{tab:ct21}). $C(t)$ itself shows no jump. We take the two as
-symptoms of one cause, the state truncated at $\chi$, seen through two different
-contractions; five bond dimensions are enough to suggest this and not to prove it.
+The stall of $C_\chi(t)$ also announces the failure of the Pauli-weight estimate, the
+subject of Section~\ref{sec:nvt}. There the map $n(v,t)$ jumps: its mean over the sites
+changes by more than 0.05 in one step, where it had been changing by less than 0.006. For
+the source at the centre the jump comes 6 to 10 steps after the stall, at every $\chi$,
+and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). $C(t)$
+itself shows no jump. We take the two as symptoms of one cause, the state truncated at
+$\chi$, seen through two different contractions; five bond dimensions are enough to
+suggest this and not to prove it.
 
 \begin{table}[H]
 \centering
