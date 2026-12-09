@@ -194,8 +194,14 @@ steps).
 
 From this operator we report two observables. To define them we expand $O(t)$ in Pauli
 strings. A \emph{Pauli string} is a product $P=P_1\otimes P_2\otimes\dots\otimes P_N$ with
-one matrix $P_v\in\{I,X,Y,Z\}$ for each of the $N$ sites. There are $4^N$ of them, and
-every operator on the lattice is a sum over all of them, each with one coefficient:
+one matrix $P_v\in\{I,X,Y,Z\}$ for each of the $N$ sites, where $\otimes$ is the Kronecker
+product. There are $4^N$ of them, and every operator on the lattice is a sum over all of
+them, each with one coefficient. For the lattices of this paper that is $4^{441}$ to
+$4^{1024}$ coefficients, and neither they nor the $2^N\times2^N$ matrix are ever written
+down. The tensor-network approach is designed for exactly this purpose: it holds the
+coefficients in compressed form and returns the few numbers we ask for, the observables,
+without forming the sum (Section~\ref{sec:sim}). The expansion below is therefore a
+definition and not a computation:
 \begin{equation}
 O(t)=\sum_{P} c_P(t)\,P,\qquad c_P(t)=2^{-N}\,\mathrm{Tr}\bigl[P\,O(t)\bigr],\qquad
 \sum_P c_P(t)^2=1 .
@@ -221,6 +227,7 @@ neighbours: $C(1)=-0.913704$ and $C(2)=+0.827008$. The simulator gives $-0.91370
 $+0.826859$ at cutoff $\tau=10^{-3}$.
 
 \subsection{The simulator}
+\label{sec:sim}
 
 The simulator stores the operator $O(t)$ in compressed form, as a tensor network with the
 shape of the lattice, and does three things with it: it applies the gates of a Trotter
