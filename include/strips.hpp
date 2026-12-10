@@ -772,6 +772,43 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             }
             printf("\n");
         }
+        // NV_DUMP_DIR=dir NV_DUMP_STEPS=a-b: write the site tensors of steps a..b (one strip only),
+        // for exact contractions offline. Per step: tensors_<t>.txt (site, degree, then bond id and
+        // dimension of each tensor mode in storage order; the Pauli index is the last mode) and
+        // psi_<t>.bin (the tensors one after the other, column-major, in the program's Scalar type).
+        if (const char* dd = getenv("NV_DUMP_DIR")) {
+            int s0 = 1, s1 = n_steps;
+            if (const char* r = getenv("NV_DUMP_STEPS")) sscanf(r, "%d-%d", &s0, &s1);
+            if (K == 1 && step >= s0 && step <= s1) {
+                Strip& s = *strips[0]; use(s);
+                char fn[1024];
+                snprintf(fn, sizeof fn, "%s/tensors_%d.txt", dd, step); FILE* ft = fopen(fn, "w");
+                snprintf(fn, sizeof fn, "%s/psi_%d.bin", dd, step);     FILE* fb = fopen(fn, "wb");
+                if (ft && fb) {
+                    fprintf(ft, "# step %d  sites %d  nx %d  ny %d  D %d  bytes_per_number %zu\n",
+                            step, s.n_real_sites, NX, NY, D, sizeof(Scalar));
+                    std::vector<Scalar> h;
+                    for (int v = 0; v < s.n_real_sites; v++) {
+                        const Site& sv = s.grid->sites[v];
+                        std::vector<std::pair<int,int>> modes(sv.degree);
+                        for (int d = 0; d < MAX_DEGREE; d++)
+                            if (sv.bond_id[d] >= 0) modes[sv.bond_local[d]] = {sv.bond_id[d], s.grid->bonds[sv.bond_id[d]].chi};
+                        size_t n = D; for (auto& m : modes) n *= (size_t)m.second;
+                        h.resize(n);
+                        HIP_CHECK(hipMemcpy(h.data(), s.state->psi[v], n * sizeof(Scalar), hipMemcpyDeviceToHost));
+                        fprintf(ft, "%d %d", v, sv.degree);
+                        for (auto& m : modes) fprintf(ft, " %d %d", m.first, m.second);
+                        fprintf(ft, "\n");
+                        fwrite(h.data(), sizeof(Scalar), n, fb);
+                    }
+                    fprintf(ft, "# bonds: id site_a site_b chi\n");
+                    for (int b = 0; b < s.n_real_bonds; b++)
+                        fprintf(ft, "B %d %d %d %d\n", b, s.grid->bonds[b].site_a, s.grid->bonds[b].site_b, s.grid->bonds[b].chi);
+                }
+                if (ft) fclose(ft);
+                if (fb) fclose(fb);
+            }
+        }
         {
             const double tm_end = now_ms();
             printf("TIME %d  gates %.2f  bp_diag %.2f  bp_il %.2f  ct_bp %.2f  ct_prod %.2f  profile %.2f  total %.2f\n",
