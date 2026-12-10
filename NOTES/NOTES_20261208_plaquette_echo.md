@@ -1,5 +1,13 @@
 # The plaquette echoes: why the Pauli-weight estimate jumps (8 Dec 2026)
 
+> **Superseded in its reading (10 Dec 2026).** The measurements in this note stand, with one
+> exception; the explanation does not. The jump is not a wave returning around the plaquettes:
+> it is the entrywise-squared network ceasing to represent Σ c_P² on a lattice with loops, and
+> the BP then converging to that network's own answer. The name "plaquette echoes" is
+> withdrawn (Paolo, 9 Dec). The exception: "loops of six bonds never jump" is false, the
+> hexagonal lattice jumps at step 69 with the hopping angle 0.2. See
+> `NOTES_20261210_exact_ladder_reference.md` and `NOTES_20261210_reply_to_cf.md`.
+
 One place for everything found on 5–8 December about the failure of the belief propagation
 (BP) for n(v,t). Earlier notes with the day-by-day record:
 `NOTES_20261205_21x21_two_sources_norm_bp.md` (which also keeps two findings that were

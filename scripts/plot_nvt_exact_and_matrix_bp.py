@@ -7,8 +7,8 @@ Left: ladder 2x41 at chi=10, where both networks can be contracted exactly
   double layer (the true value), and the program's BP on the double layer (NV_FULL=1,
   matrix messages).
 Right: 21x21 at chi=20, source at the center, where no exact contraction exists: the two
-  BPs of the program, and the matrix-message BP recomputed offline from the saved tensors
-  (scripts/nvt_matrix_bp.py) when its file is present.
+  BPs of the program, and the matrix-message BP recomputed offline in double precision from
+  the saved tensors (scripts/nvt_matrix_bp.py), every third step.
 
 Run from the repo root:  python3 scripts/plot_nvt_exact_and_matrix_bp.py [out.png]
 """
@@ -88,7 +88,8 @@ def main():
     style(a2)
     line(a2, program("21x21_k1_chi20_c10_10_dump.log"), BLUE, "squared network, BP")
     line(a2, program("21x21_k1_chi20_c10_10_full.log"), GREEN, "double layer, BP")
-    off = offline("21x21_chi20_c10_10_matrix_bp.txt")
+    off = offline("21x21_chi20_c10_10_matrix_bp.txt")              # steps 1-36, one message at a time
+    off.update(offline("21x21_chi20_c10_10_matrix_bp_warm.txt"))   # steps 30-56, batched, to 1e-10
     if off:
         t = sorted(off)[::3]
         a2.plot(t, [off[k] for k in t], linestyle="none", marker="o", markersize=5, markerfacecolor=SURFACE,

@@ -112,10 +112,94 @@ from identity messages at every step, so with no help from a warm start. Mean of
   copy of the tensor with three matrices, then with the other copy). Not implemented in
   the GPU code yet.
 
+## The night of 9–10 Dec: the matrix-message BP in the program, wider strips, 21×21
+
+Everything below is with `--svd=gram64 --qr=cholesky64`, one source, nominal gate unless said.
+
+### 1. In the GPU code: `NV_FULL=1`
+
+`include/measures.hpp`: `bp_update_norm_full` (matrix messages), the matching read-out in
+`compute_pauli_profile`, and a line `NV_LNZ x` per step = Bethe estimate of ln Σ_P c_P²
+(sites minus bonds). Default behaviour unchanged. With several strips the `NV_LNZ` line is
+printed once per strip and includes the stub bonds: it is **not** meaningful there yet (one
+strip only).
+
+### 2. Exact references on wider strips
+
+`scripts/exact_strip_nvt.py` contracts the double layer exactly for any number of rows (the
+boundary holds χ^(2·rows) numbers: 3 rows at χ=10, 5 rows at χ=4 or 5). Checked against a
+brute-force sum on a random 3×3 lattice (2e-16) and against the ladder script.
+`python3 scripts/summarize_strip_references.py`:
+
+| strip | χ | exact: largest change of the mean in one step | squared network BP: jump | matrix BP: jump | matrix BP: largest change | mean of abs(matrix − exact) over 80 steps (largest) | Bethe ln Z |
+|---|---|---|---|---|---|---|---|
+| 2×41 | 10 | 0.0056 | step 50 | none | 0.0058 | 0.0007 (0.0024) | 0.00–0.27 |
+| 3×41 | 8  | 0.0074 | step 34 | none | 0.0055 | 0.0021 (0.011) | 0.00–0.38 |
+| 3×41 | 10 | 0.0206 | step 34 | none | 0.0055 | 0.0062 (0.033) | 0.00–0.67 |
+| 5×41 | 4  | 0.0035 | step 53 | none | 0.0036 | 0.0007 (0.0023) | 0.00–0.42 |
+| 5×41 | 5  | 0.0036 | none in 80 | none | 0.0038 | 0.0014 (0.0041) | 0.00–0.38 |
+
+- The true mean never jumps on any strip. The squared-network BP jumps on four of the five.
+- The matrix BP follows the truth, but it is still a BP: on 3×41 at χ=10 the true mean rises
+  from 0.043 (step 48) to 0.071 (step 53) and is back at 0.043 by step 64; the matrix BP stays
+  at 0.038 through it (largest difference at a site 0.24). The exact ln Z there is 1.3–1.6;
+  the Bethe value of the run never exceeds 0.67.
+- Ladder at χ=20 (exact only for steps 24–29): matrix BP 0.0870–0.0876 against 0.0825–0.0809,
+  no jump in 80 steps (largest change 0.0062).
+
+### 3. The matrix BP has other solutions; how the right one is kept
+
+Three observations, all reproduced offline with `scripts/nvt_matrix_bp.py` (batched engine,
+double precision) on saved tensors:
+
+1. **Cold start finds a wrong solution.** From uniform messages at every step the matrix BP
+   gives the good map until step 33 (3×41, χ=10) or 36 (21×21, χ=20), and after that mostly a
+   different one: mean 0.17 or 0.30 on 3×41 (truth 0.04), 0.10–0.17 on 21×21. Its Bethe ln Z is
+   −2 to −9 (good solution: +0.1 to +0.4).
+2. **A partial cold start is enough.** The first GPU version restarted the two messages of a
+   bond from the identity whenever the bond changed dimension (as the diagonal BP always did).
+   With it 21×21 χ=20 jumped at step 48 (mean 0.025 → 0.255 → 0.51; ln Z 8.8 → 41), and 3×41
+   χ=8 left the truth for steps 34–36 (0.17) and came back. At step 48, 29 of the 840 bonds
+   had changed dimension. Offline, the same reset reproduces the jump at step 48 (0.247);
+   keeping the messages does not jump. Loose tolerance, single precision and no
+   symmetrization do **not** reproduce it. Fix (commit 1eedd0d): under `NV_FULL` a bond that
+   changes dimension keeps the common block of its message, new rows and columns zero.
+   `NV_RESET=1` restores the old behaviour.
+3. **Critical slowing down.** On 21×21 χ=20 the rounds needed to reach 1e-10 offline grow
+   76, 95, 121, 158, 215, 348, 795, 807 over steps 36–43 and then fall back (346, 189, …, 23
+   at step 56). In the program (20 warm-up rounds, then to 1e-5, limit 200): 1 round after
+   the warm-up at almost every step, then 11, 37, 118, 200, 175, 54, 47, 41 at steps 40–47.
+   The same steps for the source at (5,5). On the ladder at χ=10 the slow steps are 49–51,
+   on the hexagonal lattice with the strong gate 57–58. The limit of 200 was hit at one or two
+   steps with a last change of 7e-5; the run stayed on the good solution.
+
+### 4. 21×21, χ=20, 60 steps, with the corrected program
+
+`python3 scripts/summarize_21x21_two_bps.py`:
+
+| run (one card) | squared network BP | matrix BP | Bethe ln Z | time |
+|---|---|---|---|---|
+| source (10,10) | jump at step 25 | no jump, largest change 0.0032; mean 0.0267, 0.0359, 0.0295, 0.0266, 0.0244, 0.0234 at steps 10…60 | 0–0.43 | first 40 steps 709 s → 1089 s; 60 steps 3156 s, of which steps 41–47 take 1318 s |
+| source (5,5) | jump at step 27 (28 on three strips) | no jump, largest change 0.0032; mean 0.0221 at step 60 | 0–0.43 | 60 steps 2469 s |
+| hexagonal (`--brick`), nominal gate, 80 steps | no jump | no jump; the two maps agree to 0.019 at every site | 0–0.10 | 541 s → 478 s |
+| hexagonal, hopping angle 0.2 (`gates/xy020.txt`), 80 steps | **jump at step 69** (0.0056 → 0.60) | no jump, largest change 0.0029 | 0–0.38 | 782 s → 904 s |
+
+- Offline double-precision matrix BP (warm, 1e-10) against the program, steps 30–56: means
+  within 4.6e-5, sites within 9e-4.
+- BP time per step at χ=20 on one card: 2.4 / 5.7 / 3.4 s (squared) against 9.3 / 19.9 /
+  17.0 s (matrix) at steps 10 / 20 / 30.
+- **The hexagonal lattice does jump** with the squared network when the gate is strong
+  enough (CF's 3.4). "Only loops of four bonds" is withdrawn: loops of six delay it (step 9
+  on the ladder → step 69 on the hexagonal lattice with the same gate).
+- There is no exact reference on 21×21. The evidence that the matrix-BP map is the right one
+  is indirect: no jump, a total weight of order 1, agreement with an independent
+  implementation, and the behaviour on the strips.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
-  loops of four bonds, the gate). The reading of 5.4 does not: the cause is the squared
+  the gate), except "only loops of four bonds" (see the hexagonal run with the strong gate
+  above). The reading of 5.4 does not: the cause is the squared
   network ceasing to represent Σ c_P² on a lattice with loops, masked for a while by the
   warm start, not a returning wave that defeats the BP. "Plaquette echoes" as a picture of
   weight returning around a loop is not supported by this test; what the plaquettes do is
@@ -132,10 +216,14 @@ from identity messages at every step, so with no help from a warm start. Mean of
 
 ## Not done
 
-- Why the squared network's weight explodes when it does (which loops, which terms), and
-  whether a cheap indicator exists on the full lattice, where no exact contraction is
-  possible.
-- CF's 3.2–3.6, the bibliography, and the smaller comments of §4–5.
+- Why the squared network's weight explodes when it does (which loops, which terms).
+- A criterion that selects the good solution of the matrix BP without the warm start (the
+  Bethe ln Z is the candidate: restart from several initial messages and keep the solution
+  with ln Z near 0).
+- Bethe ln Z for several strips (stub bonds are counted today).
+- The loop-series correction for the plaquettes (CF's 3.2), which is what the 3×41 χ=10 bump
+  asks for.
+- Heavy-hex. Damped runs. The matrix BP at χ above 20 on one card.
 
 ---
 
