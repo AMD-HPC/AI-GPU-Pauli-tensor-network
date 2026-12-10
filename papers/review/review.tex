@@ -916,8 +916,20 @@ $\chi=30$. The circle marks the step where the $\chi$ BP jumps.}
 For the
 scan of Section~\ref{sec:seismic}, which uses 3~steps, the two BPs give the same scores
 to four decimals and maps equal to $5\times10^{-5}$, and a run takes 47~s in place of
-14~s: the scan keeps the $\chi$ BP. The $\chi\times\chi$ BP is an option of the
-programs.
+14~s: the scan keeps the $\chi$ BP.
+
+The two BPs are therefore best seen as one estimate with an optimization. The $\chi$ BP
+is the $\chi\times\chi$ BP with diagonal messages, it is correct for a short run, and
+it is what a run of a few steps should use. A longer run can change from one to the
+other on the fly: the messages of the $\chi$ BP are a valid starting point for the
+$\chi\times\chi$ BP. Switched at step 20, well before any jump, the estimate on
+$21\times21$ at $\chi=20$ is the same as that of the $\chi\times\chi$ BP used from
+the first step, to $2\times10^{-7}$ at every site for the remaining 40~steps, and on the
+strip of three rows to $10^{-7}$ for the remaining 60. The saving is small, 3018~s
+against 3156~s on one card, because the cost is in the later steps. The cards help the
+BP less than they help the gates: on one, two and three cards the gates of the 60~steps
+take 656, 292 and 239~s, and the $\chi\times\chi$ BP 2239, 2166 and 1578~s. Both BPs
+are options of the programs, and so is the step of the switch.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}

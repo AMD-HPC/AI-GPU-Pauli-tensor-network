@@ -207,6 +207,35 @@ double precision) on saved tensors:
   is indirect: no jump, a total weight of order 1, agreement with an independent
   implementation, and the behaviour on the strips.
 
+### 5. Day of 10 Dec: clean timings, two cards, the switch, 21×21 at χ=20, 60 steps
+
+`python3 scripts/summarize_bp_time.py`, `scripts/plot_gate_and_bp_time_by_step.py`.
+
+| layout | BP | jump | gates | n(v,t) BP | whole run |
+|---|---|---|---|---|---|
+| one card | χ | step 25 | 665 s | 283 s | 1210 s |
+| one card | χ×χ | none | 656 s | 2239 s | 3156 s |
+| one card | χ to step 19, χ×χ from 20 (`NV_FULL_FROM=20`) | none | 659 s | 2097 s | 3018 s |
+| two cards (cut at row 11) | χ | step 25 | 319 s | 267 s | 745 s |
+| two cards | χ×χ | none | 292 s | 2166 s | 2619 s |
+| three cards | χ | step 28 | 249 s | 194 s | 555 s |
+| three cards (clean rerun) | χ×χ | none | 239 s | 1578 s | 1928 s |
+
+- **The switch works.** `NV_FULL_FROM=N`: χ BP for steps 1..N−1, χ×χ BP from step N, started from
+  the χ BP's messages (they are stored as χ×χ matrices with a zero off-diagonal). 21×21, switch
+  at 20: equal to the χ×χ run from step 1 to 2.2e-7 at every site, steps 20–60. 3×41 χ=10,
+  switch at 20: equal to 9e-8, steps 20–80. Saving small (138 s of 3156 s): the cost is late.
+- **Cards:** the gates gain 2.2× and 2.7× on two and three cards, the χ×χ BP 1.03× and 1.42×.
+  The number of rounds per ordinary step is about the same for the two BPs (1 on one card,
+  11–16 on two and three, because of the exchange across the cuts); what differs is the cost
+  of a round (7× at χ=20, 19× at χ=30 on three cards).
+- The first three-card χ×χ run shared a card with another job for 27 steps: its gate time was
+  inflated (364 s against 239 s), its BP time and its maps were not (maps equal to 4e-6).
+- 21×21 χ=40 on three cards with the χ×χ BP: stopped by hand at step 43, no jump up to there
+  (χ BP: step 31); 12131 s for 42 steps.
+- BP with streams or batched updates: not in the program. The offline batched version does a
+  round of 21×21 χ=20 in about 0.28 s in double precision against about 1.4 s in the program.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
