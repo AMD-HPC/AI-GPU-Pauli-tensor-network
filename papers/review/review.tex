@@ -30,7 +30,7 @@ measure in practice. We use tensor networks and our own GPU-native implementatio
 investigate three things: the performance available from the several GPUs of a single
 node, the role of the precision of the linear-algebra routines, and the numerical quirks
 and pitfalls that appear as the lattice grows toward the scale of today's largest quantum
-processors, about 1000 qubits.
+processors, about a thousand qubits.
 A mixed-precision SVD and QR make a step about $5\times$ faster on one card and closer to
 double precision; two and three cards add about $1.7\times$ and $2.5\times$.
 We follow lattices of up to $21\times21$ sites for tens of Trotter steps
@@ -62,7 +62,7 @@ single-pass code for $C(t)$.}
 \end{figure}
 
 The largest gain comes from the linear algebra. A step is a sequence of two-qubit gates,
-and the cost of a gate is dominated by two factorisations, an SVD and a QR
+and the cost of a gate is dominated by two factorizations, an SVD and a QR
 (Figure~1 of \cite{dalberto2026ising} describes the computation of a gate step by step).
 When their Gram matrices are computed in double precision, with the state kept in single
 precision, a step is about five times faster on one card and the result is closer to a
@@ -71,7 +71,7 @@ strips, one strip per GPU, and the strips advance in parallel. Two and three car
 about $1.7\times$ and $2.5\times$, and they add memory, which is what limits the bond
 dimension. The third level is inside a card, where independent gates run on concurrent
 streams to keep the GPU busy; this pays with the slow routines and adds little once the
-factorisations are fast.
+factorizations are fast.
 
 The software does not depend on the lattice, and it runs heavy-hex, square and cubic
 grids. We choose the square lattice because it is the intermediate case in three respects.
@@ -128,7 +128,7 @@ The unitary $S$ is the same at every step. We call one application of it a \emph
 step}, and the whole model is the definition of $S$.
 
 A Trotter step applies a two-qubit gate $U_b$, the \emph{bond gate}, on every
-nearest-neighbour bond $b$, and then a one-qubit rotation, the \emph{kick}, on every site.
+nearest-neighbor bond $b$, and then a one-qubit rotation, the \emph{kick}, on every site.
 The bond gates do not all commute, so their order has to be fixed. The bonds are divided
 into four classes such that two bonds of a class share no site, and the classes are
 applied one after the other:
@@ -179,16 +179,16 @@ dynamics can be written in more than one way, as a Hamiltonian with a kick or as
 sequence of native gates, and a slightly different but equally valid choice of angles
 would serve as well. What we measure does not hinge on it: the cost of a gate is set by
 the shapes of the tensors, that is by the bond dimension and the degree of the lattice,
-and the accuracy of the factorisations by the matrices they are given, not by the angles
+and the accuracy of the factorizations by the matrices they are given, not by the angles
 of the gate. The specification decides how fast the bonds fill and what the observables
 are; it is given in full so that the numbers can be reproduced, not because the
 conclusions on time and precision depend on it.
 
-The order of the classes is part of the model, not a detail of the discretisation. Gates
+The order of the classes is part of the model, not a detail of the discretization. Gates
 on two bonds that share a site commute when both are $ZZ$ rotations and fail to commute
 only at order $\epsilon^2$ when both are $XX+YY$ rotations, but a $ZZ$ rotation (angle $J$)
 and an $XX+YY$ rotation (angle $J\epsilon$) fail to commute at order $\epsilon$, the order
-of the transfer itself. The effect is visible: after the first step the neighbour of the
+of the transfer itself. The effect is visible: after the first step the neighbor of the
 source whose bond fires first holds a Pauli weight of $0.019$, and the next ones $0.033$,
 $0.047$ and $0.060$, whatever their direction; with the vertical classes first the picture
 is rotated exactly. The difference fades in a few steps (2\% at 1~hop after 3
@@ -225,7 +225,7 @@ angles is immaterial.
 
 As a check for anyone who implements Eqs.~\eqref{eq:evolution}--\eqref{eq:bond}, the first
 2~steps can be computed exactly on the 13 sites within 2~hops of a source with four
-neighbours: $C(1)=-0.913704$ and $C(2)=+0.827008$. The simulator gives $-0.913704$ and
+neighbors: $C(1)=-0.913704$ and $C(2)=+0.827008$. The simulator gives $-0.913704$ and
 $+0.826859$ at cutoff $\tau=10^{-3}$.
 
 \subsection{The simulator}
@@ -242,7 +242,7 @@ $p_v\in\{I,X,Y,Z\}$ and one index for each bond of the site, left, right, up and
 $i_L,i_R,i_U,i_D\in\{1,\dots,\chi_b\}$ with $\chi_b\le\chi$; a site on the boundary has
 fewer, and the four bonds of an interior site are one of each class of
 Eq.~\eqref{eq:step}. The coefficients are the contraction of the site tensors over the
-bond indices, the index $i_R$ of a site being the index $i_L$ of its right neighbour and
+bond indices, the index $i_R$ of a site being the index $i_L$ of its right neighbor and
 $i_D$ the $i_U$ of the site below:
 \begin{equation}
 c_{p_1\dots p_N}=\sum_{\text{bond indices}}\;\prod_{v}\psi_v\bigl[i_L,i_R,i_U,i_D;\,p_v\bigr].
@@ -251,7 +251,7 @@ c_{p_1\dots p_N}=\sum_{\text{bond indices}}\;\prod_{v}\psi_v\bigl[i_L,i_R,i_U,i_
 An interior site takes $4\chi^4$ numbers, and this is the memory that limits $\chi$. Each
 bond $b$ also carries a \emph{bond vector} $\lambda_b$ of length $\chi_b$, which is of a
 different kind. It is not a set of coefficients of the operator but the list of singular
-values kept by the last gate on that bond, normalised:
+values kept by the last gate on that bond, normalized:
 \begin{equation}
 \lambda_b[i]\ge 0,\qquad \sum_{i=1}^{\chi_b}\lambda_b[i]^2=1 .
 \end{equation}
@@ -290,7 +290,7 @@ simulation.}
 The observables are read once per step, after the kick, each by a \emph{belief
 propagation} (BP) on the tensors of Eq.~\eqref{eq:tn}. A site receives one message, a
 vector, along each of its bonds, $\mu^{\rm in}_{v,d}$ with $d\in\{L,R,U,D\}$, and sends one
-back along each; what a site sends to the right is what its right neighbour receives from
+back along each; what a site sends to the right is what its right neighbor receives from
 the left, and so on. For the autocorrelation the Pauli index is fixed to $p^\ast_v=Z$ at
 the source and $I$ elsewhere, and the message sent to the right is
 \begin{equation}
@@ -344,9 +344,9 @@ following sections use a lighter and more natural formalism.
 \section{Performance}
 \label{sec:perf}
 
-We observe the effect of several optimisations and present them by weight. The most
+We observe the effect of several optimizations and present them by weight. The most
 significant is the selection of the algorithms, and in particular of the SVD and the QR,
-because these two factorisations dominate the execution time of a gate. Then come the
+because these two factorizations dominate the execution time of a gate. Then come the
 number of cards and, last, the streams within a card. Times are for one step late in the
 run, when the time per step has settled (in Table~\ref{tab:scaling} the mean of steps
 26--40).
@@ -374,10 +374,10 @@ seven steps; all sizes are for bonds at their largest dimension $\chi$.
 \tilde\psi_w[f,s;\,q]=\psi_w[f,s;\,q]\,\prod_{k=1}^{3}\sqrt{\lambda_{w,k}[f_k]} .
 \end{equation}
 \item \emph{QR.} After step 1, $\tilde\psi_v$ is still a tensor with five indices: three
-other bonds, the bond of the gate and the Pauli index. A factorisation needs a matrix, so
+other bonds, the bond of the gate and the Pauli index. A factorization needs a matrix, so
 the five indices are grouped into two, without changing any entry: the triple
 $(e_1,e_2,e_3)$ numbers the $\chi^3$ rows and the pair $(s,p)$ the $4\chi$ columns. That
-matrix is factorised:
+matrix is factorized:
 \begin{equation}
 \begin{aligned}
 \tilde\psi_v[e,s;\,p]&=\sum_{r}Q_v[(e_1,e_2,e_3),r]\;R_v[r,(s,p)],\\
@@ -429,7 +429,7 @@ executes each part; it is adapted from the pipeline figure of \cite{dalberto2026
   {Start: $\psi_c\gets Z$, $\psi_{v\ne c}\gets I$, $\lambda_b\gets(1)$ on every bond.
    Then, for each step $t=1,\dots,T$:};
 \node[looplabel, below=0.22cm of init] (loop)
-  {four colour classes in turn; for each bond $(v,w)$ of the class:};
+  {four color classes in turn; for each bond $(v,w)$ of the class:};
 \node[stepbox=teal, below=0.12cm of loop] (s1)
   {\textbf{1.}\ Absorb $\sqrt{\lambda}$ of the three other bonds into $\psi_v$, $\psi_w$
    \sw{scaling kernel}};
@@ -468,20 +468,20 @@ executes each part; it is adapted from the pipeline figure of \cite{dalberto2026
 \end{tikzpicture}%
 }
 \caption{One step of the simulation. The dashed group is the gate of
-Section~\ref{sec:gate}, executed once per bond; the grey line of each box names the
-routine. Steps 2 and 5 are the two factorisations whose algorithm we change.}
+Section~\ref{sec:gate}, executed once per bond; the gray line of each box names the
+routine. Steps 2 and 5 are the two factorizations whose algorithm we change.}
 \label{fig:pipeline}
 \end{figure}
 
 Steps 1, 3, 4 and 7 are scalings and small contractions. The work is in three places: the
-two QR factorisations of $\chi^3\times4\chi$ matrices (step 2), the SVD of a matrix of
+two QR factorizations of $\chi^3\times4\chi$ matrices (step 2), the SVD of a matrix of
 order $16\chi$ (step 5), and the two products $Q\,(\cdot)$ of step 6. The products are
-matrix multiplications, which a GPU does at its best rate; the two factorisations are
+matrix multiplications, which a GPU does at its best rate; the two factorizations are
 not, and they decide the time of a gate.
 
 \subsection{Algorithm selection: the SVD and the QR}
 
-The whole computation can be run in double precision, state and factorisations alike, and
+The whole computation can be run in double precision, state and factorizations alike, and
 we do so whenever it fits: that run is our reference and our anchor, at twice the memory.
 What is said here about where the time of a gate goes holds for it as well. What follows
 is about the state in single precision, which is what lets the largest lattices fit, and
@@ -489,7 +489,7 @@ about making it as trustworthy as the reference.
 
 With the library routines in single precision, the standard SVD and a Householder QR, the
 SVD of step 5 takes 85\% of the gate at $\chi=40$, so we replace it first. Instead of
-factorising the bond matrix $\Theta'$ directly, we form its Gram matrix
+factorizing the bond matrix $\Theta'$ directly, we form its Gram matrix
 $\Theta'^{\top}\Theta'$ in double precision, take the eigendecomposition
 $\Theta'^{\top}\Theta'=V\,S^2\,V^{\!\top}$, and recover $U=\Theta'\,V\,S^{-1}$. Everything
 else, the state included, stays in single precision. Going through the Gram matrix squares
@@ -498,7 +498,7 @@ precision the squaring is absorbed. At $\chi=60$ a step goes from 510~s to 201~s
 card and one stream, and the QR of step 2 becomes 84\% of the gate.
 
 The QR yields to the same idea. For the $\chi^3\times4\chi$ matrix $A$ of step 2 we form
-$A^{\!\top}A$ in double precision, factorise it by Cholesky, $A^{\!\top}A=R^{\!\top}R$, and
+$A^{\!\top}A$ in double precision, factorize it by Cholesky, $A^{\!\top}A=R^{\!\top}R$, and
 recover $Q=A\,R^{-1}$. The step goes from 201~s to 97~s, about five times faster than
 where we started (Figure~\ref{fig:steptime}).
 
@@ -506,8 +506,8 @@ That more precision makes a step faster is counter-intuitive at first. The extra
 are not spent on the same algorithm: they make a different one admissible. In place of an
 SVD and a Householder QR, which proceed column by column, each replacement is a matrix
 product to form the Gram matrix, a small symmetric eigenproblem or a Cholesky
-factorisation of order $16\chi$ or $4\chi$, and another matrix product. Matrix products
-are what a GPU does at its best rate, in double precision as well, and the factorisation
+factorization of order $16\chi$ or $4\chi$, and another matrix product. Matrix products
+are what a GPU does at its best rate, in double precision as well, and the factorization
 that remains is of a small matrix.
 
 The second replacement is also the one that improves the result. The Householder QR in
@@ -538,7 +538,7 @@ $5\times10^{-7}$.}
 Bonds of one class are independent, so their gates can run on concurrent streams of the
 same card. With the library routines two streams shorten the step from 510~s to 364~s at
 $\chi=60$. With the mixed-precision routines they no longer pay (106~s against 97~s): a
-single stream of fast factorisations already keeps the card busy.
+single stream of fast factorizations already keeps the card busy.
 
 \subsection{One node, one to three cards}
 
@@ -603,11 +603,11 @@ strips differ from one strip by 2 to $7\times10^{-4}$ over 40 steps, and by diff
 amounts for different positions of the cut. With the mixed-precision routines the same
 five runs agree to $3\times10^{-6}$, and on $21\times11$ one, two and three strips agree
 to $4\times10^{-5}$ or better at $\chi=10$, 20, 30 and 40. The error of the
-single-precision factorisations enters at every gate (Section~\ref{sec:perf}), and a
+single-precision factorizations enters at every gate (Section~\ref{sec:perf}), and a
 different layout orders the gates differently, so the error shows up as a dependence on
 the layout. Changing the routines on a single strip moves $C(t)$ by $2.4\times10^{-3}$,
 more than any change of layout. A disagreement between layouts is thus a cheap warning
-about the precision of the factorisations, available without any reference run.
+about the precision of the factorizations, available without any reference run.
 
 How far the precision of the state itself matters we can measure on the $11\times11$
 lattice, for which we have runs entirely in double precision at $\chi=40$ and $\chi=50$;
@@ -626,7 +626,7 @@ dimension gives its own curve (Figure~\ref{fig:ctchi}, left).
 \centering
 \includegraphics[width=1.0\linewidth]{figs/21x21_ct_and_norm_bp_vs_chi.png}
 \caption{$21\times21$ lattice on three cards, one source: $|C(t)|$ (left) and the mean of the
-$n(v,t)$ map (right) for each $\chi$; source at $(5,5)$ (top) and at the centre $(10,10)$
+$n(v,t)$ map (right) for each $\chi$; source at $(5,5)$ (top) and at the center $(10,10)$
 (bottom). Dots mark the step where the map jumps. No $C(t)$ was recorded for $\chi=60$
 with the source at $(5,5)$.}
 \label{fig:ctchi}
@@ -650,7 +650,7 @@ with itself. Their position moves with $\chi$, which is why the curves cross.
 The stall of $C_\chi(t)$ also announces the failure of the Pauli-weight estimate, the
 subject of Section~\ref{sec:nvt}. There the map $n(v,t)$ jumps: its mean over the sites
 changes by more than 0.05 in one step, where it had been changing by less than 0.006. For
-the source at the centre the jump comes 6 to 10 steps after the stall, at every $\chi$,
+the source at the center the jump comes 6 to 10 steps after the stall, at every $\chi$,
 and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). The autocorrelation itself shows no jump. We take the two as symptoms of one cause, the state truncated at
 $\chi$, seen through two different contractions; five bond dimensions are enough to
 suggest this and not to prove it.
@@ -667,7 +667,7 @@ Stall of $|C_\chi(t)|$ (steps) & 13--22 & 25--28 & 22$^\ast$ & 20$^\ast$ & 17--2
 Step where the $n(v,t)$ map jumps & 28 & 37 & 31--32 & 29 & 26 \\
 \bottomrule
 \end{tabular}
-\caption{$21\times21$ lattice, three cards, one source at the centre. The stall is the
+\caption{$21\times21$ lattice, three cards, one source at the center. The stall is the
 range of steps where $|C_\chi(t)|/|C_\chi(t-1)|\ge0.995$; an asterisk marks the step of
 slowest decay when the ratio stays below that (0.96 at $\chi=40$, 0.99 at $\chi=50$).}
 \label{tab:ct21}
@@ -695,7 +695,7 @@ $O(t)$, drawn with weight $c_P^2$, acts on site $v$. Its mean over the sites,
 \bar n(t)=\frac1N\sum_v n(v,t),
 \end{equation}
 is the fraction of the lattice that the operator occupies. A gate moves weight only
-between neighbouring sites, so the wave advances by at most one site per step and
+between neighboring sites, so the wave advances by at most one site per step and
 $\bar n(t)$ must change smoothly. In all our runs on $21\times21$ it changes by at most
 0.0053 from one step to the next, until a step at which it changes by 0.06 to 0.47. We
 call that step the \emph{jump}, and we detect it as the first step with
@@ -723,7 +723,7 @@ cross marks the source.}
 \label{fig:jump}
 \end{figure}
 
-A run can nevertheless recognise the failure from its own output, with no reference. In
+A run can nevertheless recognize the failure from its own output, with no reference. In
 each of the 13 runs we made on $21\times21$ the mean $\bar n(t)$ jumps while $|C(t)|$,
 computed from the same state, changes by the same factor as in the step before (for
 example 0.989 and 0.989 at $\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps
@@ -744,7 +744,7 @@ removed, one by one, the causes one would suspect.
 \item \emph{Not the cuts.} One card with no cut and three cards jump alike.
 \item \emph{Not a second source.} One source is enough.
 \item \emph{Not the boundary.} Table~\ref{tab:notboundary}: at $\chi=20$ a source at the
-      centre has touched no edge when the map jumps, a source at $(5,5)$ has been against
+      center has touched no edge when the map jumps, a source at $(5,5)$ has been against
       two edges for 20 steps, and a source at $(2,2)$ since the start. They jump within
       5~steps of each other.
 \item \emph{Not the area covered.} In the same four runs the wave covers 157, 147, 137 and
@@ -896,14 +896,14 @@ loops of four bonds; and its step follows the size of the wave. We end with the
 explanation we find most appealing. It is a hypothesis, and we say below what it leaves
 unexplained.
 
-The BP of Eq.~\eqref{eq:normbp} is exact when what a site receives from one neighbour is
+The BP of Eq.~\eqref{eq:normbp} is exact when what a site receives from one neighbor is
 independent of what it receives from the others, as on a tree. A wave that expands into
 empty sites is close to that situation, and for 20 steps the estimate behaves
 accordingly. But every site also returns a little of what it receives. One step of that
 is negligible; over many steps and a long enough path the returns add up to a wave that
 travels back toward the source. On a chain it can only return along the path it came by,
 which the BP accounts for. Around a plaquette it can return by a second way, and then
-what a site receives from two of its neighbours is no longer independent. We call the
+what a site receives from two of its neighbors is no longer independent. We call the
 weight that goes around the plaquettes and comes back the \emph{plaquette echoes}, in the
 plural: many plaquettes surround the path of the wave, and we believe the jump is their
 joint contribution and not that of a single loop. The jump would be the moment at which
@@ -960,11 +960,11 @@ It is fast because everything of Section~\ref{sec:perf} applies
 \toprule
 Layout and options & Step 3 gates (s) & One run (s) & Trial (s) \\
 \midrule
-3 cards, no lightcone & 40.4 & 54.8 & 215 \\
-2 cards, lightcone & 39.7 & 50.4 & 200 \\
-3 cards, lightcone & 28.9 & 36.9 & 149 \\
-2 cards, lightcone, mixed precision & 8.6 & 18.8 & 75 \\
-3 cards, lightcone, mixed precision & 6.2 & 14.0 & 61 \\
+3 cards, no light cone & 40.4 & 54.8 & 215 \\
+2 cards, light cone & 39.7 & 50.4 & 200 \\
+3 cards, light cone & 28.9 & 36.9 & 149 \\
+2 cards, light cone, mixed precision & 8.6 & 18.8 & 75 \\
+3 cards, light cone, mixed precision & 6.2 & 14.0 & 61 \\
 \bottomrule
 \end{tabular}
 \caption{$32\times32$, one modified bond, $\chi=30$, 3~steps. Scores are identical with
@@ -983,7 +983,7 @@ $\chi=30$, so the three cards are worth a factor of 2.1 here.
 \includegraphics[width=0.92\linewidth]{figs/seismic_time_by_layout.png}
 \caption{Time of one run of the scan on the $32\times32$ lattice (36 sources, 3~steps)
 against the bond dimension. Dashed lines: library SVD and QR in single precision. Solid
-lines: mixed-precision SVD and QR. Colours and markers give the layout: one card
+lines: mixed-precision SVD and QR. Colors and markers give the layout: one card
 (squares), two (circles), three (triangles), and three cards without the light-cone
 allocation (diamonds). The star is the earlier hand-written program on three cards, from
 our notes.}
@@ -992,7 +992,7 @@ our notes.}
 
 It succeeds often, and when it does not we can say why. Over 64 random bonds, which take
 33 minutes, the modified bond is at rank 1 for 52 (81\%) and within the first two for 63
-(98\%); in the 11 cases of rank 2 it loses to a neighbouring bond. One bond gives no
+(98\%); in the 11 cases of rank 2 it loses to a neighboring bond. One bond gives no
 signal at all, and Figure~\ref{fig:survey} shows why: it is on the last column, 3~hops
 from the nearest source, and in 3~steps the wave does not get there. This is a matter
 of coverage and not of the method. The sources sit on a grid of period 6 and the lattice
@@ -1004,7 +1004,7 @@ would cover them.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figs/survey_bonds_by_rank.png}
-\caption{The 64 surveyed bonds on the $32\times32$ lattice, coloured by the rank the scan
+\caption{The 64 surveyed bonds on the $32\times32$ lattice, colored by the rank the scan
 gives to the true bond, for the modified gate of this section (left) and for a coupling
 weaker by 20\% (right, Section~\ref{sec:gates}). Dots and squares are the sources of the two
 scans; dashed lines are the cuts between the three cards.}
@@ -1044,14 +1044,14 @@ Nine tenths of the signal of the scan above is the missing $ZZ$ rotation: with i
 weight that reaches the far end of the bond falls to 34\% of nominal at step 2 and 44\%
 at step 3. A coupling weaker by 20\% in both angles gives a signal five times smaller
 (79\% and 90\% of nominal), and the bond is still at rank 1, with the same margin over
-its neighbour. A 20\% change of the $XX+YY$ angle alone is below the floor of the scan, a
+its neighbor. A 20\% change of the $XX+YY$ angle alone is below the floor of the scan, a
 score of about 0.14 that does not depend on the gate. In every case the signal is
 downstream only: the near end of the bond does not change ($|L|<0.006$).
 
 The scan by itself cannot tell which rotation is wrong, and the reason is in its
 observable. The Pauli weight $n(v,t)$ adds the weights of $X$, $Y$ and $Z$ at a site, and
 $L$ compares two such sums. A $ZZ$ rotation and an $XX+YY$ rotation differ in which Pauli
-matrix they leave on the neighbouring site, and that is exactly the information the sum
+matrix they leave on the neighboring site, and that is exactly the information the sum
 discards. What remains is how much weight crosses the bond, and when. Accordingly every
 error appears in the same place with the same sign, a deficit at the far end of the bond,
 and the two single changes add up to the combined one (to 0.009 of 0.233): a $ZZ$ error
@@ -1138,13 +1138,13 @@ last row and the last column, 30 of the 1984 bonds. They can be lit by a second 
 a few sources placed for them, run one at a time, as in the aperture method of
 \cite{dalberto2026tomography}. The difficulty of that second pass is not the cost but the
 weakness of its signal, since one source contributes where the scan has many. The other
-open point is the tie between a bond and its neighbour, which decides most of the cases
+open point is the tie between a bond and its neighbor, which decides most of the cases
 the scan does not get at rank 1; the separate weights of $X$, $Y$ and $Z$ of
 Section~\ref{sec:gates} are the first thing to try there.
 
 \paragraph{Code and data.} The simulator, the program generator, the scripts and the logs
 behind every table and figure of this paper are in
-\url{https://github.com/AMD-HPC/AI-GPU-Pauli-tensor-network}, under the MIT licence. The
+\url{https://github.com/AMD-HPC/AI-GPU-Pauli-tensor-network}, under the MIT license. The
 notes in that repository record the runs day by day, including the results we withdrew.
 
 \paragraph{Trademarks.} AMD, the AMD Arrow logo, AMD Instinct, and combinations thereof
