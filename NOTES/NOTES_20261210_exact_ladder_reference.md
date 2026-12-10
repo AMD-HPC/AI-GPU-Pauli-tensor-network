@@ -259,7 +259,10 @@ Purpose (Paolo): 11×11 to show where the χ BP is enough, 21×21 to show where 
 - `NV_FULL_FROM=N` at or one step after the χ BP's jump: 3×41 χ=10 (jump at 34), switch at 34 or
   35: good from that step, within 0.002 of the χ×χ run to step 80. Switch at 40: wrong for five
   steps (mean 0.175, ln Z −4.5), then back on the good solution by step 45. 21×21 χ=20 (jump at
-  25), switch at 25: on the smooth solution, 4e-7 from the χ×χ run at step 41.
+  25), switch at 25: on the smooth solution, 8e-7 from the χ×χ run at step 45. Switch at 26
+  (one step after the jump) and at 30 (five steps after, the χ BP's mean is 0.61 by then): on
+  the smooth solution from the first χ×χ step (0.031, 0.029), ln Z 0.3; 6e-8 at step 43 for 26.
+  On 21×21 the late switch did not go through a wrong solution, unlike 3×41 at step 40.
 - `NV_FULL_TO=M` (back to the χ BP after step M): 3×41 χ=10, χ×χ at step 34 only: the χ BP is
   wrong again at step 35 (0.252) and on the filled map at 36. χ×χ for steps 34–38: the χ BP holds
   two steps and fails at 41. It converges in 1–5 rounds, to the wrong solution. So the rule is
