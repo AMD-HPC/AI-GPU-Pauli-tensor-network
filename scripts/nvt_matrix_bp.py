@@ -182,6 +182,12 @@ def bp_batched(T, nb, parity, M, tol, max_iter, damp=1.0, sym=True):
         zb = (M[ok, d] * M[nb[ok, d], OPP[d]]).sum(dim=(1, 2))
         logz -= float(torch.log(zb.abs()).sum())
     bp_batched.log_z = logz
+    # share of the off-diagonal entries in the messages: sum of squares off the diagonal over
+    # the sum of squares of all entries (0 for the diagonal BP of the squared network)
+    live = nb >= 0
+    diag = torch.diagonal(M, dim1=2, dim2=3)
+    tot = (M ** 2).sum(dim=(2, 3))[live].sum()
+    bp_batched.offdiag = float(1.0 - (diag ** 2).sum(dim=2)[live].sum() / tot)
     return n.cpu().numpy(), its, delta
 
 
@@ -256,7 +262,7 @@ def main():
         p = prog.get(t)
         pm = f"{p.mean():10.4f}" if p is not None else "       nan"
         dd = f"{abs(p - n).max():10.3f}" if p is not None else "       nan"
-        lz = f"   ln Z_Bethe {bp_batched.log_z:9.4f}" if a.engine == "batched" else ""
+        lz = f"   ln Z_Bethe {bp_batched.log_z:9.4f}   offdiag {bp_batched.offdiag:.4f}" if a.engine == "batched" else ""
         print(f"{t:4d}  {pm}   {n.mean():10.4f}   {dd}                {its:5d}   {delta:9.2e}   {chi}{lz}", flush=True)
         if fout:
             fout.write(f"NLOC2 {t} " + " ".join(f"{x:.7e}" for x in n) + "\n"); fout.flush()

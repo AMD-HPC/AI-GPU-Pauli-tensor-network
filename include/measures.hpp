@@ -1781,7 +1781,11 @@ struct Measures {
             if (v == 1) printf("[norm BP] double layer, matrix messages (NV_FULL)\n");
             else if (v > 1) printf("[norm BP] squared network up to step %d, matrix messages from step %d (NV_FULL_FROM)\n", v - 1, v);
             return v; }();
-        return from >= 1 && nv_step() >= from;
+        // NV_FULL_TO=M: back to the diagonal BP after step M (it restarts from the diagonal of
+        // the matrix messages). For tests of alternating the two.
+        static const int to = [] { const char* e = getenv("NV_FULL_TO"); int v = e ? atoi(e) : (1 << 30);
+                                   if (e) printf("[norm BP] squared network again after step %d (NV_FULL_TO)\n", v); return v; }();
+        return from >= 1 && nv_step() >= from && nv_step() <= to;
     }
 
     float bp_update_norm_full(const Grid& grid,

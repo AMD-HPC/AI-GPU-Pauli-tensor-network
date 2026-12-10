@@ -236,6 +236,40 @@ double precision) on saved tensors:
 - BP with streams or batched updates: not in the program. The offline batched version does a
   round of 21×21 χ=20 in about 0.28 s in double precision against about 1.4 s in the program.
 
+### 6. 11×11, both BPs, 40 steps, one card (10 Dec)
+
+Purpose (Paolo): 11×11 to show where the χ BP is enough, 21×21 to show where the χ×χ BP is needed.
+`logs/repro_fixed/normbp/11x11_k1_chi{20,30,40}_c5_5_{chi,full}.log`, source at the centre.
+
+| χ | jump (either BP) | largest site difference, steps 1–10 / 1–20 / 1–40 | mean at step 40, χ / χ×χ | χ×χ BP slow steps | time, χ → χ×χ |
+|---|---|---|---|---|---|
+| 20 | none | 0.004 / 0.042 / 0.095 | 0.073 / 0.097 | none | 280 s → 544 s |
+| 30 | none | 0.006 / 0.030 / 0.130 | 0.098 / 0.134 | 37–39 (200 rounds) | 434 s → 2575 s |
+| 40 | none | 0.006 / 0.022 / 0.154 | 0.154 / 0.218 | none | 785 s → 4071 s |
+
+- Neither BP jumps (largest change of the mean 0.012–0.016 per step in both).
+- They agree to 0.006 at every site for 10 steps and separate after about 20: by step 30–40 the χ
+  BP's mean is 25–30% below the χ×χ BP's. No exact reference on 11×11.
+- So on 11×11 the χ BP is enough for the scan and for short runs; its late maps are not the
+  χ×χ BP's. The paper's sentence "on 11×11 the χ BP shows nothing wrong" needs this qualifier
+  (waiting for Paolo).
+
+### 7. The two BPs cannot be alternated; the redo at the jump works (10 Dec, Paolo's questions)
+
+- `NV_FULL_FROM=N` at or one step after the χ BP's jump: 3×41 χ=10 (jump at 34), switch at 34 or
+  35: good from that step, within 0.002 of the χ×χ run to step 80. Switch at 40: wrong for five
+  steps (mean 0.175, ln Z −4.5), then back on the good solution by step 45. 21×21 χ=20 (jump at
+  25), switch at 25: on the smooth solution, 4e-7 from the χ×χ run at step 41.
+- `NV_FULL_TO=M` (back to the χ BP after step M): 3×41 χ=10, χ×χ at step 34 only: the χ BP is
+  wrong again at step 35 (0.252) and on the filled map at 36. χ×χ for steps 34–38: the χ BP holds
+  two steps and fails at 41. It converges in 1–5 rounds, to the wrong solution. So the rule is
+  one-way: χ BP until its first non-smooth step, redo that step with the χ×χ BP, keep it.
+- Off-diagonal share of the converged χ×χ messages (sum of squares off the diagonal over the
+  total; `scripts/nvt_matrix_bp.py` prints it): 21×21 χ=20: about 1e-4 through step 42, then
+  2e-4 (43), 6e-4 (46), 1.4e-3 (56); slow steps 41–47. Ladder χ=10: zero to four decimals
+  through step 48, 0.003 (54), 0.010 (60), 0.012 (66), zero again by 78; slow steps 51–56. The
+  slow steps are where the off-diagonal part switches on. Two cases, coarse measure.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

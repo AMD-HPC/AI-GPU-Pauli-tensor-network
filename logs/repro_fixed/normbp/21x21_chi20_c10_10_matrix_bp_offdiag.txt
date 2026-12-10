@@ -1,0 +1,61 @@
+/usr/local/lib/python3.10/dist-packages/torch/functional.py:402: UserWarning: Attempting to use hipBLASLt on an unsupported architecture! Overriding blas backend to hipblas (Triggered internally at ../aten/src/ATen/Context.cpp:296.)
+  return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+# matrix-message BP on the double layer, engine=batched, start=warm, tol=1e-07, damp=1.0, device=cuda:0
+step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
+   1      0.0028       0.0028        0.000                    5    1.11e-16   4   ln Z_Bethe    0.0000   offdiag 0.0000
+   2      0.0045       0.0045        0.000                   11    5.54e-08   20   ln Z_Bethe    0.0000   offdiag 0.0000
+   3      0.0065       0.0065        0.000                   10    9.37e-08   20   ln Z_Bethe    0.0014   offdiag 0.0000
+   4      0.0084       0.0084        0.000                   12    1.43e-08   20   ln Z_Bethe    0.0086   offdiag 0.0000
+   5      0.0111       0.0110        0.001                   12    3.76e-08   20   ln Z_Bethe    0.0247   offdiag 0.0000
+   6      0.0142       0.0142        0.001                   12    8.57e-08   20   ln Z_Bethe    0.0423   offdiag 0.0000
+   7      0.0174       0.0173        0.002                   13    5.95e-08   20   ln Z_Bethe    0.0630   offdiag 0.0000
+   8      0.0206       0.0205        0.002                   14    4.98e-08   20   ln Z_Bethe    0.0897   offdiag 0.0000
+   9      0.0238       0.0236        0.003                   14    9.04e-08   20   ln Z_Bethe    0.1246   offdiag 0.0000
+  10      0.0270       0.0267        0.004                   15    7.81e-08   20   ln Z_Bethe    0.1622   offdiag 0.0000
+  11      0.0300       0.0296        0.005                   16    6.02e-08   20   ln Z_Bethe    0.2005   offdiag 0.0000
+  12      0.0328       0.0323        0.007                   17    5.58e-08   20   ln Z_Bethe    0.2418   offdiag 0.0000
+  13      0.0351       0.0345        0.008                   17    9.34e-08   20   ln Z_Bethe    0.2860   offdiag 0.0000
+  14      0.0370       0.0363        0.008                   18    7.33e-08   20   ln Z_Bethe    0.3257   offdiag 0.0000
+  15      0.0382       0.0376        0.012                   19    4.74e-08   20   ln Z_Bethe    0.3617   offdiag 0.0001
+  16      0.0387       0.0383        0.014                   19    7.10e-08   20   ln Z_Bethe    0.3916   offdiag 0.0001
+  17      0.0383       0.0384        0.022                   19    7.69e-08   20   ln Z_Bethe    0.4139   offdiag 0.0001
+  18      0.0373       0.0379        0.029                   18    8.20e-08   20   ln Z_Bethe    0.4281   offdiag 0.0001
+  19      0.0358       0.0371        0.035                   18    9.91e-08   20   ln Z_Bethe    0.4317   offdiag 0.0001
+  20      0.0340       0.0359        0.042                   18    8.93e-08   20   ln Z_Bethe    0.4247   offdiag 0.0001
+  21      0.0323       0.0347        0.049                   18    7.08e-08   20   ln Z_Bethe    0.4095   offdiag 0.0001
+  22      0.0307       0.0336        0.053                   17    7.63e-08   20   ln Z_Bethe    0.3905   offdiag 0.0001
+  23      0.0294       0.0327        0.057                   17    4.70e-08   20   ln Z_Bethe    0.3689   offdiag 0.0001
+  24      0.0283       0.0320        0.061                   16    6.98e-08   20   ln Z_Bethe    0.3498   offdiag 0.0001
+  25      0.0886       0.0314        0.910                   16    5.52e-08   20   ln Z_Bethe    0.3334   offdiag 0.0001
+  26      0.0998       0.0309        0.956                   15    5.36e-08   20   ln Z_Bethe    0.3206   offdiag 0.0001
+  27      0.1384       0.0306        0.963                   15    6.53e-08   20   ln Z_Bethe    0.3109   offdiag 0.0001
+  28      0.3957       0.0302        0.983                   16    9.30e-08   20   ln Z_Bethe    0.3032   offdiag 0.0001
+  29      0.6067       0.0298        0.989                   20    8.61e-08   20   ln Z_Bethe    0.2972   offdiag 0.0001
+  30      0.6225       0.0295        0.991                   17    6.67e-08   20   ln Z_Bethe    0.2919   offdiag 0.0001
+  31      0.6302       0.0291        0.995                   19    9.96e-08   20   ln Z_Bethe    0.2866   offdiag 0.0001
+  32      0.6438       0.0287        0.996                   24    8.17e-08   20   ln Z_Bethe    0.2803   offdiag 0.0001
+  33      0.6565       0.0283        0.996                   25    9.90e-08   20   ln Z_Bethe    0.2745   offdiag 0.0001
+  34      0.6696       0.0280        0.996                   25    9.65e-08   20   ln Z_Bethe    0.2681   offdiag 0.0001
+  35      0.6797       0.0277        0.996                   36    9.79e-08   20   ln Z_Bethe    0.2611   offdiag 0.0001
+  36      0.6888       0.0274        0.995                   31    9.52e-08   20   ln Z_Bethe    0.2549   offdiag 0.0001
+  37      0.6977       0.0271        0.995                   43    9.27e-08   20   ln Z_Bethe    0.2490   offdiag 0.0001
+  38      0.7071       0.0269        0.997                   57    9.92e-08   20   ln Z_Bethe    0.2429   offdiag 0.0001
+  39      0.7168       0.0268        0.998                   77    9.34e-08   20   ln Z_Bethe    0.2374   offdiag 0.0001
+  40      0.7250       0.0266        0.999                  104    9.60e-08   20   ln Z_Bethe    0.2328   offdiag 0.0001
+  41         nan       0.0265          nan                  173    9.97e-08   20   ln Z_Bethe    0.2287   offdiag 0.0001
+  42         nan       0.0265          nan                  401    9.99e-08   20   ln Z_Bethe    0.2253   offdiag 0.0001
+  43         nan       0.0263          nan                  502    9.84e-08   20   ln Z_Bethe    0.2229   offdiag 0.0002
+  44         nan       0.0260          nan                  240    9.41e-08   20   ln Z_Bethe    0.2230   offdiag 0.0003
+  45         nan       0.0256          nan                  127    9.32e-08   20   ln Z_Bethe    0.2260   offdiag 0.0004
+  46         nan       0.0253          nan                   99    8.57e-08   20   ln Z_Bethe    0.2313   offdiag 0.0006
+  47         nan       0.0251          nan                   68    9.44e-08   20   ln Z_Bethe    0.2392   offdiag 0.0007
+  48         nan       0.0248          nan                   62    8.50e-08   20   ln Z_Bethe    0.2495   offdiag 0.0008
+  49         nan       0.0246          nan                   47    9.28e-08   20   ln Z_Bethe    0.2618   offdiag 0.0009
+  50         nan       0.0244          nan                   51    8.37e-08   20   ln Z_Bethe    0.2761   offdiag 0.0010
+  51         nan       0.0242          nan                   34    8.10e-08   20   ln Z_Bethe    0.2923   offdiag 0.0012
+  52         nan       0.0240          nan                   28    9.96e-08   20   ln Z_Bethe    0.3102   offdiag 0.0012
+  53         nan       0.0238          nan                   25    7.40e-08   20   ln Z_Bethe    0.3298   offdiag 0.0013
+  54         nan       0.0236          nan                   22    4.81e-08   20   ln Z_Bethe    0.3509   offdiag 0.0014
+  55         nan       0.0235          nan                   21    4.84e-08   20   ln Z_Bethe    0.3732   offdiag 0.0014
+  56         nan       0.0234          nan                   16    3.62e-08   20   ln Z_Bethe    0.3960   offdiag 0.0014
+DONE
