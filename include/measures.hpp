@@ -1644,6 +1644,7 @@ struct Measures {
                          const std::vector<Scalar*>& psi,
                          std::vector<Scalar*>& messages)
     {
+        if (nv_full()) return bp_update_norm_full(grid, psi, messages);
         Scalar one=1, zero=0;
         hipStream_t rbstream; rocblas_get_stream(handle, &rbstream);
         HIP_CHECK(hipMemsetAsync(d_delta, 0, sizeof(float), rbstream));
@@ -1751,6 +1752,83 @@ struct Measures {
             }
         }
 
+        float max_change;
+        HIP_CHECK(hipMemcpy(&max_change, d_delta, sizeof(float), hipMemcpyDeviceToHost));
+        return max_change;
+    }
+
+    /* ── Norm BP on the double layer (NV_FULL=1) ─────────────────────────────────
+     * The default norm BP squares psi entrywise and keeps only the diagonal of each message.
+     * That is the true sum of squared coefficients only when the cross terms between the two
+     * copies of the network vanish (a tree in the canonical gauge). On a lattice with loops it
+     * is an approximation that fails after some steps (NOTES_20261210_exact_ladder_reference.md).
+     * Here every message is the full chi x chi matrix of the double-layer network:
+     *
+     *   M_out[i,i'] ~ sum_p sum psi[i,j,k,l;p] psi[i',j',k',l';p] M_a[j,j'] M_b[k,k'] M_c[l,l']
+     *
+     * computed as X = psi with the incoming matrices contracted on the other bonds, then
+     * M_out = X(i | rest) · psi(i' | rest)^T. Cost per message about chi times the diagonal one. */
+    static bool nv_full() {
+        static const bool f = [] { const bool v = getenv("NV_FULL") != nullptr;
+                                   if (v) printf("[norm BP] double layer, matrix messages (NV_FULL)\n"); return v; }();
+        return f;
+    }
+
+    float bp_update_norm_full(const Grid& grid,
+                              const std::vector<Scalar*>& psi,
+                              std::vector<Scalar*>& messages)
+    {
+        Scalar one=1, zero=0;
+        hipStream_t rbstream; rocblas_get_stream(handle, &rbstream);
+        HIP_CHECK(hipMemsetAsync(d_delta, 0, sizeof(float), rbstream));
+
+        for (auto& bond : grid.bonds) {
+            if (bond.chi_alloc == 1) continue;
+            const int chi = bond.chi;
+            for (int dir = 0; dir < 2; dir++) {
+                const int src_id  = (dir==0) ? bond.site_a : bond.site_b;
+                const int src_dir = (dir==0) ? bond.dir_a  : bond.dir_b;
+                const Site& src = grid.sites[src_id];
+                const int out_idx = (dir==0) ? bond.msg_from_a() : bond.msg_from_b();
+                if (!messages[out_idx]) continue;
+
+                std::vector<int> shape;
+                for (int d = 0; d < MAX_DEGREE; d++)
+                    if (src.bond_id[d] >= 0) shape.push_back(grid.bonds[src.bond_id[d]].chi);
+                shape.push_back(D);
+                const int ndim = (int)shape.size();
+
+                // X = psi with the incoming messages contracted on every bond but the cut one.
+                const Scalar* cur = psi[src_id];
+                Scalar* bufs[2] = { ws.cv1, ws.cv2 }; int nb = 0;
+                bool ok = true;
+                for (int d = 0; d < MAX_DEGREE; d++) {
+                    if (src.bond_id[d] < 0 || d == src_dir) continue;
+                    const Bond& eb = grid.bonds[src.bond_id[d]];
+                    const Scalar* m = messages[eb.msg_incoming(src_id)];
+                    if (!m) { ok = false; break; }
+                    if (eb.chi == 1) continue;                    // a 1x1 message is a factor, removed by the trace
+                    mode_n_contract(handle, cur, shape.data(), ndim, m, eb.chi, eb.chi, src.bond_local[d], bufs[nb]);
+                    cur = bufs[nb]; nb ^= 1;
+                }
+                if (!ok) continue;
+
+                // Matricise X and psi with the cut bond as rows: [chi x L*R].
+                const int k = src.bond_local[src_dir];
+                int L = 1; for (int d = 0; d < k; d++) L *= shape[d];
+                int R = 1; for (int d = k+1; d < ndim; d++) R *= shape[d];
+                const int blocks_t = (L * chi * R + 255) / 256;
+                reshape_for_bp<<<blocks_t, 256, 0, rbstream>>>(cur,         ws.Q1, L, chi, R);
+                reshape_for_bp<<<blocks_t, 256, 0, rbstream>>>(psi[src_id], ws.Q2, L, chi, R);
+                RB_CHECK(sblas::gemm(handle, rocblas_operation_none, rocblas_operation_transpose,
+                                     chi, chi, L * R, &one, ws.Q1, chi, ws.Q2, chi, &zero, d_M, chi));
+                RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_device));
+                RB_CHECK(sblas::dot(handle, chi, d_M, chi+1, d_ones, 1, d_s));   // trace
+                RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host));
+                normalize_and_delta_full<<<(chi*chi + 255) / 256, 256, 0, rbstream>>>(
+                    d_M, messages[out_idx], messages[out_idx], d_s, d_delta, chi);
+            }
+        }
         float max_change;
         HIP_CHECK(hipMemcpy(&max_change, d_delta, sizeof(float), hipMemcpyDeviceToHost));
         return max_change;
@@ -2331,6 +2409,35 @@ struct Measures {
             int total = D;
             for (int bd = 0; bd < MAX_DEGREE; bd++)
                 if (site.bond_id[bd] >= 0) total *= grid.bonds[site.bond_id[bd]].chi;
+
+            // NV_FULL=1: w[d] = sum over the slice d of X·psi, with X = psi contracted with the
+            // full incoming message on every bond (double layer).
+            if (nv_full()) {
+                std::vector<int> shape;
+                for (int bd = 0; bd < MAX_DEGREE; bd++)
+                    if (site.bond_id[bd] >= 0) shape.push_back(grid.bonds[site.bond_id[bd]].chi);
+                shape.push_back(D);
+                const int ndim = (int)shape.size();
+                const Scalar* cur = psi[site.id];
+                Scalar* bufs[2] = { ws.cv1, ws.cv2 }; int nb = 0;
+                for (int bd = 0; bd < MAX_DEGREE; bd++) {
+                    if (site.bond_id[bd] < 0) continue;
+                    const Bond& b = grid.bonds[site.bond_id[bd]];
+                    const Scalar* m = norm_bp_msg[b.msg_incoming(site.id)];
+                    if (!m || b.chi == 1) continue;
+                    mode_n_contract(handle, cur, shape.data(), ndim, m, b.chi, b.chi, site.bond_local[bd], bufs[nb]);
+                    cur = bufs[nb]; nb ^= 1;
+                }
+                const int n = total / D;
+                for (int d = 0; d < D; d++) {
+                    Scalar sd = 0;
+                    RB_CHECK(sblas::dot(handle, n, cur + (size_t)d * n, 1, psi[site.id] + (size_t)d * n, 1, &sd));
+                    float wv = std::abs((float)sd);
+                    w[(size_t)site.id * D + d] = wv;
+                    total_w += wv;
+                }
+                continue;
+            }
 
             // One-pass path: w[d] = sum of psi^2 over the physical slice d, weighted by the
             // diagonals of the norm messages (vs_diag_partial_kernel); the D slices of a site
