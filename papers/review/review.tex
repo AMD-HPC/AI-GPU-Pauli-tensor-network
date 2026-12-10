@@ -711,12 +711,13 @@ Section~\ref{sec:sim}. The $\chi$ BP, Eq.~\eqref{eq:normbp}, works on the square
 and its message is a vector of $\chi$ numbers; it is the cheaper one and the one our
 programs have used so far. The $\chi\times\chi$ BP, Eq.~\eqref{eq:fullbp}, works on the
 double layer and its message is a matrix. On the $11\times11$ lattice and 40 steps the
-$\chi$ BP shows nothing wrong: the maps on one and two cards agree to about $10^{-4}$
-early and $10^{-2}$ late, and the bound $n(c,t)\ge C(t)^2$ holds. On the $21\times21$
-lattice, followed for longer, it fails after a few tens of steps, abruptly. This section
-shows the failure, traces it to the square by exact contractions on narrow strips, and
-shows that the $\chi\times\chi$ BP does not have it, at a price in convergence that we
-measure. The scan of Section~\ref{sec:seismic} uses 3~steps and is not affected.
+$\chi$ BP gives no sign of trouble: the maps on one and two cards agree to about
+$10^{-4}$ early and $10^{-2}$ late, and the bound $n(c,t)\ge C(t)^2$ holds. On the
+$21\times21$ lattice, followed for longer, it fails after a few tens of steps, abruptly.
+This section shows the failure, traces it to the square by exact contractions on narrow
+strips, and shows that the $\chi\times\chi$ BP does not have it, at a price in
+convergence that we measure. It ends by going back to the $11\times11$ lattice, where
+the same defect was present all along without a jump to announce it. The scan of Section~\ref{sec:seismic} uses 3~steps and is not affected.
 
 \subsection{The jump of the $\chi$ BP}
 
@@ -930,6 +931,38 @@ against 3156~s on one card, because the cost is in the later steps. The cards he
 BP less than they help the gates: on one, two and three cards the gates of the 60~steps
 take 656, 292 and 239~s, and the $\chi\times\chi$ BP 2239, 2166 and 1578~s. Both BPs
 are options of the programs, and so is the step of the switch.
+
+\subsection{Without a jump: the $11\times11$ lattice}
+\label{sec:small}
+
+The jump is a loud failure. The $11\times11$ lattice shows the quiet one. There the
+$\chi$ BP never jumps in 40~steps, at any bond dimension we ran, and neither does the
+$\chi\times\chi$ BP: the mean of either map changes by at most 0.016 in one step. But the
+two maps are not the same (Figure~\ref{fig:small}). For the first 10~steps they agree to
+0.006 at every site. From about step 15 they separate: the mean of the $\chi$ BP turns
+down while that of the $\chi\times\chi$ BP keeps rising or falls more slowly, and by
+step 40 the first is lower than the second by 25\% at $\chi=20$, 27\% at $\chi=30$ and
+30\% at $\chi=40$, with differences at single sites of 0.10 to 0.15.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/11x11_two_bps.png}
+\caption{$11\times11$ lattice on one card, source at the center, $\chi=20$, 30 and 40.
+Left: mean of the map by the $\chi$ BP (dashed) and by the $\chi\times\chi$ BP (solid).
+Right: largest difference between the two maps at a site.}
+\label{fig:small}
+\end{figure}
+
+We have no exact value on this lattice, so we cannot say from these runs alone which map
+is right. On every strip where we can, it is the $\chi\times\chi$ BP that follows the
+true value, and its estimate of the total weight stays of order 1 here as well ($\ln Z$
+between 0 and 0.44). We therefore read the separation as the same defect of the square
+that produces the jump on the larger lattice, here without the jump. It was in our
+earlier runs on this lattice and nothing in them pointed to it: the cards agreed with
+each other, the bound held, and the mean was smooth. Agreement between layouts checks
+the program, and it cannot check an approximation that all the layouts share. For the
+scan, which stops at step 3, the two BPs give the same answer; a map of the wave beyond
+some 15~steps should come from the $\chi\times\chi$ BP.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}
