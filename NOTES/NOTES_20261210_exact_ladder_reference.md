@@ -273,6 +273,28 @@ Purpose (Paolo): 11×11 to show where the χ BP is enough, 21×21 to show where 
   through step 48, 0.003 (54), 0.010 (60), 0.012 (66), zero again by 78; slow steps 51–56. The
   slow steps are where the off-diagonal part switches on. Two cases, coarse measure.
 
+### 8. The χ×χ BP on concurrent streams: `NV_STREAMS=S` (10 Dec, Paolo's question)
+
+`include/measures.hpp`: `bp_one_message_full` (one message, with everything it needs passed in),
+`bp_update_norm_full_lanes` (the sites in two classes such that every bond joins the two; the
+messages sent by one class are independent and run on S streams, then the other class). Uses
+the lanes of `lanes.hpp` (stream, rocBLAS handle, workspace). Default S=1: the old bond-by-bond
+order, results bit-identical to before (checked on 3×41). With S>1 the order of the updates in
+a round changes, the fixed point does not.
+
+| case | BP time, one stream | with streams | maps against one stream |
+|---|---|---|---|
+| 3×41 χ=10, 80 steps, S=2 | 21.1 s | 12.9 s | no jump; same distance from the exact value (0.0062 in the mean); 7.8e-3 at a site at worst |
+| 21×21 χ=20, one card, 30 steps, S=2 | 379 s | 174 s (2.2×) | 7e-7 |
+| same, S=3 | 379 s | 127 s (3.0×) | 7e-7 |
+| same, S=4 | 379 s | 174 s (2.2×) | 7e-7 |
+| 21×21 χ=20, three cards, 22 steps, S=3 | 291 s | 103 s (2.8×) | 6e-6 |
+
+BP time at step 20 on one card against S: 19.9 s (1), 9.4 (2), 6.7 (3), 9.5 (4), 7.8 (5), 6.8 (6),
+7.6 (8). Not monotonic, 3 and 6 best, reproduced on other cards and with a shared job counter
+in place of a fixed share per stream: **not understood**. The gates are unchanged (261 s).
+With S=3 the χ×χ BP at χ=20 costs 6.7 s per step against 12 s for the gates on one card.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

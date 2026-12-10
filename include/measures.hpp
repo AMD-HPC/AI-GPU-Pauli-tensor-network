@@ -94,6 +94,9 @@
 #include "tensor.hpp"
 #include "grid.hpp"
 #include "workspace.hpp"
+#include "lanes.hpp"
+#include <atomic>
+#include <thread>
 #include <rocblas/rocblas.h>
 #include <rocsolver/rocsolver.h>
 #include <cmath>
@@ -1788,64 +1791,174 @@ struct Measures {
         return from >= 1 && nv_step() >= from && nv_step() <= to;
     }
 
+    /* One matrix message: the message that site src sends along `bond` (direction dir).
+     * Everything it needs for itself is passed in, so that several can run at once on
+     * different streams: handle h (bound to stream st), tensor scratch c1, c2, q1, q2, and the
+     * small buffers dM [chi x chi], ds [1], ddelta [1]. Reads the messages into src from its
+     * other bonds, writes messages[out_idx] only. */
+    void bp_one_message_full(const Grid& grid, const std::vector<Scalar*>& psi,
+                             std::vector<Scalar*>& messages, const Bond& bond, int dir,
+                             rocblas_handle h, hipStream_t st,
+                             Scalar* c1, Scalar* c2, Scalar* q1, Scalar* q2,
+                             Scalar* dM, Scalar* ds, float* ddelta)
+    {
+        Scalar one=1, zero=0;
+        const int chi = bond.chi;
+        const int src_id  = (dir==0) ? bond.site_a : bond.site_b;
+        const int src_dir = (dir==0) ? bond.dir_a  : bond.dir_b;
+        const Site& src = grid.sites[src_id];
+        const int out_idx = (dir==0) ? bond.msg_from_a() : bond.msg_from_b();
+        if (!messages[out_idx]) return;
+
+        std::vector<int> shape;
+        for (int d = 0; d < MAX_DEGREE; d++)
+            if (src.bond_id[d] >= 0) shape.push_back(grid.bonds[src.bond_id[d]].chi);
+        shape.push_back(D);
+        const int ndim = (int)shape.size();
+
+        // X = psi with the incoming messages contracted on every bond but the cut one.
+        const Scalar* cur = psi[src_id];
+        Scalar* bufs[2] = { c1, c2 }; int nb = 0;
+        for (int d = 0; d < MAX_DEGREE; d++) {
+            if (src.bond_id[d] < 0 || d == src_dir) continue;
+            const Bond& eb = grid.bonds[src.bond_id[d]];
+            const Scalar* m = messages[eb.msg_incoming(src_id)];
+            if (!m) return;
+            if (eb.chi == 1) continue;                    // a 1x1 message is a factor, removed by the trace
+            mode_n_contract(h, cur, shape.data(), ndim, m, eb.chi, eb.chi, src.bond_local[d], bufs[nb]);
+            cur = bufs[nb]; nb ^= 1;
+        }
+
+        // Matricise X and psi with the cut bond as rows: [chi x L*R].
+        const int k = src.bond_local[src_dir];
+        int L = 1; for (int d = 0; d < k; d++) L *= shape[d];
+        int R = 1; for (int d = k+1; d < ndim; d++) R *= shape[d];
+        const int blocks_t = (L * chi * R + 255) / 256;
+        reshape_for_bp<<<blocks_t, 256, 0, st>>>(cur,         q1, L, chi, R);
+        reshape_for_bp<<<blocks_t, 256, 0, st>>>(psi[src_id], q2, L, chi, R);
+        RB_CHECK(sblas::gemm(h, rocblas_operation_none, rocblas_operation_transpose,
+                             chi, chi, L * R, &one, q1, chi, q2, chi, &zero, dM, chi));
+        RB_CHECK(rocblas_set_pointer_mode(h, rocblas_pointer_mode_device));
+        RB_CHECK(sblas::dot(h, chi, dM, chi+1, d_ones, 1, ds));   // trace
+        RB_CHECK(rocblas_set_pointer_mode(h, rocblas_pointer_mode_host));
+        normalize_and_delta_full<<<(chi*chi + 255) / 256, 256, 0, st>>>(
+            dM, messages[out_idx], messages[out_idx], ds, ddelta, chi);
+    }
+
+    /* NV_STREAMS=S (default 1): the matrix messages of a round on S concurrent streams. The
+     * sites are split in two classes such that every bond joins the two; a message sent by a site
+     * reads only messages sent by sites of the other class, so the messages of one class are
+     * independent and run at once, then those of the other class. The order of the updates in
+     * a round differs from the one-stream order (bond by bond); the fixed points are the same. */
+    static int nv_streams() {
+        static const int s = [] { const char* e = getenv("NV_STREAMS"); int v = e ? atoi(e) : 1;
+                                  if (v < 1) v = 1;
+                                  if (v > 1) printf("[norm BP] matrix messages on %d streams (NV_STREAMS)\n", v);
+                                  return v; }();
+        return s;
+    }
+    std::vector<Scalar*> lane_M, lane_s;      // per stream: [chi_max^2], [1]
+    std::vector<float*>  lane_delta;          // per stream: [1]
+
+    float bp_update_norm_full_lanes(const Grid& grid,
+                                    const std::vector<Scalar*>& psi,
+                                    std::vector<Scalar*>& messages, int n_lanes,
+                                    const std::vector<char>& cls_of)
+    {
+        auto& lanes = lanes_for_current_device(n_lanes, ws.chi_max, gate_ops);
+        while ((int)lane_M.size() < n_lanes) {
+            Scalar* m = nullptr; Scalar* sc = nullptr; float* dl = nullptr;
+            HIP_CHECK(hipMalloc(&m,  (size_t)ws.chi_max * ws.chi_max * sizeof(Scalar)));
+            HIP_CHECK(hipMalloc(&sc, sizeof(Scalar)));
+            HIP_CHECK(hipMalloc(&dl, sizeof(float)));
+            lane_M.push_back(m); lane_s.push_back(sc); lane_delta.push_back(dl);
+        }
+        for (int s = 0; s < n_lanes; s++) HIP_CHECK(hipMemset(lane_delta[s], 0, sizeof(float)));
+
+        // The messages of each class, as (bond index, direction).
+        std::vector<std::pair<int,int>> jobs[2];
+        for (int b = 0; b < (int)grid.bonds.size(); b++) {
+            const Bond& bond = grid.bonds[b];
+            if (bond.chi_alloc == 1) continue;
+            for (int dir = 0; dir < 2; dir++) {
+                jobs[(int)cls_of[(dir==0) ? bond.site_a : bond.site_b]].push_back({b, dir});
+            }
+        }
+        int dev = 0;
+        HIP_CHECK(hipGetDevice(&dev));
+        for (int cls = 0; cls < 2; cls++) {
+            const auto& J = jobs[cls];
+            std::vector<std::thread> th;
+            th.reserve(n_lanes);
+            // The messages do not cost the same (it depends on which modes are contracted), so
+            // the streams take them from a common counter instead of a fixed share each.
+            std::atomic<size_t> next{0};
+            for (int s = 0; s < n_lanes; s++) {
+                th.emplace_back([&, s]() {
+                    HIP_CHECK((hipSetDevice)(dev));
+                    GateLane& ln = *lanes[s];
+                    for (size_t k = next.fetch_add(1); k < J.size(); k = next.fetch_add(1))
+                        bp_one_message_full(grid, psi, messages, grid.bonds[J[k].first], J[k].second,
+                                            ln.handle, ln.stream, ln.ws->cv1, ln.ws->cv2, ln.ws->Q1, ln.ws->Q2,
+                                            lane_M[s], lane_s[s], lane_delta[s]);
+                    HIP_CHECK(hipStreamSynchronize(ln.stream));
+                });
+            }
+            for (auto& t : th) t.join();
+        }
+        float max_change = 0.f;
+        for (int s = 0; s < n_lanes; s++) {
+            float c = 0.f;
+            HIP_CHECK(hipMemcpy(&c, lane_delta[s], sizeof(float), hipMemcpyDeviceToHost));
+            max_change = std::max(max_change, c);
+        }
+        return max_change;
+    }
+
     float bp_update_norm_full(const Grid& grid,
                               const std::vector<Scalar*>& psi,
                               std::vector<Scalar*>& messages)
     {
-        Scalar one=1, zero=0;
+        if (nv_streams() > 1) {
+            const std::vector<char> cls = nv_two_classes(grid);
+            if (!cls.empty()) return bp_update_norm_full_lanes(grid, psi, messages, nv_streams(), cls);
+            static bool told = false;
+            if (!told) { printf("[norm BP] NV_STREAMS ignored: the lattice has an odd loop\n"); told = true; }
+        }
         hipStream_t rbstream; rocblas_get_stream(handle, &rbstream);
         HIP_CHECK(hipMemsetAsync(d_delta, 0, sizeof(float), rbstream));
-
         for (auto& bond : grid.bonds) {
             if (bond.chi_alloc == 1) continue;
-            const int chi = bond.chi;
-            for (int dir = 0; dir < 2; dir++) {
-                const int src_id  = (dir==0) ? bond.site_a : bond.site_b;
-                const int src_dir = (dir==0) ? bond.dir_a  : bond.dir_b;
-                const Site& src = grid.sites[src_id];
-                const int out_idx = (dir==0) ? bond.msg_from_a() : bond.msg_from_b();
-                if (!messages[out_idx]) continue;
-
-                std::vector<int> shape;
-                for (int d = 0; d < MAX_DEGREE; d++)
-                    if (src.bond_id[d] >= 0) shape.push_back(grid.bonds[src.bond_id[d]].chi);
-                shape.push_back(D);
-                const int ndim = (int)shape.size();
-
-                // X = psi with the incoming messages contracted on every bond but the cut one.
-                const Scalar* cur = psi[src_id];
-                Scalar* bufs[2] = { ws.cv1, ws.cv2 }; int nb = 0;
-                bool ok = true;
-                for (int d = 0; d < MAX_DEGREE; d++) {
-                    if (src.bond_id[d] < 0 || d == src_dir) continue;
-                    const Bond& eb = grid.bonds[src.bond_id[d]];
-                    const Scalar* m = messages[eb.msg_incoming(src_id)];
-                    if (!m) { ok = false; break; }
-                    if (eb.chi == 1) continue;                    // a 1x1 message is a factor, removed by the trace
-                    mode_n_contract(handle, cur, shape.data(), ndim, m, eb.chi, eb.chi, src.bond_local[d], bufs[nb]);
-                    cur = bufs[nb]; nb ^= 1;
-                }
-                if (!ok) continue;
-
-                // Matricise X and psi with the cut bond as rows: [chi x L*R].
-                const int k = src.bond_local[src_dir];
-                int L = 1; for (int d = 0; d < k; d++) L *= shape[d];
-                int R = 1; for (int d = k+1; d < ndim; d++) R *= shape[d];
-                const int blocks_t = (L * chi * R + 255) / 256;
-                reshape_for_bp<<<blocks_t, 256, 0, rbstream>>>(cur,         ws.Q1, L, chi, R);
-                reshape_for_bp<<<blocks_t, 256, 0, rbstream>>>(psi[src_id], ws.Q2, L, chi, R);
-                RB_CHECK(sblas::gemm(handle, rocblas_operation_none, rocblas_operation_transpose,
-                                     chi, chi, L * R, &one, ws.Q1, chi, ws.Q2, chi, &zero, d_M, chi));
-                RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_device));
-                RB_CHECK(sblas::dot(handle, chi, d_M, chi+1, d_ones, 1, d_s));   // trace
-                RB_CHECK(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host));
-                normalize_and_delta_full<<<(chi*chi + 255) / 256, 256, 0, rbstream>>>(
-                    d_M, messages[out_idx], messages[out_idx], d_s, d_delta, chi);
-            }
+            for (int dir = 0; dir < 2; dir++)
+                bp_one_message_full(grid, psi, messages, bond, dir, handle, rbstream,
+                                    ws.cv1, ws.cv2, ws.Q1, ws.Q2, d_M, d_s, d_delta);
         }
         float max_change;
         HIP_CHECK(hipMemcpy(&max_change, d_delta, sizeof(float), hipMemcpyDeviceToHost));
         return max_change;
+    }
+
+    /* Two classes of sites such that every bond joins the two classes (a walk over the
+     * bonds; row + column would do on a full rectangle, but a strip also has the sites of its
+     * stub bonds). Empty when the lattice has an odd loop. */
+    static std::vector<char> nv_two_classes(const Grid& grid) {
+        const int n = (int)grid.sites.size();
+        std::vector<std::vector<int>> adj(n);
+        for (auto& b : grid.bonds) { adj[b.site_a].push_back(b.site_b); adj[b.site_b].push_back(b.site_a); }
+        std::vector<char> cls(n, -1);
+        for (int s0 = 0; s0 < n; s0++) {
+            if (cls[s0] >= 0) continue;
+            cls[s0] = 0;
+            std::vector<int> stack{ s0 };
+            while (!stack.empty()) {
+                const int u = stack.back(); stack.pop_back();
+                for (int v : adj[u]) {
+                    if (cls[v] < 0) { cls[v] = 1 - cls[u]; stack.push_back(v); }
+                    else if (cls[v] == cls[u]) return {};
+                }
+            }
+        }
+        return cls;
     }
 
     /* Diagnostics for the norm BP (2026-12-05, see NOTES_20261205_21x21_two_sources_norm_bp.md):
