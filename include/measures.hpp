@@ -1873,12 +1873,27 @@ struct Measures {
                             c0 = std::min(c0, st.col); c1 = std::max(c1, st.col);
                         }
                     }
-                    if (norm_bp_msg[idx]) HIP_CHECK(hipFree(norm_bp_msg[idx]));
-                    HIP_CHECK(hipMalloc(&norm_bp_msg[idx], (size_t)bond.chi*bond.chi*sizeof(Scalar)));
-                    norm_bp_msg_chi[idx] = bond.chi;
                     // Initialize to identity (diagonal 1/chi) so first sweep is meaningful
                     std::vector<Scalar> init(bond.chi * bond.chi, 0.f);
                     for (int i = 0; i < bond.chi; i++) init[i + i*bond.chi] = 1.f / bond.chi;
+                    // NV_FULL: a bond that changes dimension keeps its message (the common block;
+                    // new rows and columns start at zero). Restarting it from the identity is a
+                    // partial cold start, and on 21x21 it sends the BP to another fixed point
+                    // (NOTES_20261210_exact_ladder_reference.md). NV_RESET=1: old behaviour.
+                    static const bool nv_reset = getenv("NV_RESET") != nullptr;
+                    const int oc = norm_bp_msg_chi[idx];
+                    if (nv_full() && !nv_reset && !nv_cold && norm_bp_msg[idx] && oc >= 1) {
+                        std::vector<Scalar> old((size_t)oc * oc);
+                        HIP_CHECK(hipMemcpy(old.data(), norm_bp_msg[idx], old.size()*sizeof(Scalar),
+                                            hipMemcpyDeviceToHost));
+                        std::fill(init.begin(), init.end(), (Scalar)0);
+                        const int mc = std::min(oc, bond.chi);
+                        for (int j = 0; j < mc; j++)
+                            for (int i = 0; i < mc; i++) init[i + (size_t)j*bond.chi] = old[i + (size_t)j*oc];
+                    }
+                    if (norm_bp_msg[idx]) HIP_CHECK(hipFree(norm_bp_msg[idx]));
+                    HIP_CHECK(hipMalloc(&norm_bp_msg[idx], (size_t)bond.chi*bond.chi*sizeof(Scalar)));
+                    norm_bp_msg_chi[idx] = bond.chi;
                     HIP_CHECK(hipMemcpy(norm_bp_msg[idx], init.data(),
                         bond.chi*bond.chi*sizeof(Scalar), hipMemcpyHostToDevice));
                 }
@@ -2403,6 +2418,7 @@ struct Measures {
 
         std::vector<float> w((size_t)grid.n_sites * D, 0.f);
         double total_w = 0.0;
+        double ln_z = 0.0;   // NV_FULL: Bethe estimate of ln(sum of the weights), sites minus bonds
 
         static const bool nv_ref = getenv("NV_REF") != nullptr;
         for (auto& site : grid.sites) {
@@ -2435,6 +2451,11 @@ struct Measures {
                     float wv = std::abs((float)sd);
                     w[(size_t)site.id * D + d] = wv;
                     total_w += wv;
+                }
+                {
+                    double fv = 0.0;
+                    for (int d = 0; d < D; d++) fv += w[(size_t)site.id * D + d];
+                    if (fv > 0.0) ln_z += std::log(fv);
                 }
                 continue;
             }
@@ -2491,6 +2512,20 @@ struct Measures {
             }
         }
 
+        if (nv_full()) {
+            // Bethe estimate of the sum of the weights: prod_v f_v / prod_b z_b, with
+            // z_b = sum_{i,i'} M_{a->b}[i,i'] M_{b->a}[i,i']. The true sum is of order 1; a value
+            // far from it marks a wrong fixed point of the BP. One strip: the whole lattice.
+            for (auto& bond : grid.bonds) {
+                const Scalar* ma = norm_bp_msg[bond.msg_from_a()];
+                const Scalar* mb = norm_bp_msg[bond.msg_from_b()];
+                if (!ma || !mb) continue;
+                Scalar zb = 0;
+                RB_CHECK(sblas::dot(handle, bond.chi * bond.chi, ma, 1, mb, 1, &zb));
+                if (std::abs((double)zb) > 0.0) ln_z -= std::log(std::abs((double)zb));
+            }
+            printf("NV_LNZ %.4f\n", ln_z);
+        }
         float inv = (total_w > 1e-30) ? 1.f / (float)total_w : 0.f;
         for (int s = 0; s < (int)grid.n_sites; s++) {
             float nid = 0.f;

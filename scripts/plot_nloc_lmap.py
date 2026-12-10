@@ -47,7 +47,7 @@ def main():
     ap.add_argument('--nx', type=int, default=11)
     ap.add_argument('--ny', type=int, default=11)
     ap.add_argument('--cut-row', type=int, default=5)
-    ap.add_argument('--center', type=int, default=61)
+    ap.add_argument('--center', type=int, default=60)
     ap.add_argument('--state', default='NLOC')
     ap.add_argument('--floor', type=float, default=1e-6)
     ap.add_argument('--linthresh', type=float, default=1e-6,

@@ -13,7 +13,7 @@ Tensors: NV_DUMP_DIR=dir NV_DUMP_STEPS=a-b ./main_split_rect{NY}x{NX}_k1 ...  (o
 Usage (inside the container, from the repo root):
   python3 scripts/nvt_matrix_bp.py --dump logs/repro_fixed/normbp/dump21_chi20 \
       --log logs/repro_fixed/normbp/21x21_k1_chi20_c10_10_dump.log --steps 1-40 \
-      [--start warm|cold] [--out file.txt] [--device cuda:1]
+      [--start warm|cold] [--out file.txt] [--device cuda:1] [--engine batched|site] [--damp 1.0]
 Prints per step the mean of the map from the program and from the matrix-message BP, the
 sweeps and the largest difference at a site; --out also writes the maps (NLOC2 lines).
 """
@@ -94,6 +94,108 @@ def bp(psi, modes, msgs, tol, max_iter):
     return n, its, delta
 
 
+# ── batched engine: every site padded to [chi, chi, chi, chi, 4] in the order L, R, U, D ────
+OPP = (1, 0, 3, 2)
+SUBS = {0: "sabcdp,saA->sAbcdp", 1: "sabcdp,sbB->saBcdp", 2: "sabcdp,scC->sabCdp", 3: "sabcdp,sdD->sabcDp"}
+OUTS = {0: "sabcdp,sAbcdp->saA", 1: "sabcdp,saBcdp->sbB", 2: "sabcdp,sabCdp->scC", 3: "sabcdp,sabcDp->sdD"}
+
+
+def load_batched(dump, step, dev):
+    """T[site, L, R, U, D, p] zero-padded to the largest bond dimension; nb[site, dir] = neighbor or -1."""
+    lines = [l.split() for l in open(f"{dump}/tensors_{step}.txt")]
+    head = lines[0]
+    nx, ny, nbytes = int(head[head.index("nx") + 1]), int(head[head.index("ny") + 1]), int(head[-1])
+    raw = np.fromfile(f"{dump}/psi_{step}.bin", dtype=np.float32 if nbytes == 4 else np.float64)
+    ends = {int(q[1]): (int(q[2]), int(q[3])) for q in lines[1:] if q[0] == "B"}
+    sites, pos, chi = [], 0, 1
+    for q in lines[1:]:
+        if q[0] in ("#", "B"):
+            continue
+        v, deg = int(q[0]), int(q[1])
+        m = [(int(q[2 + 2 * k]), int(q[3 + 2 * k])) for k in range(deg)]
+        dims = [x[1] for x in m] + [D]
+        n = int(np.prod(dims))
+        sites.append((v, m, raw[pos:pos + n].reshape(dims, order="F"))); pos += n
+        chi = max([chi] + [x[1] for x in m])
+    assert pos == raw.size
+    N = nx * ny
+    T = np.zeros((N, chi, chi, chi, chi, D))
+    nb = -np.ones((N, 4), dtype=np.int64)
+    for v, m, t in sites:
+        axes = {}
+        for ax, (b, _) in enumerate(m):
+            u = [x for x in ends[b] if x != v][0]
+            d = {-1: 0, 1: 1, -nx: 2, nx: 3}[u - v]
+            axes[d] = ax; nb[v, d] = u
+        order = [axes[d] for d in range(4) if d in axes]
+        t = np.transpose(t, order + [len(m)])
+        shape = [t.shape[order.index(axes[d])] if d in axes else 1 for d in range(4)]
+        t = t.reshape(shape + [D])
+        T[v, :shape[0], :shape[1], :shape[2], :shape[3], :] = t
+    parity = np.array([(v // nx + v % nx) % 2 for v in range(N)])
+    return nx, ny, chi, torch.tensor(T, device=dev), torch.tensor(nb, device=dev), parity
+
+
+def bp_batched(T, nb, parity, M, tol, max_iter, damp=1.0, sym=True):
+    """M[site, dir] = message INTO the site from direction dir (chi x chi). Checkerboard sweeps:
+    the even sites send, then the odd sites send. Returns n(v), sweeps, last change."""
+    N, chi = T.shape[0], T.shape[1]
+    groups = [torch.tensor(np.where(parity == k)[0], device=T.device) for k in (0, 1)]
+    Tg = [T[g] for g in groups]
+
+    def absorbed(Ts, Ms, skip):
+        x = Ts
+        for d in range(4):
+            if d != skip:
+                x = torch.einsum(SUBS[d], x, Ms[:, d])
+        return x
+
+    its, delta = 0, 0.0
+    for its in range(1, max_iter + 1):
+        delta = 0.0
+        for g, Ts in zip(groups, Tg):
+            Ms = M[g]
+            for d in range(4):
+                tgt = nb[g, d]
+                ok = tgt >= 0
+                m = torch.einsum(OUTS[d], absorbed(Ts, Ms, d), Ts)[ok]
+                if sym:
+                    m = 0.5 * (m + m.transpose(1, 2))
+                m = m / torch.einsum("sii->s", m)[:, None, None]
+                old = M[tgt[ok], OPP[d]]
+                if damp < 1.0:
+                    m = damp * m + (1.0 - damp) * old
+                delta = max(delta, float((m - old).abs().max()))
+                M[tgt[ok], OPP[d]] = m
+        if delta < tol:
+            break
+    n = torch.zeros(N, dtype=T.dtype, device=T.device)
+    Z = torch.zeros(N, dtype=T.dtype, device=T.device)
+    for g, Ts in zip(groups, Tg):
+        w = torch.einsum("sabcdp,sabcdp->sp", absorbed(Ts, M[g], None), Ts)
+        n[g] = 1.0 - w[:, 0] / w.sum(1)
+        Z[g] = w.sum(1)
+    # Bethe estimate of the sum of the weights: prod_v Z_v / prod_b Z_b (should be of order 1)
+    logz = float(torch.log(Z.abs()).sum())
+    for d in (1, 3):
+        ok = nb[:, d] >= 0
+        zb = (M[ok, d] * M[nb[ok, d], OPP[d]]).sum(dim=(1, 2))
+        logz -= float(torch.log(zb.abs()).sum())
+    bp_batched.log_z = logz
+    return n.cpu().numpy(), its, delta
+
+
+def identity_messages(T, nb):
+    """identity on the block of the bond dimension actually used; absent bonds get a single 1."""
+    N, chi = T.shape[0], T.shape[1]
+    M = torch.zeros((N, 4, chi, chi), dtype=T.dtype, device=T.device)
+    for d in range(4):
+        other = [k + 1 for k in range(4) if k != d] + [5]
+        used = (T.abs().amax(dim=other) > 0).to(T.dtype)          # [N, chi]
+        M[:, d] = torch.diag_embed(used / used.sum(1, keepdim=True))
+    return M
+
+
 def program_maps(path):
     out = {}
     for line in open(path, errors="replace"):
@@ -112,27 +214,52 @@ def main():
     ap.add_argument("--tol", type=float, default=1e-8)
     ap.add_argument("--max-iter", type=int, default=2000)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--engine", choices=["batched", "site"], default="batched",
+                    help="batched: all sites at once, checkerboard order (fast); site: one message at a time")
+    ap.add_argument("--no-sym", action="store_true", help="batched engine: do not symmetrize the messages")
+    ap.add_argument("--reset-changed", action="store_true",
+                    help="batched engine, warm start: identity message on every bond whose dimension changed")
+    ap.add_argument("--single", action="store_true", help="batched engine: single precision, as the program")
+    ap.add_argument("--damp", type=float, default=1.0, help="batched engine: new = damp*update + (1-damp)*old")
     ap.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     a = ap.parse_args()
     s0, s1 = (int(x) for x in a.steps.split("-"))
     prog = program_maps(a.log)
     fout = open(a.out, "w") if a.out else None
-    msgs = {}
-    print(f"# matrix-message BP on the double layer, start={a.start}, tol={a.tol}, device={a.device}")
+    msgs, M = {}, None
+    print(f"# matrix-message BP on the double layer, engine={a.engine}, start={a.start}, tol={a.tol}, "
+          f"damp={a.damp}, device={a.device}")
     print("step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi")
     for t in range(s0, s1 + 1):
-        nx, ny, psi, modes = load(a.dump, t, a.device)
-        if a.start == "cold":
-            msgs = {}
-        n, its, delta = bp(psi, modes, msgs, a.tol, a.max_iter)
+        if a.engine == "site":
+            nx, ny, psi, modes = load(a.dump, t, a.device)
+            if a.start == "cold":
+                msgs = {}
+            n, its, delta = bp(psi, modes, msgs, a.tol, a.max_iter)
+            chi = max(max(x.shape[:-1]) for x in psi.values())
+            del psi
+        else:
+            nx, ny, chi, T, nb, parity = load_batched(a.dump, t, a.device)
+            if a.single:
+                T = T.float()
+            fresh = identity_messages(T, nb)
+            if a.start == "cold" or M is None or M.shape != fresh.shape:
+                M = fresh
+            else:                      # warm start; a bond that has just grown keeps the old block
+                dead = M.abs().amax(dim=(2, 3)) == 0
+                if a.reset_changed:    # as the program does: a bond that changed dimension restarts
+                    dead = dead | ((fresh != 0).sum(dim=(2, 3)) != prev_dims)
+                M[dead] = fresh[dead]
+            prev_dims = (fresh != 0).sum(dim=(2, 3))
+            n, its, delta = bp_batched(T, nb, parity, M, a.tol, a.max_iter, a.damp, not a.no_sym)
+            del T
         p = prog.get(t)
-        chi = max(max(x.shape[:-1]) for x in psi.values())
         pm = f"{p.mean():10.4f}" if p is not None else "       nan"
         dd = f"{abs(p - n).max():10.3f}" if p is not None else "       nan"
-        print(f"{t:4d}  {pm}   {n.mean():10.4f}   {dd}                {its:5d}   {delta:9.2e}   {chi}", flush=True)
+        lz = f"   ln Z_Bethe {bp_batched.log_z:9.4f}" if a.engine == "batched" else ""
+        print(f"{t:4d}  {pm}   {n.mean():10.4f}   {dd}                {its:5d}   {delta:9.2e}   {chi}{lz}", flush=True)
         if fout:
             fout.write(f"NLOC2 {t} " + " ".join(f"{x:.7e}" for x in n) + "\n"); fout.flush()
-        del psi
     if fout:
         fout.close()
 
