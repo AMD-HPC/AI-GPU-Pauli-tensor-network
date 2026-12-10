@@ -72,6 +72,46 @@ warm-started BP is closer to the truth than the exact contraction of its own net
 This is the second row of CF's table ("A jumps too, B does not: the ψ² surrogate fails,
 not BP: fix the network, not the BP"), with the addition that A fails earlier than the BP.
 
+## The right thing for the squared network: matrix messages (Paolo's question, 10 Dec)
+
+A BP on the double layer keeps a full χ×χ matrix on each directed bond:
+
+    M_out[i,i'] ∝ Σ_p Σ_{j,j',k,k',l,l'} ψ[i,j,k,l;p] ψ[i',j',k',l';p] M_a[j,j'] M_b[k,k'] M_c[l,l']
+
+The program's norm BP is this update with every message forced to be diagonal (it stores
+χ×χ messages and reads only the diagonal, stride χ+1). On 6 Dec I wrote that the two are
+equivalent because "off-diagonal entries stay zero". That is true of the ψ² update, which
+cannot create them, and false of the update above: the cross terms ψ[i,…]ψ[i',…] feed the
+off-diagonal entries unless the gauge is exactly canonical. That statement was my error.
+
+Tested offline on the saved tensors (`scripts/exact_ladder_nvt.py --bp2 cold`), starting
+from identity messages at every step, so with no help from a warm start. Mean of n:
+
+| χ=10 | step 20 | 36 | 40 | 49 | 50 | 51 | 60 | 80 |
+|---|---|---|---|---|---|---|---|---|
+| program (diagonal messages) | 0.0593 | 0.0445 | 0.0434 | 0.0461 | **0.2648** | 0.2643 | 0.2726 | 0.5065 |
+| matrix messages, cold start | 0.0596 | 0.0467 | 0.0453 | 0.0476 | 0.0479 | 0.0479 | 0.0478 | 0.0504 |
+| exact double layer (truth) | 0.0592 | 0.0452 | 0.0448 | 0.0471 | 0.0475 | 0.0475 | 0.0484 | 0.0515 |
+| sweeps of the matrix BP | 24 | 34 | 48 | 216 | 328 | 892 | 72 | 28 |
+
+| χ=20 | step 24 | 26 | 27 | 28 | 29 |
+|---|---|---|---|---|---|
+| program | 0.0834 | 0.0831 | **0.2468** | 0.2795 | 0.2872 |
+| matrix messages, cold start | 0.0870 | 0.0876 | 0.0874 | 0.0871 | 0.0867 |
+| exact double layer (truth) | 0.0825 | 0.0822 | 0.0815 | 0.0813 | 0.0809 |
+
+- The matrix-message BP has no jump and stays on the truth: within 0.001 of the true mean
+  at χ=10 (largest error at a site 0.07), within 0.006 at χ=20.
+- It does this from a cold start, so the correct solution is its own fixed point and not
+  an inheritance from earlier steps.
+- At χ=10 it needs many more sweeps around steps 49–51 (216, 328, 892 against 20–50
+  elsewhere): the fixed point is reached slowly exactly where the diagonal BP gives up.
+  Worth understanding.
+- Cost in the program: a message becomes χ² numbers (memory negligible next to the site
+  tensors), and one update costs about χ times more than the diagonal one (contract one
+  copy of the tensor with three matrices, then with the other copy). Not implemented in
+  the GPU code yet.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

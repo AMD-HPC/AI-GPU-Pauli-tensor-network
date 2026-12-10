@@ -120,6 +120,67 @@ def exactB(nx, psi):
     return Z, n
 
 
+# ── C: belief propagation on the double layer (matrix messages) ──────────────
+def dlbp(nx, psi, msgs=None, tol=1e-10, max_iter=2000):
+    """BP on the double-layer network of the ladder. A message on a bond is a chi x chi
+    matrix. Returns n(v), the messages (for a warm start) and the number of sweeps."""
+    nh = 2 * (nx - 1)
+    def bonds_of(v):
+        r, c = divmod(v, nx)
+        out = {}
+        if c > 0: out[0] = r * (nx - 1) + c - 1          # axis 0 = L
+        if c < nx - 1: out[1] = r * (nx - 1) + c         # axis 1 = R
+        out[2] = nh + c                                  # axis 2 = V
+        return out
+    dims = {}
+    for v, t in psi.items():
+        for ax, b in bonds_of(v).items():
+            dims[b] = t.shape[ax]
+    ends = {}
+    for v in psi:
+        for ax, b in bonds_of(v).items():
+            ends.setdefault(b, []).append(v)
+    if msgs is None:
+        msgs = {}
+    for b, d in dims.items():                    # message INTO site v along bond b
+        for v in ends[b]:
+            m = msgs.get((b, v))
+            if m is None or m.shape[0] != d:
+                msgs[(b, v)] = np.eye(d) / d
+    def env(v, skip=None, pauli=None):
+        """contract psi_v x psi_v with the incoming messages; leave axis `skip` open."""
+        t = psi[v] if pauli is None else psi[v][..., pauli:pauli + 1]
+        bo = bonds_of(v)
+        x = t                                    # [L, R, V, p]
+        y = t
+        for ax in (0, 1, 2):
+            if ax == skip:
+                continue
+            m = msgs[(bo[ax], v)] if ax in bo else np.ones((1, 1))
+            x = np.moveaxis(np.tensordot(m, x, axes=([1], [ax])), 0, ax)   # M[i,i'] psi[i']
+        if skip is None:
+            return float((x * y).sum())
+        other = [k for k in range(4) if k != skip]
+        return np.tensordot(x, y, axes=(other, other))                     # [i, i'] on axis skip
+    it = 0
+    for it in range(1, max_iter + 1):
+        delta = 0.0
+        for v in psi:
+            bo = bonds_of(v)
+            for ax, b in bo.items():
+                w = [u for u in ends[b] if u != v][0]
+                m = env(v, skip=ax)
+                m = 0.5 * (m + m.T); m /= np.trace(m)
+                delta = max(delta, float(abs(m - msgs[(b, w)]).max()))
+                msgs[(b, w)] = m
+        if delta < tol:
+            break
+    n = np.zeros(2 * nx)
+    for v in psi:
+        n[v] = 1.0 - env(v, pauli=0) / env(v)
+    return n, msgs, it
+
+
 def bp_from_log(path):
     out = {}
     for line in open(path, errors="replace"):
@@ -135,9 +196,13 @@ def main():
     ap.add_argument("--log", required=True)
     ap.add_argument("--steps", required=True, help="a-b")
     ap.add_argument("--no-double", action="store_true", help="skip the double-layer contraction")
+    ap.add_argument("--bp2", choices=["cold", "warm"], default=None,
+                    help="also run a BP on the double layer (matrix messages), from identity messages at "
+                         "every step (cold) or from the previous step's messages (warm)")
     a = ap.parse_args()
     s0, s1 = (int(x) for x in a.steps.split("-"))
     bp = bp_from_log(a.log)
+    msgs = None
     print("step  mean n: BP      A (psi^2)  B (double)   sum of weights A / B     max|BP-A|  max|A-B|  max|BP-B|  max chi")
     for t in range(s0, s1 + 1):
         nx, psi = load(a.dump, t)
@@ -148,8 +213,12 @@ def main():
         else:
             ZB, nB = exactB(nx, psi)
         b = bp[t]
+        extra = ""
+        if a.bp2:
+            nC, msgs, its = dlbp(nx, psi, msgs if a.bp2 == "warm" else None)
+            extra = f"   BP2 {nC.mean():8.4f}  max|BP2-B| {abs(nC - nB).max():8.2e}  sweeps {its}"
         print(f"{t:4d}  {b.mean():10.4f} {nA.mean():10.4f} {nB.mean():10.4f}   {ZA:10.6f} / {ZB:10.6f}   "
-              f"{abs(b - nA).max():9.2e} {abs(nA - nB).max():9.2e} {abs(b - nB).max():9.2e}   {chi}", flush=True)
+              f"{abs(b - nA).max():9.2e} {abs(nA - nB).max():9.2e} {abs(b - nB).max():9.2e}   {chi}{extra}", flush=True)
 
 
 if __name__ == "__main__":
