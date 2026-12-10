@@ -35,6 +35,20 @@ Ladder 2×41, source (1,20), nominal gate, mixed precision. Mean of n over the 8
 
 Full tables: `logs/repro_fixed/normbp/exact_ladder_chi{10,6}_steps1_80.txt`.
 
+At the nominal bond dimension, around the jump (`exact_ladder_chi20_steps24_29.txt`):
+
+| χ=20 | step 24 | 25 | 26 | 27 | 28 | 29 |
+|---|---|---|---|---|---|---|
+| BP (the program) | 0.0834 | 0.0832 | 0.0831 | **0.2468** | 0.2795 | 0.2872 |
+| A, exact ψ² | 0.1034 | 0.1341 | 0.1781 | 0.2891 | 0.3913 | 0.3245 |
+| B, exact double layer | 0.0825 | 0.0825 | 0.0822 | 0.0815 | 0.0813 | 0.0809 |
+| sum of weights, ψ² | 1.52 | 2.02 | 3.06 | 13.4 | 856 | 41.2 |
+| sum of weights, double layer | 1.045 | 1.049 | 1.054 | 1.060 | 1.066 | 1.079 |
+
+Same picture: the true mean is flat (0.0825 → 0.0809), the BP is on it until step 26
+(largest difference at a site 0.016–0.020), the squared network is already off (0.10–0.18),
+and at step 27 the BP goes to the squared network's side.
+
 ## What it shows
 
 1. **The true Pauli weight does not jump.** B is smooth for all 80 steps (largest change of
@@ -78,7 +92,6 @@ not BP: fix the network, not the BP"), with the addition that A fails earlier th
 
 ## Not done
 
-- Double layer at χ=20 around the jump (running: `exact_ladder_chi20_steps24_29.txt`).
 - Why the squared network's weight explodes when it does (which loops, which terms), and
   whether a cheap indicator exists on the full lattice, where no exact contraction is
   possible.
