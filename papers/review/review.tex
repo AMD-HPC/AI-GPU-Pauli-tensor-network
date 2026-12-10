@@ -100,8 +100,8 @@ of a step by algorithm, by number of cards and by number of streams. Section~\re
 shows that $C(t)$ is the same on one, two and three cards, and where it is not yet
 converged in the bond dimension. Section~\ref{sec:nvt} is about a failure: on the square
 lattice the estimate of $n(v,t)$ breaks down after a few tens of steps; we show how a run
-reveals it by itself, what it does and does not depend on, its cause, found with exact
-contractions on narrow strips, and a repair.
+reveals it by itself, its cause, found with exact contractions on narrow strips, and
+the belief propagation that repairs it.
 Section~\ref{sec:seismic} applies the code to a scan that finds a faulty coupling on 1024
 qubits in about 1~minute, and measures how often it names the right bond. Every number comes from one
 node with three AMD Instinct\texttrademark{} MI100 accelerators of 32~GB each, which we call
@@ -339,8 +339,9 @@ M^{\rm out}_{v,R}[i_R,i'_R]\;\propto\;\sum_{p}\;\sum_{\substack{i_L,i_U,i_D\\ i'
 \prod_{d\in\{L,U,D\}}M^{\rm in}_{v,d}[i_d,i'_d],
 \label{eq:fullbp}
 \end{equation}
-and Eq.~\eqref{eq:normbp} is this update with every message forced to be diagonal.
-Section~\ref{sec:nvt} shows what the difference costs.
+and Eq.~\eqref{eq:normbp} is this update with every message forced to be diagonal. We
+call the two the \emph{$\chi$ BP} and the \emph{$\chi\times\chi$ BP}, after the size
+of their messages, and Section~\ref{sec:nvt} shows what the difference costs.
 
 With several cards the lattice is cut into horizontal \emph{strips}, one per card. The row
 at a cut is stored on both sides: the strip above evolves it for three of the classes and
@@ -677,9 +678,10 @@ The stall of $C_\chi(t)$ also announces the failure of the Pauli-weight estimate
 subject of Section~\ref{sec:nvt}. There the map $n(v,t)$ jumps: its mean over the sites
 changes by more than 0.05 in one step, where it had been changing by less than 0.006. For
 the source at the center the jump comes 6 to 10 steps after the stall, at every $\chi$,
-and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). The autocorrelation itself shows no jump. We take the two as symptoms of one cause, the state truncated at
-$\chi$, seen through two different contractions; five bond dimensions are enough to
-suggest this and not to prove it.
+and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). The autocorrelation itself shows no jump, and
+Section~\ref{sec:nvt} traces the jump to the estimate of $n(v,t)$ and not to the state.
+That it follows the stall at every $\chi$ is an observation we record without an
+explanation.
 
 \begin{table}[H]
 \centering
@@ -701,22 +703,22 @@ slowest decay when the ratio stays below that (0.96 at $\chi=40$, 0.99 at $\chi=
 
 
 % ─────────────────────────────────────────────────────────────────────────────
-\section{The Pauli weight: a failure, its cause and a repair}
+\section{The Pauli weight: the $\chi$ BP and the $\chi\times\chi$ BP}
 \label{sec:nvt}
 
-The Pauli weight is where the simulation failed, and this section is about that failure.
-On the $11\times11$ lattice nothing is wrong: the maps on one and two cards agree to
-about $10^{-4}$ early and $10^{-2}$ late over 40 steps, and the bound
-$n(c,t)\ge C(t)^2$ holds. On the $21\times21$ lattice, followed for longer, the estimate
-of $n(v,t)$ by Eq.~\eqref{eq:normbp} breaks down after a few tens of steps, abruptly. We
-describe what is observed, then what it does not depend on and what it does depend on.
-These three parts are the record of how we looked for the cause, in the order in which
-we worked. The last two parts give the cause, which is the
-squared network of Section~\ref{sec:sim} and not the belief propagation, and the
-repair, which is the belief propagation of Eq.~\eqref{eq:fullbp}. The scan of
-Section~\ref{sec:seismic} uses 3 steps and is not affected.
+The Pauli weight can be estimated from the same tensors by the two belief propagations of
+Section~\ref{sec:sim}. The $\chi$ BP, Eq.~\eqref{eq:normbp}, works on the squared network
+and its message is a vector of $\chi$ numbers; it is the cheaper one and the one our
+programs have used so far. The $\chi\times\chi$ BP, Eq.~\eqref{eq:fullbp}, works on the
+double layer and its message is a matrix. On the $11\times11$ lattice and 40 steps the
+$\chi$ BP shows nothing wrong: the maps on one and two cards agree to about $10^{-4}$
+early and $10^{-2}$ late, and the bound $n(c,t)\ge C(t)^2$ holds. On the $21\times21$
+lattice, followed for longer, it fails after a few tens of steps, abruptly. This section
+shows the failure, traces it to the square by exact contractions on narrow strips, and
+shows that the $\chi\times\chi$ BP does not have it, at a price in convergence that we
+measure. The scan of Section~\ref{sec:seismic} uses 3~steps and is not affected.
 
-\subsection{The jump}
+\subsection{The jump of the $\chi$ BP}
 
 The Pauli weight $n(v,t)$ is a probability: the probability that a Pauli string of
 $O(t)$, drawn with weight $c_P^2$, acts on site $v$. Its mean over the sites,
@@ -726,21 +728,16 @@ $O(t)$, drawn with weight $c_P^2$, acts on site $v$. Its mean over the sites,
 is the fraction of the lattice that the operator occupies. A gate moves weight only
 between neighboring sites, and what we observe is a mean that changes smoothly: in all
 our runs on $21\times21$ it changes by at most 0.0053 from one step to the next, until a
-step at which it changes by 0.06 to 0.47. We
-call that step the \emph{jump}, and we detect it as the first step with
-$|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest change seen before it in any
-run.\footnote{A change of the mean is a change of the distribution. The
-Kolmogorov--Smirnov distance between the maps of two consecutive steps marks the same
-steps: from step 12 on it decreases from 0.07 to 0.02, and at the jump it is 0.13 to
-0.57. It is of no use in the first 10~steps, while the wave is still reaching new
-sites.}
-
-A jump is not something the dynamics produces: Section~\ref{sec:cause} shows, on
-lattices where the weight can be computed exactly, that the true $\bar n(t)$ has none.
-It is the belief propagation of Eq.~\eqref{eq:normbp} leaving one solution for another,
-in which the map is filled: the diamond that the wave has drawn so far is lost in a
-single step, and the weight then spreads over the rest of the light cone
-(Figure~\ref{fig:jump}). On $21\times21$ it happens after 25 to 45 steps.
+step at which it changes by 0.06 to 0.47. We call that step the \emph{jump}, and we
+detect it as the first step with $|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest
+change seen before it in any run.\footnote{A change of the mean is a change of the
+distribution. The Kolmogorov--Smirnov distance between the maps of two consecutive steps
+marks the same steps: from step 12 on it decreases from 0.07 to 0.02, and at the jump it
+is 0.13 to 0.57. It is of no use in the first 10~steps, while the wave is still reaching
+new sites.} At the jump the diamond that the wave has drawn so far is lost in a single
+step, and the weight then spreads over the rest of the light cone
+(Figure~\ref{fig:jump}). On $21\times21$ it happens after 25 to 45 steps, depending on
+the bond dimension and without order in it (Table~\ref{tab:ct21}).
 
 \begin{figure}[H]
 \centering
@@ -752,194 +749,30 @@ cross marks the source.}
 \label{fig:jump}
 \end{figure}
 
-A run can nevertheless recognize the failure from its own output, with no reference. In
-each of the 13 runs we made on $21\times21$ the mean $\bar n(t)$ jumps while $|C(t)|$,
-computed from the same state, changes by the same factor as in the step before (for
-example 0.989 and 0.989 at $\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps
-under a smooth $C(t)$ is the signature of two estimates of different kinds made on the
-same tensors: that of $C(t)$ works on the network of the operator, and that of $n(v,t)$
-on a surrogate of it (Section~\ref{sec:cause}). The second still converges at every
-step; what changes at the jump is the solution it converges to. The number of BP rounds is a weaker signal: it at
-least doubles at the jump in 7 of the 13 runs, and later or not at all in the others.
+The jump is not numerical and not a matter of layout. A run entirely in double precision
+jumps at the same step, with the same maps; one card with no cut and three cards jump
+alike; and sources at the center, next to an edge and next to a corner jump within
+5~steps of each other. Before and after it the weight outside the light cone of the
+source is zero, so the filled map is wrong and still causal.
 
-\subsection{What it does not depend on}
-
-This is a failure of the simulation, and the most instructive one we have. We first
-removed, one by one, the causes one would suspect. Every item of this list was obtained
-with the estimator of Eq.~\eqref{eq:normbp}.
-
-\begin{itemize}
-\item \emph{Not the precision.} A run entirely in double precision jumps at the same step,
-      with the same maps.
-\item \emph{Not the cuts.} One card with no cut and three cards jump alike.
-\item \emph{Not a second source.} One source is enough.
-\item \emph{Not the boundary.} Table~\ref{tab:notboundary}: at $\chi=20$ a source at the
-      center has touched no edge when the map jumps, a source at $(5,5)$ has been against
-      two edges for 20 steps, and a source at $(2,2)$ since the start. They jump within
-      5~steps of each other.
-\item \emph{Not the area covered.} In the same four runs the wave covers 157, 147, 137 and
-      81 sites one step before the jump.
-\item \emph{Not causality.} Before and after the jump the weight outside the light cone of
-      the source is zero (below $10^{-31}$). The jump takes the map from 9 hops to 13--15
-      hops in one step, but the light cone at step 25 has a radius of 25: the filled map is
-      wrong and still causal. No rule that confines the weight to the light cone can
-      prevent it.
-\item \emph{Not the bond dimension in any simple way.} It comes at step 26--28 for
-      $\chi=20$ and $\chi=60$, and later in between (Table~\ref{tab:ct21}).
-\item \emph{Not the starting point of the iteration alone.} Started from uniform messages
-      at every step, the BP gives the filled map from the beginning; a damped update
-      delays the jump (from step 27 to step 57 with a factor 0.5) and does not remove it.
-\end{itemize}
-
-\begin{table}[H]
-\centering
-\begin{tabular}{lrrrr}
-\toprule
-Source & $(10,10)$ & $(5,10)$ & $(5,5)$ & $(2,2)$ \\
-\midrule
-Edges of the lattice touched & none & 1 & 2 & 2 \\
-Sites with $n>10^{-3}$ one step before the jump & 157 & 147 & 137 & 81 \\
-Reach of the wave, in hops, one step before the jump & 9 & 9 & 9 & 9 \\
-Step of the jump & 25 & 28 & 27 & 30 \\
-\bottomrule
-\end{tabular}
-\caption{$21\times21$ lattice, one card, $\chi=20$, four positions of the source. The reach
-is the largest distance from the source of a site with $n>10^{-3}$.}
-\label{tab:notboundary}
-\end{table}
-
-What the four runs of Table~\ref{tab:notboundary} do have in common is the length of the
-wave. One step before the jump it reaches 9 hops from the source in all four, whatever the
-edges and the area; at $\chi=30$ it reaches 10, and at $\chi=40$ to 60 it reaches 11 or
-12. That reach is already attained around step 20: the front stops advancing, $C_\chi(t)$
-stalls (Section~\ref{sec:ct}), and some steps later the map jumps.
-
-\subsection{What it does depend on}
-\label{sec:depends}
-
-Two things move the jump: the loops of the lattice and the strength of the gate.
-
-A BP is exact on a lattice without loops, so the lattice is the first thing to vary.
-Table~\ref{tab:ladders} goes from a chain to the square lattice, on lattices 41 sites long
-with the source in the middle.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{llll}
-\toprule
-Lattice & $\chi$ & Largest change of $\bar n$ & Jump \\
-\midrule
-Chain, $1\times41$ & 2, 3, 4, 8, 20 & 0.013 to 0.015 & none in 80 steps \\
-Ladder, $2\times41$ & 20 & 0.16 & steps 27 and 40 \\
-Three rows, $3\times41$ & 20 & 0.19 & step 36 \\
-Five rows, $5\times41$ & 20 & 0.48 & step 53 \\
-$21\times21$ (Table~\ref{tab:notboundary}) & 20 & 0.06 to 0.25 & steps 25 to 30 \\
-\bottomrule
-\end{tabular}
-\caption{Lattices 41 sites long with the source in the middle, 80 steps. The third
-column is the largest change of $\bar n$ in one step. On the chain $\bar n(t)$ grows by about 0.012 per step for
-80 steps at every bond dimension, including $\chi=2$, where every bond is saturated and
-the wave is slowed to a third of its speed.}
-\label{tab:ladders}
-\end{table}
-
-The chain never jumps: not at $\chi=20$, where the wave runs freely to both ends, and not
-at $\chi=2$, where the truncation is as strong as it can be. So truncation alone does not
-cause the jump. A single row of loops is enough to bring it back, at a step close to that
-of the full lattice, and with the same prelude: the front stops advancing (the mean stays
-at 0.083 from step 22 to 26 on the ladder, and falls from 0.092 to 0.049 on three rows)
-and then the map jumps.
-
-The length of the loop matters. On the ladder we can choose the length of the shortest loop:
-keeping only every $K$-th rung leaves loops of $2K+2$ bonds (Table~\ref{tab:rungs}).
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{lrll}
-\toprule
-Ladder $2\times41$, $\chi=20$ & Shortest loop & Largest change of $\bar n$ & Jump \\
-\midrule
-Every rung & 4 bonds & 0.16 & step 27 \\
-Every 2nd rung & 6 bonds & 0.006 & none in 80 steps \\
-Every 3rd rung & 8 bonds & 0.006 & none \\
-Every 5th rung & 12 bonds & 0.005 & none \\
-Every 10th rung & 22 bonds & 0.005 & none \\
-One rung (two chains joined once) & no loop & 0.007 & none \\
-\bottomrule
-\end{tabular}
-\caption{With the nominal gate only the loops of four bonds produce the jump within 80
-steps. A loop of six bonds, the length of a hexagon, is already long enough to avoid it
-for that time.}
-\label{tab:rungs}
-\end{table}
-
-With the nominal gate, only the loops of four bonds, the plaquettes of the square
-lattice, produce the jump within 80 steps. With loops of six bonds or more the mean $\bar n(t)$ stays flat for 80 steps, as on a
-tree. On the ladder, removing rungs also thins the connections between the two rows, so we
-repeated the test in a way that keeps the connectivity and changes only the loop. If on
-the $21\times21$ lattice the vertical bond below site $(r,c)$ is kept only when $r+c$ is
-even, every site has its two horizontal bonds and one vertical bond: this is the
-hexagonal lattice drawn as a brick wall, with loops of six bonds. With the same source,
-gate and $\chi=20$ as the square lattice that jumps at steps 25 to 28, the hexagonal
-lattice does not jump in 80 steps; $\bar n(t)$ never changes by more than 0.0012 in one
-step, and by no more than 0.0015 at $\chi=40$. The two tests together separate the length
-of the loop from the number of neighbors: the full ladder and the hexagonal lattice both
-have three neighbors per site, and only the one with loops of four bonds jumps. One limit
-applies to all these negative results: in them the wave is stalled by the truncation, so
-they show that a stalled wave among longer loops stays as it is, where among plaquettes
-it jumps within a few steps. The limit is real. With the hopping angle doubled, the gate
-that brings the jump of the ladder from step 27 to step 9
-(Table~\ref{tab:angles}), the hexagonal lattice jumps as well, at step 69. Loops of six
-bonds delay the failure; they do not prevent it.
-
-The second thing is the gate. Its angles are the other way, besides the lattice, to speed
-the wave up or slow it down, and the jump follows the wave. On the full ladder, halving
-the $XX+YY$ angle moves the jump from step 27 to step 71, and doubling it brings it to
-step 9 (Table~\ref{tab:angles}). What does not change is the wave at the moment of the
-jump: in all three runs it carries about six sites' worth of weight and reaches 6 to
-9~hops, and the same holds when the $ZZ$ angle is changed to 1.5 or 0.5. The jump is
-thus tied to the size the wave has reached, and the gate decides how many steps it takes
-to get there. The jump is there at every $ZZ$ angle we tried, including the isotropic gate
-and the gate with no $ZZ$ rotation at all, so it is not a feature of our anisotropic
-circuit. For $ZZ$ angles of 0.25 and less the wave does not stall first, and it is larger
-when the map jumps (17 to 20 sites' worth, 10 to 12 hops): the stall is not a
-precondition of the jump.
-
-\begin{table}[H]
-\centering
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrrrr}
-\toprule
-$XX{+}YY$ angle & 0.05 & 0.10 & 0.20 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 \\
-$ZZ$ angle      & 1.0  & 1.0  & 1.0  & 1.5  & 0.5  & 0.25 & 0.10 & 0 \\
-\midrule
-Step of the jump & 71 & 27 & 9 & 19 & 57 & 28 & 43 & 60 \\
-Weight one step before (sites) & 5.6 & 6.8 & 5.6 & 6.8 & 5.9 & 17.0 & 19.8 & 16.5 \\
-Reach one step before (hops) & 9 & 7 & 6 & 7 & 8 & 10 & 12 & 11 \\
-\bottomrule
-\end{tabular}
-\caption{Ladder $2\times41$, $\chi=20$, 80 steps, the same gate on every bond. The second
-column is the nominal gate. The weight of the wave is $\sum_v n(v,t)$.}
-\label{tab:angles}
-\end{table}
+A run can recognize the jump from its own output, with no reference. In each of the 13
+runs we made on $21\times21$ the mean $\bar n(t)$ jumps while $|C(t)|$, computed from the
+same state, changes by the same factor as in the step before (for example 0.989 and
+0.989 at $\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps under a smooth $C(t)$
+is the signature of two estimates of different kinds made on the same tensors: that of
+$C(t)$ works on the network of the operator, and that of $n(v,t)$ on a surrogate of it.
 
 \subsection{The cause: the squared network}
 \label{sec:cause}
 
-The facts so far are these: the estimate fails in one step; the failure is not numerical
-and not tied to the boundary, the layout or, in any simple way, the bond dimension; it
-comes soonest with loops of four bonds, later with loops of six, and never on a chain;
-and its step follows the size of the wave. They say where the
-failure appears and not which of the two approximations of Eq.~\eqref{eq:normbp} is
-responsible, the belief propagation or the square. To separate them we need the true
-value, and on a strip of a few rows we can have it: the double layer of
-Section~\ref{sec:sim} is contracted exactly, column by column, from the site tensors
-that a run saves at every step. The same can be done for the squared network. On the
-ladder this gives four numbers for the same tensors: the exact contraction of the double
-layer, which is the true $n(v,t)$ of the stored state; the exact contraction of the
-squared network; and the BP estimate of each.
+Equation~\eqref{eq:normbp} contains two approximations, the belief propagation and the
+square, and the jump does not say which one is responsible. To separate them we need the
+true value, and on a strip of a few rows we can have it: the double layer is contracted
+exactly, column by column, from the site tensors that a run saves at every step. The
+same can be done for the squared network. On the ladder this gives four numbers for the
+same tensors: the exact contraction of the double layer, which is the true $n(v,t)$ of
+the stored state; the exact contraction of the squared network; and the BP estimate of
+each.
 
 Figure~\ref{fig:exact}, left, shows them on the ladder at $\chi=10$, and three things can
 be read from it. The first is that the true mean does not jump: over the 80 steps it
@@ -947,23 +780,63 @@ never changes by more than 0.0056 in one step. The second is that the squared ne
 fails by itself, with no BP involved: from step 33 its exact contraction leaves the true
 value and goes to a filled map, and the sum of its weights, which for the double layer
 stays between 1 and 2.4, grows to $10^{8}$ by step 40 and $10^{14}$ by step 80. The third
-is what the jump is. The BP on the squared network stays near the true value for another
-16~steps, because it starts every step from the messages of the previous one, and at
-step 50 it lets go; at step 80 it gives 0.5065 where the exact contraction of the squared
-network gives 0.5039. The jump is therefore the BP reaching the correct answer of the
-wrong network. Between steps 33 and 49 the estimate is better than the network it is
-computed on. At $\chi=20$ the order of events is the same: the squared network is off
-from about step 23, the BP jumps at step 27, and the true mean moves from 0.0825 to
-0.0809 across the jump.
+is what the jump is. The $\chi$ BP stays near the true value for another 16~steps,
+because it starts every step from the messages of the previous one, and at step 50 it
+lets go; at step 80 it gives 0.5065 where the exact contraction of the squared network
+gives 0.5039. The jump is therefore the BP reaching the correct answer of the wrong
+network. Between steps 33 and 49 the estimate is better than the network it is computed
+on. At $\chi=20$ the order of events is the same: the squared network is off from about
+step 23, the $\chi$ BP jumps at step 27, and the true mean moves from 0.0825 to 0.0809
+across the jump. On strips of three and five rows, as wide as an exact contraction
+allows, the true mean does not jump either, and the $\chi$ BP does
+(Table~\ref{tab:conv}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figs/nvt_exact_and_matrix_bp.png}
 \caption{Mean of the map against the step. Left: ladder $2\times41$, $\chi=10$, where both
 networks are contracted exactly. Right: $21\times21$, $\chi=20$, source at the center,
-where no exact contraction is available; the circles are the BP on the double layer
+where no exact contraction is available; the circles are the $\chi\times\chi$ BP
 recomputed offline from the saved tensors, in double precision.}
 \label{fig:exact}
+\end{figure}
+
+This is also why the autocorrelation never jumps: its BP, Eq.~\eqref{eq:ctbp}, works on
+the network of the operator itself, with no surrogate. The square is exact only in a
+canonical gauge, which the bond vectors provide on a lattice without loops: on a chain
+the $\chi$ BP never jumps, in 80~steps at bond dimensions from 2 to 20. On a lattice with
+loops the gauge is canonical only approximately, and how long the square survives depends
+on the lattice and on the gate; the notes in the repository record those tests.
+
+\subsection{The $\chi\times\chi$ BP}
+\label{sec:repair}
+
+If the square is the cause, the repair is to keep the BP and drop the square. On the
+strips the $\chi\times\chi$ BP follows the exact value for the 80~steps, with no jump
+(the green line of Figure~\ref{fig:exact}): its mean differs from the exact one by
+0.0007 to 0.006, averaged over the steps. It is still a BP on a lattice with loops and
+it is not exact: on the strip of three rows at $\chi=10$ the true mean rises from 0.04
+to 0.07 around step 50 and comes back, and the BP does not follow it.
+
+On the $21\times21$ lattice there is no exact value to compare with, and what we can say
+is of a different kind. Where the $\chi$ BP jumps, at steps 25 to 37 depending on the
+run, the $\chi\times\chi$ BP on the same tensors does not jump in 60~steps
+(Table~\ref{tab:conv}): at $\chi=20$ the mean $\bar n(t)$ never changes by more than
+0.0032 in one step, and the map stays the diamond that the wave has drawn
+(Figure~\ref{fig:exact}, right, and Figure~\ref{fig:maps}). The wave has stalled, as on
+the strips, and its mean decreases slowly, from 0.036 at step 20 to 0.023 at step 60. An
+independent implementation, written in a different language and run in double precision
+on the saved tensors, agrees with the program to $5\times10^{-5}$ in the mean and
+$10^{-3}$ at every site. Cut into three strips on three cards, the estimate equals that
+of one strip to $6\times10^{-4}$ at every site.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{figs/nvt_maps_two_bps.png}
+\caption{$21\times21$, $\chi=20$, source at the center (cross): the map $n(v,t)$ from the
+same tensors by the $\chi$ BP (top) and by the $\chi\times\chi$ BP (bottom). The $\chi$ BP jumps
+at step 25.}
+\label{fig:maps}
 \end{figure}
 
 \begin{table}[H]
@@ -971,87 +844,45 @@ recomputed offline from the saved tensors, in double precision.}
 \small
 \begin{tabular}{llcccc}
 \toprule
- & & \multicolumn{2}{c}{Largest change of $\bar n$ in one step} & Squared network: & Double layer: \\
-Strip & $\chi$ & exact & BP on the double layer & jump of the BP & BP minus exact \\
+ & & & $\chi$ BP & \multicolumn{2}{c}{$\chi\times\chi$ BP} \\
+Lattice & $\chi$ & Exact $\bar n(t)$ & jump & jump & slow steps (most rounds) \\
 \midrule
-$2\times41$ & 10 & 0.0056 & 0.0058 & step 50 & 0.0007 \\
-$3\times41$ & 8  & 0.0074 & 0.0055 & step 34 & 0.0021 \\
-$3\times41$ & 10 & 0.0206 & 0.0055 & step 34 & 0.0062 \\
-$5\times41$ & 4  & 0.0035 & 0.0036 & step 53 & 0.0007 \\
+Strip $2\times41$ & 10 & smooth & step 50 & none in 80 steps & 51--56 (200) \\
+Strip $3\times41$ & 10 & smooth & step 34 & none in 80 steps & 31 (177) \\
+Strip $5\times41$ & 4  & smooth & step 53 & none in 80 steps & 34--36 (200) \\
+$21\times21$, one card & 20 & not available & step 25 & none in 60 steps & 41--47 (200) \\
+$21\times21$, three cards & 20 & not available & step 28 & none in 60 steps & 42--46 (200) \\
+$21\times21$, three cards & 30 & not available & step 37 & none in 60 steps & 34--40 (187) \\
 \bottomrule
 \end{tabular}
-\caption{Strips on which the double layer is contracted exactly, 80 steps, source in the
-middle. The exact contraction holds $\chi^{2N_y}$ numbers for $N_y$ rows, which sets the
-bond dimension of each row of the table. Last column: difference between the BP on the
-double layer and the exact value, in the mean of the map, averaged over the 80 steps.}
-\label{tab:strips}
+\caption{The two belief propagations on the same tensors, one source in the middle. A
+step of the $\chi\times\chi$ BP starts from the messages of the step before and makes
+20~rounds, then more until no message changes by more than $10^{-5}$, with a limit of
+200. A slow step is one that needs 30 or more of these further rounds; the other steps need
+1 on one card and about 15 on three.}
+\label{tab:conv}
 \end{table}
 
-Table~\ref{tab:strips} repeats the test on wider strips, as wide as an exact contraction
-allows. On none of them does the true mean jump, and on all of them the BP on the squared
-network does.
+The $\chi\times\chi$ BP has a convergence issue of its own, and
+Table~\ref{tab:conv} is its summary. It comes in three parts. The first is that this BP
+has other solutions too. Started from uniform messages at every step, it gives the same
+map as above until step 36, and from step 37 a different one, with a mean of 0.10 to
+0.17; on the strip of three rows this happens from step 34. The solution that follows
+the true value on the strips is the one reached by continuity, starting every step from
+the messages of the step before. The second is how little it takes to lose it. A gate
+can change the dimension of its bond, and our first version restarted the two messages
+of such a bond from the identity: on $21\times21$ that estimate jumped at step 48, when
+29 of the 840 bonds had changed. Keeping the messages across the change, with zeros in
+the new rows and columns, removes that jump. The third is that the convergence is not
+uniform in time. In every run there is a short stretch of slow steps, at which the
+number of rounds grows by an order of magnitude and reaches our limit or comes close
+to it, and after which
+it returns to normal; iterated to $10^{-10}$ offline, the worst step on $21\times21$ at
+$\chi=20$ needs 800 rounds. These few steps dominate the cost: on one card they take
+1318~s of the 3156~s of the 60~steps.
 
-This answers the two questions that the first three parts left open. The autocorrelation
-never jumps because its BP, Eq.~\eqref{eq:ctbp}, works on the network of the operator
-itself, with no surrogate. And the loops of four bonds matter because the square is exact
-only in a canonical gauge, which the bond vectors provide on a lattice without loops; a
-loop spoils it, and we read the tests of Section~\ref{sec:depends} as saying that the
-shortest loop spoils it soonest. That reading is an inference from where the failure
-appears. We have not derived the size of the dropped terms from the length of the loop.
-
-\subsection{The repair: messages that are matrices}
-\label{sec:repair}
-
-If the square is the cause, the repair is to keep the BP and drop the square: the belief
-propagation on the double layer, Eq.~\eqref{eq:fullbp}, whose messages are
-$\chi\times\chi$ matrices. On the strips it follows the exact value for the 80 steps,
-with no jump (Table~\ref{tab:strips} and the green line of Figure~\ref{fig:exact}); on
-the ladder at $\chi=20$ it gives 0.087 across the steps where the true mean is 0.082 and
-the squared estimate jumps. It is still a BP on a lattice with loops and it is not
-exact: on the strip of three rows at $\chi=10$ the true mean rises from 0.04 to 0.07
-around step 50 and comes back, and the BP does not follow it.
-
-On the $21\times21$ lattice there is no exact value to compare with, and what we can say
-is of a different kind. With the source at the center and at $(5,5)$, at $\chi=20$, the
-squared estimate jumps at steps 25 and 27. The matrix estimate, on the same tensors, does
-not jump in 60~steps: $\bar n(t)$ never changes by more than 0.0032 in one step, and the
-map stays the diamond that the wave has drawn (Figure~\ref{fig:exact}, right, and
-Figure~\ref{fig:maps}). The wave has stalled, as on the strips, and its mean decreases
-slowly, from 0.036 at step 20 to 0.023 at step 60. An independent implementation, written
-in a different language and run in double precision on the saved tensors, agrees with the
-program to $5\times10^{-5}$ in the mean and $10^{-3}$ at every site. Before the jump of
-the squared estimate, the two differ by at most 0.06 at a site with the source at the
-center. On the hexagonal lattice with the nominal gate,
-where the squared estimate does not jump, the two agree to 0.02 at every site for
-80~steps; with the stronger hopping, where the squared estimate jumps at step 69, the
-matrix estimate does not jump in 80~steps.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.9\linewidth]{figs/nvt_maps_two_bps.png}
-\caption{$21\times21$, $\chi=20$, source at the center (cross): the map $n(v,t)$ from the
-same tensors by the BP on the squared network (top) and on the double layer (bottom).
-The squared estimate jumps at step 25.}
-\label{fig:maps}
-\end{figure}
-
-Three things had to be learned to make it work, and they are worth more than the
-result. The first is that the matrix BP has other solutions too. Started from uniform
-messages at every step, it gives the same map as above until step 36, and from step 37 a
-different one, with a mean of 0.10 to 0.17; on the strip of three rows this happens from
-step 34. The solution that follows the true value on the strips is the one reached by
-continuity, starting every step from the messages of the step before. The second is how
-little it takes to lose it. A gate can change the dimension of its bond, and our first
-version restarted the two messages of such a bond from the identity: on $21\times21$
-that estimate jumped at step 48, when 29 of the 840 bonds had changed. Keeping the
-messages across the change, with zeros in the new rows and columns, removes that jump.
-The third is that the convergence is not uniform in time. Twenty rounds are enough at
-almost every step, but between steps 41 and 47 the BP needs many more, up to our limit
-of 200 at step 43 and 800 when it is iterated to $10^{-10}$ offline, and then it
-recovers. These seven steps take 1318~s of the 3156~s of the whole run.
-
-A run on the double layer also has an internal check with a meaning. The BP gives an
-estimate of the sum of all the weights, $Z=\sum_P c_P^2$, as the product of the site
+A run of the $\chi\times\chi$ BP also has an internal check with a meaning. The BP gives
+an estimate of the sum of all the weights, $Z=\sum_P c_P^2$, as the product of the site
 normalizations divided by that of the bonds. The true sum is of order 1: on the ladder
 its exact value stays between 1 and 2.4. On the solution reached by continuity $\ln Z$
 stays between 0 and 0.43 for the 60~steps. On the solutions reached from uniform messages
@@ -1062,11 +893,11 @@ can be rejected without a reference.
 The price is in the BP. A message has $\chi^2$ numbers in place of $\chi$, which is
 negligible next to the site tensors, and one update costs of the order of $\chi^5$
 operations in place of $\chi^4$. On one card at $\chi=20$ the BP of a step takes 9 to
-20~s in place of 2 to 6~s, and the first 40 steps take 1089~s in place of 709~s. Cut into three strips on three cards, the matrix estimate equals that of one strip to
-$6\times10^{-4}$ at every site for the 60~steps. For the scan of
-Section~\ref{sec:seismic}, which uses 3~steps, the two estimates give the same scores to
-four decimals and maps equal to $5\times10^{-5}$, and a run takes 47~s in place of 14~s:
-the scan keeps the squared estimate. The matrix BP is an option of the programs.
+20~s in place of 2 to 6~s, and the first 40 steps take 1089~s in place of 709~s. For the
+scan of Section~\ref{sec:seismic}, which uses 3~steps, the two BPs give the same scores
+to four decimals and maps equal to $5\times10^{-5}$, and a run takes 47~s in place of
+14~s: the scan keeps the $\chi$ BP. The $\chi\times\chi$ BP is an option of the
+programs.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}
@@ -1264,7 +1095,8 @@ three cards. It needs a larger machine, which we do not have access to at presen
 The estimate of the Pauli weight on the squared network fails on lattices with loops,
 after a few tens of steps on the square lattice. The belief propagation on the double
 layer removes that failure wherever we could check it against an exact value, on strips
-of up to five rows, and on $21\times21$ at $\chi=20$ it gives a smooth map for 60~steps.
+of up to five rows, and on $21\times21$ at $\chi=20$ and 30 it gives a smooth map for
+60~steps.
 Three limits remain. On the full lattice there is no exact reference, and our evidence
 is indirect: the smoothness of the map, the estimated total weight, and an independent
 implementation. The matrix BP has more than one solution, and we follow the right one by

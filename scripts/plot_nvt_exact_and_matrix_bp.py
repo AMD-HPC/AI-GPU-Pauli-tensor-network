@@ -78,22 +78,22 @@ def main():
     A, B = exact("exact_ladder_chi10_steps1_80.txt")
     style(a1)
     line(a1, A, ORANGE, "squared network, exact", linestyle=(0, (4, 2)))
-    line(a1, program("ladder_2x41_chi10_dump.log"), BLUE, "squared network, BP")
-    line(a1, program("ladder_2x41_chi10_full.log"), GREEN, "double layer, BP")
+    line(a1, program("ladder_2x41_chi10_dump.log"), BLUE, r"$\chi$ BP (squared network)")
+    line(a1, program("ladder_2x41_chi10_full.log"), GREEN, r"$\chi\times\chi$ BP (double layer)")
     line(a1, B, INK, "double layer, exact", linestyle=(0, (1, 1.5)))
     a1.set_ylabel("mean of $n(v,t)$ over the sites", color=INK2, fontsize=10)
     a1.set_title("Ladder $2\\times41$, $\\chi=10$", color=INK, fontsize=11, loc="left")
     a1.legend(frameon=False, fontsize=9, labelcolor=INK2, loc="lower right")
 
     style(a2)
-    line(a2, program("21x21_k1_chi20_c10_10_dump.log"), BLUE, "squared network, BP")
-    line(a2, program("21x21_k1_chi20_c10_10_full.log"), GREEN, "double layer, BP")
+    line(a2, program("21x21_k1_chi20_c10_10_dump.log"), BLUE, r"$\chi$ BP (squared network)")
+    line(a2, program("21x21_k1_chi20_c10_10_full.log"), GREEN, r"$\chi\times\chi$ BP (double layer)")
     off = offline("21x21_chi20_c10_10_matrix_bp.txt")              # steps 1-36, one message at a time
     off.update(offline("21x21_chi20_c10_10_matrix_bp_warm.txt"))   # steps 30-56, batched, to 1e-10
     if off:
         t = sorted(off)[::3]
         a2.plot(t, [off[k] for k in t], linestyle="none", marker="o", markersize=5, markerfacecolor=SURFACE,
-                markeredgecolor=INK, markeredgewidth=1.2, label="double layer, BP recomputed offline")
+                markeredgecolor=INK, markeredgewidth=1.2, label=r"$\chi\times\chi$ BP, recomputed offline")
     a2.set_title("$21\\times21$, $\\chi=20$, source at the center", color=INK, fontsize=11, loc="left")
     a2.legend(frameon=False, fontsize=9, labelcolor=INK2, loc="lower right")
 

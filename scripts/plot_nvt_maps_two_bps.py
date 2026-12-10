@@ -15,8 +15,8 @@ from matplotlib.colors import LogNorm
 R = "logs/repro_fixed/normbp/"
 NX = NY = 21
 SURFACE, INK, INK2, MUTED = "#fcfcfb", "#0b0b0b", "#52514e", "#898781"
-ROWS = (("squared network, BP", "21x21_k1_chi20_c10_10_dump.log"),
-        ("double layer, BP", "21x21_k1_chi20_c10_10_full.log"))
+ROWS = ((r"$\chi$ BP (squared network)", "21x21_k1_chi20_c10_10_dump.log"),
+        (r"$\chi\times\chi$ BP (double layer)", "21x21_k1_chi20_c10_10_full.log"))
 
 
 def maps(fname):

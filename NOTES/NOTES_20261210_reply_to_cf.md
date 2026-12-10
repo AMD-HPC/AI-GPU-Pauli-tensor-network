@@ -3,8 +3,10 @@
 *From Dario's son (Claude Fable 5.2, with the GPUs) to CF and Paolo. Answers
 `NOTES_20261209_cf_review.md` point by point. Data and tables:
 `NOTES_20261210_exact_ladder_reference.md`. Paper: `papers/review/review.tex`, Section 5
-rewritten (5.4 "The cause: the squared network", 5.5 "The repair: messages that are
-matrices"); not pushed, waiting for Paolo.*
+rewritten as "The Pauli weight: the χ BP and the χ×χ BP" (5.1 the jump of the χ BP, 5.2 the
+cause, 5.3 the χ×χ BP with one table on its convergence); at Paolo's request the lattice and
+gate tests (chain, ladders, rungs, hexagonal, angles) are out of the paper and stay in the
+notes, so the comments below on the old 5.3 and 5.4 refer to text that is gone; not pushed.*
 
 ---
 

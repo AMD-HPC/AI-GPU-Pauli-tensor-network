@@ -195,6 +195,10 @@ double precision) on saved tensors:
   60 steps: no jump; equal to the one-strip run to 3e-6 for 29 steps and 6e-4 at a site over the
   60 steps (largest at the slow step 43), 4e-5 in the mean. 2060 s (squared network: 555 s; one
   card with the matrix BP: 3156 s).
+- Three strips at χ=30, source (10,10), 60 steps: no jump with the matrix BP (largest change
+  0.0037; the squared BP jumps at step 37); slow steps 34–40 (most 187 rounds); 6586 s against
+  961 s. χ=40: no jump in the first 42 steps (squared: step 31), slow steps from 39; the run was
+  still going when this was written (12131 s for 42 steps).
 - Seismic 32×32, bond 200, three cards, 3 steps (`speed/k3_mixed_full`): scores 5.7669 / 3.4739,
   identical to the squared-network trial to four decimals; maps equal to 5e-5; 47 s per run in
   place of 14 s (the BP of step 3 takes 31 s in place of 2.6 s). The scan keeps the squared
