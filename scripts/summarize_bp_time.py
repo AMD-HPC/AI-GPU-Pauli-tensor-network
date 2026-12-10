@@ -10,7 +10,7 @@ import numpy as np
 
 R = "logs/repro_fixed/normbp/"
 CASES = [("one card, chi=20", "21x21_k1_chi20_c10_10_dump.log", "21x21_k1_chi20_c10_10_full.log"),
-         ("three cards, chi=20", "21x21_k3_chi20_c10_10_ct.log", "21x21_k3_chi20_c10_10_full.log"),
+         ("three cards, chi=20", "21x21_k3_chi20_c10_10_ct.log", "21x21_k3_chi20_c10_10_full_clean.log"),
          ("three cards, chi=30", "21x21_k3_chi30_c10_10_ct.log", "21x21_k3_chi30_c10_10_full.log"),
          ("three cards, chi=40", "21x21_k3_chi40_c10_10_ct.log", "21x21_k3_chi40_c10_10_full.log")]
 

@@ -681,6 +681,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
 
         // ── n(v,t): norm BP. Warm-up per strip, then sweep + exchange to convergence ──
         int ct_iter = 0; float ct_delta = 1e30f;
+        if (do_nvt) strips[0]->meas->nv_step() = step;   // static: which norm BP this step uses (NV_FULL_FROM)
         if (do_nvt) for_all_strips(strips, [&](Strip& s) { s.meas->bp_converge_norm(*s.grid, s.state->psi, 20); });
         for (auto& c : cuts) freeze_stubs(*c, true);
         {

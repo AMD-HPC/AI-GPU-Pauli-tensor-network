@@ -892,8 +892,28 @@ can be rejected without a reference.
 
 The price is in the BP. A message has $\chi^2$ numbers in place of $\chi$, which is
 negligible next to the site tensors, and one update costs of the order of $\chi^5$
-operations in place of $\chi^4$. On one card at $\chi=20$ the BP of a step takes 9 to
-20~s in place of 2 to 6~s, and the first 40 steps take 1089~s in place of 709~s. For the
+operations in place of $\chi^4$. Figure~\ref{fig:bptime} shows what this does to a
+step, on the same lattice and source at two bond dimensions. The gates settle at about
+4~s per step at $\chi=20$ and 9~s at $\chi=30$. The $\chi$ BP stays below them, at 3 to
+5~s, except at the step of its jump. The $\chi\times\chi$ BP is above them from the
+first few steps on, at about 20~s per step at $\chi=20$ and 80 to 100~s at $\chi=30$,
+with its slow steps on top. Over the 60~steps the gates take 239~s and 468~s, the
+$\chi$ BP 194~s and 294~s, and the $\chi\times\chi$ BP 1578~s and 5881~s. The number
+of rounds is not what differs, since at an ordinary step the two BPs need about as
+many: each round of the $\chi\times\chi$ BP costs more, 7 times at $\chi=20$ and
+19 times at $\chi=30$, within the factor $\chi$ of the operation count. With it the estimate of the Pauli weight, and not the gates, is what a long run
+pays for.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/gate_and_bp_time_by_step.png}
+\caption{$21\times21$ lattice on three cards, source at the center: time of the gates
+and of the two belief propagations for $n(v,t)$ at every step, for $\chi=20$ and
+$\chi=30$. The circle marks the step where the $\chi$ BP jumps.}
+\label{fig:bptime}
+\end{figure}
+
+For the
 scan of Section~\ref{sec:seismic}, which uses 3~steps, the two BPs give the same scores
 to four decimals and maps equal to $5\times10^{-5}$, and a run takes 47~s in place of
 14~s: the scan keeps the $\chi$ BP. The $\chi\times\chi$ BP is an option of the

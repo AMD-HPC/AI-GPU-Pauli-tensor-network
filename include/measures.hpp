@@ -1768,10 +1768,20 @@ struct Measures {
      *
      * computed as X = psi with the incoming matrices contracted on the other bonds, then
      * M_out = X(i | rest) · psi(i' | rest)^T. Cost per message about chi times the diagonal one. */
+    /* NV_FULL=1: matrix messages from the first step. NV_FULL_FROM=N: the diagonal BP (squared
+     * network) for steps 1..N-1 and matrix messages from step N on; at the switch the diagonal
+     * messages are the starting point of the matrix BP (they are stored as chi x chi already).
+     * The program sets nv_step() at every step; a program that does not set it gets NV_FULL
+     * as before. */
+    static int& nv_step() { static int s = 1 << 30; return s; }
     static bool nv_full() {
-        static const bool f = [] { const bool v = getenv("NV_FULL") != nullptr;
-                                   if (v) printf("[norm BP] double layer, matrix messages (NV_FULL)\n"); return v; }();
-        return f;
+        static const int from = [] {
+            const char* e = getenv("NV_FULL_FROM");
+            int v = e ? atoi(e) : (getenv("NV_FULL") != nullptr ? 1 : -1);
+            if (v == 1) printf("[norm BP] double layer, matrix messages (NV_FULL)\n");
+            else if (v > 1) printf("[norm BP] squared network up to step %d, matrix messages from step %d (NV_FULL_FROM)\n", v - 1, v);
+            return v; }();
+        return from >= 1 && nv_step() >= from;
     }
 
     float bp_update_norm_full(const Grid& grid,
