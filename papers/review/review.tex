@@ -30,7 +30,7 @@ measure in practice. We use tensor networks and our own GPU-native implementatio
 investigate three things: the performance available from the several GPUs of a single
 node, the role of the precision of the linear-algebra routines, and the numerical quirks
 and pitfalls that appear as the lattice grows toward the scale of today's largest quantum
-processors, about a thousand qubits.
+processors, about 1000 qubits.
 A mixed-precision SVD and QR make a step about $5\times$ faster on one card and closer to
 double precision; two and three cards add about $1.7\times$ and $2.5\times$.
 We follow lattices of up to $21\times21$ sites for tens of Trotter steps
@@ -102,7 +102,7 @@ lattice the estimate of $n(v,t)$ breaks down after a few tens of steps; we show 
 reveals it by itself, what it does not depend on, that it needs the four-bond loops of
 the lattice, and we propose an explanation.
 Section~\ref{sec:seismic} applies the code to a scan that finds a faulty coupling on 1024
-qubits in about one minute, and measures how often it names the right bond. Every number comes from one
+qubits in about 1~minute, and measures how often it names the right bond. Every number comes from one
 node with three AMD Instinct\texttrademark{} MI100 accelerators of 32~GB each, which we call
 cards for short.
 
@@ -191,7 +191,7 @@ and an $XX+YY$ rotation (angle $J\epsilon$) fail to commute at order $\epsilon$,
 of the transfer itself. The effect is visible: after the first step the neighbour of the
 source whose bond fires first holds a Pauli weight of $0.019$, and the next ones $0.033$,
 $0.047$ and $0.060$, whatever their direction; with the vertical classes first the picture
-is rotated exactly. The difference fades in a few steps (2\% at one hop after three
+is rotated exactly. The difference fades in a few steps (2\% at 1~hop after 3
 steps).
 
 From this operator we report two observables. To define them we expand $O(t)$ in Pauli
@@ -224,7 +224,7 @@ complex-conjugate circuit and the same $C(t)$ and $n(v,t)$, so the sign conventi
 angles is immaterial.
 
 As a check for anyone who implements Eqs.~\eqref{eq:evolution}--\eqref{eq:bond}, the first
-two steps can be computed exactly on the 13 sites within two hops of a source with four
+2~steps can be computed exactly on the 13 sites within 2~hops of a source with four
 neighbours: $C(1)=-0.913704$ and $C(2)=+0.827008$. The simulator gives $-0.913704$ and
 $+0.826859$ at cutoff $\tau=10^{-3}$.
 
@@ -513,7 +513,7 @@ that remains is of a small matrix.
 The second replacement is also the one that improves the result. The Householder QR in
 single precision does not reproduce a matrix with $\chi^3$ rows to working precision: its
 residual grows with $\chi$, from $9\times10^{-6}$ at $\chi=40$ to $2\times10^{-5}$ at
-$\chi=70$, about a hundred times that of the Cholesky QR with the Gram matrix in double
+$\chi=70$, about 100 times that of the Cholesky QR with the Gram matrix in double
 ($10^{-7}$ at every $\chi$). A gate replaces the site tensors by its $Q$ factors, so this
 error enters at every gate and always in the same direction: it is a bias. Against a run
 entirely in double precision, the runs with the Householder QR have $|C(t)|$ too large by
@@ -637,7 +637,7 @@ largest bond dimension is 4 after the first step, 28 after the second, and at th
 from the third. From then on they separate, in good order at first. At step 8, $C_\chi$
 differs from $C_{60}$ by 0.028, 0.014, 0.007 and 0.0015 for $\chi=20$, 30, 40 and 50: the
 larger the bond dimension, the closer, as convergence should look. That order holds for
-about a dozen steps. By step 30 the curves span a factor of three and are no longer
+about 12 steps. By step 30 the curves span a factor of three and are no longer
 ordered by $\chi$: from the top, $\chi=20$, 30, 60, 50, 40 (Table~\ref{tab:ct21}). In
 this range raising $\chi$ does not move the late $C_\chi(t)$ steadily toward a limit.
 
@@ -684,7 +684,7 @@ about $10^{-4}$ early and $10^{-2}$ late over 40 steps, and the bound
 $n(c,t)\ge C(t)^2$ holds. On the $21\times21$ lattice, followed for longer, the estimate
 of $n(v,t)$ breaks down after a few tens of steps, abruptly. We describe what is
 observed, then what it does not depend on, then what it does depend on, and we end with
-the explanation we find most appealing. The scan of Section~\ref{sec:seismic} uses three
+the explanation we find most appealing. The scan of Section~\ref{sec:seismic} uses 3
 steps and is not affected.
 
 \subsection{The jump}
@@ -703,7 +703,7 @@ $|\bar n(t)-\bar n(t-1)|>0.05$, ten times the largest change seen before it in a
 run.\footnote{A change of the mean is a change of the distribution. The
 Kolmogorov--Smirnov distance between the maps of two consecutive steps marks the same
 steps: from step 12 on it decreases from 0.07 to 0.02, and at the jump it is 0.13 to
-0.57. It is of no use in the first ten steps, while the wave is still reaching new
+0.57. It is of no use in the first 10~steps, while the wave is still reaching new
 sites.}
 
 A jump is not something the dynamics can produce. It is the belief propagation of
@@ -745,8 +745,8 @@ removed, one by one, the causes one would suspect.
 \item \emph{Not a second source.} One source is enough.
 \item \emph{Not the boundary.} Table~\ref{tab:notboundary}: at $\chi=20$ a source at the
       centre has touched no edge when the map jumps, a source at $(5,5)$ has been against
-      two edges for twenty steps, and a source at $(2,2)$ since the start. They jump within
-      five steps of each other.
+      two edges for 20 steps, and a source at $(2,2)$ since the start. They jump within
+      5~steps of each other.
 \item \emph{Not the area covered.} In the same four runs the wave covers 157, 147, 137 and
       81 sites one step before the jump.
 \item \emph{Not causality.} Before and after the jump the weight outside the light cone of
@@ -861,8 +861,8 @@ The second thing is the gate. Its angles are the other way, besides the lattice,
 the wave up or slow it down, and the jump follows the wave. On the full ladder, halving
 the $XX+YY$ angle moves the jump from step 27 to step 71, and doubling it brings it to
 step 9 (Table~\ref{tab:angles}). What does not change is the wave at the moment of the
-jump: in all three runs it carries about six sites' worth of weight and reaches six to
-nine hops, and the same holds when the $ZZ$ angle is changed to 1.5 or 0.5. The jump is
+jump: in all three runs it carries about six sites' worth of weight and reaches 6 to
+9~hops, and the same holds when the $ZZ$ angle is changed to 1.5 or 0.5. The jump is
 thus tied to the size the wave has reached, and the gate decides how many steps it takes
 to get there. The jump is there at every $ZZ$ angle we tried, including the isotropic gate
 and the gate with no $ZZ$ rotation at all, so it is not a feature of our anisotropic
@@ -898,7 +898,7 @@ unexplained.
 
 The BP of Eq.~\eqref{eq:normbp} is exact when what a site receives from one neighbour is
 independent of what it receives from the others, as on a tree. A wave that expands into
-empty sites is close to that situation, and for twenty steps the estimate behaves
+empty sites is close to that situation, and for 20 steps the estimate behaves
 accordingly. But every site also returns a little of what it receives. One step of that
 is negligible; over many steps and a long enough path the returns add up to a wave that
 travels back toward the source. On a chain it can only return along the path it came by,
@@ -916,8 +916,8 @@ longer loops and for the hexagonal lattice, where an echo has six bonds or more 
 and arrives much weaker. And it accounts for the role of the gate, since a weaker hopping
 sends less around a loop at every step.
 
-It does not account for the timing. We do not know why it takes about twenty steps, a
-time measured in cycles of the circuit, and a wave nine hops long, a distance measured on
+It does not account for the timing. We do not know why it takes about 20 steps, a
+time measured in cycles of the circuit, and a wave 9~hops long, a distance measured on
 the lattice, why the bond dimensions 30 and 40 jump later than 20 and 60, why the
 width of the strip does not order the step, or why small $ZZ$ angles behave differently.
 Above all, it does not say why $C(t)$, computed from the same tensors by a BP of the same
@@ -943,7 +943,7 @@ the nominal gates, and with the gate of one bond replaced by
 $U'_b=\exp[\,i\,\tfrac{J'\epsilon}{2}(XX+YY)]$ with $J'=0.8$, which has a smaller
 $XX+YY$ angle and no $ZZ$ rotation. The bond is then named from the ratio of the two
 Pauli-weight fields, with no knowledge of where or what the modification is. The four
-runs together are a \emph{trial}. They use $\chi=30$, three steps and the light-cone
+runs together are a \emph{trial}. They use $\chi=30$, 3~steps and the light-cone
 allocation with $v_{\rm hop}=0.9$.
 
 The scan finds the bond. On our test bond the modified gate is at rank 1 on two and on
@@ -952,7 +952,7 @@ between 20 and 40. What the paper adds to \cite{dalberto2026tomography} is how f
 can be done, how often it succeeds, and what exactly the scan responds to.
 
 It is fast because everything of Section~\ref{sec:perf} applies
-(Table~\ref{tab:seismic}). A run takes 14~s on three cards and a trial about one minute.
+(Table~\ref{tab:seismic}). A run takes 14~s on three cards and a trial about 1~minute.
 
 \begin{table}[H]
 \centering
@@ -967,7 +967,7 @@ Layout and options & Step 3 gates (s) & One run (s) & Trial (s) \\
 3 cards, lightcone, mixed precision & 6.2 & 14.0 & 61 \\
 \bottomrule
 \end{tabular}
-\caption{$32\times32$, one modified bond, $\chi=30$, three steps. Scores are identical with
+\caption{$32\times32$, one modified bond, $\chi=30$, 3~steps. Scores are identical with
 and without the mixed-precision routines.}
 \label{tab:seismic}
 \end{table}
@@ -975,13 +975,13 @@ and without the mixed-precision routines.}
 Figure~\ref{fig:seistime} shows the same progression at four bond dimensions and with a
 one-card run added. Every step of the way lowers the curve: the light cone, each further
 card, and above all the mixed-precision routines. With them the time hardly depends on
-$\chi$, because in three steps few bonds grow past 30. On one card the run takes 29~s at
+$\chi$, because in 3~steps few bonds grow past 30. On one card the run takes 29~s at
 $\chi=30$, so the three cards are worth a factor of 2.1 here.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth]{figs/seismic_time_by_layout.png}
-\caption{Time of one run of the scan on the $32\times32$ lattice (36 sources, three steps)
+\caption{Time of one run of the scan on the $32\times32$ lattice (36 sources, 3~steps)
 against the bond dimension. Dashed lines: library SVD and QR in single precision. Solid
 lines: mixed-precision SVD and QR. Colours and markers give the layout: one card
 (squares), two (circles), three (triangles), and three cards without the light-cone
@@ -993,8 +993,8 @@ our notes.}
 It succeeds often, and when it does not we can say why. Over 64 random bonds, which take
 33 minutes, the modified bond is at rank 1 for 52 (81\%) and within the first two for 63
 (98\%); in the 11 cases of rank 2 it loses to a neighbouring bond. One bond gives no
-signal at all, and Figure~\ref{fig:survey} shows why: it is on the last column, three hops
-from the nearest source, and in three steps the wave does not get there. This is a matter
+signal at all, and Figure~\ref{fig:survey} shows why: it is on the last column, 3~hops
+from the nearest source, and in 3~steps the wave does not get there. This is a matter
 of coverage and not of the method. The sources sit on a grid of period 6 and the lattice
 is 32 sites wide, so the last row and the last column are left over: 30 of the 1984 bonds
 (1.5\%) have both ends three or more hops from every source, and a survey of 64 bonds is
@@ -1016,7 +1016,7 @@ scans; dashed lines are the cuts between the three cards.}
 
 The modified gate differs from the nominal one in two ways, a smaller $XX+YY$ angle and
 no $ZZ$ rotation, and a faulty coupling on a device could be either or both. To separate
-them we put six gates on the same bond, $(6,14)$--$(6,15)$, two hops from the nearest
+them we put six gates on the same bond, $(6,14)$--$(6,15)$, 2~hops from the nearest
 source, and repeat the scan (Table~\ref{tab:gates}). The local signal is
 $L=-\ln(n_{\rm mod}/n_{\rm nom})$ at the far end of the bond.
 
@@ -1036,7 +1036,7 @@ $XX{+}YY\times0.8$ only    & 0.08 & 1.0 & $<0.14$ & not found & 0.04 / 0.02 \\
 \bottomrule
 \end{tabular}
 \caption{One bond of the $32\times32$ lattice with six different gates (the two angles are in radians; the second row is the gate of Section~\ref{sec:seismic}), three cards,
-$\chi=30$, three steps.}
+$\chi=30$, 3~steps.}
 \label{tab:gates}
 \end{table}
 
