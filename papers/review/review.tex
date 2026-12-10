@@ -1062,9 +1062,11 @@ can be rejected without a reference.
 The price is in the BP. A message has $\chi^2$ numbers in place of $\chi$, which is
 negligible next to the site tensors, and one update costs of the order of $\chi^5$
 operations in place of $\chi^4$. On one card at $\chi=20$ the BP of a step takes 9 to
-20~s in place of 2 to 6~s, and the first 40 steps take 1089~s in place of 709~s. The
-matrix BP is an option of the programs, and the squared one remains the default until
-the three-card runs at larger $\chi$ are complete.
+20~s in place of 2 to 6~s, and the first 40 steps take 1089~s in place of 709~s. Cut into three strips on three cards, the matrix estimate equals that of one strip to
+$6\times10^{-4}$ at every site for the 60~steps. For the scan of
+Section~\ref{sec:seismic}, which uses 3~steps, the two estimates give the same scores to
+four decimals and maps equal to $5\times10^{-5}$, and a run takes 47~s in place of 14~s:
+the scan keeps the squared estimate. The matrix BP is an option of the programs.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}
@@ -1286,7 +1288,7 @@ Section~\ref{sec:gates} are the first thing to try there.
 behind every table and figure of this paper are in
 \url{https://github.com/AMD-HPC/AI-GPU-Pauli-tensor-network}, under the MIT license. The
 notes in that repository record the runs day by day, including the results we withdrew
-and the internal review that asked for the exact contractions of
+and the review that prompted the exact contractions of
 Section~\ref{sec:cause}.
 
 \paragraph{Trademarks.} AMD, the AMD Arrow logo, AMD Instinct, and combinations thereof

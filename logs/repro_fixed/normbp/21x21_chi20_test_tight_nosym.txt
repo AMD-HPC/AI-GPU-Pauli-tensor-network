@@ -1,0 +1,8 @@
+/usr/local/lib/python3.10/dist-packages/torch/functional.py:402: UserWarning: Attempting to use hipBLASLt on an unsupported architecture! Overriding blas backend to hipblas (Triggered internally at ../aten/src/ATen/Context.cpp:296.)
+  return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+# matrix-message BP on the double layer, engine=batched, start=warm, tol=1e-09, damp=1.0, device=cuda:0
+step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
+  36      0.6888       0.0274        0.995                   77    9.55e-10   20   ln Z_Bethe    0.2549
+  37      0.6977       0.0271        0.995                   78    9.31e-10   20   ln Z_Bethe    0.2490
+  38      0.7071       0.0269        0.997                  100    9.43e-10   20   ln Z_Bethe    0.2429
+DONE

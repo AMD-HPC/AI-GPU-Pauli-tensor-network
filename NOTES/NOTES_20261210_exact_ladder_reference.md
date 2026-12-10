@@ -191,6 +191,14 @@ double precision) on saved tensors:
 - **The hexagonal lattice does jump** with the squared network when the gate is strong
   enough (CF's 3.4). "Only loops of four bonds" is withdrawn: loops of six delay it (step 9
   on the ladder → step 69 on the hexagonal lattice with the same gate).
+- Three strips on three cards (`main_split_rect21x21_k3_c7_13`, `--streams=2`), source (10,10),
+  60 steps: no jump; equal to the one-strip run to 3e-6 for 29 steps and 6e-4 at a site over the
+  60 steps (largest at the slow step 43), 4e-5 in the mean. 2060 s (squared network: 555 s; one
+  card with the matrix BP: 3156 s).
+- Seismic 32×32, bond 200, three cards, 3 steps (`speed/k3_mixed_full`): scores 5.7669 / 3.4739,
+  identical to the squared-network trial to four decimals; maps equal to 5e-5; 47 s per run in
+  place of 14 s (the BP of step 3 takes 31 s in place of 2.6 s). The scan keeps the squared
+  network.
 - There is no exact reference on 21×21. The evidence that the matrix-BP map is the right one
   is indirect: no jump, a total weight of order 1, agreement with an independent
   implementation, and the behaviour on the strips.

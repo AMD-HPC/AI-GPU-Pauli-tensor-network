@@ -1,0 +1,8 @@
+/usr/local/lib/python3.10/dist-packages/torch/functional.py:1355: UserWarning: Attempting to use hipBLASLt on an unsupported architecture! Overriding blas backend to hipblas (Triggered internally at ../aten/src/ATen/Context.cpp:296.)
+  return _VF.tensordot(a, b, dims_a, dims_b)  # type: ignore[attr-defined]
+# matrix-message BP on the double layer, engine=site, start=warm, tol=1e-05, damp=1.0, device=cuda:0
+step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
+  36      0.6888       0.0274        0.995                   32    6.18e-06   20
+  37      0.6977       0.0271        0.995                   14    9.85e-06   20
+  38      0.7071       0.0269        0.997                   15    9.76e-06   20
+  39      0.7168       0.0268        0.998                   21    9.54e-06   20

@@ -58,7 +58,7 @@ dominate) holds as "soonest", see 3.4.
 - On 21×21 at χ=20, sources (10,10) and (5,5), 60 steps: no jump, largest change of the mean
   0.0032 per step, where the squared BP jumps at 25 and 27. The program and the offline twin
   agree to 5e-5 in the mean. Three strips on three cards agree with one strip to 3e-6
-  (THREE_CARD_LINE).
+  (first 29 steps) and 6e-4 at a site over the 60 steps, the largest at the slow step 43.
 - **Condition 1: warm start.** The matrix BP has wrong solutions too (your "BP on loopy
   networks" literature applies to it as much as to the squared one). The good one is followed
   by continuity from the first step.
@@ -76,7 +76,9 @@ dominate) holds as "soonest", see 3.4.
 - **What I cannot claim:** there is no exact reference on 21×21. The map there is smooth,
   causal-looking, has total weight of order 1 and is reproduced by two implementations; it is
   not proven right.
-- SEISMIC_LINE
+- Seismic 32×32 (3 steps, three cards): the matrix BP gives the same scores to four decimals
+  (5.7669 / 3.4739), maps equal to 5e-5, and a run takes 47 s in place of 14 s. The scan keeps
+  the squared network, as the paper said ("3 steps, not affected"), now measured.
 
 ## 4. Your comments on the paper
 

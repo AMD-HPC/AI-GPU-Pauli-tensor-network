@@ -1,0 +1,41 @@
+/usr/local/lib/python3.10/dist-packages/torch/functional.py:1355: UserWarning: Attempting to use hipBLASLt on an unsupported architecture! Overriding blas backend to hipblas (Triggered internally at ../aten/src/ATen/Context.cpp:296.)
+  return _VF.tensordot(a, b, dims_a, dims_b)  # type: ignore[attr-defined]
+# matrix-message BP on the double layer, start=warm, tol=1e-07, device=cuda:0
+step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
+   1      0.0028       0.0028        0.000                    7    2.78e-17   4
+   2      0.0045       0.0045        0.000                   15    9.80e-08   20
+   3      0.0065       0.0065        0.000                   17    1.90e-08   20
+   4      0.0084       0.0084        0.000                   18    2.36e-08   20
+   5      0.0111       0.0110        0.001                   20    1.89e-08   20
+   6      0.0142       0.0142        0.001                   20    8.91e-08   20
+   7      0.0174       0.0173        0.002                   21    7.40e-08   20
+   8      0.0206       0.0205        0.002                   23    2.45e-08   20
+   9      0.0238       0.0236        0.003                   24    4.27e-08   20
+  10      0.0270       0.0267        0.004                   25    2.82e-08   20
+  11      0.0300       0.0296        0.005                   26    4.70e-08   20
+  12      0.0328       0.0323        0.007                   27    5.00e-08   20
+  13      0.0351       0.0345        0.008                   28    6.30e-08   20
+  14      0.0370       0.0363        0.008                   29    4.57e-08   20
+  15      0.0382       0.0376        0.012                   30    5.53e-08   20
+  16      0.0387       0.0383        0.014                   31    4.27e-08   20
+  17      0.0383       0.0384        0.022                   32    3.95e-08   20
+  18      0.0373       0.0379        0.029                   32    8.68e-08   20
+  19      0.0358       0.0371        0.035                   32    8.63e-08   20
+  20      0.0340       0.0359        0.042                   32    5.44e-08   20
+  21      0.0323       0.0347        0.049                   32    3.68e-08   20
+  22      0.0307       0.0336        0.053                   31    7.31e-08   20
+  23      0.0294       0.0327        0.057                   31    5.66e-08   20
+  24      0.0283       0.0320        0.061                   32    5.63e-08   20
+  25      0.0886       0.0314        0.910                   32    9.06e-08   20
+  26      0.0998       0.0309        0.956                   36    6.88e-08   20
+  27      0.1384       0.0306        0.963                   33    7.17e-08   20
+  28      0.3957       0.0302        0.983                   34    6.12e-08   20
+  29      0.6067       0.0298        0.989                   31    8.72e-08   20
+  30      0.6225       0.0295        0.991                   30    8.04e-08   20
+  31      0.6302       0.0291        0.995                   37    7.79e-08   20
+  32      0.6438       0.0287        0.996                   37    8.32e-08   20
+  33      0.6565       0.0283        0.996                   35    9.98e-08   20
+  34      0.6696       0.0280        0.996                   24    7.87e-08   20
+GPU core dump failed
+:0:rocdevice.cpp            :2984: 13336951807600 us: [pid:361016 tid:0x77ab74fff640] Callback: Queue 0x77ab74200000 aborting with error : HSA_STATUS_ERROR_MEMORY_APERTURE_VIOLATION: The agent attempted to access memory beyond the largest legal address. code: 0x29
+DONE

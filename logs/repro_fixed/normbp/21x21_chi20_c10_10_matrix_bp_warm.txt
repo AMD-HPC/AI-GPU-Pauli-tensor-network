@@ -1,0 +1,32 @@
+/usr/local/lib/python3.10/dist-packages/torch/functional.py:402: UserWarning: Attempting to use hipBLASLt on an unsupported architecture! Overriding blas backend to hipblas (Triggered internally at ../aten/src/ATen/Context.cpp:296.)
+  return _VF.einsum(equation, operands)  # type: ignore[attr-defined]
+# matrix-message BP on the double layer, engine=batched, start=warm, tol=1e-10, damp=1.0, device=cuda:0
+step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
+  30      0.6225       0.0295        0.991                   43    9.57e-11   20   ln Z_Bethe    0.2919
+  31      0.6302       0.0291        0.995                   43    9.11e-11   20   ln Z_Bethe    0.2866
+  32      0.6438       0.0287        0.996                   50    9.13e-11   20   ln Z_Bethe    0.2803
+  33      0.6565       0.0283        0.996                   55    9.37e-11   20   ln Z_Bethe    0.2745
+  34      0.6696       0.0280        0.996                   59    9.14e-11   20   ln Z_Bethe    0.2681
+  35      0.6797       0.0277        0.996                   75    8.63e-11   20   ln Z_Bethe    0.2611
+  36      0.6888       0.0274        0.995                   76    8.80e-11   20   ln Z_Bethe    0.2549
+  37      0.6977       0.0271        0.995                   95    9.97e-11   20   ln Z_Bethe    0.2490
+  38      0.7071       0.0269        0.997                  121    9.70e-11   20   ln Z_Bethe    0.2429
+  39      0.7168       0.0268        0.998                  158    9.64e-11   20   ln Z_Bethe    0.2374
+  40      0.7250       0.0266        0.999                  215    9.65e-11   20   ln Z_Bethe    0.2328
+  41         nan       0.0265          nan                  348    9.88e-11   20   ln Z_Bethe    0.2287
+  42         nan       0.0265          nan                  795    9.88e-11   20   ln Z_Bethe    0.2253
+  43         nan       0.0263          nan                  807    9.80e-11   20   ln Z_Bethe    0.2229
+  44         nan       0.0260          nan                  346    9.84e-11   20   ln Z_Bethe    0.2230
+  45         nan       0.0256          nan                  189    9.28e-11   20   ln Z_Bethe    0.2260
+  46         nan       0.0253          nan                  141    9.50e-11   20   ln Z_Bethe    0.2313
+  47         nan       0.0251          nan                  100    9.80e-11   20   ln Z_Bethe    0.2392
+  48         nan       0.0248          nan                   87    9.68e-11   20   ln Z_Bethe    0.2495
+  49         nan       0.0246          nan                   68    8.75e-11   20   ln Z_Bethe    0.2618
+  50         nan       0.0244          nan                   68    9.84e-11   20   ln Z_Bethe    0.2761
+  51         nan       0.0242          nan                   49    7.18e-11   20   ln Z_Bethe    0.2923
+  52         nan       0.0240          nan                   41    7.90e-11   20   ln Z_Bethe    0.3102
+  53         nan       0.0238          nan                   36    6.25e-11   20   ln Z_Bethe    0.3298
+  54         nan       0.0236          nan                   31    5.06e-11   20   ln Z_Bethe    0.3509
+  55         nan       0.0235          nan                   28    6.35e-11   20   ln Z_Bethe    0.3732
+  56         nan       0.0234          nan                   23    4.73e-11   20   ln Z_Bethe    0.3960
+DONE
