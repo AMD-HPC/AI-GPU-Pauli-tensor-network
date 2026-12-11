@@ -320,6 +320,30 @@ With S=3 the χ×χ BP at χ=20 costs 6.7 s per step against 12 s for the gates 
 The gain from the streams falls with χ (2.7, 2.4, 2.1), as with the gate streams: a message
 becomes a bigger job and fills more of the card by itself.
 
+### 8c. 11×11 up to the largest χ of one card (night of 10–11 Dec)
+
+One card, source at the centre, 40 steps; χ BP run and χ×χ BP run (three streams) on the same
+options. Per step = median over steps 21–40. χ=20–40 with three streams from §8b.
+
+| χ | gates per step | χ BP per step | χ×χ BP per step, 3 streams | χ×χ BP / gates | run: χ BP → χ×χ BP |
+|---|---|---|---|---|---|
+| 20 | 5.8 s | 1.4 s | 3.2 s | 0.6 | 280 s → (117 s of BP) |
+| 30 | 9.3 s | 2.0 s | 13.8 s | 1.5 | 434 s → (911 s of BP) |
+| 40 | 16.0 s | 5.4 s | 50 s | 3.1 | 785 s → (1668 s of BP) |
+| 50 | 25.2 s | 16.7 s | 95 s | 3.8 | 1505 s → 4031 s |
+| 60 | 39.2 s | 36.4 s | 181 s | 4.6 | 2910 s → 7331 s |
+
+- No jump in either BP at χ=50 and 60 (largest change of the mean 0.017–0.019 per step), no slow
+  steps for the χ×χ BP, ln Z 0–0.43. Three streams fit in memory at χ=60 (66% of the card).
+- The two maps separate as at χ=20–40: equal to 0.006 at every site for 10 steps, 0.02 by step
+  20, 0.16 at step 40; mean at step 40: 0.164 (χ BP) against 0.232 (χ×χ BP) at χ=50, 0.166
+  against 0.239 at χ=60.
+- With three streams the χ×χ BP is below the gates at χ=20 and above them from χ=30, by a
+  factor that grows to 4.6 at χ=60. The χ BP itself reaches the cost of the gates at χ=60
+  (36 s against 39 s per step).
+- From χ=40 to 60 the χ×χ BP grows by 3.6 where χ⁵ would give 7.6: at these sizes the card is
+  better used.
+
 ### 9. State when this was pushed (10 Dec, end of the performance tests)
 
 - Paper `papers/review/review.tex`, 24 pages: Section 5 is "The Pauli weight: the χ BP and the
