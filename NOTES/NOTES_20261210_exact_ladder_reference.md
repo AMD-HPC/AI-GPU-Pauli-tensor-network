@@ -295,6 +295,31 @@ BP time at step 20 on one card against S: 19.9 s (1), 9.4 (2), 6.7 (3), 9.5 (4),
 in place of a fixed share per stream: **not understood**. The gates are unchanged (261 s).
 With S=3 the χ×χ BP at χ=20 costs 6.7 s per step against 12 s for the gates on one card.
 
+### 8b. Streams at larger χ (night of 10–11 Dec)
+
+21×21, three cards, source (10,10), 60 steps, χ×χ BP on three streams (`..._full_s3.log`):
+
+| χ | jump | largest change | slow steps (most rounds) | χ×χ BP, one stream → three | whole run |
+|---|---|---|---|---|---|
+| 30 | none (χ BP: 37) | 0.0037 | 34–40 (194) | 5881 s → 2284 s (2.6×) | 6586 s → 2964 s |
+| 40 | none (χ BP: 31) | 0.0042 | 39–45 (200) | first 43 steps: 12449 s → 5940 s (2.1×) | 60 steps: 9537 s (gates 767 s) |
+
+- χ=40 is now complete to 60 steps: no jump. Mean of the map 0.0315, 0.0632, 0.0704, 0.0639,
+  0.0548, 0.0510 at steps 10…60.
+- Maps against the one-stream runs: χ=40 equal to 1e-5 over the 43 common steps; χ=30 equal to
+  1e-3 except at step 59, where one site differs by 0.022 (not looked into).
+
+11×11, one card, 40 steps, χ×χ BP one stream → three streams:
+
+| χ | BP of the 40 steps | per step, steps 21–40 | maps |
+|---|---|---|---|
+| 20 | 318 s → 117 s (2.7×) | 7.9 s → 3.2 s | 7e-7 |
+| 30 | 2216 s → 911 s (2.4×) | 33.5 s → 13.8 s | 2e-6 |
+| 40 | 3467 s → 1668 s (2.1×) | 104 s → 50 s | 3e-6 |
+
+The gain from the streams falls with χ (2.7, 2.4, 2.1), as with the gate streams: a message
+becomes a bigger job and fills more of the card by itself.
+
 ### 9. State when this was pushed (10 Dec, end of the performance tests)
 
 - Paper `papers/review/review.tex`, 24 pages: Section 5 is "The Pauli weight: the χ BP and the
