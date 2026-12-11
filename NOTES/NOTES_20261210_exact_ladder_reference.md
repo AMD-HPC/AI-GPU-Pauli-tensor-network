@@ -295,6 +295,25 @@ BP time at step 20 on one card against S: 19.9 s (1), 9.4 (2), 6.7 (3), 9.5 (4),
 in place of a fixed share per stream: **not understood**. The gates are unchanged (261 s).
 With S=3 the χ×χ BP at χ=20 costs 6.7 s per step against 12 s for the gates on one card.
 
+### 9. State when this was pushed (10 Dec, end of the performance tests)
+
+- Paper `papers/review/review.tex`, 24 pages: Section 5 is "The Pauli weight: the χ BP and the
+  χ×χ BP" (the jump of the χ BP; the cause, with the exact strips; the χ×χ BP with the
+  convergence table, the step-by-step time figure, the χ BP as an optimization with the switch;
+  the 11×11 lattice, where the two separate without a jump). The lattice and gate tests (chain,
+  ladders, rungs, hexagonal, angles) are out of the paper and stay in
+  `NOTES_20261208_plaquette_echo.md`. The paper reports one-stream times for the χ×χ BP.
+- Options of the programs, all off by default: `NV_FULL=1` (χ×χ BP from step 1),
+  `NV_FULL_FROM=N` (χ BP to step N−1, χ×χ BP from N), `NV_FULL_TO=M` (test only), `NV_STREAMS=S`
+  (χ×χ BP on S streams; 3 is the measured best at χ=20), `NV_RESET=1` (old reset of a message
+  when its bond changes dimension), `NV_LNZ` line (Bethe ln Z, one strip only).
+- Still running at the time of the push: 21×21 on three cards with the χ×χ BP on three streams,
+  χ=30 then χ=40, 60 steps (`21x21_k3_chi{30,40}_c10_10_full_s3.log`,
+  `streams_1210.status`). Results to be added here.
+- Left for later: the 1, 2, 3 card experiment at the largest χ of each layout (BP latency);
+  a run that switches by itself at the first non-smooth step; why 3 and 6 streams beat 4;
+  the per-bond map of the off-diagonal share; CF's 3.2 (plaquette correction) and heavy-hex.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
