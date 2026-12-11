@@ -344,6 +344,29 @@ options. Per step = median over steps 21–40. χ=20–40 with three streams fro
 - From χ=40 to 60 the χ×χ BP grows by 3.6 where χ⁵ would give 7.6: at these sizes the card is
   better used.
 
+### 8d. 11×11: rounds to convergence (11 Dec), appendix of the paper
+
+Paolo asked for the cost survey as an appendix: one figure (time of the gates and of the two
+BPs at every step, one panel per χ; `scripts/plot_11x11_time_by_step.py`) and one table with
+the rounds (`scripts/summarize_11x11_bp_cost.py`). The earlier logs did not record the rounds of
+the first pass of a step, so the ten runs were repeated with `NV_DIAG=1`
+(`11x11_k1_chi{20..60}_c5_5_{chi,full_s3}_rounds.log`). Medians over steps 21–40:
+
+| χ | gates s/step | χ BP s/step | χ BP rounds (most) | χ×χ BP s/step, 3 streams | χ×χ BP rounds (most) |
+|---|---|---|---|---|---|
+| 20 | 5.8 | 1.4 | 17 (19) | 3.1 | 12 (29, step 40) |
+| 30 | 9.3 | 2.1 | 18 (22) | 14.2 | 15 (288, step 37) |
+| 40 | 16.1 | 5.4 | 19 (25) | 50.2 | 16 (22, step 40) |
+| 50 | 25.1 | 16.7 | 20 (24) | 95.3 | 17 (19) |
+| 60 | 39.2 | 36.4 | 20 (33) | 179.3 | 18 (20) |
+
+- Rounds of a step = first pass (up to 20) + further rounds (limit 200) + the pass before the
+  read-out (up to 100), all to 1e-5. So the effective limit is 320, not 200.
+- The two BPs need about the same number of rounds, nearly independent of χ; the χ BP slightly
+  more. The only slow stretch on 11×11 is χ=30, steps 36–40 (46, 288, 147, 55, 40 rounds);
+  χ=20 rises at the end (19, 29 at steps 39, 40). The runs stop at 40.
+- Figure 9 of the paper (the two BPs on 11×11) now shows χ=20 to 60.
+
 ### 9. State when this was pushed (10 Dec, end of the performance tests)
 
 - Paper `papers/review/review.tex`, 24 pages: Section 5 is "The Pauli weight: the χ BP and the

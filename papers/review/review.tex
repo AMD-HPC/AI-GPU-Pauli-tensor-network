@@ -965,7 +965,8 @@ earlier runs on this lattice and nothing in them pointed to it: the cards agreed
 each other, the bound held, and the mean was smooth. Agreement between layouts checks
 the program, and it cannot check an approximation that all the layouts share. For the
 scan, which stops at step 3, the two BPs give the same answer; a map of the wave beyond
-some 15~steps should come from the $\chi\times\chi$ BP.
+some 15~steps should come from the $\chi\times\chi$ BP. Appendix~\ref{sec:appcost}
+gives the cost of the two BPs on this lattice.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}
@@ -1198,5 +1199,62 @@ respective owners.
 
 \bibliographystyle{plain}
 \bibliography{review}
+
+\appendix
+\section{The cost of the two belief propagations on the $11\times11$ lattice}
+\label{sec:appcost}
+
+This appendix is a short survey of the last performance detail, the cost of the estimate
+of the Pauli weight. It completes Figure~\ref{fig:small}: the same runs, on one card with
+the source at the center and 40~steps, for the bond dimensions from 20 to 60, here seen
+by their time and by the number of rounds the belief propagation needs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/11x11_time_by_step.png}
+\caption{$11\times11$ lattice on one card: time of the gates, of the $\chi$ BP and of the
+$\chi\times\chi$ BP at every step, one panel per bond dimension. The gates and the
+$\chi$ BP run on one stream, the $\chi\times\chi$ BP on three.}
+\label{fig:apptime}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+ & Gates & \multicolumn{3}{c}{$\chi$ BP} & \multicolumn{3}{c}{$\chi\times\chi$ BP} \\
+$\chi$ & s per step & s per step & rounds & most & s per step & rounds & most \\
+\midrule
+20 & 5.8  & 1.4  & 17 & 19 & 3.1   & 12 & 29 \\
+30 & 9.3  & 2.1  & 18 & 22 & 14.2  & 15 & 288 \\
+40 & 16.1 & 5.4  & 19 & 25 & 50.2  & 16 & 22 \\
+50 & 25.1 & 16.7 & 20 & 24 & 95.3  & 17 & 19 \\
+60 & 39.2 & 36.4 & 20 & 33 & 179.3 & 18 & 20 \\
+\bottomrule
+\end{tabular}
+\caption{The runs of Figure~\ref{fig:apptime}. Times and rounds per step are medians over
+steps 21 to 40; ``most'' is the largest number of rounds at any of the 40~steps. The
+rounds of a step are all those made until no message changes by more than $10^{-5}$,
+including the pass before the map is read.}
+\label{tab:appcost}
+\end{table}
+
+Three things can be read from the figure and the table. The two BPs need about the same
+number of rounds, 12 to 20 at an ordinary step, and that number hardly depends on the
+bond dimension; the difference in time is the cost of one round. On this lattice the
+convergence is quiet: the only slow stretch is at $\chi=30$, steps 36 to 40, where the
+$\chi\times\chi$ BP needs up to 288~rounds, and at $\chi=20$ the rounds start to rise at
+the last step. The runs stop at step 40, so we cannot say what follows. And the BP grows
+faster than the gates. With three streams the $\chi\times\chi$ BP is cheaper than the
+gates at $\chi=20$ and 4.6 times dearer at $\chi=60$; the $\chi$ BP, a quarter of the
+gates at $\chi=20$, costs as much as they do at $\chi=60$.
+
+The comparison is not on an equal footing, and we say so: only the $\chi\times\chi$ BP
+uses concurrent streams here. They make it 2.7, 2.4 and 2.1 times faster at $\chi=20$, 30
+and 40, the three bond dimensions at which we ran it both ways, with maps equal to
+$10^{-5}$. The messages sent by the sites of one color of a checkerboard do not depend
+on each other, which is what lets them run at the same time; the gates gain from streams
+in the same way (Section~\ref{sec:perf}), and the $\chi$ BP could.
 
 \end{document}
