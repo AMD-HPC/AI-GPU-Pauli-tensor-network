@@ -367,6 +367,22 @@ the first pass of a step, so the ten runs were repeated with `NV_DIAG=1`
   χ=20 rises at the end (19, 29 at steps 39, 40). The runs stop at 40.
 - Figure 9 of the paper (the two BPs on 11×11) now shows χ=20 to 60.
 
+### 8e. 21×21 on three cards at other bond dimensions (11 Dec; for curiosity, not in the paper)
+
+`logs/repro_fixed/normbp/curiosity_1211.status`. Source (10,10), 60 steps, χ×χ BP on three
+streams, `NV_DIAG=1`.
+
+- χ=10 (`21x21_k3_chi10_c10_10_{chi_rounds,full_s3}.log`): the χ BP jumps at step 37 (mean
+  0.019 → 0.60); the χ×χ BP does not jump (largest change 0.0025 per step; mean 0.021, 0.022,
+  0.022, 0.018, 0.017, 0.017 at steps 10…60).
+- χ=50 and χ=60: running when this was written (χ=50 first; χ=60 falls back to two streams,
+  then one, if three do not fit in memory). Results to be added.
+- Load across the cards: with the source at the centre the large bonds are in the middle strip
+  for the first tens of steps (step 13 at χ=50: mean bond dimension 19 of 50), so the middle
+  card works at 100% and the outer two wait at the exchange. That is why the χ×χ BP gained
+  1.03× and 1.4× from the second and third card at χ=20 (§5): a round is paced by the strip
+  that holds the wave.
+
 ### 9. State when this was pushed (10 Dec, end of the performance tests)
 
 - Paper `papers/review/review.tex`, 24 pages: Section 5 is "The Pauli weight: the χ BP and the
