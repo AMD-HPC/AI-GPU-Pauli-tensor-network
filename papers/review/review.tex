@@ -1026,6 +1026,19 @@ defined on the true network, and which is closer to the truth is open. And both 
 belief propagations: each treats what arrives on the different bonds of a site as
 independent, which a loop contradicts, and neither accounts for that.
 
+A reflection closes it. The $\chi$ BP summarizes: its message has $\chi$ numbers in
+place of $\chi^2$, and it is a compressed view of the space of solutions, exact when the
+compression loses nothing. The $\chi\times\chi$ BP is the one defined on the true
+network, at a larger size and cost, and it reduces to the $\chi$ BP under a condition we
+can state: that the table of every bond can be brought to diagonal form. Convergence, for
+either, means reaching a stationary point of the iteration, and nothing tells us that it
+is the right one or the only one; we have seen several for both, and continuity from the
+first step is how we choose, which is a choice. What this section adds is to make these
+concerns explicit and to give them tools: exact contractions on strips as references, the
+estimated total weight as a check of the solution a run is on, the off-diagonal part of
+one full update as a sign that the two BPs have parted, and the rule never to restart a
+message. They are there to help a user know when the estimate can be trusted.
+
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}
 \label{sec:seismic}
