@@ -494,6 +494,36 @@ causes of the jump (the squared network; the restart of messages) and the quiet 
 the two BPs; `tab:conv` has the χ BP twice (restart, kept); `fig:exact` shows the kept χ BP as
 a dashed line; the section ends with four statements agreed with Paolo.
 
+### 12. The quiet separation follows the off-diagonal part (12 Dec, Paolo's remark)
+
+Paolo: if the χ×χ messages have off-diagonal entries the steady point must differ, and the
+difference between the maps should describe how much the off-diagonal part accounts for.
+Checked on 21×21, χ=20, source (10,10), steps 1–56, from files already there: r = off-diagonal
+part of one full update from the χ BP's diagonal messages (`trigger_21x21_chi20.txt`), against the
+difference between the χ×χ map (`21x21_k1_chi20_c10_10_full.log`) and the χ BP map with kept
+messages (`..._chi_keep.log`).
+
+| step | r, largest bond | r, 95th percentile | (χ×χ − χ)/χ×χ in the mean | largest site difference | Σ_v abs(difference) |
+|---|---|---|---|---|---|
+| 5 | 0.020 | 0.003 | −0.2% | 0.001 | 0.02 |
+| 10 | 0.051 | 0.014 | −1.1% | 0.004 | 0.14 |
+| 15 | 0.091 | 0.033 | −1.7% | 0.012 | 0.38 |
+| 20 | 0.128 | 0.062 | +5.3% | 0.042 | 1.09 |
+| 25 | 0.145 | 0.064 | +13% | 0.065 | 1.93 |
+| 30 | 0.172 | 0.071 | +21% | 0.089 | 2.78 |
+| 40 | 0.172 | 0.075 | +25% | 0.091 | 2.95 |
+| 56 | 0.189 | 0.081 | +20% | 0.059 | 2.05 |
+
+- Correlation over the 56 steps between Σ_v abs(difference) and r: 0.93 (largest bond), 0.91 (95th
+  percentile). Both rise between steps 10 and 30 and level off together.
+- For the first 15 steps the χ BP's mean is slightly above the χ×χ BP's (by 1–2%); from step 18
+  it is below, by up to 25%.
+- Off-diagonal share of the converged χ×χ messages, largest message
+  (`offdiag_21x21_chi20.txt`): 0.0004 (step 5), 0.003 (10), 0.013 (20), 0.006 (40), then 0.11 at
+  step 45, in the slow steps. The lattice-wide share stays at 1e-4: it is diluted by the bonds
+  the wave has not reached, which is why the earlier number looked smaller than on the strips.
+- One lattice, one bond dimension; a correlation in time, not yet site by site.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
