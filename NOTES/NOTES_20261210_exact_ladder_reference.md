@@ -455,6 +455,45 @@ at step 20–25, 0.054 at 33. Not a sharp signal.
 The 21×21 χ=60 curiosity run was stopped by hand at step 24 to free the cards for these tests
 (χ=50 finished: no jump in 60 steps with the χ×χ BP, slow steps 46–53, 15740 s; χ BP: jump at 29).
 
+### 11. Night of 12 Dec: the tests of CF's second note, and the paper corrected
+
+`logs/repro_fixed/normbp/night_1212.sh`, `night_1212.status`, `keep_1212.status`.
+
+1. **Going back to the χ BP with kept messages** (`NV_KEEP=1 NV_FULL_FROM/TO`), 3×41 χ=10: χ×χ at
+   step 34 only, and χ×χ for steps 20–30: no jump in either, mean distance from exact 0.0063 and
+   0.0067. The earlier "going back fails again" (§7) was the restart. The one-way rule stays as
+   Paolo's convention; the evidence I gave for it is withdrawn.
+2. **χ BP with kept messages at larger χ, 21×21, one card, 60 steps**: no jump at χ=30 and 40
+   (largest change 0.0038, 0.0044). Mean kept χ BP / χ×χ BP at steps 40 and 60: χ=20 0.020/0.027,
+   0.017/0.023; χ=30 0.028/0.038, 0.022/0.030; χ=40 0.045/0.064, 0.037/0.051. 11×11 at χ=40, 50,
+   60: kept = restarted χ BP to 5e-5.
+3. **CF's r on 21×21 χ=20** (`trigger_21x21_chi20.txt`, offline χ BP with kept messages): largest
+   over the bonds 0.020, 0.051, 0.091, 0.128, 0.145, 0.172 at steps 5, 10, 15, 20, 25, 30, then
+   0.17–0.19 to step 56; 95th percentile 0.0025 → 0.08. Strips: 0.02–0.06. It rises as the two
+   BPs separate.
+4. **11×11 at small χ, both BPs (χ BP kept), 40 steps, tensors saved** (`dump11x11_chi{6,8,10}`):
+   no jump; means χ BP / χ×χ BP at step 20: 0.041/0.050 (χ=6), 0.052/0.062 (8), 0.072/0.081 (10);
+   largest site difference 0.045–0.057. A boundary contraction at χ=6–8 could tell them apart
+   (CF §4.2). Not built.
+5. **Wider strips.** 6×41 χ=4 and 7×41 χ=3, 60 steps: the two BPs agree (site difference 0.030
+   and 0.007), no jump. Exact contraction: 6×41 χ=4 does not fit (out of memory twice, 8 GiB
+   blocks); 7×41 χ=3 done: both BPs within 0.0002–0.0003 of the exact mean for 50 steps. Then
+   **the exact value itself moves**: mean 0.0098, 0.0114, 0.0106, 0.0385, 0.211, 0.174, 0.211,
+   0.268, 0.264 at steps 52–60, exact total weight 1.5 → 9 → 13098, while both BPs stay at 0.0095
+   with ln Z 0.11. Left-to-right and right-to-left contractions agree to six digits. Reading,
+   not tested: at χ=3 the stored state itself degrades at that step and a BP of either kind does
+   not see it; the same kind of event as the 3×41 χ=10 bump, much larger. So "the true value
+   never jumps" holds for the strips of the paper (2, 3, 5 rows at χ=4–20) and not at χ=3 on 7
+   rows.
+6. Idea not tested (Paolo: not to be pursued now): bring every bond to the basis where its χ×χ
+   message is diagonal (Tindall & Fishman); then the χ BP would equal the χ×χ BP; costs a χ×χ BP
+   plus one small factorization per bond per step; possible gain only in the truncation.
+
+**Paper, 12 Dec (26 pages, local):** abstract, Section 5 and the limits rewritten around two
+causes of the jump (the squared network; the restart of messages) and the quiet separation of
+the two BPs; `tab:conv` has the χ BP twice (restart, kept); `fig:exact` shows the kept χ BP as
+a dashed line; the section ends with four statements agreed with Paolo.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

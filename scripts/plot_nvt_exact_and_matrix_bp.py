@@ -78,7 +78,8 @@ def main():
     A, B = exact("exact_ladder_chi10_steps1_80.txt")
     style(a1)
     line(a1, A, ORANGE, "squared network, exact", linestyle=(0, (4, 2)))
-    line(a1, program("ladder_2x41_chi10_dump.log"), BLUE, r"$\chi$ BP (squared network)")
+    line(a1, program("ladder_2x41_chi10_dump.log"), BLUE, r"$\chi$ BP (squared network), with restart")
+    line(a1, program("strip_2x41_chi10_chi_keep.log"), BLUE, r"$\chi$ BP, messages kept", linestyle=(0, (2, 1.2)))
     line(a1, program("ladder_2x41_chi10_full.log"), GREEN, r"$\chi\times\chi$ BP (double layer)")
     line(a1, B, INK, "double layer, exact", linestyle=(0, (1, 1.5)))
     a1.set_ylabel("mean of $n(v,t)$ over the sites", color=INK2, fontsize=10)
@@ -86,7 +87,8 @@ def main():
     a1.legend(frameon=False, fontsize=9, labelcolor=INK2, loc="lower right")
 
     style(a2)
-    line(a2, program("21x21_k1_chi20_c10_10_dump.log"), BLUE, r"$\chi$ BP (squared network)")
+    line(a2, program("21x21_k1_chi20_c10_10_dump.log"), BLUE, r"$\chi$ BP (squared network), with restart")
+    line(a2, program("21x21_k1_chi20_c10_10_chi_keep.log"), BLUE, r"$\chi$ BP, messages kept", linestyle=(0, (2, 1.2)))
     line(a2, program("21x21_k1_chi20_c10_10_full.log"), GREEN, r"$\chi\times\chi$ BP (double layer)")
     off = offline("21x21_chi20_c10_10_matrix_bp.txt")              # steps 1-36, one message at a time
     off.update(offline("21x21_chi20_c10_10_matrix_bp_warm.txt"))   # steps 30-56, batched, to 1e-10

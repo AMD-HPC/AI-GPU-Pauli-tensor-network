@@ -37,9 +37,12 @@ We follow lattices of up to $21\times21$ sites for tens of Trotter steps
 ($\epsilon=0.1$), and 1024 qubits for a short perturbed-coupling scan.
 Where the estimate of the Pauli weight fails, the simulation shows it from the inside: the
 weight map jumps in one step while the autocorrelation stays smooth. Exact contractions
-on narrow strips show that the true weight has no jump and that the cause is a shortcut
-of the estimate, the squaring of the tensors, which is exact only on a lattice without
-loops. A belief propagation with matrix messages removes the jump.
+on narrow strips show that the true weight has no jump, and we trace ours to two causes:
+a shortcut of the estimate, the squaring of the tensors, whose exact value goes wrong on
+a lattice with loops, and a restart of a few messages that moved the belief propagation
+onto it. With the messages kept the jump is gone. What remains is a quiet difference
+between the belief propagation with vector messages and the one with matrix messages,
+which we measure and leave open.
 \end{abstract}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -100,8 +103,8 @@ of a step by algorithm, by number of cards and by number of streams. Section~\re
 shows that $C(t)$ is the same on one, two and three cards, and where it is not yet
 converged in the bond dimension. Section~\ref{sec:nvt} is about a failure: on the square
 lattice the estimate of $n(v,t)$ breaks down after a few tens of steps; we show how a run
-reveals it by itself, its cause, found with exact contractions on narrow strips, and
-the belief propagation that repairs it.
+reveals it by itself, its two causes, found with exact contractions on narrow strips,
+and what separates the two belief propagations once the failure is removed.
 Section~\ref{sec:seismic} applies the code to a scan that finds a faulty coupling on 1024
 qubits in about 1~minute, and measures how often it names the right bond. Every number comes from one
 node with three AMD Instinct\texttrademark{} MI100 accelerators of 32~GB each, which we call
@@ -713,11 +716,13 @@ programs have used so far. The $\chi\times\chi$ BP, Eq.~\eqref{eq:fullbp}, works
 double layer and its message is a matrix. On the $11\times11$ lattice and 40 steps the
 $\chi$ BP gives no sign of trouble: the maps on one and two cards agree to about
 $10^{-4}$ early and $10^{-2}$ late, and the bound $n(c,t)\ge C(t)^2$ holds. On the
-$21\times21$ lattice, followed for longer, it fails after a few tens of steps, abruptly.
-This section shows the failure, traces it to the square by exact contractions on narrow
-strips, and shows that the $\chi\times\chi$ BP does not have it, at a price in
-convergence that we measure. It ends by going back to the $11\times11$ lattice, where
-the same defect was present all along without a jump to announce it. The scan of Section~\ref{sec:seismic} uses 3~steps and is not affected.
+$21\times21$ lattice, followed for longer, it failed after a few tens of steps,
+abruptly. This section shows the failure and its two causes: the square, whose exact
+value goes wrong on a lattice with loops, and a restart of messages in our programs,
+which moved the BP onto that value. With the messages kept neither BP fails in that way.
+The section then measures what still separates the two, the price of the
+$\chi\times\chi$ BP, and ends on the $11\times11$ lattice, where the two differ without
+any jump to announce it. The scan of Section~\ref{sec:seismic} uses 3~steps and is not affected.
 
 \subsection{The jump of the $\chi$ BP}
 
@@ -760,14 +765,14 @@ A run can recognize the jump from its own output, with no reference. In each of 
 runs we made on $21\times21$ the mean $\bar n(t)$ jumps while $|C(t)|$, computed from the
 same state, changes by the same factor as in the step before (for example 0.989 and
 0.989 at $\chi=20$, 0.985 and 0.985 at $\chi=30$). A map that jumps under a smooth $C(t)$
-is the signature of two estimates of different kinds made on the same tensors: that of
-$C(t)$ works on the network of the operator, and that of $n(v,t)$ on a surrogate of it.
+is the signature of an estimate that has changed solution while the state has not
+changed character.
 
-\subsection{The cause: the squared network}
+\subsection{The two causes: the squared network and a restart}
 \label{sec:cause}
 
 Equation~\eqref{eq:normbp} contains two approximations, the belief propagation and the
-square, and the jump does not say which one is responsible. To separate them we need the
+square, and the jump does not say what is responsible. To separate them we need the
 true value, and on a strip of a few rows we can have it: the double layer is contracted
 exactly, column by column, from the site tensors that a run saves at every step. The
 same can be done for the squared network. On the ladder this gives four numbers for the
@@ -792,18 +797,38 @@ across the jump. On strips of three and five rows, as wide as an exact contracti
 allows, the true mean does not jump either, and the $\chi$ BP does
 (Table~\ref{tab:conv}).
 
+The squared network explains where the BP goes and not why it goes when it does. That
+second cause is in our programs. A gate can change the dimension of its bond, and the
+programs then restarted the two messages of that bond from the identity. A BP on a
+lattice with loops can have more than one solution, and the $\chi$ BP has two here: one
+near the true value, which it follows by continuity from the first step, and the exact
+value of the squared network. Restarting a few messages is enough to move it from the
+first to the second. When the messages are kept across the change, with zeros in the
+new rows and columns, the $\chi$ BP does not jump: not on the strips in 80~steps, where
+it stays as close to the exact value as the $\chi\times\chi$ BP (0.0010 against 0.0007
+in the mean on the ladder, 0.0063 against 0.0062 on three rows), and not on
+$21\times21$ in 60~steps at $\chi=20$, 30 and 40 (Figure~\ref{fig:exact}, dashed
+lines, for the ladder and for $\chi=20$). A run in double precision jumped at the same step because it
+had the same restart: precision was never the difference. The jump is thus the
+conjunction of the two causes, and removing the second removes it. The first remains: an
+estimate whose network has the wrong exact value is safe only as long as the BP does not
+go there.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figs/nvt_exact_and_matrix_bp.png}
 \caption{Mean of the map against the step. Left: ladder $2\times41$, $\chi=10$, where both
 networks are contracted exactly. Right: $21\times21$, $\chi=20$, source at the center,
 where no exact contraction is available; the circles are the $\chi\times\chi$ BP
-recomputed offline from the saved tensors, in double precision.}
+recomputed offline from the saved tensors, in double precision. The solid blue line is
+the $\chi$ BP as our programs ran it, with the restart of messages; the dashed blue line
+is the same BP with the messages kept.}
 \label{fig:exact}
 \end{figure}
 
-This is also why the autocorrelation never jumps: its BP, Eq.~\eqref{eq:ctbp}, works on
-the network of the operator itself, with no surrogate. The square is exact only in a
+The autocorrelation has no second solution of that kind to fall onto: its BP,
+Eq.~\eqref{eq:ctbp}, works on the network of the operator itself, with no surrogate. The
+square is exact only in a
 canonical gauge, which the bond vectors provide on a lattice without loops: on a chain
 the $\chi$ BP never jumps, in 80~steps at bond dimensions from 2 to 20. On a lattice with
 loops the gauge is canonical only approximately, and how long the square survives depends
@@ -812,16 +837,19 @@ on the lattice and on the gate; the notes in the repository record those tests.
 \subsection{The $\chi\times\chi$ BP}
 \label{sec:repair}
 
-If the square is the cause, the repair is to keep the BP and drop the square. On the
-strips the $\chi\times\chi$ BP follows the exact value for the 80~steps, with no jump
-(the green line of Figure~\ref{fig:exact}): its mean differs from the exact one by
-0.0007 to 0.006, averaged over the steps. It is still a BP on a lattice with loops and
-it is not exact: on the strip of three rows at $\chi=10$ the true mean rises from 0.04
-to 0.07 around step 50 and comes back, and the BP does not follow it.
+The $\chi\times\chi$ BP drops the square and keeps the BP. Its message is the table of
+overlaps between the $\chi$ directions of a bond as seen through the rest of the
+lattice, and the $\chi$ BP is the same update with that table forced to be diagonal. On
+the strips it follows the exact value for the 80~steps, with no jump (the green line of
+Figure~\ref{fig:exact}): its mean differs from the exact one by 0.0007 to 0.006,
+averaged over the steps, no better and no worse than the $\chi$ BP with kept messages.
+There the converged table is almost diagonal, so the two have to agree. Both are still
+BPs on a lattice with loops and neither is exact: on the strip of three rows at
+$\chi=10$ the true mean rises from 0.04 to 0.07 around step 50 and comes back, and
+neither follows it.
 
 On the $21\times21$ lattice there is no exact value to compare with, and what we can say
-is of a different kind. Where the $\chi$ BP jumps, at steps 25 to 37 depending on the
-run, the $\chi\times\chi$ BP on the same tensors does not jump in 60~steps
+is of a different kind. The $\chi\times\chi$ BP does not jump in 60~steps
 (Table~\ref{tab:conv}): at $\chi=20$ the mean $\bar n(t)$ never changes by more than
 0.0032 in one step, and the map stays the diamond that the wave has drawn
 (Figure~\ref{fig:exact}, right, and Figure~\ref{fig:maps}). The wave has stalled, as on
@@ -831,33 +859,49 @@ on the saved tensors, agrees with the program to $5\times10^{-5}$ in the mean an
 $10^{-3}$ at every site. Cut into three strips on three cards, the estimate equals that
 of one strip to $6\times10^{-4}$ at every site.
 
+The two BPs, both with their messages kept, do not give the same map on this lattice.
+They agree to 0.004 at every site for 10~steps and then separate without any jump: at
+$\chi=20$ the mean of the $\chi$ BP is 0.020 at step 40 where that of the
+$\chi\times\chi$ BP is 0.027, and 0.017 against 0.023 at step 60; at $\chi=30$ and 40
+the $\chi$ BP is lower by the same fraction, about a quarter. The off-diagonal part
+that one full update produces from the diagonal messages measures the distance between
+the two: its largest value over the bonds is 0.02 to 0.06 of a message on the strips,
+and on $21\times21$ it grows from 0.02 at step 5 to 0.13 at step 20 and 0.17 at step 30.
+Which of the two maps is closer to the true one we cannot say. The $\chi\times\chi$ BP
+is the one defined on the true network, and its answer does not depend on the basis
+chosen for the bonds, which that of the $\chi$ BP does; but where we have an exact
+value the two are equally close to it.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.9\linewidth]{figs/nvt_maps_two_bps.png}
 \caption{$21\times21$, $\chi=20$, source at the center (cross): the map $n(v,t)$ from the
-same tensors by the $\chi$ BP (top) and by the $\chi\times\chi$ BP (bottom). The $\chi$ BP jumps
-at step 25.}
+same tensors by the $\chi$ BP as our programs ran it, with the restart of messages (top),
+and by the $\chi\times\chi$ BP (bottom). The first jumps at step 25.}
 \label{fig:maps}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{llcccc}
+\begin{tabular}{llccccc}
 \toprule
- & & & $\chi$ BP & \multicolumn{2}{c}{$\chi\times\chi$ BP} \\
-Lattice & $\chi$ & Exact $\bar n(t)$ & jump & jump & slow steps (most rounds) \\
+ & & & \multicolumn{2}{c}{$\chi$ BP: jump} & \multicolumn{2}{c}{$\chi\times\chi$ BP, messages kept} \\
+Lattice & $\chi$ & Exact $\bar n(t)$ & restart & kept & jump & slow steps (most rounds) \\
 \midrule
-Strip $2\times41$ & 10 & smooth & step 50 & none in 80 steps & 51--56 (200) \\
-Strip $3\times41$ & 10 & smooth & step 34 & none in 80 steps & 31 (177) \\
-Strip $5\times41$ & 4  & smooth & step 53 & none in 80 steps & 34--36 (200) \\
-$21\times21$, one card & 20 & not available & step 25 & none in 60 steps & 41--47 (200) \\
-$21\times21$, three cards & 20 & not available & step 28 & none in 60 steps & 42--46 (200) \\
-$21\times21$, three cards & 30 & not available & step 37 & none in 60 steps & 34--40 (187) \\
-$21\times21$, three cards & 40 & not available & step 31 & none in 60 steps & 39--45 (200) \\
+Strip $2\times41$ & 10 & smooth & step 50 & none & none in 80 steps & 51--56 (200) \\
+Strip $3\times41$ & 10 & smooth & step 34 & none & none in 80 steps & 31 (177) \\
+Strip $5\times41$ & 4  & smooth & step 53 & none & none in 80 steps & 34--36 (200) \\
+$21\times21$, one card & 20 & not available & step 25 & none & none in 60 steps & 41--47 (200) \\
+$21\times21$, three cards & 20 & not available & step 28 & none & none in 60 steps & 42--46 (200) \\
+$21\times21$, three cards & 30 & not available & step 37 & none & none in 60 steps & 34--40 (187) \\
+$21\times21$, three cards & 40 & not available & step 31 & none & none in 60 steps & 39--45 (200) \\
 \bottomrule
 \end{tabular}
-\caption{The two belief propagations on the same tensors, one source in the middle. A
+\caption{The two belief propagations on the same tensors, one source in the middle. The
+$\chi$ BP is given twice: with the restart of the messages of a bond that changes
+dimension, as our programs ran it, and with those messages kept (80~steps on the strips,
+60 on $21\times21$; the runs with kept messages on $21\times21$ are on one card). A
 step of the $\chi\times\chi$ BP starts from the messages of the step before and makes
 20~rounds, then more until no message changes by more than $10^{-5}$, with a limit of
 200. A slow step is one that needs 30 or more of these further rounds; the other steps need
@@ -866,17 +910,17 @@ $\chi\times\chi$ BP on three concurrent streams.}
 \label{tab:conv}
 \end{table}
 
-The $\chi\times\chi$ BP has a convergence issue of its own, and
-Table~\ref{tab:conv} is its summary. It comes in three parts. The first is that this BP
-has other solutions too. Started from uniform messages at every step, it gives the same
+The $\chi\times\chi$ BP has the same convergence issues as the $\chi$ BP, and
+Table~\ref{tab:conv} is their summary. They come in three parts. The first is that this
+BP has other solutions too. Started from uniform messages at every step, it gives the same
 map as above until step 36, and from step 37 a different one, with a mean of 0.10 to
 0.17; on the strip of three rows this happens from step 34. The solution that follows
 the true value on the strips is the one reached by continuity, starting every step from
-the messages of the step before. The second is how little it takes to lose it. A gate
-can change the dimension of its bond, and our first version restarted the two messages
-of such a bond from the identity: on $21\times21$ that estimate jumped at step 48, when
-29 of the 840 bonds had changed. Keeping the messages across the change, with zeros in
-the new rows and columns, removes that jump. The third is that the convergence is not
+the messages of the step before. The second is how little it takes to lose it, as for
+the $\chi$ BP: our first version restarted the messages of a bond that changed
+dimension, and on $21\times21$ that estimate jumped at step 48, when 29 of the 840
+bonds had changed. It held 23~steps longer than the $\chi$ BP under the same restart,
+and with the messages kept it does not jump. The third is that the convergence is not
 uniform in time. In every run there is a short stretch of slow steps, at which the
 number of rounds grows by an order of magnitude and reaches our limit or comes close
 to it, and after which
@@ -898,7 +942,7 @@ negligible next to the site tensors, and one update costs of the order of $\chi^
 operations in place of $\chi^4$. Figure~\ref{fig:bptime} shows what this does to a
 step, on the same lattice and source at two bond dimensions. The gates settle at about
 4~s per step at $\chi=20$ and 9~s at $\chi=30$. The $\chi$ BP stays below them, at 3 to
-5~s, except at the step of its jump. The $\chi\times\chi$ BP is above them from the
+5~s, except at the step where, with the restart, it jumps. The $\chi\times\chi$ BP is above them from the
 first few steps on, at about 20~s per step at $\chi=20$ and 80 to 100~s at $\chi=30$,
 with its slow steps on top. Over the 60~steps the gates take 239~s and 468~s, the
 $\chi$ BP 194~s and 294~s, and the $\chi\times\chi$ BP 1578~s and 5881~s. The number
@@ -922,8 +966,9 @@ to four decimals and maps equal to $5\times10^{-5}$, and a run takes 47~s in pla
 14~s: the scan keeps the $\chi$ BP.
 
 The two BPs are therefore best seen as one estimate with an optimization. The $\chi$ BP
-is the $\chi\times\chi$ BP with diagonal messages, it is correct for a short run, and
-it is what a run of a few steps should use. A longer run can change from one to the
+is the $\chi\times\chi$ BP with diagonal messages; for the first 10~steps the two
+agree to a few thousandths at every site, and it is what a run of a few steps should
+use. A longer run can change from one to the
 other on the fly: the messages of the $\chi$ BP are a valid starting point for the
 $\chi\times\chi$ BP. Switched at step 20, before any jump, the estimate on
 $21\times21$ at $\chi=20$ is the same as that of the $\chi\times\chi$ BP used from
@@ -956,17 +1001,30 @@ Right: largest difference between the two maps at a site.}
 \label{fig:small}
 \end{figure}
 
-We have no exact value on this lattice, so we cannot say from these runs alone which map
-is right. On every strip where we can, it is the $\chi\times\chi$ BP that follows the
-true value, and its estimate of the total weight stays of order 1 here as well ($\ln Z$
-between 0 and 0.44). We therefore read the separation as the same defect of the square
-that produces the jump on the larger lattice, here without the jump. It was in our
+No message is restarted to any effect on this lattice: the $\chi$ BP with kept messages
+gives the same maps to $5\times10^{-5}$. So this is the same quiet separation as on
+$21\times21$, and it shows that the jump was never the essential difference between the
+two BPs. We have no exact value on this lattice, so we cannot say which map is right;
+the estimate of the total weight by the $\chi\times\chi$ BP stays of order 1 ($\ln Z$
+between 0 and 0.44), and the separation is there at small bond dimensions too (0.041
+against 0.050 at step 20 for $\chi=6$), where a controlled contraction could decide. It
+was in our
 earlier runs on this lattice and nothing in them pointed to it: the cards agreed with
 each other, the bound held, and the mean was smooth. Agreement between layouts checks
 the program, and it cannot check an approximation that all the layouts share. For the
-scan, which stops at step 3, the two BPs give the same answer; a map of the wave beyond
-some 15~steps should come from the $\chi\times\chi$ BP. Appendix~\ref{sec:appcost}
-gives the cost of the two BPs on this lattice.
+scan, which stops at step 3, the two BPs give the same answer; for a map of the wave
+beyond some 15~steps the two differ, and the $\chi\times\chi$ BP is the one that does
+not rest on the square. Appendix~\ref{sec:appcost} gives the cost of the two BPs on
+this lattice.
+
+To sum up the section in four statements. The jump we observed is produced by restarting
+BP messages when a bond changes dimension; with the messages kept, neither BP jumps. The
+exact value of the squared network does go wrong on lattices with loops, so the $\chi$
+BP rests on a surrogate that is not safe at late steps. On two-dimensional lattices the
+two BPs separate quietly after 10 to 20~steps; the $\chi\times\chi$ BP is the one
+defined on the true network, and which is closer to the truth is open. And both are
+belief propagations: each treats what arrives on the different bonds of a site as
+independent, which a loop contradicts, and neither accounts for that.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}
@@ -1161,18 +1219,17 @@ node used here. By Eq.~\eqref{eq:memory} the memory grows as $\chi^4$, so $\chi=
 3.2 times and $\chi=100$ 7.7 times what $\chi=60$ takes, and $\chi=60$ already fills the
 three cards. It needs a larger machine, which we do not have access to at present.
 
-The estimate of the Pauli weight on the squared network fails on lattices with loops,
-after a few tens of steps on the square lattice. The belief propagation on the double
-layer removes that failure wherever we could check it against an exact value, on strips
-of up to five rows, and on $21\times21$ at $\chi=20$, 30 and 40 it gives a smooth map
-for 60~steps.
-Three limits remain. On the full lattice there is no exact reference, and our evidence
-is indirect: the smoothness of the map, the estimated total weight, and an independent
-implementation. The matrix BP has more than one solution, and we follow the right one by
-continuity from the first step; a criterion that selects it directly would be better,
-and the total weight is a candidate. And it is still a BP: where the loops are short its
-error is visible against the exact strips, and the loop corrections of
-\cite{chertkov2006loop,evenbly2026loop} are the natural next step.
+The estimate of the Pauli weight is a belief propagation on a lattice with loops, and
+three limits remain after this paper. The $\chi$ BP and the $\chi\times\chi$ BP
+differ by about a quarter of the mean after a few tens of steps on the two-dimensional
+lattices, and we have no exact value there to say which is closer: the strips on which
+we can contract exactly are those on which the two agree. Both have more than one
+solution, and we follow the right one by continuity from the first step; a restart of a
+few messages was enough to lose it, and the estimated total weight is our only check
+that a run is still on it. And neither accounts for the loops themselves: where the true
+value moves quickly, as on the strip of three rows around step 50, both miss it. The loop
+corrections of \cite{chertkov2006loop,evenbly2026loop}, or an estimate that treats a
+plaquette as one region, are the natural next step.
 
 The scan places its sources in the Roman manner, a quincunx: two staggered grids of
 period 6, so that a wave approaches every bond from two sides. The areas such a placement

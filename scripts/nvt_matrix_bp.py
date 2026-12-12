@@ -190,6 +190,10 @@ def bp_batched(T, nb, parity, M, tol, max_iter, damp=1.0, sym=True, diag=False):
     diag = torch.diagonal(M, dim1=2, dim2=3)
     tot = (M ** 2).sum(dim=(2, 3))[live].sum()
     bp_batched.offdiag = float(1.0 - (diag ** 2).sum(dim=2)[live].sum() / tot)
+    # the same share message by message: its largest value (a lattice-wide share is diluted by
+    # the many bonds the wave has not reached)
+    per = 1.0 - (diag ** 2).sum(dim=2)[live] / (M ** 2).sum(dim=(2, 3))[live]
+    bp_batched.offdiag_max = float(per.max())
     # smallest eigenvalue of a message, relative to its trace (a true environment is positive
     # semidefinite, so a clearly negative value marks an unphysical solution)
     ml = M[live]
@@ -295,7 +299,7 @@ def main():
         p = prog.get(t)
         pm = f"{p.mean():10.4f}" if p is not None else "       nan"
         dd = f"{abs(p - n).max():10.3f}" if p is not None else "       nan"
-        lz = (f"   ln Z_Bethe {bp_batched.log_z:9.4f}   offdiag {bp_batched.offdiag:.4f}   mineig {bp_batched.mineig:+.1e}" + trig
+        lz = (f"   ln Z_Bethe {bp_batched.log_z:9.4f}   offdiag {bp_batched.offdiag:.4f} (max {bp_batched.offdiag_max:.4f})   mineig {bp_batched.mineig:+.1e}" + trig
               if a.engine == "batched" else "")
         print(f"{t:4d}  {pm}   {n.mean():10.4f}   {dd}                {its:5d}   {delta:9.2e}   {chi}{lz}", flush=True)
         if fout:

@@ -1,5 +1,58 @@
 # matrix-message BP on the double layer, engine=batched, start=warm, tol=1e-07, damp=1.0, device=cpu
 step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
-   1      0.0028       0.0028        0.000                    5    0.00e+00   4   ln Z_Bethe    0.0000   offdiag 0.0000   mineig +0.0e+00   r max 0.0000  r 95% 0.0000
-   2      0.0045       0.0045        0.000                   11    2.62e-09   20   ln Z_Bethe    0.0000   offdiag 0.0000   mineig +0.0e+00   r max 0.0002  r 95% 0.0000
-   3      0.0065       0.0065        0.000                   11    1.48e-08   20   ln Z_Bethe    0.0014   offdiag 0.0000   mineig +0.0e+00   r max 0.0022  r 95% 0.0002
+   1      0.0028       0.0028        0.000                    5    0.00e+00   4   ln Z_Bethe    0.0000   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0000  r 95% 0.0000
+   2      0.0045       0.0045        0.000                   11    2.62e-09   20   ln Z_Bethe    0.0000   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0002  r 95% 0.0000
+   3      0.0065       0.0065        0.000                   11    1.48e-08   20   ln Z_Bethe    0.0014   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0022  r 95% 0.0002
+   4      0.0084       0.0084        0.000                   10    1.29e-08   20   ln Z_Bethe    0.0086   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0088  r 95% 0.0008
+   5      0.0111       0.0111        0.000                   11    5.14e-08   20   ln Z_Bethe    0.0248   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0196  r 95% 0.0025
+   6      0.0142       0.0142        0.000                   12    2.21e-08   20   ln Z_Bethe    0.0429   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0250  r 95% 0.0047
+   7      0.0174       0.0174        0.000                   11    2.32e-08   20   ln Z_Bethe    0.0640   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0267  r 95% 0.0061
+   8      0.0206       0.0206        0.000                   11    6.10e-08   20   ln Z_Bethe    0.0916   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0315  r 95% 0.0084
+   9      0.0238       0.0238        0.000                   12    5.71e-08   20   ln Z_Bethe    0.1289   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0444  r 95% 0.0117
+  10      0.0270       0.0270        0.000                   12    5.59e-08   20   ln Z_Bethe    0.1674   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0513  r 95% 0.0144
+  11      0.0300       0.0300        0.000                   12    2.78e-08   20   ln Z_Bethe    0.2073   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0542  r 95% 0.0169
+  12      0.0328       0.0328        0.000                   12    6.19e-08   20   ln Z_Bethe    0.2504   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0604  r 95% 0.0196
+  13      0.0351       0.0351        0.000                   12    8.40e-08   20   ln Z_Bethe    0.2988   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0710  r 95% 0.0237
+  14      0.0370       0.0370        0.000                   12    7.50e-08   20   ln Z_Bethe    0.3426   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0749  r 95% 0.0277
+  15      0.0382       0.0382        0.000                   13    6.55e-08   20   ln Z_Bethe    0.3872   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0906  r 95% 0.0326
+  16      0.0387       0.0387        0.000                   15    3.52e-08   20   ln Z_Bethe    0.4291   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.0993  r 95% 0.0395
+  17      0.0383       0.0383        0.000                   16    4.07e-08   20   ln Z_Bethe    0.4700   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1085  r 95% 0.0472
+  18      0.0373       0.0373        0.000                   15    9.48e-08   20   ln Z_Bethe    0.5072   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1169  r 95% 0.0531
+  19      0.0358       0.0358        0.000                   17    6.48e-08   20   ln Z_Bethe    0.5325   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1239  r 95% 0.0581
+  20      0.0340       0.0340        0.000                   19    6.50e-08   20   ln Z_Bethe    0.5463   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1280  r 95% 0.0615
+  21      0.0323       0.0323        0.000                   20    7.33e-08   20   ln Z_Bethe    0.5495   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1313  r 95% 0.0637
+  22      0.0307       0.0307        0.000                   21    5.67e-08   20   ln Z_Bethe    0.5436   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1320  r 95% 0.0646
+  23      0.0294       0.0294        0.000                   21    8.59e-08   20   ln Z_Bethe    0.5304   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1345  r 95% 0.0647
+  24      0.0283       0.0283        0.000                   22    6.39e-08   20   ln Z_Bethe    0.5170   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1398  r 95% 0.0639
+  25      0.0886       0.0273        0.909                   22    8.05e-08   20   ln Z_Bethe    0.5067   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1451  r 95% 0.0639
+  26      0.0998       0.0264        0.955                   23    5.70e-08   20   ln Z_Bethe    0.5033   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1516  r 95% 0.0646
+  27      0.1384       0.0255        0.962                   23    6.51e-08   20   ln Z_Bethe    0.5063   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1585  r 95% 0.0658
+  28      0.3957       0.0247        0.983                   23    6.12e-08   20   ln Z_Bethe    0.5124   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1635  r 95% 0.0675
+  29      0.6067       0.0240        0.989                   22    9.87e-08   20   ln Z_Bethe    0.5231   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1681  r 95% 0.0693
+  30      0.6225       0.0233        0.991                   22    7.92e-08   20   ln Z_Bethe    0.5338   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1717  r 95% 0.0706
+  31      0.6302       0.0227        0.995                   22    5.96e-08   20   ln Z_Bethe    0.5433   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1744  r 95% 0.0720
+  32      0.6438       0.0222        0.996                   21    8.16e-08   20   ln Z_Bethe    0.5496   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1766  r 95% 0.0722
+  33      0.6565       0.0217        0.996                   21    5.98e-08   20   ln Z_Bethe    0.5535   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1772  r 95% 0.0735
+  34      0.6696       0.0214        0.996                   20    8.17e-08   20   ln Z_Bethe    0.5541   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1771  r 95% 0.0742
+  35      0.6797       0.0210        0.996                   20    6.31e-08   20   ln Z_Bethe    0.5519   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1770  r 95% 0.0743
+  36      0.6888       0.0207        0.995                   19    9.25e-08   20   ln Z_Bethe    0.5478   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1760  r 95% 0.0745
+  37      0.6977       0.0205        0.995                   19    7.56e-08   20   ln Z_Bethe    0.5428   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1748  r 95% 0.0747
+  38      0.7071       0.0203        0.997                   19    6.20e-08   20   ln Z_Bethe    0.5367   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1736  r 95% 0.0747
+  39      0.7168       0.0202        0.998                   18    9.51e-08   20   ln Z_Bethe    0.5304   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1734  r 95% 0.0748
+  40      0.7250       0.0200        0.999                   18    8.12e-08   20   ln Z_Bethe    0.5257   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1723  r 95% 0.0746
+  41         nan       0.0199          nan                   18    6.91e-08   20   ln Z_Bethe    0.5220   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1711  r 95% 0.0744
+  42         nan       0.0199          nan                   18    5.97e-08   20   ln Z_Bethe    0.5193   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1712  r 95% 0.0743
+  43         nan       0.0198          nan                   17    9.74e-08   20   ln Z_Bethe    0.5182   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1712  r 95% 0.0744
+  44         nan       0.0197          nan                   17    8.65e-08   20   ln Z_Bethe    0.5187   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1716  r 95% 0.0750
+  45         nan       0.0197          nan                   17    7.94e-08   20   ln Z_Bethe    0.5203   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1723  r 95% 0.0756
+  46         nan       0.0196          nan                   17    6.98e-08   20   ln Z_Bethe    0.5220   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1731  r 95% 0.0757
+  47         nan       0.0195          nan                   17    6.11e-08   20   ln Z_Bethe    0.5245   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1738  r 95% 0.0759
+  48         nan       0.0195          nan                   17    5.70e-08   20   ln Z_Bethe    0.5277   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1742  r 95% 0.0764
+  49         nan       0.0194          nan                   17    5.47e-08   20   ln Z_Bethe    0.5307   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1752  r 95% 0.0771
+  50         nan       0.0194          nan                   17    5.09e-08   20   ln Z_Bethe    0.5340   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1758  r 95% 0.0780
+  51         nan       0.0193          nan                   16    9.79e-08   20   ln Z_Bethe    0.5375   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1758  r 95% 0.0789
+  52         nan       0.0192          nan                   16    9.30e-08   20   ln Z_Bethe    0.5404   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1763  r 95% 0.0795
+  53         nan       0.0191          nan                   16    8.93e-08   20   ln Z_Bethe    0.5433   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1774  r 95% 0.0798
+  54         nan       0.0191          nan                   16    8.88e-08   20   ln Z_Bethe    0.5462   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1786  r 95% 0.0801
+  55         nan       0.0189          nan                   16    9.26e-08   20   ln Z_Bethe    0.5493   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1817  r 95% 0.0804
+  56         nan       0.0188          nan                   17    5.24e-08   20   ln Z_Bethe    0.5538   offdiag 0.0000 (max 0.0000)   mineig +0.0e+00   r max 0.1886  r 95% 0.0809
