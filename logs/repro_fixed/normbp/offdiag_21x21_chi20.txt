@@ -48,3 +48,11 @@ step  mean n: program  matrix BP   largest site difference   sweeps  last delta 
   46         nan       0.0253          nan                   99    8.57e-08   20   ln Z_Bethe    0.2313   offdiag 0.0006 (max 0.1500)   mineig +0.0e+00
   47         nan       0.0251          nan                   68    9.44e-08   20   ln Z_Bethe    0.2392   offdiag 0.0007 (max 0.1820)   mineig +0.0e+00
   48         nan       0.0248          nan                   62    8.50e-08   20   ln Z_Bethe    0.2495   offdiag 0.0008 (max 0.2098)   mineig +0.0e+00
+  49         nan       0.0246          nan                   47    9.28e-08   20   ln Z_Bethe    0.2618   offdiag 0.0009 (max 0.2339)   mineig +0.0e+00
+  50         nan       0.0244          nan                   51    8.37e-08   20   ln Z_Bethe    0.2761   offdiag 0.0010 (max 0.2537)   mineig +0.0e+00
+  51         nan       0.0242          nan                   34    8.10e-08   20   ln Z_Bethe    0.2923   offdiag 0.0012 (max 0.2694)   mineig +0.0e+00
+  52         nan       0.0240          nan                   28    9.96e-08   20   ln Z_Bethe    0.3102   offdiag 0.0012 (max 0.2814)   mineig +0.0e+00
+  53         nan       0.0238          nan                   25    7.40e-08   20   ln Z_Bethe    0.3298   offdiag 0.0013 (max 0.2878)   mineig +0.0e+00
+  54         nan       0.0236          nan                   22    4.81e-08   20   ln Z_Bethe    0.3509   offdiag 0.0014 (max 0.2880)   mineig +0.0e+00
+  55         nan       0.0235          nan                   21    4.84e-08   20   ln Z_Bethe    0.3732   offdiag 0.0014 (max 0.2799)   mineig +0.0e+00
+  56         nan       0.0234          nan                   16    3.62e-08   20   ln Z_Bethe    0.3960   offdiag 0.0014 (max 0.2603)   mineig +0.0e+00
