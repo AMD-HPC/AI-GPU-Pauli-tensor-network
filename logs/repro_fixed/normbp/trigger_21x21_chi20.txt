@@ -1,0 +1,5 @@
+# matrix-message BP on the double layer, engine=batched, start=warm, tol=1e-07, damp=1.0, device=cpu
+step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
+   1      0.0028       0.0028        0.000                    5    0.00e+00   4   ln Z_Bethe    0.0000   offdiag 0.0000   mineig +0.0e+00   r max 0.0000  r 95% 0.0000
+   2      0.0045       0.0045        0.000                   11    2.62e-09   20   ln Z_Bethe    0.0000   offdiag 0.0000   mineig +0.0e+00   r max 0.0002  r 95% 0.0000
+   3      0.0065       0.0065        0.000                   11    1.48e-08   20   ln Z_Bethe    0.0014   offdiag 0.0000   mineig +0.0e+00   r max 0.0022  r 95% 0.0002

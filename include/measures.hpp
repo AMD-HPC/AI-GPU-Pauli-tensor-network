@@ -2009,7 +2009,10 @@ struct Measures {
                     // (NOTES_20261210_exact_ladder_reference.md). NV_RESET=1: old behaviour.
                     static const bool nv_reset = getenv("NV_RESET") != nullptr;
                     const int oc = norm_bp_msg_chi[idx];
-                    if (nv_full() && !nv_reset && !nv_cold && norm_bp_msg[idx] && oc >= 1) {
+                    // NV_KEEP=1: the same for the chi BP (diagonal messages), to test whether its
+                    // jump also comes from restarting messages (12 Dec).
+                    static const bool nv_keep = getenv("NV_KEEP") != nullptr;
+                    if ((nv_full() || nv_keep) && !nv_reset && !nv_cold && norm_bp_msg[idx] && oc >= 1) {
                         std::vector<Scalar> old((size_t)oc * oc);
                         HIP_CHECK(hipMemcpy(old.data(), norm_bp_msg[idx], old.size()*sizeof(Scalar),
                                             hipMemcpyDeviceToHost));

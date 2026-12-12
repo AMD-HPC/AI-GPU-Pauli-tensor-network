@@ -1,2 +1,5 @@
 Fri Dec 11 19:22:45 UTC 2026
 chi=10 done 19:32:22
+chi=50 streams=3 exit=0 23:54:47
+chi=60 streams=3 exit=1 23:55:29
+chi=60 two streams stopped by hand at step 24 (Paolo, 12 Dec): cards needed

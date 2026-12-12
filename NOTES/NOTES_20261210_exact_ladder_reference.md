@@ -402,6 +402,59 @@ streams, `NV_DIAG=1`.
   a run that switches by itself at the first non-smooth step; why 3 and 6 streams beat 4;
   the per-bond map of the off-diagonal share; CF's 3.2 (plaquette correction) and heavy-hex.
 
+### 10. 12 Dec: the jump of the χ BP is triggered by restarting messages (found through CF's trigger test)
+
+CF's note `NOTES_20261211_cf_reply.md` §4 proposes a trigger for an automatic switch: after the
+χ BP converges, one matrix update from its diagonal messages, r = |off-diagonal|/|message|. To
+compute it the offline tool got the χ BP itself (`scripts/nvt_matrix_bp.py --chi-bp`, double
+precision, messages kept from step to step). It reproduces the program's χ BP at early steps
+(0.0512 = 0.0512 at step 12 on the ladder) **and does not jump at step 50**.
+
+The program's χ BP has always restarted a message from the identity when its bond changes
+dimension (the same reset that made the first χ×χ version jump at step 48, §3). New test option
+`NV_KEEP=1`: the χ BP keeps the common block of the message, as the χ×χ BP does.
+
+**Strips with exact references, 80 steps, single precision, the program** (`strip_*_chi_keep.log`):
+
+| strip | χ | χ BP with reset: jump | χ BP, messages kept | mean abs(kept χ BP − exact) | same for the χ×χ BP |
+|---|---|---|---|---|---|
+| 2×41 | 10 | 50 | no jump, largest change 0.0058 | 0.0010 | 0.0007 |
+| 2×41 | 20 | 27 | no jump, 0.0062 | exact for 6 steps only | |
+| 3×41 | 8 | 34 | no jump, 0.0055 | 0.0018 | 0.0021 |
+| 3×41 | 10 | 34 | no jump, 0.0055 | 0.0063 | 0.0062 |
+| 5×41 | 4 | 53 | no jump, 0.0035 | 0.0005 | 0.0007 |
+
+**21×21, χ=20, one card, 60 steps** (`21x21_k1_chi20_c{10_10,5_5}_chi_keep.log`): no jump for
+either source (largest change 0.0032; with the reset: steps 25 and 27). But the kept χ BP is not
+the χ×χ BP: equal to 0.004 at a site for 10 steps, then the mean falls below (0.0233 against
+0.0295 at step 30, 0.0200 / 0.0266 at 40, 0.0174 / 0.0234 at 60; largest site difference 0.095
+at step 35).
+
+**11×11, χ=20 and 30, 40 steps**: kept and reset χ BP are the same to 3e-6 (no reset mattered
+there), so the 25–30% separation from the χ×χ BP of §6 is not an effect of the reset.
+
+What this changes in the reading:
+1. The exact value of the squared network is wrong from step 33 on the ladder: unchanged.
+2. The χ BP has (at least) two solutions: one near the truth, followed by continuity, and the
+   squared network's own (the filled map). The jump is the move from the first to the second,
+   **and what triggers it is the restart of a few messages**, not the dynamics of the BP alone.
+   Double precision did not matter because the double-precision run had the same restart.
+3. With the messages kept there is no jump on any lattice we ran (strips, 21×21), and on the
+   strips the χ BP is as close to the exact value as the χ×χ BP.
+4. On the two-dimensional lattices the two BPs still separate quietly (25–30% in the mean by
+   step 40 on 11×11 and on 21×21). No exact reference there. This, not the jump, is the reason
+   to use the χ×χ BP, and it rests on the argument that the χ×χ BP is the BP of the true network,
+   not on a measurement against an exact value.
+5. The tests "going back to the χ BP fails again" (§7) were made with the reset and must be
+   repeated with `NV_KEEP=1` before anything is concluded from them.
+
+CF's trigger r on the ladder χ=10 (offline): 0.02 at step 8, 0.037 at 20, 0.049 at 33 (where the
+squared network leaves the truth), 0.03 at 45–64, a bump to 0.18 at step 71. On 3×41 χ=10: 0.06
+at step 20–25, 0.054 at 33. Not a sharp signal.
+
+The 21×21 χ=60 curiosity run was stopped by hand at step 24 to free the cards for these tests
+(χ=50 finished: no jump in 60 steps with the χ×χ BP, slow steps 46–53, 15740 s; χ BP: jump at 29).
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

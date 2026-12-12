@@ -136,7 +136,7 @@ def load_batched(dump, step, dev):
     return nx, ny, chi, torch.tensor(T, device=dev), torch.tensor(nb, device=dev), parity
 
 
-def bp_batched(T, nb, parity, M, tol, max_iter, damp=1.0, sym=True):
+def bp_batched(T, nb, parity, M, tol, max_iter, damp=1.0, sym=True, diag=False):
     """M[site, dir] = message INTO the site from direction dir (chi x chi). Checkerboard sweeps:
     the even sites send, then the odd sites send. Returns n(v), sweeps, last change."""
     N, chi = T.shape[0], T.shape[1]
@@ -159,6 +159,8 @@ def bp_batched(T, nb, parity, M, tol, max_iter, damp=1.0, sym=True):
                 tgt = nb[g, d]
                 ok = tgt >= 0
                 m = torch.einsum(OUTS[d], absorbed(Ts, Ms, d), Ts)[ok]
+                if diag:               # the chi BP: the same update with diagonal messages
+                    m = torch.diag_embed(torch.diagonal(m, dim1=1, dim2=2))
                 if sym:
                     m = 0.5 * (m + m.transpose(1, 2))
                 m = m / torch.einsum("sii->s", m)[:, None, None]
@@ -188,7 +190,34 @@ def bp_batched(T, nb, parity, M, tol, max_iter, damp=1.0, sym=True):
     diag = torch.diagonal(M, dim1=2, dim2=3)
     tot = (M ** 2).sum(dim=(2, 3))[live].sum()
     bp_batched.offdiag = float(1.0 - (diag ** 2).sum(dim=2)[live].sum() / tot)
+    # smallest eigenvalue of a message, relative to its trace (a true environment is positive
+    # semidefinite, so a clearly negative value marks an unphysical solution)
+    ml = M[live]
+    ev = torch.linalg.eigvalsh(0.5 * (ml + ml.transpose(1, 2)).cpu())
+    bp_batched.mineig = float(ev.min())
     return n.cpu().numpy(), its, delta
+
+
+def trigger(T, nb, parity, M):
+    """One matrix update from the (diagonal) messages M, without storing it. For every message
+    r = |off-diagonal part| / |message| (Frobenius). The diagonal of that update is the chi BP's
+    own update, so r is the part the squared network drops. Returns max and 95th percentile."""
+    groups = [torch.tensor(np.where(parity == k)[0], device=T.device) for k in (0, 1)]
+    rs = []
+    for g in groups:
+        Ts, Ms = T[g], M[g]
+        for d in range(4):
+            x = Ts
+            for e in range(4):
+                if e != d:
+                    x = torch.einsum(SUBS[e], x, Ms[:, e])
+            ok = nb[g, d] >= 0
+            m = torch.einsum(OUTS[d], x, Ts)[ok]
+            dg = torch.diagonal(m, dim1=1, dim2=2)
+            tot = (m ** 2).sum(dim=(1, 2))
+            rs.append(torch.sqrt(torch.clamp(1.0 - (dg ** 2).sum(1) / tot, min=0.0)))
+    r = torch.cat(rs)
+    return float(r.max()), float(torch.quantile(r, 0.95))
 
 
 def identity_messages(T, nb):
@@ -223,6 +252,9 @@ def main():
     ap.add_argument("--engine", choices=["batched", "site"], default="batched",
                     help="batched: all sites at once, checkerboard order (fast); site: one message at a time")
     ap.add_argument("--no-sym", action="store_true", help="batched engine: do not symmetrize the messages")
+    ap.add_argument("--chi-bp", action="store_true",
+                    help="batched engine: the chi BP (diagonal messages) in place of the chi x chi BP, and "
+                         "after it the trigger r of one matrix update from those messages (CF, 11 Dec)")
     ap.add_argument("--reset-changed", action="store_true",
                     help="batched engine, warm start: identity message on every bond whose dimension changed")
     ap.add_argument("--single", action="store_true", help="batched engine: single precision, as the program")
@@ -257,12 +289,14 @@ def main():
                     dead = dead | ((fresh != 0).sum(dim=(2, 3)) != prev_dims)
                 M[dead] = fresh[dead]
             prev_dims = (fresh != 0).sum(dim=(2, 3))
-            n, its, delta = bp_batched(T, nb, parity, M, a.tol, a.max_iter, a.damp, not a.no_sym)
+            n, its, delta = bp_batched(T, nb, parity, M, a.tol, a.max_iter, a.damp, not a.no_sym, a.chi_bp)
+            trig = "   r max %.4f  r 95%% %.4f" % trigger(T, nb, parity, M) if a.chi_bp else ""
             del T
         p = prog.get(t)
         pm = f"{p.mean():10.4f}" if p is not None else "       nan"
         dd = f"{abs(p - n).max():10.3f}" if p is not None else "       nan"
-        lz = f"   ln Z_Bethe {bp_batched.log_z:9.4f}   offdiag {bp_batched.offdiag:.4f}" if a.engine == "batched" else ""
+        lz = (f"   ln Z_Bethe {bp_batched.log_z:9.4f}   offdiag {bp_batched.offdiag:.4f}   mineig {bp_batched.mineig:+.1e}" + trig
+              if a.engine == "batched" else "")
         print(f"{t:4d}  {pm}   {n.mean():10.4f}   {dd}                {its:5d}   {delta:9.2e}   {chi}{lz}", flush=True)
         if fout:
             fout.write(f"NLOC2 {t} " + " ".join(f"{x:.7e}" for x in n) + "\n"); fout.flush()

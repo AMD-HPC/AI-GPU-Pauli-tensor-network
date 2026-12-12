@@ -1,0 +1,33 @@
+# matrix-message BP on the double layer, engine=batched, start=cold, tol=1e-08, damp=1.0, device=cpu
+step  mean n: program  matrix BP   largest site difference   sweeps  last delta  max chi
+  30      0.0416       0.0443        0.023                  842    9.99e-09   10   ln Z_Bethe    0.1123   offdiag 0.0004   mineig +0.0e+00
+  31      0.0410       0.0427        0.020                  251    9.13e-09   10   ln Z_Bethe    0.1080   offdiag 0.0018   mineig +0.0e+00
+  32      0.0405       0.0415        0.018                  159    8.43e-09   10   ln Z_Bethe    0.1162   offdiag 0.0031   mineig +0.0e+00
+  33      0.0400       0.0405        0.031                  108    9.78e-09   10   ln Z_Bethe    0.1309   offdiag 0.0043   mineig +0.0e+00
+  34      0.4319       0.1671        0.980                  116    8.50e-09   10   ln Z_Bethe   -4.0619   offdiag 0.0187   mineig +0.0e+00
+  35      0.4622       0.0392        0.975                   68    9.26e-09   10   ln Z_Bethe    0.1754   offdiag 0.0064   mineig +0.0e+00
+  36      0.4425       0.0388        0.983                   56    6.33e-09   10   ln Z_Bethe    0.2058   offdiag 0.0073   mineig +0.0e+00
+  37      0.4343       0.1763        0.972                   53    6.77e-09   10   ln Z_Bethe   -3.3984   offdiag 0.0295   mineig +0.0e+00
+  38      0.4319       0.1764        0.982                   56    8.26e-09   10   ln Z_Bethe   -2.8115   offdiag 0.0310   mineig +0.0e+00
+  39      0.4408       0.1857        0.980                   51    6.50e-09   10   ln Z_Bethe   -2.3128   offdiag 0.0323   mineig +0.0e+00
+  40      0.4402       0.1749        0.974                   52    9.97e-09   10   ln Z_Bethe   -4.5184   offdiag 0.0268   mineig +0.0e+00
+  41      0.4425       0.1804        0.977                   47    9.54e-09   10   ln Z_Bethe   -4.4096   offdiag 0.0263   mineig +0.0e+00
+  42      0.4414       0.3156        0.741                   62    5.02e-09   10   ln Z_Bethe   -8.1874   offdiag 0.0447   mineig +0.0e+00
+  43      0.4406       0.3118        0.718                   56    7.60e-09   10   ln Z_Bethe   -8.9410   offdiag 0.0436   mineig +0.0e+00
+  44      0.4421       0.1659        0.979                   49    9.00e-09   10   ln Z_Bethe   -4.1212   offdiag 0.0251   mineig +0.0e+00
+  45      0.4368       0.0376        0.986                   30    8.85e-09   10   ln Z_Bethe    0.4782   offdiag 0.0130   mineig +0.0e+00
+  46      0.4380       0.1820        0.984                   39    5.98e-09   10   ln Z_Bethe   -4.5591   offdiag 0.0255   mineig +0.0e+00
+  47      0.4439       0.1742        0.988                   51    8.48e-09   10   ln Z_Bethe   -4.3740   offdiag 0.0255   mineig +0.0e+00
+  48      0.4591       0.3028        0.769                   42    6.65e-09   10   ln Z_Bethe   -7.1633   offdiag 0.0434   mineig +0.0e+00
+  49      0.4729       0.2925        0.786                   44    8.94e-09   10   ln Z_Bethe   -5.2108   offdiag 0.0461   mineig +0.0e+00
+  50      0.4770       0.1668        0.986                   37    5.40e-09   10   ln Z_Bethe   -1.5091   offdiag 0.0286   mineig +0.0e+00
+  51      0.4787       0.1761        0.987                   35    8.43e-09   10   ln Z_Bethe   -0.5238   offdiag 0.0305   mineig +0.0e+00
+  52      0.4784       0.1741        0.983                   33    2.70e-09   10   ln Z_Bethe   -0.2236   offdiag 0.0295   mineig +0.0e+00
+  53      0.4799       0.1734        0.986                   32    7.12e-09   10   ln Z_Bethe   -0.2142   offdiag 0.0271   mineig +0.0e+00
+  54      0.4829       0.1700        0.986                   36    4.80e-09   10   ln Z_Bethe   -0.7125   offdiag 0.0222   mineig +0.0e+00
+  55      0.4878       0.3174        0.782                   40    8.05e-09   10   ln Z_Bethe   -4.7821   offdiag 0.0367   mineig +0.0e+00
+  56      0.4867       0.1726        1.000                   45    7.08e-09   10   ln Z_Bethe   -1.4734   offdiag 0.0162   mineig +0.0e+00
+  57      0.4819       0.3106        0.793                   37    6.52e-09   10   ln Z_Bethe   -5.6545   offdiag 0.0347   mineig +0.0e+00
+  58      0.4804       0.3067        0.763                   39    6.51e-09   10   ln Z_Bethe   -5.8539   offdiag 0.0341   mineig +0.0e+00
+  59      0.4766       0.3049        0.771                   33    9.60e-09   10   ln Z_Bethe   -4.1764   offdiag 0.0356   mineig +0.0e+00
+  60      0.4718       0.3015        0.741                   33    7.44e-09   10   ln Z_Bethe   -4.8565   offdiag 0.0329   mineig +0.0e+00
