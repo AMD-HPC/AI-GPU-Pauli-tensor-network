@@ -524,6 +524,29 @@ messages (`..._chi_keep.log`).
   the wave has not reached, which is why the earlier number looked smaller than on the strips.
 - One lattice, one bond dimension; a correlation in time, not yet site by site.
 
+### 13. 13 Dec: CF's corrections applied to the paper (Paolo: yes to all)
+
+CF's note `NOTES_20261213_cf_reply.md` §1. Applied to `papers/review/review.tex` (27 pages):
+- abstract: "on strips of two to five rows … the exact weight of the stored state has no jump";
+- 5.2: "true" defined as exact for the stored (truncated) tensors; the seven-row strip at χ=3
+  added in four sentences (exact mean 0.010 → above 0.2 from step 55, exact total weight 1e4,
+  both BPs unmoved: the stored state breaks down and no estimate on its tensors sees it);
+  "lets go" replaced; the restart described with counts;
+- 5.3: the basis sentence in CF's wording (the equations do not depend on the bond basis; the
+  solution reached depends on the starting messages); the ln Z check worded as continuity, with
+  the statement that it detects a wrong BP solution and not a damaged state;
+- `tab:conv` caption: the true round limit, 320 (20 + 200 + 100);
+- closing reflection: "diagonal in the basis in which the program stores the bonds".
+
+Bonds that changed dimension at the χ BP's jump step (from the saved tensors): ladder χ=10,
+step 50: 7 of 121 (4 at step 49, 1 at 48); 3×41 χ=10, step 34: 17 of 202; 21×21 χ=20, step 25:
+42 of 840 (118 at step 23 and 75 at step 24, without a jump). So the restart happens at most
+steps and moves the BP only at some: the paper says "once the second solution is there to
+receive it", which is a reading.
+
+Next tests: CF is writing a proposal (11×11 at χ=2 exact; the gate of the 7×41 breakdown; the
+bond of the slow steps). Not started.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

@@ -37,7 +37,8 @@ We follow lattices of up to $21\times21$ sites for tens of Trotter steps
 ($\epsilon=0.1$), and 1024 qubits for a short perturbed-coupling scan.
 Where the estimate of the Pauli weight fails, the simulation shows it from the inside: the
 weight map jumps in one step while the autocorrelation stays smooth. Exact contractions
-on narrow strips show that the true weight has no jump, and we trace ours to two causes:
+on strips of two to five rows show that the exact weight of the stored state has no
+jump, and we trace ours to two causes:
 a shortcut of the estimate, the squaring of the tensors, whose exact value goes wrong on
 a lattice with loops, and a restart of a few messages that moved the belief propagation
 onto it. With the messages kept the jump is gone. What remains is a quiet difference
@@ -790,23 +791,33 @@ fails by itself, with no BP involved: from step 33 its exact contraction leaves 
 value and goes to a filled map, and the sum of its weights, which for the double layer
 stays between 1 and 2.4, grows to $10^{8}$ by step 40 and $10^{14}$ by step 80. The third
 is what the jump is. The $\chi$ BP stays near the true value for another 16~steps,
-because it starts every step from the messages of the previous one, and at step 50 it
-lets go; at step 80 it gives 0.5065 where the exact contraction of the squared network
+because it starts every step from the messages of the previous one, until at step 50 it
+moves onto the value of the squared network, for a reason given below; at step 80 it
+gives 0.5065 where the exact contraction of the squared network
 gives 0.5039. The jump is therefore the BP reaching the correct answer of the wrong
 network. Between steps 33 and 49 the estimate is better than the network it is computed
 on. At $\chi=20$ the order of events is the same: the squared network is off from about
 step 23, the $\chi$ BP jumps at step 27, and the true mean moves from 0.0825 to 0.0809
-across the jump. On strips of three and five rows, as wide as an exact contraction
-allows, the true mean does not jump either, and the $\chi$ BP does
-(Table~\ref{tab:conv}).
+across the jump. On strips of three and five rows the true mean does not jump either,
+and the $\chi$ BP does (Table~\ref{tab:conv}). Here and in what follows, true means
+exact for the stored tensors, which are themselves truncated: it is the weight of the
+state the simulation holds, not of the dynamics. The difference can be seen on a strip
+of seven rows at $\chi=3$, the widest we contracted. There the exact mean agrees with
+both BPs to 0.0003 for 50~steps and then, from step 55, goes from 0.010 to more than
+0.2, with an exact total weight of $10^{4}$, while both BPs stay where they were. At so
+small a bond dimension the stored state itself breaks down, and no estimate made on its
+tensors sees it.
 
 The squared network explains where the BP goes and not why it goes when it does. That
 second cause is in our programs. A gate can change the dimension of its bond, and the
 programs then restarted the two messages of that bond from the identity. A BP on a
 lattice with loops can have more than one solution, and the $\chi$ BP has two here: one
 near the true value, which it follows by continuity from the first step, and the exact
-value of the squared network. Restarting a few messages is enough to move it from the
-first to the second. When the messages are kept across the change, with zeros in the
+value of the squared network. The restart is what moves it from the first to the
+second: at the step of the jump the bonds that changed dimension were 7 of 121 on the
+ladder and 42 of 840 on $21\times21$. Bonds change dimension at most steps, so the
+restart is always there; it takes effect once the second solution is there to receive
+the BP. When the messages are kept across the change, with zeros in the
 new rows and columns, the $\chi$ BP does not jump: not on the strips in 80~steps, where
 it stays as close to the exact value as the $\chi\times\chi$ BP (0.0010 against 0.0007
 in the mean on the ladder, 0.0063 against 0.0062 on three rows), and not on
@@ -871,9 +882,11 @@ that one full update produces from the diagonal messages measures the distance b
 the two: its largest value over the bonds is 0.02 to 0.06 of a message on the strips,
 and on $21\times21$ it grows from 0.02 at step 5 to 0.13 at step 20 and 0.17 at step 30.
 Which of the two maps is closer to the true one we cannot say. The $\chi\times\chi$ BP
-is the one defined on the true network, and its answer does not depend on the basis
-chosen for the bonds, which that of the $\chi$ BP does; but where we have an exact
-value the two are equally close to it.
+is the one defined on the true network. Its equations, unlike those of the $\chi$ BP,
+do not depend on the basis chosen for the bonds: a change of basis maps every solution
+to a solution with the same map. Which solution a run reaches still depends on the
+messages it starts from. And where we have an exact value the two BPs are equally close
+to it.
 
 \begin{figure}[H]
 \centering
@@ -906,8 +919,9 @@ $\chi$ BP is given twice: with the restart of the messages of a bond that change
 dimension, as our programs ran it, and with those messages kept (80~steps on the strips,
 60 on $21\times21$; the runs with kept messages on $21\times21$ are on one card). A
 step of the $\chi\times\chi$ BP starts from the messages of the step before and makes
-20~rounds, then more until no message changes by more than $10^{-5}$, with a limit of
-200. A slow step is one that needs 30 or more of these further rounds; the other steps need
+up to 20~rounds, then up to 200 more until no message changes by more than $10^{-5}$,
+and up to 100 before the map is read: 320 at most. A slow step is one that needs 30 or
+more of the 200 further rounds, whose number is in parentheses; the other steps need
 1 on one card and about 15 on three. The last row is from a run with the
 $\chi\times\chi$ BP on three concurrent streams.}
 \label{tab:conv}
@@ -933,12 +947,14 @@ $\chi=20$ needs 800 rounds. These few steps dominate the cost: on one card they 
 
 A run of the $\chi\times\chi$ BP also has an internal check with a meaning. The BP gives
 an estimate of the sum of all the weights, $Z=\sum_P c_P^2$, as the product of the site
-normalizations divided by that of the bonds. The true sum is of order 1: on the ladder
-its exact value stays between 1 and 2.4. On the solution reached by continuity $\ln Z$
+normalizations divided by that of the bonds. On the strips of two to five rows the exact
+sum is of order 1: on the ladder it stays between 1 and 2.4. On the solution reached by continuity $\ln Z$
 stays between 0 and 0.43 for the 60~steps. On the solutions reached from uniform messages
 it is between $-2$ and $-7$, and after the jump of our first version it was 9 and
-growing. A solution of the BP that puts the total weight orders of magnitude away from 1
-can be rejected without a reference.
+growing. A solution whose $\ln Z$ moves far from that of the step before can be rejected
+without a reference. What this detects is a wrong solution of the BP and not a damaged
+state: on the strip of seven rows the exact total weight reaches $10^{4}$ while the BP
+still reports about 1.
 
 The price is in the BP. A message has $\chi^2$ numbers in place of $\chi$, which is
 negligible next to the site tensors, and one update costs of the order of $\chi^5$
@@ -1033,7 +1049,8 @@ A reflection closes it. The $\chi$ BP summarizes: its message has $\chi$ numbers
 place of $\chi^2$, and it is a compressed view of the space of solutions, exact when the
 compression loses nothing. The $\chi\times\chi$ BP is the one defined on the true
 network, at a larger size and cost, and it reduces to the $\chi$ BP under a condition we
-can state: that the table of every bond can be brought to diagonal form. Convergence, for
+can state: that the tables are diagonal in the basis in which the program stores the
+bonds. Convergence, for
 either, means reaching a stationary point of the iteration, and nothing tells us that it
 is the right one or the only one; we have seen several for both, and continuity from the
 first step is how we choose, which is a choice. What this section adds is to make these
