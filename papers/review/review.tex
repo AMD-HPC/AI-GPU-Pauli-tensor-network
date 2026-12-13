@@ -657,7 +657,8 @@ dimension gives its own curve (Figure~\ref{fig:ctchi}, left).
 \includegraphics[width=1.0\linewidth]{figs/21x21_ct_and_norm_bp_vs_chi.png}
 \caption{$21\times21$ lattice on three cards, one source: $|C(t)|$ (left) and the mean of the
 $n(v,t)$ map (right) for each $\chi$; source at $(5,5)$ (top) and at the center $(10,10)$
-(bottom). Dots mark the step where the map jumps. No $C(t)$ was recorded for $\chi=60$
+(bottom). Dots mark the step where the map jumps (Section~\ref{sec:nvt}: the runs of this
+figure restart messages). No $C(t)$ was recorded for $\chi=60$
 with the source at $(5,5)$.}
 \label{fig:ctchi}
 \end{figure}
@@ -682,7 +683,9 @@ subject of Section~\ref{sec:nvt}. There the map $n(v,t)$ jumps: its mean over th
 changes by more than 0.05 in one step, where it had been changing by less than 0.006. For
 the source at the center the jump comes 6 to 10 steps after the stall, at every $\chi$,
 and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). The autocorrelation itself shows no jump, and
-Section~\ref{sec:nvt} traces the jump to the estimate of $n(v,t)$ and not to the state.
+Section~\ref{sec:nvt} traces the jump to the estimate of $n(v,t)$, as our programs ran it
+in these runs, and not to the state: with the messages of its belief propagation kept
+from step to step the map does not jump.
 That it follows the stall at every $\chi$ is an observation we record without an
 explanation.
 
