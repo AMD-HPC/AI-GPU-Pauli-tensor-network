@@ -950,12 +950,11 @@ the $\chi$ BP: our first version restarted the messages of a bond that changed
 dimension, and on $21\times21$ that estimate jumped at step 48, when 29 of the 840
 bonds had changed. It held 23~steps longer than the $\chi$ BP under the same restart,
 and with the messages kept it does not jump. The third is that the convergence is not
-uniform in time. In every run there is a short stretch of slow steps, at which the
-number of rounds grows by an order of magnitude and reaches our limit or comes close
-to it, and after which
-it returns to normal; iterated to $10^{-10}$ offline, the worst step on $21\times21$ at
-$\chi=20$ needs 800 rounds. These few steps dominate the cost: on one card they take
-1318~s of the 3156~s of the 60~steps.
+uniform in time. In every run there is a short stretch of slow steps, where the
+number of rounds grows by an order of magnitude and then returns to normal. A large
+number of rounds is the sign of a difficult convergence, or of more than one solution
+nearby, and it is a cost that shows at run time: on one card these few steps take about
+40\% of the 60-step run.
 
 A run of the $\chi\times\chi$ BP also has an internal check with a meaning. The BP gives
 an estimate of the sum of all the weights, $Z=\sum_P c_P^2$, as the product of the site
