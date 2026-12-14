@@ -620,6 +620,16 @@ Run with the bond vectors saved: `21x21_k1_chi20_c10_10_dump_lam.log`, `dump21_c
   which the source bond's environment matches its bond vector stops being the attractor, and the
   BP moves continuously to one where it does not. One lattice, one bond dimension.
 
+### 16. 14 Dec: the symmetry check built into the 21×21 test case (Paolo's remark, for the paper)
+
+The 21×21 case has an odd side and the source at the centre, so the map should have the
+four-fold symmetry of the square about the source. Measured on the χ=20 runs (largest difference
+between a map and its image): left-right, up-down, rotation by 90°, transpose are all 0.007–0.023
+for the χ×χ BP and for the χ BP with kept messages at steps 10–40 (not zero: the colour classes
+are applied in a fixed order). With the restart, at the jump (step 25): left-right 0.10, up-down
+0.91, rotation 0.91; at step 40: 0.5–0.7. Added to the paper, Section 5.1, as a second internal
+check: a map that breaks a symmetry the dynamics keeps is not physical.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
