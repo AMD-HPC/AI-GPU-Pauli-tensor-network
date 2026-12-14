@@ -1,0 +1,36 @@
+step  after      exact Z        exact C      largest discarded weight in the class (bond, sites)
+  52  colour 0        1.50126     -0.473159   1.131e-02 (bond 140, sites 143-144)
+  52  colour 1        1.48499     -0.481620   9.934e-03 (bond 139, sites 142-143)
+  52  colour 2        1.50309     -0.491362   8.843e-03 (bond 382, sites 102-143)
+  52  colour 3        1.49548     -0.494938   8.311e-03 (bond 423, sites 143-184)
+  52  kick            1.49548     +0.466236   program C(t) +0.417763
+  53  colour 0        1.55856     +0.470859   1.090e-02 (bond 140, sites 143-144)
+  53  colour 1        1.48699     +0.478927   9.670e-03 (bond 139, sites 142-143)
+  53  colour 2        1.49789     +0.488056   8.689e-03 (bond 382, sites 102-143)
+  53  colour 3        1.53396     +0.492279   8.155e-03 (bond 423, sites 143-184)
+  53  kick            1.53396     -0.462154   program C(t) -0.413197
+  54  colour 0        1.55097     -0.466662   1.068e-02 (bond 140, sites 143-144)
+  54  colour 1        1.55881     -0.474704   9.350e-03 (bond 139, sites 142-143)
+  54  colour 2        1.49915     -0.483255   8.490e-03 (bond 382, sites 102-143)
+  54  colour 3        1.51221     -0.487422   7.875e-03 (bond 423, sites 143-184)
+  54  kick            1.51221     +0.457968   program C(t) +0.408944
+  55  colour 0        1.92554     +0.462497   1.025e-02 (bond 140, sites 143-144)
+  55  colour 1        1.68914     +0.470700   8.938e-03 (bond 139, sites 142-143)
+  55  colour 2        1.55864     +0.479076   8.249e-03 (bond 382, sites 102-143)
+  55  colour 3        1.77139     +0.483046   7.659e-03 (bond 423, sites 143-184)
+  55  kick            1.77139     -0.453037   program C(t) -0.403897
+  56  colour 0        2.74086     -0.456792   9.922e-03 (bond 140, sites 143-144)
+  56  colour 1         5.8015     -0.464771   8.693e-03 (bond 139, sites 142-143)
+  56  colour 2        1.69031     -0.472719   8.062e-03 (bond 382, sites 102-143)
+  56  colour 3         9.1105     -0.476677   7.479e-03 (bond 423, sites 143-184)
+  56  kick            9.11046     +0.446152   program C(t) +0.397187
+  57  colour 0        5.41208     +0.450008   9.799e-03 (bond 140, sites 143-144)
+  57  colour 1        406.936     +0.458016   8.625e-03 (bond 99, sites 101-102)
+  57  colour 2        1.73971     +0.465662   7.895e-03 (bond 382, sites 102-143)
+  57  colour 3         4.8571     +0.469306   7.273e-03 (bond 423, sites 143-184)
+  57  kick            4.85705     -0.440206   program C(t) -0.391828
+  58  colour 0        45.7283     -0.444317   9.606e-03 (bond 140, sites 143-144)
+  58  colour 1        1771.27     -0.452498   8.647e-03 (bond 99, sites 101-102)
+  58  colour 2        2.66449     -0.460140   7.747e-03 (bond 382, sites 102-143)
+  58  colour 3        8.72393     -0.463578   7.141e-03 (bond 423, sites 143-184)
+  58  kick            8.72395     +0.435000   program C(t) +0.387100

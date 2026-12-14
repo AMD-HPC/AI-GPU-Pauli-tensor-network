@@ -30,7 +30,7 @@ def load(dump, step, dev):
     ends = {int(q[1]): (int(q[2]), int(q[3])) for q in lines[1:] if q[0] == "B"}
     psi, pos = {}, 0
     for q in lines[1:]:
-        if q[0] in ("#", "B"):
+        if q[0] in ("#", "B", "L"):
             continue
         v, deg = int(q[0]), int(q[1])
         m = [(int(q[2 + 2 * k]), int(q[3 + 2 * k])) for k in range(deg)]

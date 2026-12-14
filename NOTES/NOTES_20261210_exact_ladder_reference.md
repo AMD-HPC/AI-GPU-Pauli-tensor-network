@@ -547,6 +547,48 @@ receive it", which is a reading.
 Next tests: CF is writing a proposal (11×11 at χ=2 exact; the gate of the 7×41 breakdown; the
 bond of the slow steps). Not started.
 
+### 14. 13 Dec: the seven-row breakdown has no single gate (CF's test §2.2 of `NOTES_20261213_cf_reply.md`)
+
+New in `include/strips.hpp` / `gate.hpp`: `NV_DUMP_CLASSES=1` (tensors after every colour class,
+`tensors_<t>_c<k>.txt`), "L" lines in the dump (diagonal of the stored bond message), and
+`NV_GATE_LOG=1` (one `GATE` line per gate with the weight its truncation discards). Script:
+`scripts/exact_strip_norm_by_class.py` (exact Σc_P² and exact C(t) after every class). Run:
+`strip_7x41_chi3_classes.log` (identical to the earlier run, difference 0.0), dumps of steps
+50–60; table in `exact_7x41_chi3_norm_by_class.txt`.
+
+| step | after colour 0 | colour 1 | colour 2 | colour 3 (= after the kick) | exact C(t) after the kick | program C(t) |
+|---|---|---|---|---|---|---|
+| 52 | 1.50 | 1.48 | 1.50 | 1.50 | +0.466 | +0.418 |
+| 54 | 1.55 | 1.56 | 1.50 | 1.51 | +0.458 | +0.409 |
+| 55 | 1.93 | 1.69 | 1.56 | 1.77 | −0.453 | −0.404 |
+| 56 | 2.74 | 5.80 | 1.69 | 9.11 | +0.446 | +0.397 |
+| 57 | 5.41 | **407** | 1.74 | 4.86 | −0.440 | −0.392 |
+| 58 | 45.7 | **1771** | 2.66 | 8.72 | +0.435 | +0.387 |
+
+(exact Σc_P² of the stored tensors after each class.)
+
+- **There is no gate to name.** The exact norm goes up by factors of 100–1000 after one class
+  and comes back down after the next (407 → 1.74, 1771 → 2.66), step after step. The largest
+  weight any gate discards in these classes is 0.7–1.1e-2, always on the four bonds of the
+  source (bonds 140, 139, 382, 423) or next to it (bond 99); nothing unusual.
+- **The contraction is right:** rows contracted in the opposite order, on the CPU
+  (`..._reversed_cpu.txt`), give the same numbers to six digits (406.936, 1771.27).
+- **The exact C(t) is smooth** through all of it (0.466 → 0.435 in magnitude, alternating
+  sign). So the component along the source is untouched; what flickers is the rest of Σc_P².
+  As CF said, a smooth C(t) does not tell us the state is fine.
+- **The representation is ill-conditioned:** bond vectors have entries down to 1.0e-3 (the
+  cutoff), a ratio of about 1000 between the largest and smallest entry of a bond, and site
+  tensors have entries of 40–270. Reading (not proven): directions kept at the cutoff carry
+  large tensor entries; a BP weights them by the bond vector and they stay negligible, the exact
+  contraction joins them around loops and they do not. Then Σc_P² of the stored tensors is
+  hypersensitive to changes of 1% in a few bonds, in both directions.
+- **By the way:** the program's C(t), which is a BP, is 10% below the exact C(t) on this strip
+  (0.418 against 0.466 at step 52). First exact check of C(t) we have; χ=3 only.
+- So steps 55–60 on 7×41 at χ=3 are not a breakdown at one gate. They are a state whose exact
+  norm has become unstable. The paper's four sentences on it remain true as worded ("the stored
+  state itself breaks down, and no estimate made on its tensors sees it"); "breaks down" could
+  be sharpened to "its exact norm becomes unstable".
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

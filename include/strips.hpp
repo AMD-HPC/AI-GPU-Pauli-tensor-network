@@ -639,6 +639,58 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         printf("[split] cut at row %d: strip %d above, strip %d below\n", c.row, c.up->index, c.lo->index);
     }
 
+    // Tensor dump for exact contractions offline (one strip only). Per call: tensors_<t><tag>.txt
+    // (site, degree, then bond id and dimension of each tensor mode in storage order; the Pauli
+    // index is the last mode; "B id a b chi" per bond; "L id v1 v2 ..." = diagonal of the stored
+    // bond message from site a) and psi_<t><tag>.bin (the tensors one after the other,
+    // column-major, in the program's Scalar type).
+    auto dump_tensors = [&](int step, const char* tag) {
+        const char* dd = getenv("NV_DUMP_DIR");
+        if (!dd || K != 1) return;
+        int s0 = 1, s1 = n_steps;
+        if (const char* r = getenv("NV_DUMP_STEPS")) sscanf(r, "%d-%d", &s0, &s1);
+        if (step < s0 || step > s1) return;
+        Strip& s = *strips[0]; use(s);
+        char fn[1024];
+        snprintf(fn, sizeof fn, "%s/tensors_%d%s.txt", dd, step, tag); FILE* ft = fopen(fn, "w");
+        snprintf(fn, sizeof fn, "%s/psi_%d%s.bin", dd, step, tag);     FILE* fb = fopen(fn, "wb");
+        if (ft && fb) {
+            fprintf(ft, "# step %d  sites %d  nx %d  ny %d  D %d  bytes_per_number %zu\n",
+                    step, s.n_real_sites, NX, NY, D, sizeof(Scalar));
+            std::vector<Scalar> h;
+            for (int v = 0; v < s.n_real_sites; v++) {
+                const Site& sv = s.grid->sites[v];
+                std::vector<std::pair<int,int>> modes(sv.degree);
+                for (int d = 0; d < MAX_DEGREE; d++)
+                    if (sv.bond_id[d] >= 0) modes[sv.bond_local[d]] = {sv.bond_id[d], s.grid->bonds[sv.bond_id[d]].chi};
+                size_t n = D; for (auto& m : modes) n *= (size_t)m.second;
+                h.resize(n);
+                HIP_CHECK(hipMemcpy(h.data(), s.state->psi[v], n * sizeof(Scalar), hipMemcpyDeviceToHost));
+                fprintf(ft, "%d %d", v, sv.degree);
+                for (auto& m : modes) fprintf(ft, " %d %d", m.first, m.second);
+                fprintf(ft, "\n");
+                fwrite(h.data(), sizeof(Scalar), n, fb);
+            }
+            fprintf(ft, "# bonds: id site_a site_b chi\n");
+            for (int b = 0; b < s.n_real_bonds; b++)
+                fprintf(ft, "B %d %d %d %d\n", b, s.grid->bonds[b].site_a, s.grid->bonds[b].site_b, s.grid->bonds[b].chi);
+            for (int b = 0; b < s.n_real_bonds; b++) {
+                const Bond& bd = s.grid->bonds[b];
+                const Scalar* m = s.state->messages[bd.msg_from_a()];
+                if (!m) continue;
+                std::vector<Scalar> hm((size_t)bd.chi * bd.chi);
+                HIP_CHECK(hipMemcpy(hm.data(), m, hm.size() * sizeof(Scalar), hipMemcpyDeviceToHost));
+                fprintf(ft, "L %d", b);
+                for (int k = 0; k < bd.chi; k++) fprintf(ft, " %.9e", (double)hm[(size_t)k * (bd.chi + 1)]);
+                fprintf(ft, "\n");
+            }
+        }
+        if (ft) fclose(ft);
+        if (fb) fclose(fb);
+    };
+    static const bool dump_classes = getenv("NV_DUMP_CLASSES") != nullptr;
+    static const bool gate_log = getenv("NV_GATE_LOG") != nullptr;
+
     // ── Steps ────────────────────────────────────────────────────────────────
     for (int step = 1; step <= n_steps; step++) {
         const double t0 = now_ms();
@@ -648,18 +700,23 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
 
         // Colours 0, 1, 2: every strip at once. The cut bonds are colour 3.
         for_all_strips(strips, [&](Strip& s) {
-            for (int col = 0; col < 3; col++)
+            for (int col = 0; col < 3; col++) {
+                if (gate_log) printf("[class] step %d colour %d\n", step, col);
                 do_trotter_one_color(*s.ctx, col, s.state->psi, s.state->messages, *s.grid,
                                      s.ptm, nullptr, *s.gops, *s.ws, chi_max, cutoff);
+                if (dump_classes && K == 1) { char tg[16]; snprintf(tg, sizeof tg, "_c%d", col); dump_tensors(step, tg); }
+            }
         });
         for (auto& c : cuts) forward_copy(*c);
 
         // Colour 3: fires the cut bonds, on the strips below the cuts.
+        if (gate_log) printf("[class] step %d colour 3\n", step);
         for_all_strips(strips, [&](Strip& s) {
             do_trotter_one_color(*s.ctx, 3, s.state->psi, s.state->messages, *s.grid,
                                  s.ptm, nullptr, *s.gops, *s.ws, chi_max, cutoff);
         });
         for (auto& c : cuts) reverse_copy(*c);
+        if (dump_classes) dump_tensors(step, "_c3");
 
         // Site kick on every site of every strip.
         for_all_strips(strips, [&](Strip& s) {
@@ -774,42 +831,9 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
             printf("\n");
         }
         // NV_DUMP_DIR=dir NV_DUMP_STEPS=a-b: write the site tensors of steps a..b (one strip only),
-        // for exact contractions offline. Per step: tensors_<t>.txt (site, degree, then bond id and
-        // dimension of each tensor mode in storage order; the Pauli index is the last mode) and
-        // psi_<t>.bin (the tensors one after the other, column-major, in the program's Scalar type).
-        if (const char* dd = getenv("NV_DUMP_DIR")) {
-            int s0 = 1, s1 = n_steps;
-            if (const char* r = getenv("NV_DUMP_STEPS")) sscanf(r, "%d-%d", &s0, &s1);
-            if (K == 1 && step >= s0 && step <= s1) {
-                Strip& s = *strips[0]; use(s);
-                char fn[1024];
-                snprintf(fn, sizeof fn, "%s/tensors_%d.txt", dd, step); FILE* ft = fopen(fn, "w");
-                snprintf(fn, sizeof fn, "%s/psi_%d.bin", dd, step);     FILE* fb = fopen(fn, "wb");
-                if (ft && fb) {
-                    fprintf(ft, "# step %d  sites %d  nx %d  ny %d  D %d  bytes_per_number %zu\n",
-                            step, s.n_real_sites, NX, NY, D, sizeof(Scalar));
-                    std::vector<Scalar> h;
-                    for (int v = 0; v < s.n_real_sites; v++) {
-                        const Site& sv = s.grid->sites[v];
-                        std::vector<std::pair<int,int>> modes(sv.degree);
-                        for (int d = 0; d < MAX_DEGREE; d++)
-                            if (sv.bond_id[d] >= 0) modes[sv.bond_local[d]] = {sv.bond_id[d], s.grid->bonds[sv.bond_id[d]].chi};
-                        size_t n = D; for (auto& m : modes) n *= (size_t)m.second;
-                        h.resize(n);
-                        HIP_CHECK(hipMemcpy(h.data(), s.state->psi[v], n * sizeof(Scalar), hipMemcpyDeviceToHost));
-                        fprintf(ft, "%d %d", v, sv.degree);
-                        for (auto& m : modes) fprintf(ft, " %d %d", m.first, m.second);
-                        fprintf(ft, "\n");
-                        fwrite(h.data(), sizeof(Scalar), n, fb);
-                    }
-                    fprintf(ft, "# bonds: id site_a site_b chi\n");
-                    for (int b = 0; b < s.n_real_bonds; b++)
-                        fprintf(ft, "B %d %d %d %d\n", b, s.grid->bonds[b].site_a, s.grid->bonds[b].site_b, s.grid->bonds[b].chi);
-                }
-                if (ft) fclose(ft);
-                if (fb) fclose(fb);
-            }
-        }
+        // for exact contractions offline; see dump_tensors above. NV_DUMP_CLASSES=1 also writes
+        // them after every colour class (tensors_<t>_c<k>.txt), before the kick.
+        dump_tensors(step, "");
         {
             const double tm_end = now_ms();
             printf("TIME %d  gates %.2f  bp_diag %.2f  bp_il %.2f  ct_bp %.2f  ct_prod %.2f  profile %.2f  total %.2f\n",

@@ -1,0 +1,11 @@
+step  after      exact Z        exact C      largest discarded weight in the class (bond, sites)
+  57  colour 0        5.41208     +0.450008   9.799e-03 (bond 140, sites 143-144)
+  57  colour 1        406.936     +0.458016   8.625e-03 (bond 99, sites 101-102)
+  57  colour 2        1.73971     +0.465662   7.895e-03 (bond 382, sites 102-143)
+  57  colour 3         4.8571     +0.469306   7.273e-03 (bond 423, sites 143-184)
+  57  kick            4.85705     -0.440206   program C(t) -0.391828
+  58  colour 0        45.7283     -0.444317   9.606e-03 (bond 140, sites 143-144)
+  58  colour 1        1771.27     -0.452498   8.647e-03 (bond 99, sites 101-102)
+  58  colour 2        2.66449     -0.460140   7.747e-03 (bond 382, sites 102-143)
+  58  colour 3        8.72393     -0.463578   7.141e-03 (bond 423, sites 143-184)
+  58  kick            8.72395     +0.435000   program C(t) +0.387100

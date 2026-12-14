@@ -1075,6 +1075,18 @@ struct GateOps {
             fprintf(stderr, "\n");
         }
 
+        // NV_GATE_LOG=1: one line per gate with the weight its truncation discards
+        // (fraction of the sum of the squared singular values), for locating a bad gate.
+        static const bool nv_gate_log = getenv("NV_GATE_LOG") != nullptr;
+        if (nv_gate_log) {
+            double tw = 0.0, kw = 0.0;
+            for (int i = 0; i < kfull; i++)   tw += (double)hS[i] * hS[i];
+            for (int i = 0; i < new_chi; i++) kw += (double)hS[i] * hS[i];
+            printf("GATE bond %d sites %d %d kfull %d new_chi %d discarded %.6e smax %.6e smin_kept %.6e\n",
+                   bond.id, bond.site_a, bond.site_b, kfull, new_chi, tw > 0 ? (tw - kw) / tw : 0.0,
+                   (double)hS[0], (double)hS[new_chi > 0 ? new_chi - 1 : 0]);
+        }
+
         // ── SVD quality metrics ───────────────────────────────────────
         if(lm) {
             // Truncation error: discarded weight fraction (normalized by total)

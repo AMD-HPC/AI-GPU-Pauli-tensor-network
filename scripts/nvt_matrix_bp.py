@@ -31,7 +31,7 @@ def load(dump, step, dev):
     raw = np.fromfile(f"{dump}/psi_{step}.bin", dtype=np.float32 if nb == 4 else np.float64)
     psi, modes, pos = {}, {}, 0
     for q in lines[1:]:
-        if q[0] in ("#", "B"):
+        if q[0] in ("#", "B", "L"):
             continue
         v, deg = int(q[0]), int(q[1])
         m = [(int(q[2 + 2 * k]), int(q[3 + 2 * k])) for k in range(deg)]
@@ -109,7 +109,7 @@ def load_batched(dump, step, dev):
     ends = {int(q[1]): (int(q[2]), int(q[3])) for q in lines[1:] if q[0] == "B"}
     sites, pos, chi = [], 0, 1
     for q in lines[1:]:
-        if q[0] in ("#", "B"):
+        if q[0] in ("#", "B", "L"):
             continue
         v, deg = int(q[0]), int(q[1])
         m = [(int(q[2 + 2 * k]), int(q[3 + 2 * k])) for k in range(deg)]
