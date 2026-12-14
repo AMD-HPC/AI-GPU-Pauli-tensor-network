@@ -798,21 +798,17 @@ is the same BP with the messages kept.}
 \end{figure}
 
 Figure~\ref{fig:exact}, left, shows them on the ladder at $\chi=10$, and three things can
-be read from it. The first is that the true mean does not jump: over the 80 steps it
-never changes by more than 0.0056 in one step. The second is that the squared network
-fails by itself, with no BP involved: from step 33 its exact contraction leaves the true
-value and goes to a filled map, and the sum of its weights, which for the double layer
-stays between 1 and 2.4, grows to $10^{8}$ by step 40 and $10^{14}$ by step 80. The third
-is what the jump is. The $\chi$ BP stays near the true value for another 16~steps,
-because it starts every step from the messages of the previous one, until at step 50 it
-moves onto the value of the squared network, for a reason given below; at step 80 it
-gives 0.5065 where the exact contraction of the squared network
-gives 0.5039. The jump is therefore the BP reaching the correct answer of the wrong
-network. Between steps 33 and 49 the estimate is better than the network it is computed
-on. At $\chi=20$ the order of events is the same: the squared network is off from about
-step 23, the $\chi$ BP jumps at step 27, and the true mean moves from 0.0825 to 0.0809
-across the jump. On strips of three and five rows the true mean does not jump either,
-and the $\chi$ BP does (Table~\ref{tab:conv}). Here and in what follows, true means
+be read from it. The first is that the true mean does not jump: it changes smoothly over
+the 80~steps. The second is that the squared network fails by itself, with no BP
+involved: from step 33 its exact contraction leaves the true value and goes to a filled
+map, and the sum of its weights grows without bound where that of the double layer stays
+of order 1. The third is what the jump is. The $\chi$ BP stays near the true value for
+another 16~steps, because it starts every step from the messages of the previous one,
+and at step 50 it moves onto the value of the squared network, for a reason given below.
+The jump is therefore the BP reaching the correct answer of the wrong network; in the
+steps between, the estimate is better than the network it is computed on. At $\chi=20$
+the order of events is the same, only earlier. On strips of three and five rows the true
+mean does not jump either, and the $\chi$ BP does (Table~\ref{tab:conv}). Here and in what follows, true means
 exact for the stored tensors, which are themselves truncated: it is the weight of the
 state the simulation holds, not of the dynamics. The difference can be seen on a strip
 of seven rows at $\chi=3$, the widest we contracted. There the exact mean agrees with
