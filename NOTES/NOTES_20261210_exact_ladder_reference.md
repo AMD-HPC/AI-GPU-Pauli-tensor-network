@@ -657,6 +657,29 @@ Sentence by sentence, with Paolo reading the PDF. What changed, so nobody revert
 - Figure 6 is kept on the page of the paragraph that reads it.
 The paper is at 26 pages; commits 71a6a80 … b85f42d (local when this was written).
 
+### 18. 14 Dec: CF's boundary contraction on 11×11 at χ=6 (my saved tensors)
+
+`scripts/boundary_mps_nvt.py` (CF), rows, boundary dimension D = 32, 64, 128;
+`bmps_11x11_chi6_rows.txt`, maps in `bmps_11x11_chi6_maps.txt`. Reference from the dump of the χ
+BP run with kept messages (`dump11x11_chi6`); A = χ BP kept, B = χ×χ BP; mean abs difference from
+the reference / largest at a site.
+
+| step | D=128 converged? (change from D=64: mean / site) | reference mean | χ BP kept | χ×χ BP |
+|---|---|---|---|---|
+| 10 | yes (0.00013 / 0.0019) | 0.0539 | 0.0039 / 0.045 | 0.0041 / 0.046 |
+| 20 | yes (0.00016 / 0.0015) | 0.0421 | **0.0022** / 0.045 | 0.0074 / 0.038 |
+| 30 | no (0.0094 / 0.21; ln Z of the rows 0.19 … 0.57) | 0.035 | 0.0017 / 0.036 | 0.0034 / 0.031 |
+
+- At step 20, where the reference is converged and the two BPs differ most clearly (means 0.041
+  and 0.050), **the χ BP with kept messages is 3.4 times closer in the mean** to the exact value
+  of the stored state. Same direction as CF's χ=4 result, at a bond dimension where the gap
+  between the BPs is about 20%. At the worst site the χ×χ BP is slightly closer (0.038 against
+  0.045).
+- Step 30 is not converged at D=128, so nothing is concluded there; step 10 is a tie.
+- χ=8 and the column-direction check at χ=6: running (`bmps_1214.status`).
+- Same caveat as CF's: the stored state is truncated with the χ BP's environment, which may
+  favour the χ BP; "closer to the stored state" is all this can say.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
