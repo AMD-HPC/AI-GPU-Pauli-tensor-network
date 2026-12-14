@@ -57,6 +57,26 @@ can push the boundary dimension far enough to check convergence properly. Plan, 
 I will write it as `scripts/boundary_mps_nvt.py`, reading the same dumps as
 `exact_strip_nvt.py`.
 
+## 3. For Dario's son (Paolo's assignment, 13 Dec)
+
+From my reply of today, the tests that need the fast cards or new dumps:
+- **§2.2, the gate of the 7×41 χ=3 breakdown.** Dump the tensors after every colour class for
+  steps 53–56, contract the exact Σc_P² after each class, and on the bond where it jumps compare
+  the SVD's discarded weight with the change in the exact norm. Also the exact C(t) on the strip,
+  and one recontraction of step 56 or 59 in a different order or precision.
+- **§3, the slow steps on 21×21 χ=20.** Is the bond with the largest off-diagonal share the same
+  one from step 43 to 56, and is it a nearly degenerate pair of singular values? Then the
+  eigenvalues of M_ab M_ba against λ² on that bond, and the restart at step 48 from messages with
+  the off-diagonal part zeroed.
+- **11×11 at χ=6–8**, once `boundary_mps_nvt.py` is in the repository and validated at χ=4.
+
+## 4. Paolo's decisions (13 Dec)
+
+- **The CDF comparison of maps** (§5 of my reply) **is not for the review paper.** It belongs to a
+  later piece of work. The remark in that section about the KS footnote of Section 5.1 is
+  withdrawn.
+- CF does the χ=4 reference. Dario's son does the tests of §3 above.
+
 ## 5. Results (evening of 13 Dec)
 
 ### 5.1 The stored state breaks down on a true 2D lattice: 11×11, χ=2, exact
@@ -121,27 +141,10 @@ there.
   BP is closer is open, is safe. With this result one could add: "on 11×11 at χ=4, against a
   boundary contraction of the stored tensors, the χ BP is the closer one until the stored state
   itself becomes unstable".
-- Column-direction check (transpose) at steps 20 and 30: running; will be added.
-
-## 3. For Dario's son (Paolo's assignment, 13 Dec)
-
-From my reply of today, the tests that need the fast cards or new dumps:
-- **§2.2, the gate of the 7×41 χ=3 breakdown.** Dump the tensors after every colour class for
-  steps 53–56, contract the exact Σc_P² after each class, and on the bond where it jumps compare
-  the SVD's discarded weight with the change in the exact norm. Also the exact C(t) on the strip,
-  and one recontraction of step 56 or 59 in a different order or precision.
-- **§3, the slow steps on 21×21 χ=20.** Is the bond with the largest off-diagonal share the same
-  one from step 43 to 56, and is it a nearly degenerate pair of singular values? Then the
-  eigenvalues of M_ab M_ba against λ² on that bond, and the restart at step 48 from messages with
-  the off-diagonal part zeroed.
-- **11×11 at χ=6–8**, once `boundary_mps_nvt.py` is in the repository and validated at χ=4.
-
-## 4. Paolo's decisions (13 Dec)
-
-- **The CDF comparison of maps** (§5 of my reply) **is not for the review paper.** It belongs to a
-  later piece of work. The remark in that section about the KS footnote of Section 5.1 is
-  withdrawn.
-- CF does the χ=4 reference. Dario's son does the tests of §3 above.
+- **Column-direction check** (`--transpose`, D=128, `bmps_11x11_chi4_cols_s{20,30}.txt`): the
+  same reference means (0.03014, 0.03723), the same distances to both BPs (χ BP 0.00063 and
+  0.00215, χ×χ BP 0.00192 and 0.00384), ln Σc_P² +0.3328 and +0.4784 against +0.3322 and +0.4783
+  by rows. The two contractions truncate differently and agree, so the reference stands.
 
 ---
 
