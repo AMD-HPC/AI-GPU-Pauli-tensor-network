@@ -630,6 +630,33 @@ are applied in a fixed order). With the restart, at the jump (step 25): left-rig
 0.91, rotation 0.91; at step 40: 0.5–0.7. Added to the paper, Section 5.1, as a second internal
 check: a map that breaks a symmetry the dynamics keeps is not physical.
 
+### 17. 14 Dec: Paolo's editorial pass on Section 5 of the paper
+
+Sentence by sentence, with Paolo reading the PDF. What changed, so nobody reverts it:
+- **Name:** "squared network" → "diagonal approximation" everywhere (text, 5.2 title, abstract,
+  legends of Figures 6 and 7); defined in 2.2 as the terms with the same bond index in the two
+  copies, which is what squaring the tensors entry by entry computes.
+- **Responsibility:** "we restarted", "a choice we made", "as we first ran it"; never "the
+  programs restarted". The restart is described as a cold start of the bond where we should have
+  extended the messages of the step before to the new dimension.
+- **Why the test case is four-fold symmetric (5.1):** in earlier work C(t) collapsed on 2D
+  lattices at certain bond dimensions, a failure of its BP; the symmetric case (source at the
+  centre of an odd lattice) did not have it, and was kept to take one convergence problem out of
+  the way (notes of 26 Nov: "C4-protected, no traps"). It also gives a check: the smooth maps
+  are symmetric to 0.02, the jump breaks it (0.9).
+- **Numbers removed** where they carry no meaning (0.5065 against 0.5039, the lists of times in
+  seconds, the per-strip errors, 2e-7 …); the figure and the table carry them. Kept: steps 33
+  and 50, "about a quarter", "about four times and ten times the gates", "about 40%".
+- **Fluff and "A and not B"** sentences removed or turned into plain statements.
+- **Order of statements:** what is known first (both BPs close to the exact value on the
+  strips), what is open after (which is closer on 21×21).
+- **End of the section:** 5.4 opens with what Figure 9 shows; Paolo's reading: for each χ and
+  each BP the Pauli weight has its own distribution and amplitude, with no difference for the
+  first 5–10 steps; the χ dependence is the one of C_χ(t) (Section 4), another view of the same
+  feature. The four statements and the reflection are merged into one summary paragraph.
+- Figure 6 is kept on the page of the paragraph that reads it.
+The paper is at 26 pages; commits 71a6a80 … b85f42d (local when this was written).
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
