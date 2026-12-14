@@ -589,6 +589,37 @@ New in `include/strips.hpp` / `gate.hpp`: `NV_DUMP_CLASSES=1` (tensors after eve
   state itself breaks down, and no estimate made on its tensors sees it"); "breaks down" could
   be sharpened to "its exact norm becomes unstable".
 
+### 15. 14 Dec: the slow steps on 21×21 are a real change of the χ×χ solution on the source bond (CF's tests §3)
+
+Run with the bond vectors saved: `21x21_k1_chi20_c10_10_dump_lam.log`, `dump21_chi20_lam`
+(steps 30–56). Script: `scripts/slow_steps_bond.py` (warm χ×χ chain from step 30, tolerance
+1e-8). Output: `slow_steps_bond_21x21_chi20.txt`.
+
+1. **Same bond throughout.** From step 43 to 56 the message with the largest off-diagonal share
+   is on bond 210, between the source (10,10) and (10,11), bond dimension 20. Share 0.025, 0.071,
+   0.113, 0.150, 0.182, 0.210 … 0.288 (step 54), 0.260 (56). At steps 40–42 the largest share
+   (0.006) is on bond 208, two sites to the left of the source.
+2. **Not a degenerate pair at the top.** The stored bond vector of bond 210 is 0.74, 0.52, 0.22, …
+   and hardly changes from step 43 to 56 (0.741 → 0.761, 0.517 → 0.516). The closest pairs of
+   entries are in the tail (0.03–0.1, ratios 1.004–1.03), as on any bond with 20 entries.
+3. **Not a matter of basis.** The eigenvalues of M_ab·M_ba do not depend on the basis of the
+   bond. Normalized to sum 1, the largest goes 0.612, 0.656, 0.692, 0.722, 0.748, 0.771 … 0.878
+   from step 43 to 56, the second 0.249 → 0.065. Against the stored bond vector squared
+   (normalized the same way) the largest difference is 0.06 at steps 40–43 and grows to 0.30 at
+   step 56. So before the slow steps the χ×χ environment of that bond agrees with the stored
+   bond vector, and after them it does not: the environment concentrates on its first direction
+   while the stored vector stays where it was. CF's harmless reading (the basis rotating) is
+   ruled out.
+4. **No near-diagonal solution left.** At steps 44, 48 and 52 the converged messages with their
+   off-diagonal parts set to zero, iterated again, return to the same solution (largest site
+   difference 1e-10, 2e-9, 4e-10; 274, 83, 44 rounds). So the run is not on one of two coexisting
+   solutions: from a diagonal start the BP goes to the same place.
+- Rounds at 1e-8 on this chain: 79, 104, 141, 232, 533, 603, 275, 148, 113, 79, 70 at steps
+  38–48; n̄ 0.0269 → 0.0248 and ln Z 0.243 → 0.250 over the same steps, smooth.
+- Reading, consistent with CF's "continuous change of branch": at steps 42–43 the solution in
+  which the source bond's environment matches its bond vector stops being the attractor, and the
+  BP moves continuously to one where it does not. One lattice, one bond dimension.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,

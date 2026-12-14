@@ -1,0 +1,30 @@
+ 30  mean 0.0295  rounds 29  ln Z 0.292  largest off-diagonal share 0.0082
+ 31  mean 0.0291  rounds 27  ln Z 0.287  largest off-diagonal share 0.0082
+ 32  mean 0.0287  rounds 32  ln Z 0.280  largest off-diagonal share 0.0081
+ 33  mean 0.0283  rounds 35  ln Z 0.275  largest off-diagonal share 0.0079
+ 34  mean 0.0280  rounds 37  ln Z 0.268  largest off-diagonal share 0.0077
+ 35  mean 0.0277  rounds 49  ln Z 0.261  largest off-diagonal share 0.0074
+ 36  mean 0.0274  rounds 46  ln Z 0.255  largest off-diagonal share 0.0072
+ 37  mean 0.0271  rounds 60  ln Z 0.249  largest off-diagonal share 0.0069
+ 38  mean 0.0269  rounds 79  ln Z 0.243  largest off-diagonal share 0.0068
+ 39  mean 0.0268  rounds 104  ln Z 0.237  largest off-diagonal share 0.0065
+ 40  mean 0.0266  rounds 141  ln Z 0.233  largest share 0.0063 at site (10,9) dir L bond 208 chi 20  bond vector top3 0.843 0.384 0.202  closest pair #17,18 ratio 1.0172 (0.0287,0.0282)  eig(MabMba) vs L, L^2, L^4: 0.4400 0.0586 0.1800  top eig 0.773 0.131 0.028
+ 41  mean 0.0265  rounds 232  ln Z 0.229  largest share 0.0062 at site (10,9) dir L bond 208 chi 20  bond vector top3 0.845 0.383 0.201  closest pair #12,13 ratio 1.0255 (0.0544,0.0530)  eig(MabMba) vs L, L^2, L^4: 0.4399 0.0576 0.1794  top eig 0.774 0.130 0.028
+ 42  mean 0.0265  rounds 533  ln Z 0.225  largest share 0.0060 at site (10,9) dir L bond 208 chi 20  bond vector top3 0.846 0.382 0.200  closest pair #11,12 ratio 1.0212 (0.0554,0.0543)  eig(MabMba) vs L, L^2, L^4: 0.4399 0.0568 0.1786  top eig 0.776 0.130 0.028
+ 43  mean 0.0263  rounds 603  ln Z 0.223  largest share 0.0253 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.741 0.517 0.222  closest pair #8,9 ratio 1.0122 (0.0735,0.0726)  eig(MabMba) vs L, L^2, L^4: 0.3433 0.0599 0.1850  top eig 0.612 0.249 0.042
+ 44  mean 0.0260  rounds 275  ln Z 0.223  largest share 0.0712 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.742 0.517 0.220  closest pair #5,6 ratio 1.0077 (0.1058,0.1050)  eig(MabMba) vs L, L^2, L^4: 0.3861 0.1018 0.1427  top eig 0.656 0.214 0.039
+     restart from the diagonal parts at step 44: mean 0.0260 (chain 0.0260), rounds 274, ln Z 0.223, largest share 0.0712, largest site difference from the chain 1.03e-10
+ 45  mean 0.0256  rounds 148  ln Z 0.226  largest share 0.1127 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.743 0.518 0.218  closest pair #5,6 ratio 1.0107 (0.1062,0.1050)  eig(MabMba) vs L, L^2, L^4: 0.4209 0.1362 0.1071  top eig 0.692 0.187 0.036
+ 46  mean 0.0253  rounds 113  ln Z 0.231  largest share 0.1500 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.744 0.519 0.217  closest pair #15,16 ratio 1.0038 (0.0461,0.0459)  eig(MabMba) vs L, L^2, L^4: 0.4509 0.1657 0.0761  top eig 0.722 0.165 0.033
+ 47  mean 0.0251  rounds 79  ln Z 0.239  largest share 0.1820 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.745 0.518 0.216  closest pair #18,19 ratio 1.0079 (0.0304,0.0302)  eig(MabMba) vs L, L^2, L^4: 0.4762 0.1900 0.0519  top eig 0.748 0.146 0.031
+ 48  mean 0.0248  rounds 70  ln Z 0.250  largest share 0.2098 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.746 0.519 0.215  closest pair #5,6 ratio 1.0067 (0.1052,0.1045)  eig(MabMba) vs L, L^2, L^4: 0.4974 0.2108 0.0564  top eig 0.771 0.131 0.028
+     restart from the diagonal parts at step 48: mean 0.0248 (chain 0.0248), rounds 83, ln Z 0.250, largest share 0.2098, largest site difference from the chain 2.24e-09
+ 49  mean 0.0246  rounds 54  ln Z 0.262  largest share 0.2339 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.747 0.520 0.214  closest pair #15,16 ratio 1.0054 (0.0450,0.0448)  eig(MabMba) vs L, L^2, L^4: 0.5166 0.2293 0.0694  top eig 0.791 0.118 0.026
+ 50  mean 0.0244  rounds 57  ln Z 0.276  largest share 0.2537 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.749 0.519 0.212  closest pair #15,16 ratio 1.0140 (0.0446,0.0440)  eig(MabMba) vs L, L^2, L^4: 0.5330 0.2444 0.0789  top eig 0.808 0.106 0.024
+ 51  mean 0.0242  rounds 39  ln Z 0.292  largest share 0.2694 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.750 0.519 0.211  closest pair #5,6 ratio 1.0146 (0.1047,0.1032)  eig(MabMba) vs L, L^2, L^4: 0.5469 0.2578 0.0879  top eig 0.824 0.097 0.022
+ 52  mean 0.0240  rounds 33  ln Z 0.310  largest share 0.2814 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.752 0.520 0.209  closest pair #15,16 ratio 1.0170 (0.0437,0.0429)  eig(MabMba) vs L, L^2, L^4: 0.5598 0.2697 0.0959  top eig 0.838 0.089 0.020
+     restart from the diagonal parts at step 52: mean 0.0240 (chain 0.0240), rounds 44, ln Z 0.310, largest share 0.2814, largest site difference from the chain 4.12e-10
+ 53  mean 0.0238  rounds 29  ln Z 0.330  largest share 0.2878 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.754 0.519 0.208  closest pair #15,16 ratio 1.0189 (0.0430,0.0422)  eig(MabMba) vs L, L^2, L^4: 0.5705 0.2790 0.1008  top eig 0.850 0.081 0.019
+ 54  mean 0.0236  rounds 25  ln Z 0.351  largest share 0.2880 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.755 0.519 0.206  closest pair #15,16 ratio 1.0280 (0.0425,0.0413)  eig(MabMba) vs L, L^2, L^4: 0.5794 0.2870 0.1057  top eig 0.861 0.075 0.018
+ 55  mean 0.0235  rounds 23  ln Z 0.373  largest share 0.2799 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.758 0.519 0.204  closest pair #10,11 ratio 1.0289 (0.0635,0.0617)  eig(MabMba) vs L, L^2, L^4: 0.5873 0.2931 0.1087  top eig 0.870 0.070 0.017
+ 56  mean 0.0234  rounds 18  ln Z 0.396  largest share 0.2603 at site (10,11) dir L bond 210 chi 20  bond vector top3 0.761 0.516 0.203  closest pair #10,11 ratio 1.0294 (0.0631,0.0613)  eig(MabMba) vs L, L^2, L^4: 0.5931 0.2959 0.1075  top eig 0.878 0.065 0.016
