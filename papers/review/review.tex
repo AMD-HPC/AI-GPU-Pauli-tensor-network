@@ -41,7 +41,8 @@ on strips of two to five rows show that the exact weight of the stored state has
 jump, and we trace ours to two causes:
 a shortcut of the estimate, which keeps only the diagonal terms of the sum and whose
 exact value goes wrong on
-a lattice with loops, and a restart of a few messages that moved the belief propagation
+a lattice with loops, and our restart of a few messages, which moved the belief
+propagation
 onto it. With the messages kept the jump is gone. What remains is a quiet difference
 between the belief propagation with vector messages and the one with matrix messages,
 which we measure and leave open.
@@ -686,8 +687,8 @@ subject of Section~\ref{sec:nvt}. There the map $n(v,t)$ jumps: its mean over th
 changes by more than 0.05 in one step, where it had been changing by less than 0.006. For
 the source at the center the jump comes 6 to 10 steps after the stall, at every $\chi$,
 and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). The autocorrelation itself shows no jump, and
-Section~\ref{sec:nvt} traces the jump to the estimate of $n(v,t)$ as our programs ran it
-in these runs: with the messages of its belief propagation kept from step to step the
+Section~\ref{sec:nvt} traces the jump to the estimate of $n(v,t)$ as we ran it in these
+runs: with the messages of its belief propagation kept from step to step the
 map does not jump.
 That it follows the stall at every $\chi$ is an observation we record without an
 explanation.
@@ -725,7 +726,8 @@ $\chi$ BP gives no sign of trouble: the maps on one and two cards agree to about
 $10^{-4}$ early and $10^{-2}$ late, and the bound $n(c,t)\ge C(t)^2$ holds. On the
 $21\times21$ lattice, followed for longer, it failed after a few tens of steps,
 abruptly. This section shows the failure and its two causes: the diagonal approximation, whose exact
-value goes wrong on a lattice with loops, and a restart of messages in our programs,
+value goes wrong on a lattice with loops, and our restart of the messages of a bond when
+its dimension changes,
 which moved the BP onto that value. With the messages kept, neither BP converges to that
 non-physical solution.
 The section then measures what still separates the two, the price of the
@@ -796,7 +798,7 @@ each.
 networks are contracted exactly. Right: $21\times21$, $\chi=20$, source at the center,
 where no exact contraction is available; the circles are the $\chi\times\chi$ BP
 recomputed offline from the saved tensors, in double precision. The solid blue line is
-the $\chi$ BP as our programs ran it, with the restart of messages; the dashed blue line
+the $\chi$ BP as we first ran it, with the restart of messages; the dashed blue line
 is the same BP with the messages kept.}
 \label{fig:exact}
 \end{figure}
@@ -821,10 +823,10 @@ both BPs to 0.0003 for 50~steps and then, from step 55, goes from 0.010 to more 
 small a bond dimension the stored state itself breaks down, and no estimate made on its
 tensors sees it.
 
-The diagonal approximation explains where the BP goes. What sends it there is in our
-programs. As the operator evolves, a gate changes the dimension of its bond, and when it
-did, the programs restarted the two messages of that bond from a uniform one, a cold
-start for that bond, in place of extending the messages of the step before to the new
+The diagonal approximation explains where the BP goes. What sends it there is a choice
+we made. As the operator evolves, a gate changes the dimension of its bond, and when it
+did, we restarted the two messages of that bond from a uniform one, a cold start for
+that bond, where we should have extended the messages of the step before to the new
 dimension. A BP on a
 lattice with loops can have more than one solution, and the $\chi$ BP has two here: one
 near the true value, which it follows by continuity from the first step, and the exact
@@ -895,7 +897,7 @@ to it.
 \centering
 \includegraphics[width=0.9\linewidth]{figs/nvt_maps_two_bps.png}
 \caption{$21\times21$, $\chi=20$, source at the center (cross): the map $n(v,t)$ from the
-same tensors by the $\chi$ BP as our programs ran it, with the restart of messages (top),
+same tensors by the $\chi$ BP as we first ran it, with the restart of messages (top),
 and by the $\chi\times\chi$ BP (bottom). The first jumps at step 25.}
 \label{fig:maps}
 \end{figure}
@@ -919,7 +921,7 @@ $21\times21$, three cards & 40 & not available & step 31 & none & none in 60 ste
 \end{tabular}
 \caption{The two belief propagations on the same tensors, one source in the middle. The
 $\chi$ BP is given twice: with the restart of the messages of a bond that changes
-dimension, as our programs ran it, and with those messages kept (80~steps on the strips,
+dimension, as we first ran it, and with those messages kept (80~steps on the strips,
 60 on $21\times21$; the runs with kept messages on $21\times21$ are on one card). A
 step of the $\chi\times\chi$ BP starts from the messages of the step before and makes
 up to 20~rounds, then up to 200 more until no message changes by more than $10^{-5}$,
