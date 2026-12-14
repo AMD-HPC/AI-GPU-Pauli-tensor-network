@@ -822,8 +822,10 @@ small a bond dimension the stored state itself breaks down, and no estimate made
 tensors sees it.
 
 The diagonal approximation explains where the BP goes. What sends it there is in our
-programs: a gate can change the dimension of its bond, and the programs then restarted
-the two messages of that bond from the identity. A BP on a
+programs. As the operator evolves, a gate changes the dimension of its bond, and when it
+did, the programs restarted the two messages of that bond from a uniform one, a cold
+start for that bond, in place of extending the messages of the step before to the new
+dimension. A BP on a
 lattice with loops can have more than one solution, and the $\chi$ BP has two here: one
 near the true value, which it follows by continuity from the first step, and the exact
 value of the diagonal approximation. The restart is what moves it from the first to the
