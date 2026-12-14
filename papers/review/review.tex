@@ -39,7 +39,8 @@ Where the estimate of the Pauli weight fails, the simulation shows it from the i
 weight map jumps in one step while the autocorrelation stays smooth. Exact contractions
 on strips of two to five rows show that the exact weight of the stored state has no
 jump, and we trace ours to two causes:
-a shortcut of the estimate, the squaring of the tensors, whose exact value goes wrong on
+a shortcut of the estimate, which keeps only the diagonal terms of the sum and whose
+exact value goes wrong on
 a lattice with loops, and a restart of a few messages that moved the belief propagation
 onto it. With the messages kept the jump is gone. What remains is a quiet difference
 between the belief propagation with vector messages and the one with matrix messages,
@@ -327,14 +328,15 @@ The messages $m$ are non-negative by construction, while the $\mu$ can change si
 Equation~\eqref{eq:normbp} contains two approximations, and they must be kept apart. The
 first is the BP itself, which is exact on a lattice without loops; with loops its fixed
 point is an approximation and need not be unique \cite{yedidia2005constructing}. The
-second is the square. The weight $\sum_P c_P^2$ is the contraction of two copies of the
-network of Eq.~\eqref{eq:tn} joined at their Pauli indices, the \emph{double layer}, in
-which the two copies carry separate bond indices $i_b$ and $i'_b$. Squaring the tensors
-entry by entry keeps only the terms with $i_b=i'_b$ on every bond, and we call what is
-left the \emph{squared network}. The terms dropped vanish when the bond vectors are a
+second is the \emph{diagonal approximation}. The weight $\sum_P c_P^2$ is the contraction
+of two copies of the network of Eq.~\eqref{eq:tn} joined at their Pauli indices, the
+\emph{double layer}, in which the two copies carry separate bond indices $i_b$ and
+$i'_b$. The diagonal approximation keeps only the terms with $i_b=i'_b$ on every bond,
+the diagonal ones, which is what squaring the tensors entry by entry in
+Eq.~\eqref{eq:normbp} does. The terms dropped vanish when the bond vectors are a
 canonical gauge, which holds on a lattice without loops. On a lattice with loops the gauge
-is canonical only approximately, and the squared network is then a surrogate for the
-double layer. It is the cheaper of the two, and it is what our programs have used so far.
+is canonical only approximately, and the diagonal approximation is then a surrogate for
+the double layer. It is the cheaper of the two, and it is what our programs have used so far.
 A BP on the double layer itself has a $\chi\times\chi$ matrix for a message
 \cite{alkabetz2021tensor},
 \begin{equation}
@@ -714,14 +716,15 @@ slowest decay when the ratio stays below that (0.96 at $\chi=40$, 0.99 at $\chi=
 \label{sec:nvt}
 
 The Pauli weight can be estimated from the same tensors by the two belief propagations of
-Section~\ref{sec:sim}. The $\chi$ BP, Eq.~\eqref{eq:normbp}, works on the squared network
+Section~\ref{sec:sim}. The $\chi$ BP, Eq.~\eqref{eq:normbp}, works on the diagonal
+approximation
 and its message is a vector of $\chi$ numbers; it is the cheaper one and the one our
 programs have used so far. The $\chi\times\chi$ BP, Eq.~\eqref{eq:fullbp}, works on the
 double layer and its message is a matrix. On the $11\times11$ lattice and 40 steps the
 $\chi$ BP gives no sign of trouble: the maps on one and two cards agree to about
 $10^{-4}$ early and $10^{-2}$ late, and the bound $n(c,t)\ge C(t)^2$ holds. On the
 $21\times21$ lattice, followed for longer, it failed after a few tens of steps,
-abruptly. This section shows the failure and its two causes: the square, whose exact
+abruptly. This section shows the failure and its two causes: the diagonal approximation, whose exact
 value goes wrong on a lattice with loops, and a restart of messages in our programs,
 which moved the BP onto that value. With the messages kept, neither BP converges to that
 non-physical solution.
@@ -773,16 +776,16 @@ same state, changes by the same factor as in the step before (for example 0.989 
 is the signature of an estimate that has changed solution while the state has not
 changed character.
 
-\subsection{The two causes: the squared network and a restart}
+\subsection{The two causes: the diagonal approximation and a restart}
 \label{sec:cause}
 
 Equation~\eqref{eq:normbp} contains two approximations, the belief propagation and the
 square. To separate them we need the
 true value, and on a strip of a few rows we can have it: the double layer is contracted
 exactly, column by column, from the site tensors that a run saves at every step. The
-same can be done for the squared network. On the ladder this gives four numbers for the
+same can be done for the diagonal approximation. On the ladder this gives four numbers for the
 same tensors: the exact contraction of the double layer, which is the true $n(v,t)$ of
-the stored state; the exact contraction of the squared network; and the BP estimate of
+the stored state; the exact contraction of the diagonal approximation; and the BP estimate of
 each.
 
 \begin{figure}[H]
@@ -799,12 +802,12 @@ is the same BP with the messages kept.}
 
 Figure~\ref{fig:exact}, left, shows them on the ladder at $\chi=10$, and three things can
 be read from it. The first is that the true mean does not jump: it changes smoothly over
-the 80~steps. The second is that the squared network fails by itself, with no BP
+the 80~steps. The second is that the diagonal approximation fails by itself, with no BP
 involved: from step 33 its exact contraction leaves the true value and goes to a filled
 map, and the sum of its weights grows without bound where that of the double layer stays
 of order 1. The third is what the jump is. The $\chi$ BP stays near the true value for
 another 16~steps, because it starts every step from the messages of the previous one,
-and at step 50 it moves onto the value of the squared network, for a reason given below.
+and at step 50 it moves onto the value of the diagonal approximation, for a reason given below.
 The jump is therefore the BP reaching the correct answer of the wrong network; in the
 steps between, the estimate is better than the network it is computed on. At $\chi=20$
 the order of events is the same, only earlier. On strips of three and five rows the true
@@ -817,12 +820,12 @@ both BPs to 0.0003 for 50~steps and then, from step 55, goes from 0.010 to more 
 small a bond dimension the stored state itself breaks down, and no estimate made on its
 tensors sees it.
 
-The squared network explains where the BP goes and not why it goes when it does. That
+The diagonal approximation explains where the BP goes and not why it goes when it does. That
 second cause is in our programs. A gate can change the dimension of its bond, and the
 programs then restarted the two messages of that bond from the identity. A BP on a
 lattice with loops can have more than one solution, and the $\chi$ BP has two here: one
 near the true value, which it follows by continuity from the first step, and the exact
-value of the squared network. The restart is what moves it from the first to the
+value of the diagonal approximation. The restart is what moves it from the first to the
 second: at the step of the jump the bonds that changed dimension were 7 of 121 on the
 ladder and 42 of 840 on $21\times21$. Bonds change dimension at most steps, so the
 restart is always there; it takes effect once the second solution is there to receive
@@ -842,13 +845,13 @@ Eq.~\eqref{eq:ctbp}, works on the network of the operator itself, with no surrog
 square is exact only in a
 canonical gauge, which the bond vectors provide on a lattice without loops: on a chain
 the $\chi$ BP never jumps, in 80~steps at bond dimensions from 2 to 20. On a lattice with
-loops the gauge is canonical only approximately, and how long the square survives depends
+loops the gauge is canonical only approximately, and how long the diagonal approximation survives depends
 on the lattice and on the gate; the notes in the repository record those tests.
 
 \subsection{The $\chi\times\chi$ BP}
 \label{sec:repair}
 
-The $\chi\times\chi$ BP drops the square and keeps the BP. Its message is the table of
+The $\chi\times\chi$ BP drops the diagonal approximation and keeps the BP. Its message is the table of
 overlaps between the $\chi$ directions of a bond as seen through the rest of the
 lattice, and the $\chi$ BP is the same update with that table forced to be diagonal. On
 the strips it follows the exact value for the 80~steps, with no jump (the green line of
@@ -1030,12 +1033,12 @@ each other, the bound held, and the mean was smooth. Agreement between layouts c
 the program, and it cannot check an approximation that all the layouts share. For the
 scan, which stops at step 3, the two BPs give the same answer; for a map of the wave
 beyond some 15~steps the two differ, and the $\chi\times\chi$ BP is the one that does
-not rest on the square. Appendix~\ref{sec:appcost} gives the cost of the two BPs on
+not rest on the diagonal approximation. Appendix~\ref{sec:appcost} gives the cost of the two BPs on
 this lattice.
 
 To sum up the section in four statements. The jump we observed is produced by restarting
 BP messages when a bond changes dimension; with the messages kept, neither BP jumps. The
-exact value of the squared network does go wrong on lattices with loops, so the $\chi$
+exact value of the diagonal approximation does go wrong on lattices with loops, so the $\chi$
 BP rests on a surrogate that is not safe at late steps. On two-dimensional lattices the
 two BPs separate quietly after 10 to 20~steps; the $\chi\times\chi$ BP is the one
 defined on the true network, and which is closer to the truth is open. And both are
