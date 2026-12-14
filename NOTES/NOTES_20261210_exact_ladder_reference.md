@@ -699,6 +699,33 @@ the reference / largest at a site.
 - Reading, not shown: n̄ adds weights that are all positive, so keeping more of the operator can
   only add; C(t) is one signed coefficient, where what a larger χ keeps can add or cancel.
 
+### 20. 14 Dec: boundary contraction on 11×11 at χ=8, and the column check at χ=6
+
+`bmps_11x11_chi8_rows.txt`, `bmps_11x11_chi6_cols_s20.txt` (`scripts/boundary_mps_nvt.py`, CF).
+A = χ BP with kept messages, B = χ×χ BP; mean abs difference from the reference / largest site.
+
+**χ=6, step 20, by columns (`--transpose`), D=128:** reference mean 0.04215 (rows: 0.04212),
+ln Σc_P² +0.5892 (rows: +0.5874), A 0.00217 / 0.045, B 0.00733 / 0.038 (rows: 0.00216 / 0.045
+and 0.00736 / 0.038), change from D=64 to 128: 2e-5 / 2e-4. The two directions agree, so the χ=6
+reference of §18 stands.
+
+**χ=8, rows, D = 32, 64, 128:**
+
+| step | converged at D=128? (change from D=64: mean / site; ln Z over the rows) | reference mean | χ BP kept | χ×χ BP |
+|---|---|---|---|---|
+| 10 | no (0.037 / 0.60; −4.7 … +0.03) | — | — | — |
+| 20 | yes (0.00034 / 0.0020; +0.454 … +0.479) | 0.0497 | **0.0034 / 0.014** | 0.0121 / 0.047 |
+| 30 | no (0.10 / 0.74; −8.9 … +0.13) | — | — | — |
+
+- At step 20, the one converged point, the χ BP with kept messages is 3.6 times closer in the
+  mean and 3.5 times closer at the worst site than the χ×χ BP.
+- Steps 10 and 30 need a larger boundary dimension than 128 at χ=8 (a D=128 step took 2.6 hours
+  on the CPU); not concluded.
+- **Summary over χ = 4 (CF), 6 and 8 on 11×11:** wherever the boundary reference is converged
+  and the two BPs differ visibly, the χ BP with kept messages is the closer one to the exact
+  value of the stored state, by a factor of 1.3–3 at χ=4 and 3.4–3.6 at χ=6 and 8 (step 20).
+  Caveat unchanged: the stored state is truncated with the χ BP's environment.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
