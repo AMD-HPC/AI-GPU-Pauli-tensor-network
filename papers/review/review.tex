@@ -956,16 +956,15 @@ number of rounds is the sign of a difficult convergence, or of more than one sol
 nearby, and it is a cost that shows at run time: on one card these few steps take about
 40\% of the 60-step run.
 
-A run of the $\chi\times\chi$ BP also has an internal check with a meaning. The BP gives
-an estimate of the sum of all the weights, $Z=\sum_P c_P^2$, as the product of the site
-normalizations divided by that of the bonds. On the strips of two to five rows the exact
-sum is of order 1: on the ladder it stays between 1 and 2.4. On the solution reached by continuity $\ln Z$
-stays between 0 and 0.43 for the 60~steps. On the solutions reached from uniform messages
-it is between $-2$ and $-7$, and after the jump of our first version it was 9 and
-growing. A solution whose $\ln Z$ moves far from that of the step before can be rejected
-without a reference. What this detects is a wrong solution of the BP and not a damaged
-state: on the strip of seven rows the exact total weight reaches $10^{4}$ while the BP
-still reports about 1.
+The $\chi\times\chi$ BP also gives an estimate of the sum of all the weights,
+$Z=\sum_P c_P^2$, as the product of the site normalizations divided by that of the
+bonds, and it tells the solutions apart. On the solution reached by continuity $\ln Z$
+stays between 0 and 0.43 for the 60~steps, close to the exact sum on the strips, which
+is of order 1. On the solutions reached from uniform messages it is between $-2$ and
+$-7$, and after the jump of our first version it was 9 and growing. A solution whose
+$\ln Z$ moves far from that of the step before can be rejected without a reference. The
+check sees a wrong solution of the BP; it does not see a damaged state: on the strip of
+seven rows the exact total weight reaches $10^{4}$ while the BP still reports about 1.
 
 The price is in the BP. A message has $\chi^2$ numbers in place of $\chi$, which is
 negligible next to the site tensors, and one update costs of the order of $\chi^5$
