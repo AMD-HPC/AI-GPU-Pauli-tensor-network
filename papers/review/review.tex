@@ -1011,44 +1011,24 @@ Right: largest difference between the two maps at a site.}
 \label{fig:small}
 \end{figure}
 
-No message is restarted to any effect on this lattice: the $\chi$ BP with kept messages
-gives the same maps to $5\times10^{-5}$. So this is the same quiet separation as on
-$21\times21$, and it shows that the jump was never the essential difference between the
-two BPs. We have no exact value on this lattice, so we cannot say which map is right;
-the estimate of the total weight by the $\chi\times\chi$ BP stays of order 1 ($\ln Z$
-between 0 and 0.44), and the separation is there at small bond dimensions too (0.041
-against 0.050 at step 20 for $\chi=6$), where a controlled contraction could decide. It
-was in our
-earlier runs on this lattice and nothing in them pointed to it: the cards agreed with
-each other, the bound held, and the mean was smooth. Agreement between layouts checks
-the program, and it cannot check an approximation that all the layouts share. For the
-scan, which stops at step 3, the two BPs give the same answer; for a map of the wave
-beyond some 15~steps the two differ, and the $\chi\times\chi$ BP is the one that does
-not rest on the diagonal approximation. Appendix~\ref{sec:appcost} gives the cost of the two BPs on
-this lattice.
+For each bond dimension and each BP the Pauli weight has its own distribution over the
+sites and its own amplitude. For the first 5 to 10~steps there is no difference between
+the two BPs; after that they differ, without any jump, on this lattice as on
+$21\times21$, and we have no exact value here to say which is right. Our earlier runs on
+this lattice did not show it: the cards agreed with each other and the mean was smooth,
+and neither can reveal an approximation that all the runs share. The scan of
+Section~\ref{sec:seismic} stops at step 3, where the two BPs agree.
+Appendix~\ref{sec:appcost} gives their cost on this lattice.
 
-To sum up the section in four statements. The jump we observed is produced by restarting
-BP messages when a bond changes dimension; with the messages kept, neither BP jumps. The
-exact value of the diagonal approximation does go wrong on lattices with loops, so the $\chi$
-BP rests on a surrogate that is not safe at late steps. On two-dimensional lattices the
-two BPs separate quietly after 10 to 20~steps; the $\chi\times\chi$ BP is the one
-defined on the true network, and which is closer to the truth is open. And both are
-belief propagations: each treats what arrives on the different bonds of a site as
-independent, which a loop contradicts, and neither accounts for that.
-
-A reflection closes it. The $\chi$ BP summarizes: its message has $\chi$ numbers in
-place of $\chi^2$, and it is a compressed view of the space of solutions, exact when the
-compression loses nothing. The $\chi\times\chi$ BP is the one defined on the true
-network, at a larger size and cost, and it reduces to the $\chi$ BP under a condition we
-can state: that the tables are diagonal in the basis in which the program stores the
-bonds. Convergence, for
-either, means reaching a stationary point of the iteration, and nothing tells us that it
-is the right one or the only one; we have seen several for both, and continuity from the
-first step is how we choose, which is a choice. What this section adds is to make these
-concerns explicit and to give them tools: exact contractions on strips as references, the
-estimated total weight as a check of the solution a run is on, the off-diagonal part of
-one full update as a sign that the two BPs have parted, and the rule never to restart a
-message. They are there to help a user know when the estimate can be trusted.
+In summary, the jump came from our restart of messages and is gone when they are
+extended. The $\chi$ BP rests on the diagonal approximation, which is exact without
+loops; the $\chi\times\chi$ BP does not, at a higher cost. The two agree for the first
+5 to 10~steps and wherever we have an exact value; beyond that they differ on
+two-dimensional lattices, and which is closer is open. Both are belief propagations:
+they converge to a solution that depends on where they start, and neither accounts for
+the loops. The tools of this section, exact contractions on strips, the estimated total
+weight, and the rule never to restart a message, are there to tell when the estimate can
+be trusted.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{An application: finding a faulty coupling on 1024 qubits}
