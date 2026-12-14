@@ -680,6 +680,25 @@ the reference / largest at a site.
 - Same caveat as CF's: the stored state is truncated with the χ BP's environment, which may
   favour the χ BP; "closer to the stored state" is all this can say.
 
+### 19. 14 Dec: n̄ is ordered in χ, C(t) is not (Paolo's observation on Figure 9)
+
+11×11, one card, source at the centre, same runs (`11x11_k1_chi{20..60}_c5_5_*.log`):
+
+| step | abs C(t) for χ = 20, 30, 40, 50, 60 | order of abs C, largest first | n̄, χ×χ BP, χ = 20 … 60 |
+|---|---|---|---|
+| 10 | 0.272 0.247 0.237 0.228 0.227 | 20, 30, 40, 50, 60 | 0.097 0.107 0.114 0.120 0.123 |
+| 20 | 0.289 0.179 0.130 0.153 0.171 | 20, 30, 60, 50, 40 | 0.130 0.188 0.224 0.242 0.254 |
+| 30 | 0.261 0.162 0.078 0.099 0.119 | 20, 30, 60, 50, 40 | 0.107 0.169 0.244 0.247 0.249 |
+| 40 | 0.219 0.138 0.051 0.058 0.077 | 20, 30, 60, 50, 40 | 0.097 0.134 0.218 0.232 0.239 |
+
+- The mean of the map is ordered in χ at every step, for both BPs: a larger bond dimension gives
+  a larger n̄, and the gaps close (40, 50, 60 are within 0.02 of each other from step 30).
+- abs C(t) is ordered for the first 10 steps only. From step 15 the order is 20, 30, 60, 50, 40:
+  χ=40 is the lowest and 50 and 60 come back up. It is the same order as on 21×21 at step 30
+  (paper, Table 3 and Figure 4).
+- Reading, not shown: n̄ adds weights that are all positive, so keeping more of the operator can
+  only add; C(t) is one signed coefficient, where what a larger χ keeps can add or cancel.
+
 ## What it changes
 
 - Review paper §5: the facts of 5.1–5.3 stand (the jump, what it does not depend on,
