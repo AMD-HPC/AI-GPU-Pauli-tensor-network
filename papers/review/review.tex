@@ -785,6 +785,18 @@ same tensors: the exact contraction of the double layer, which is the true $n(v,
 the stored state; the exact contraction of the squared network; and the BP estimate of
 each.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figs/nvt_exact_and_matrix_bp.png}
+\caption{Mean of the map against the step. Left: ladder $2\times41$, $\chi=10$, where both
+networks are contracted exactly. Right: $21\times21$, $\chi=20$, source at the center,
+where no exact contraction is available; the circles are the $\chi\times\chi$ BP
+recomputed offline from the saved tensors, in double precision. The solid blue line is
+the $\chi$ BP as our programs ran it, with the restart of messages; the dashed blue line
+is the same BP with the messages kept.}
+\label{fig:exact}
+\end{figure}
+
 Figure~\ref{fig:exact}, left, shows them on the ladder at $\chi=10$, and three things can
 be read from it. The first is that the true mean does not jump: over the 80 steps it
 never changes by more than 0.0056 in one step. The second is that the squared network
@@ -828,18 +840,6 @@ had the same restart: precision was never the difference. The jump is thus the
 conjunction of the two causes, and removing the second removes it. The first remains: an
 estimate whose network has the wrong exact value is safe only as long as the BP does not
 go there.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figs/nvt_exact_and_matrix_bp.png}
-\caption{Mean of the map against the step. Left: ladder $2\times41$, $\chi=10$, where both
-networks are contracted exactly. Right: $21\times21$, $\chi=20$, source at the center,
-where no exact contraction is available; the circles are the $\chi\times\chi$ BP
-recomputed offline from the saved tensors, in double precision. The solid blue line is
-the $\chi$ BP as our programs ran it, with the restart of messages; the dashed blue line
-is the same BP with the messages kept.}
-\label{fig:exact}
-\end{figure}
 
 The autocorrelation has no second solution of that kind to fall onto: its BP,
 Eq.~\eqref{eq:ctbp}, works on the network of the operator itself, with no surrogate. The
