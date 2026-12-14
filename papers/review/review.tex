@@ -686,9 +686,9 @@ subject of Section~\ref{sec:nvt}. There the map $n(v,t)$ jumps: its mean over th
 changes by more than 0.05 in one step, where it had been changing by less than 0.006. For
 the source at the center the jump comes 6 to 10 steps after the stall, at every $\chi$,
 and the latest stall ($\chi=30$) has the latest jump (Table~\ref{tab:ct21}). The autocorrelation itself shows no jump, and
-Section~\ref{sec:nvt} traces the jump to the estimate of $n(v,t)$, as our programs ran it
-in these runs, and not to the state: with the messages of its belief propagation kept
-from step to step the map does not jump.
+Section~\ref{sec:nvt} traces the jump to the estimate of $n(v,t)$ as our programs ran it
+in these runs: with the messages of its belief propagation kept from step to step the
+map does not jump.
 That it follows the stall at every $\chi$ is an observation we record without an
 explanation.
 
@@ -763,7 +763,8 @@ cross marks the source.}
 \label{fig:jump}
 \end{figure}
 
-The jump is not numerical and not a matter of layout. A run entirely in double precision
+The jump survives a change of precision and a change of layout. A run entirely in double
+precision
 jumps at the same step, with the same maps; one card with no cut and three cards jump
 alike; and sources at the center, next to an edge and next to a corner jump within
 5~steps of each other. Before and after it the weight outside the light cone of the
@@ -820,9 +821,9 @@ both BPs to 0.0003 for 50~steps and then, from step 55, goes from 0.010 to more 
 small a bond dimension the stored state itself breaks down, and no estimate made on its
 tensors sees it.
 
-The diagonal approximation explains where the BP goes and not why it goes when it does. That
-second cause is in our programs. A gate can change the dimension of its bond, and the
-programs then restarted the two messages of that bond from the identity. A BP on a
+The diagonal approximation explains where the BP goes. What sends it there is in our
+programs: a gate can change the dimension of its bond, and the programs then restarted
+the two messages of that bond from the identity. A BP on a
 lattice with loops can have more than one solution, and the $\chi$ BP has two here: one
 near the true value, which it follows by continuity from the first step, and the exact
 value of the diagonal approximation. The restart is what moves it from the first to the
@@ -967,8 +968,7 @@ with its slow steps on top. Over the 60~steps the gates take 239~s and 468~s, th
 $\chi$ BP 194~s and 294~s, and the $\chi\times\chi$ BP 1578~s and 5881~s. The number
 of rounds is not what differs, since at an ordinary step the two BPs need about as
 many: each round of the $\chi\times\chi$ BP costs more, 7 times at $\chi=20$ and
-19 times at $\chi=30$, within the factor $\chi$ of the operation count. With it the estimate of the Pauli weight, and not the gates, is what a long run
-pays for.
+19 times at $\chi=30$, within the factor $\chi$ of the operation count. With it the estimate of the Pauli weight is what a long run pays for.
 
 \begin{figure}[H]
 \centering
