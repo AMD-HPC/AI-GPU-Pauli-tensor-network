@@ -839,8 +839,9 @@ new entries, the $\chi$ BP does not jump (Figure~\ref{fig:exact}, dashed lines).
 strips it then stays as close to the exact value as the $\chi\times\chi$ BP for the
 80~steps. On $21\times21$ it is smooth for the 60~steps, at $\chi=20$, 30 and 40, but
 there it no longer agrees with the $\chi\times\chi$ BP: the two separate, by an
-amount measured in Section~\ref{sec:repair}. A run in double precision jumped at the
-same step because it had the same restart; precision was never the difference. The jump
+amount measured in Section~\ref{sec:repair}. The precision of the
+computation was never the cause, because a run in double precision restarts the same
+messages and jumps at the same step. The jump
 is thus the conjunction of the two causes, and removing the second removes it. The first
 remains: an estimate that rests on the diagonal approximation is safe only as long as
 the BP does not go to its exact value.
