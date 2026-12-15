@@ -479,6 +479,42 @@ One strip, library against mixed-precision routines: 2.4e-3.
         One card is the one-strip program `main_split_rect32x32_k1`. At χ=30, mixed: 29.2 →
         18.1 → 13.9 s on 1, 2, 3 cards (1.6×, 2.1×).
 
+## K. Test system and placement of the cards (15 Dec 2026, reviewer's request)
+
+Author-program review (E. Groenke, 15 Dec): the paper should give the test system and say
+whether the PCIe placement of the cards relative to the two sockets matters, since the scaling
+compares one, two and three cards. Paolo: do NOT name the server model in the paper.
+
+**System (read from the node):** two-socket server, 2 × AMD EPYC 7F52 (16 cores each, 64
+threads), 512 GB; 3 × AMD Instinct MI100 (32 GB) as PCIe cards, each on PCIe Gen4 ×16 (16 GT/s,
+width 16); card 0 on socket 0 (NUMA node 0), cards 1 and 2 on socket 1; links between cards
+PCIe only (`rocm-smi --showtopo`), no Infinity Fabric bridge; Ubuntu 24.04, kernel 6.8, ROCm
+7.0.0 (HIP 7.0.51831, AMD clang 20), in a container.
+
+**What crosses a cut** (`include/strips.hpp`, direct card-to-card `hipMemcpyPeer`): the site
+tensors of the cut row twice per step (down after colours 0–2, back up after colour 3) with the
+bond vectors of its bonds, and the messages of the cut bonds after every BP round. 21×11 at
+χ=40: 11 tensors of 41 MB, about 0.9 GB per step per cut.
+
+**Paper's scaling runs** (`kstrip/21x11_k{1,2,3}_chi40_mixed_lanes1_ct.log`): one card = card 0;
+two cards = cards 0 and 1, one on each socket; three cards = 0, 1, 2.
+
+**Placement test, two cards, 21×11, χ=40, 40 steps, C(t) only, mean of steps 26–40**
+(`kstrip/21x11_k2_chi40_cards*.log`, same build, same evening):
+
+| pair | sockets | gates | C(t) BP | step | C(40) |
+|---|---|---|---|---|---|
+| 0, 1 (paper's run, 8 Dec) | different | 16.00 | 2.93 | 18.99 | +0.052784 |
+| 0, 1 | different | 15.96 | 2.93 | 18.93 | +0.052784 |
+| 0, 1 (repeat) | different | 15.81 | 2.93 | 18.77 | +0.052784 |
+| 0, 2 | different | 15.96 | 2.93 | 18.93 | +0.052784 |
+| 1, 2 | same | 15.97 | 2.94 | 18.94 | +0.052784 |
+| 1, 2 (repeat) | same | 16.05 | 2.93 | 19.02 | +0.052784 |
+
+Run-to-run spread of the same pair 0.1–0.2 s (1%); across sockets 18.77–18.93 s, same socket
+18.94–19.02 s: no measurable difference. The file `21x11_k2_chi40_cards01_two_sockets.log`
+(first attempt) is NOT usable: another job shared card 0 from step 31.
+
 ## Status board (2026-11-29, 23:55 UTC) — done / running / to do
 
 *Update 2026-11-30 05:50 UTC: per-phase timing, BP convergence, the step-by-step record
