@@ -602,12 +602,14 @@ Cards & Gates (s) & $C(t)$ BP (s) & Step (s) & Speed-up & Per card \\
 \caption{$21\times11$ lattice, $\chi=40$, mean of steps 26--40, mixed-precision SVD and QR,
 one stream per card. ``Per card'' is the speed-up divided by the number of cards. The
 three-strip program with all its strips on one card takes 35.9~s: the cuts cost 9\% on
-one card. The two cards are on different sockets.\protect\footnotemark[1]}
+one card.}
 \label{tab:scaling}
 \end{table}
-\setcounter{footnote}{1}\footnotetext[1]{We measured no advantage from an allocation of the cards that is aware of
-their PCIe attachment: two cards on the same socket and two cards on different sockets
-give the same step time, 18.8 to 19.0~s in six runs.}
+
+Which cards are used does not change the time. The two-card run of the table has one
+card on each socket; with both cards on the same socket the step takes the same,
+18.8 to 19.0~s in six runs over the three pairs of cards. We measured no advantage from
+an allocation that is aware of how the cards are attached.
 
 Besides time, more cards buy memory, and how much follows from a count. The state takes
 $4\chi^4$ single-precision numbers per site, that is $16\,\chi^4 N$ bytes for a lattice of $N$ sites, and the split
