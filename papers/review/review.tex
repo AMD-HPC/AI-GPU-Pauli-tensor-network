@@ -576,6 +576,14 @@ single stream of fast factorizations already keeps the card busy.
 
 \subsection{One node, one to three cards}
 
+The node is a two-socket server with two AMD EPYC\texttrademark{} 7F52 processors of 16
+cores each and 512~GB of memory. The three cards are attached by PCIe, each on its own
+link of 16~lanes (PCIe~4.0): one to the first socket and two to the second, with no
+Infinity Fabric bridge between them. The strips exchange the row at a cut, and the
+messages of its bonds, by direct copies from card to card over PCIe. The programs make
+no use of this layout: a strip is given a card by its number and nothing else, so the
+code is the same on any arrangement of cards. The software is ROCm~7.0 on Ubuntu~24.04.
+
 Table~\ref{tab:scaling} is the same problem on one, two and three cards with the same
 options. The one-card run is a single strip, with no cut. The value of $C(t)$ at step 40
 agrees to $10^{-6}$ on the three layouts.
@@ -594,9 +602,12 @@ Cards & Gates (s) & $C(t)$ BP (s) & Step (s) & Speed-up & Per card \\
 \caption{$21\times11$ lattice, $\chi=40$, mean of steps 26--40, mixed-precision SVD and QR,
 one stream per card. ``Per card'' is the speed-up divided by the number of cards. The
 three-strip program with all its strips on one card takes 35.9~s: the cuts cost 9\% on
-one card.}
+one card. The two cards are on different sockets.\protect\footnotemark}
 \label{tab:scaling}
 \end{table}
+\footnotetext{We measured no advantage from an allocation of the cards that is aware of
+their PCIe attachment: two cards on the same socket and two cards on different sockets
+give the same step time, 18.8 to 19.0~s in six runs.}
 
 Besides time, more cards buy memory, and how much follows from a count. The state takes
 $4\chi^4$ single-precision numbers per site, that is $16\,\chi^4 N$ bytes for a lattice of $N$ sites, and the split
@@ -1260,7 +1271,7 @@ notes in that repository record the runs day by day, including the results we wi
 and the review that prompted the exact contractions of
 Section~\ref{sec:cause}.
 
-\paragraph{Trademarks.} AMD, the AMD Arrow logo, AMD Instinct, and combinations thereof
+\paragraph{Trademarks.} AMD, the AMD Arrow logo, AMD Instinct, EPYC, and combinations thereof
 are trademarks of Advanced Micro Devices, Inc. Other product names used in this
 publication are for identification purposes only and may be trademarks of their
 respective owners.
