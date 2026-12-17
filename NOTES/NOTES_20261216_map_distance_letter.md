@@ -170,8 +170,20 @@ one bond is 0.0001, the choice of BP 0.02, the bond dimension up to 0.07.
 - All of it compares shapes. The size is a single number and needs its own test.
 - One step at a time. The comparison of the whole space-time at once is not done.
 - One lattice per case, one bond strength (J = 0.8), three steps for the scan.
-- The two Python scripts used here (distances with p-values; resampling) and the logs of the
-  runs with 1–8 modified bonds are not in the repository yet.
+
+## Scripts and logs
+
+- `scripts/nvt_maps.py`: shape, size, the two CDFs, the distances and the p-value with a budget.
+  One log compares step t with t+1, two logs compare the runs step by step
+  (`--shape 16,32 --samples 1e6`); `--self-test` checks the definitions.
+- `scripts/nvt_resample.py`: the resampling of Section 5
+  (`A.log B.log --step 3 --shape 16,32 --samples 1e6 --reps 1000`).
+- `logs/repro_fixed/map_distance/seismic_16x32_chi20_nbonds/`: the base run and the runs with
+  1, 2, 4, 8 modified bonds, with their launcher `run.sh`.
+- Sections 1–3 use the logs in `logs/repro_fixed/normbp/` (`21x21_*_chi20_c10_10_{chi60,chi_keep,
+  full_reset,full}.log`, `21x21_k3_chi30_c10_10_full.log`).
+- Hellinger on the CDF (last point of Section 5) is printed by `nvt_resample.py` as `helF` (2D
+  CDF) and `helFL` (level CDF).
 
 ---
 
