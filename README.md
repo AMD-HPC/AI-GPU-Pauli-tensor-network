@@ -51,8 +51,9 @@ at any useful bond dimension.
 | GPU-First Heisenberg-Picture TN Dynamics | `papers/ising_lightcone/` | [![arXiv](https://img.shields.io/badge/arXiv-2606.30985-b31b1b.svg)](https://arxiv.org/abs/2606.30985) |
 | TN Simulation on Heavy-Hex Lattices | `papers/heavyhex/` | [![arXiv](https://img.shields.io/badge/arXiv-2607.22827-b31b1b.svg)](https://arxiv.org/abs/2607.22827) |
 | The Pauli Lightcone: Information-Theoretic Error Mitigation | `papers/frontier/` | [![arXiv](https://img.shields.io/badge/arXiv-2608.25254-b31b1b.svg)](https://arxiv.org/abs/2608.25254) |
+| A Multi-GPU Study of 2D Operator Dynamics: Timing, Autocorrelation, and Pauli Weight | `papers/review/` | [![arXiv](https://img.shields.io/badge/arXiv-2612.27778-b31b1b.svg)](https://arxiv.org/abs/2612.27778) |
 | QIML 2026: The Pauli Lightcone Frontier as a Space-Time Observable | `papers/frontier/aaai/` | AAAI QIML 2026 (accepted) |
-| Red-Blue Hamiltonian Tomography via the Operator Lightcone Wavemap | `papers/tomography/` | in preparation |
+| Red-Blue Hamiltonian Tomography via the Operator Lightcone Wavemap | `papers/tomography/` | [![arXiv](https://img.shields.io/badge/arXiv-2611.17555-b31b1b.svg)](https://arxiv.org/abs/2611.17555) |
 
 ## Repository Structure
 
