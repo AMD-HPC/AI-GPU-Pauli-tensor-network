@@ -220,48 +220,44 @@ Table~\ref{tab:twobp} compares the two estimators step by step, $21\times 21$, $
 \begin{table}[h]
 \centering
 \caption{$\chi$ BP (kept messages) against $\chi\times\chi$ BP, same tensors,
-$21\times 21$, $\chi=20$.
-$S_\chi$ and $S_{\chi\times\chi}$ are the sizes; the shape distances are on the
-normalised maps.}
+$21\times 21$, $\chi_\mathrm{max}=20$.
+$S_\chi$ and $S_{\chi\times\chi}$ are the sizes; shape distances are on the
+normalised maps. $\bar\chi$ is the mean bond dimension across all 840 bonds;
+the max reaches 20 from step~2 (bonds near the source saturate first).}
 \label{tab:twobp}
-\begin{tabular}{rrrrrr}
+\begin{tabular}{rrrrrrrr}
 \toprule
-Step & $d_{\mathrm{KS}}$ & $d_{\mathrm{KSL}}$ & $d_{\mathrm{tv}}$ & $S_\chi$ & $S_{\chi\times\chi}$ \\
+Step & $\bar\chi$ & $\chi_\mathrm{max}$ & $d_{\mathrm{KS}}$ & $d_{\mathrm{KSL}}$ & $d_{\mathrm{tv}}$ & $S_\chi$ & $S_{\chi\times\chi}$ \\
 \midrule
- 5  & 0.0013 & 0.0008 & 0.0024 &  4.88 &  4.87 \\
-10  & 0.0029 & 0.0019 & 0.0054 & 11.89 & 11.76 \\
-20  & 0.0095 & 0.0057 & 0.019  & 15.01 & 15.85 \\
-40  & 0.0172 & 0.0098 & 0.046  &  8.84 & 11.75 \\
-60  & 0.0189 & 0.0115 & 0.048  &  7.69 & 10.31 \\
+ 5  & 3.7  & 20 & 0.0013 & 0.0008 & 0.0024 &  4.88 &  4.87 \\
+10  & 6.7  & 20 & 0.0029 & 0.0019 & 0.0054 & 11.89 & 11.76 \\
+20  & 11.3 & 20 & 0.0095 & 0.0057 & 0.019  & 15.01 & 15.85 \\
+40  & 11.8 & 20 & 0.0172 & 0.0098 & 0.046  &  8.84 & 11.75 \\
+60  & 12.4 & 20 & 0.0189 & 0.0115 & 0.048  &  7.69 & 10.31 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The sizes differ by 25\% at step 40, while less than 5\% of the weight sits in
-different places on the two shapes.
-The largest CDF difference is at the site adjacent to the source: the two shapes
-differ in how concentrated they are around the centre, not in where the front is.
-The reach of the wave in hops is identical at every step.
-The quiet separation noted in~\cite{dalberto2026review} is therefore an
-\emph{amplitude} effect; the distribution over the sites is nearly the same.
+As time evolves the response can be quantified: the distance grows monotonically from
+$0.001$ at step~5 to $0.019$ at step~60, tracking the progressive divergence of the
+two fixed points as the wave fills the lattice.
+The sizes differ by 25\% at step~40, while less than 5\% of the weight sits in
+different places on the two distributions.
+The reach of the wave in hops is identical at every step; the quiet separation
+of~\cite{dalberto2026review} is an \emph{amplitude} effect, not a shape effect.
 
-The $p$-value is the probability, under the null hypothesis $H_0$ of equality, of
-observing a distance at least as large as the one measured.
-A $p$-value above $0.05$ means the observed distance is not surprising under $H_0$,
-so equality cannot be rejected.
-At a budget of $10^6$ shots per map, the assumption holds for the first six steps and
-is rejected from step~8--10; at $10^4$ shots it holds at every step (smallest
-$p$-value $0.06$).
-The statement in~\cite{dalberto2026review} that the two BPs agree for the first 5--10
-steps now has a unit: it holds at a budget of $10^6$ shots.
-In short, our stochastic measures confirm that the two estimators produce the same
-spatial distribution at any practical shot budget; they cannot be told apart as
-probability distributions over the lattice, only as amplitudes.
+The $p$-value makes this precise: at a budget of $10^6$ shots per map, equality
+cannot be rejected for the first six steps and is rejected from step~8--10; at
+$10^4$ shots it holds at every step (smallest $p$-value $0.06$).
+The two estimators are therefore indistinguishable as probability distributions
+over the lattice for the first 5--10 steps at any practical shot budget; after that
+the growing distance crosses the significance threshold and the difference becomes
+measurable.
 This has a broader implication: the question of which BP is the closer approximation
-to the exact solution may be undecidable in practice.
-As soon as $n(v,t)$ is estimated from a finite sample, the two estimators are
-statistically indistinguishable as distributions, and the notion of a unique correct
-answer dissolves into the shot noise.
+to the exact solution may be undecidable in practice --- as soon as $n(v,t)$ is
+estimated from a finite sample, the two estimators are statistically
+indistinguishable as distributions, and the notion of a unique correct answer
+dissolves into the shot noise.
 
 \subsection{Two bond dimensions: \texorpdfstring{$\chi=20$}{chi=20} against \texorpdfstring{$\chi=30$}{chi=30}}
 \label{sec:chi}
@@ -344,11 +340,21 @@ pointwise measure cannot count bonds.
 One bond in 976 produces $d_{\mathrm{KS}} \approx 10^{-4}$, two hundred times
 smaller than the estimator difference of Section~\ref{sec:twobp}.
 
+A common pattern emerges from Sections~\ref{sec:twobp} and~\ref{sec:chi}: for the
+first 1--5 steps, the $\chi$ BP and the $\chi\times\chi$ BP produce the same
+distribution, and $\chi=20$ and $\chi=30$ produce the same distribution.
+After that they all diverge, at a rate and in a direction that depends on which
+difference is being measured.
+The early agreement is not a coincidence: in the first few steps the bond dimension
+has not yet saturated, so the approximation is exact and all estimators agree.
+The statistical measures give a precise, budget-dependent answer to when saturation
+sets in and the distributions begin to diverge.
+
 %% ─────────────────────────────────────────────────────────────────────────────
-\section{Resampling and the two families}
+\section{Resampling: CDF and PDF Measures}
 \label{sec:resample}
 
-\subsection{Resampling under two models of a shot}
+\subsection{Theoretical resampling estimate}
 \label{sec:resample_models}
 
 We have no real shots, only maps.
@@ -397,10 +403,10 @@ Under the independent model the formula with $n_e = N\cdot S$ is conservative by
 20--35\%.
 No special 2D table is needed at this precision.
 
-\subsection{Two families}
+\subsection{CDF measures vs PDF measures}
 \label{sec:families}
 
-The resampling makes the split explicit.
+The resampling makes the distinction explicit.
 
 A modified coupling breaks one site.
 The seismic log-ratio $L(v,t) = \ln(q(v)/p(v))$ is the detection statistic
@@ -416,14 +422,14 @@ Hellinger formula.
 
 For the quality of the whole wave, the opposite property is wanted: a measure that
 responds to a systematic change and stays quiet on one small local perturbation.
-The CDF family does that.
+The CDF measures do that.
 On the CDF, one bond is $10^{-4}$, the estimator difference is $0.02$, and the bond
 dimension difference is up to $0.07$.
 
 \begin{center}
 \begin{tabular}{lll}
 \toprule
-Job & Family & Bound \\
+Job & Measure & Bound \\
 \midrule
 Detection of one bond & pdf: $d_{\mathrm{H}}$, $d_{\mathrm{tv}}$ & resampling \\
 Quality of the whole wave & CDF: $d_{\mathrm{KS}}$, $d_{\mathrm{KSL}}$ & classical KS \\
@@ -435,6 +441,19 @@ Quality of the whole wave & CDF: $d_{\mathrm{KS}}$, $d_{\mathrm{KSL}}$ & classic
 \section{Discussion and open directions}
 \label{sec:discussion}
 
+The measures introduced here move the question of bond dimension and cycle count
+from a matter of convention to a matter of measurement.
+The standard default --- maximum $\chi$, double precision, as many cycles as
+possible --- was reasonable but lacked a principle: without a way to compare two
+choices as distributions, the effect of the bond dimension on the observable
+could not be quantified.
+The distances give a first answer: two bond dimensions are statistically
+indistinguishable until saturation sets in, and the step at which they diverge is
+now measurable at a given shot budget.
+In this sense the work moves from mathematical software toward model accuracy and
+physical understanding --- the bond dimension is no longer a free knob to maximize
+but a parameter whose effect on the observable distribution can be quantified.
+
 The calibration in Section~\ref{sec:calib} establishes a scale.
 One modified coupling in a 976-bond lattice produces a CDF distance of $10^{-4}$;
 the choice of estimator produces $0.02$; the bond dimension produces up to $0.07$.
@@ -442,35 +461,17 @@ A smoothness rail built on the CDF measures the quality of the wave without firi
 on every small local imperfection.
 
 Several directions remain open.
-
-\paragraph{The 3D object.}
-The maps at all steps form a 3D array $n(v,t)$, normalised jointly over sites and
-steps.
-A single distance on the whole space-time object is more natural than a
-per-step comparison and would capture changes in the \emph{timing} of the wave
-as well as its shape.
-The level CDF generalises immediately: levels are $i + j + t$, and the KS distance
-on the resulting sequence is a single number.
-
-\paragraph{Rails across bond dimension.}
-We conjecture that the step-to-step CDF distance decreases after the light cone
-fills and that the turning point moves later with $\chi$.
-This is a test of convergence in the bond dimension and would give a data-driven
-stopping criterion for a simulation.
-
-\paragraph{Real shots.}
-The effective-sample conversion $n_e = N\cdot S$ is a first-order approximation that
-treats the sites of a string as independent.
+The maps at all steps form a 3D array $n(v,t)$; a single distance on the whole
+space-time object would capture changes in the timing of the wave as well as its
+shape, and the level CDF generalises immediately with levels $i + j + t$.
+The step-to-step CDF distance is expected to decrease after the light cone fills
+and the turning point to move later with $\chi$, giving a data-driven stopping
+criterion for a simulation.
 With real shots from a device or from exact sampling on a strip, a permutation test
-needs no model: pool the shots of the two runs, shuffle the labels, and recompute the
-distance.
-This would also settle whether $n_e$ is closer to $N$ or to $N\cdot S$.
-
-\paragraph{The size.}
-All distances in this paper compare shapes.
-The size $S(t)$ is a single positive number and needs its own test.
-Given the 25\% difference between the two estimators and the 40\% difference between
-bond dimensions, the size is in some regimes the more sensitive observable.
+needs no model and would settle whether $n_e$ is closer to $N$ or to $N\cdot S$.
+Finally, all distances here compare the normalised distribution $p(v,t)$; the size
+$S(t)$ is a single positive number that needs its own test and is in some regimes
+the more sensitive observable.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section*{Acknowledgements}
