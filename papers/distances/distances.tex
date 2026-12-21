@@ -187,6 +187,21 @@ decade above the kept baseline for 35 more steps, never returning.
 The jump at step~24 breaks the fitted baseline by three orders of magnitude in
 one step and is unambiguous at any reasonable shot budget --- a textbook example
 of time series anomaly detection.
+Figure~\ref{fig:arima} makes this quantitative: a simple linear regression fitted
+in log space to each run gives two decay lines with a $1\sigma$ band; the anomaly
+score (restart deviation from the kept baseline in units of $\sigma$) spikes to
+$6\sigma$ at step~24 and stays above $1\sigma$ for the remaining 35 steps.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{fig_arima.png}
+\caption{Linear regression (log space) on the two runs, $21\times 21$, $\chi=20$.
+Top: actual distances with regression lines and $\pm1\sigma$ bands.
+Bottom: anomaly score of the restart run relative to the kept baseline;
+red bars exceed $1\sigma$.
+Script: \texttt{scripts/plot\_arima\_rail.py}.}
+\label{fig:arima}
+\end{figure}
 
 \subsection{Two estimators: the \texorpdfstring{$\chi$}{chi} BP against the \texorpdfstring{$\chi\times\chi$}{chi x chi} BP}
 \label{sec:twobp}
