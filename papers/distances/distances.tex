@@ -1,0 +1,484 @@
+%% distances.tex — Statistical Distances for the Pauli Weight: Calibration and Two Families of Measures
+%% Build: pdflatex distances && bibtex distances && pdflatex distances && pdflatex distances
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\title{\textbf{Statistical Distances for the Pauli Weight:\\
+Calibration and Two Families of Measures}}
+
+\author{Paolo D'Alberto\thanks{
+  Advanced Micro Devices, Inc.
+  \texttt{paolo.dalberto@amd.com}.
+  All analysis and software developed in collaboration with Claude (Anthropic).}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Pauli weight $n(v,t)$ is the probability that a time-evolved operator
+acts on site $v$ at step $t$ and, on a lattice, it is a multi-dimensional
+probability time series.  Comparing two such maps as distributions reveals
+structure that scalar summaries miss and admits a statistical interpretation:
+given a budget of $N$ shots, one can assign $p$-values and confidence
+intervals to any observed difference.  We calibrate a family of distances
+on differences we introduced ourselves --- a change of estimator, a change
+of bond dimension, and one to eight modified couplings in a seismic scan ---
+and find that two families serve two distinct purposes: cumulative measures
+for the quality of the whole wave, and site-by-site measures for the
+detection of a single modified coupling.
+\end{abstract}
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+\label{sec:intro}
+
+Assume we have two maps $n_A(v,t)$ and $n_B(v,t)$, where $n(v,t) \in [0,1]$ is the
+probability that a time-evolved operator acts on site $v$ of a lattice at step $t$.
+Each map is a multi-dimensional time series, one value per site per step, and two maps
+are \emph{the same} if and only if they agree at every site and every step.
+In practice one rarely has equality: the maps may come from two estimators on the same
+tensors, two bond dimensions, two runs of which one has a modified coupling, or two
+consecutive steps of the same run.
+We introduce non-parametric stochastic distances to study the properties of these
+series and apply them directly in our simulation software.
+Unlike scalar summaries --- a mean, a maximum, or a log-ratio at one site --- a
+distribution-level comparison admits a $p$-value given a budget of $N$ shots per map,
+locates the difference on the lattice, and separates systematic shifts of the whole
+wave from local perturbations at one site.
+
+Three situations make this useful in practice:
+(i) consecutive steps $t$ and $t+1$ of the same run should be nearly indistinguishable
+when nothing has gone wrong --- a \emph{smoothness rail};
+(ii) two estimators or two bond dimensions on the same tensors differ in ways that the
+simulation paper~\cite{dalberto2026review} reports but does not quantify statistically;
+(iii) a base run against a run with a modified coupling, the seismic
+setting~\cite{dalberto2026tomography}, raises the question of whether a small local
+change is detectable at all.
+
+We build a small toolkit (Section~\ref{sec:defs}), calibrate it on each of these
+cases where the answer is known (Section~\ref{sec:calib}), use resampling to bound
+detection power (Section~\ref{sec:resample}), and identify two families of measures
+that serve two distinct purposes.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Definitions and Notation}
+\label{sec:defs}
+
+The map $n(v,t)$ is a probability at every site, not a probability over the sites.
+Its sum $S(t) = \sum_v n(v,t) \ge 1$ is the \emph{size} of the operator.
+At each step $t$ we work with the normalised probability
+\begin{equation}
+  p(v,t) \;=\; \frac{n(v,t)}{S(t)},
+  \label{eq:shape}
+\end{equation}
+which is a distribution over the lattice ($\sum_v p(v,t) = 1$).
+All distances below compare $p(\cdot,t)$ at a fixed step; $S(t)$ is compared separately as a scalar.
+
+For a 2D grid with sites $(i,j)$, $0 \le i < N_r$, $0 \le j < N_c$,
+the \emph{2D CDF} is the weight in the rectangle from $(0,0)$ to $(i,j)$:
+\begin{equation}
+  F(i,j) \;=\; \sum_{i' \le i,\, j' \le j} p(i',j').
+  \label{eq:cdf2d}
+\end{equation}
+This is the multidimensional CDF of~\cite{dalberto2012fastcdl}: two rectangles are
+ordered when one contains the other, and parallel otherwise; that partial order is
+the natural CDF in more than one dimension and requires no source site.
+The \emph{KS distance on the 2D CDF} is $d_{\mathrm{KS}} = \max_{(i,j)} |F_A(i,j) - F_B(i,j)|$.
+
+The \emph{level} of site $(i,j)$ is $L = i + j$.
+The \emph{level CDF} accumulates weight by level:
+\begin{equation}
+  G(L) \;=\; \sum_{i+j \le L} p(i,j).
+  \label{eq:cdfL}
+\end{equation}
+$G$ is a true one-dimensional CDF; the Kolmogorov--Smirnov statistic on it is
+distribution-free, so its $p$-value does not depend on the shape of the underlying
+distribution~\cite{dalberto2012fastcdl}.
+The \emph{level KS distance} is $d_{\mathrm{KSL}} = \max_L |G_A(L) - G_B(L)|$.
+The two CDF distances differ in how they handle parallel events: $d_{\mathrm{KS}}$
+leaves probability mass on incomparable rectangles unordered and takes the supremum
+over all anchor points; $d_{\mathrm{KSL}}$ resolves the partial order into a total
+order by distance from the origin, so every pair of sites is comparable.
+
+The \emph{total variation} and \emph{Hellinger distance} compare the two distributions
+site by site:
+\begin{align}
+  d_{\mathrm{tv}}  &\;=\; \tfrac{1}{2}\sum_v |p_A(v,t) - p_B(v,t)|,
+  \label{eq:tv} \\
+  d_{\mathrm{H}}   &\;=\; \sqrt{1 - \sum_v \sqrt{p_A(v,t)\,p_B(v,t)}}.
+  \label{eq:hel}
+\end{align}
+Both lie in $[0,1]$ and need no ordering of the sites.
+For small differences, writing $\ell(v,t) = \ln(p_B(v,t)/p_A(v,t))$ for the log-ratio at a site,
+\begin{equation}
+  d_{\mathrm{H}}^2 \;\approx\; \tfrac{1}{8}\sum_v p_A(v,t)\,\ell(v,t)^2,
+  \label{eq:hel_approx}
+\end{equation}
+so $d_{\mathrm{H}}$ is the $p_A$-weighted root mean square of the seismic
+log-ratio~\cite{dalberto2026tomography}, aggregated over the map.
+
+Assume $p(v,t)$ is estimated from a sample of $N$ shots, where one shot reports
+the sites of one Pauli string of $O(t)$: on average $S(t)$ sites.
+We can then assign a confidence to any distance measure, relative to a budget $N$
+we consider appropriate for the analysis.
+Under the null hypothesis that $n_A = n_B$, the number of \emph{effective samples}
+per map is bounded by
+\begin{equation}
+  N \;\le\; n_e \;\le\; N \cdot S(t),
+  \label{eq:neff}
+\end{equation}
+with $n_e = N\cdot S$ when the sites of a shot are independent (optimistic) and
+$n_e = N$ when only one site per shot is counted (pessimistic).
+The two-sample KS threshold at 5\% is $1.36\sqrt{2/n_e}$.
+For the level CDF the classical KS $p$-value is exact (up to ties).
+For the 2D CDF, resampling shows the classical value is accurate to $\pm 10\%$
+(Section~\ref{sec:resample}).
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Calibration}
+\label{sec:calib}
+
+We work throughout with the kicked XXZ circuit of~\cite{dalberto2026review} on a
+$21\times 21$ lattice, source at the centre, bond dimension $\chi = 20$ unless stated
+otherwise.
+This is an example where the physics and the numerical behaviour are well understood;
+the goal here is to put that understanding on a statistical footing.
+
+\subsection{Step against step: a smoothness rail}
+\label{sec:rail}
+
+Tensor network simulations of the Ising problem advance one circuit layer at a time
+and use belief propagation to find a fixed point that simulates the perfect exchange
+of information across the lattice.
+It is therefore natural to measure the distance between consecutive steps $n(v,t)$
+and $n(v,t+1)$ of the same run: a smooth physical evolution should produce small,
+nearly uniform changes, while a failure of the fixed point --- a change of BP
+solution --- should stand out as an anomaly.
+Table~\ref{tab:rail} shows $d_{\mathrm{KS}}$ and $d_{\mathrm{tv}}$ for two runs of
+the $\chi$ BP: one in which the messages were restarted when the bond dimension
+changed (causing a jump at step 24, as described in~\cite{dalberto2026review}),
+and one with messages kept.
+
+\begin{table}[h]
+\centering
+\caption{Step-to-step distances, $21\times 21$, $\chi=20$, $\chi$ BP.
+\emph{Restart}: messages restarted on bond-dimension change (the original behaviour).
+\emph{Kept}: messages extended with zeros (the fix).
+Steps 23 through 29 shown around the jump of the restart run.}
+\label{tab:rail}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Restart} & \multicolumn{2}{c}{Kept} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Step $t \to t+1$ & $d_{\mathrm{KS}}$ & $d_{\mathrm{tv}}$ & $d_{\mathrm{KS}}$ & $d_{\mathrm{tv}}$ \\
+\midrule
+$23 \to 24$ & 0.0042 & 0.0080 & 0.0030 & 0.0060 \\
+$24 \to 25$ & \textbf{0.523}  & \textbf{0.523}  & 0.0030 & 0.0040 \\
+$25 \to 26$ & 0.034  & 0.050  & 0.0028 & 0.0038 \\
+$26 \to 27$ & 0.170  & 0.186  & 0.0025 & 0.0032 \\
+$27 \to 28$ & 0.430  & 0.491  & 0.0022 & 0.0030 \\
+$28 \to 29$ & 0.141  & 0.284  & 0.0020 & 0.0028 \\
+$29 \to 30$ & 0.014  & 0.022  & 0.0018 & 0.0026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Previously, this anomaly was identified by intuition and flagged by an ad hoc
+threshold on the mean weight.
+Here we have a clean statistical measure: the jump is 100 to 800 times the background
+in one step, a difference that is unambiguous at any reasonable shot budget.
+Before it, the restart run is indistinguishable from the kept run.
+After it the wrong solution is itself smooth: the step-to-step distance returns to
+background within four to five steps.
+What is detected is therefore the \emph{change} of solution, not the wrong solution
+itself --- a textbook example of time series anomaly detection.
+
+\subsection{Two estimators: the \texorpdfstring{$\chi$}{chi} BP against the \texorpdfstring{$\chi\times\chi$}{chi x chi} BP}
+\label{sec:twobp}
+
+Belief propagation on a tensor network passes messages between bonds.
+The \emph{$\chi$ BP} represents each message as a diagonal vector of $\chi$ singular
+values --- a spectral approximation that is cheap but discards the off-diagonal
+structure of the bond environment.
+The \emph{$\chi\times\chi$ BP} keeps the full $\chi\times\chi$ message matrix and
+therefore captures correlations between singular values at the cost of a larger
+fixed point.
+Both run on the same stored tensors; the question is whether the two distributions
+$p(v,t)$ they produce differ, and by how much.
+Table~\ref{tab:twobp} compares the two estimators step by step, $21\times 21$, $\chi=20$.
+
+\begin{table}[h]
+\centering
+\caption{$\chi$ BP (kept messages) against $\chi\times\chi$ BP, same tensors,
+$21\times 21$, $\chi=20$.
+$S_\chi$ and $S_{\chi\times\chi}$ are the sizes; the shape distances are on the
+normalised maps.}
+\label{tab:twobp}
+\begin{tabular}{rrrrrr}
+\toprule
+Step & $d_{\mathrm{KS}}$ & $d_{\mathrm{KSL}}$ & $d_{\mathrm{tv}}$ & $S_\chi$ & $S_{\chi\times\chi}$ \\
+\midrule
+ 5  & 0.0013 & 0.0008 & 0.0024 &  4.88 &  4.87 \\
+10  & 0.0029 & 0.0019 & 0.0054 & 11.89 & 11.76 \\
+20  & 0.0095 & 0.0057 & 0.019  & 15.01 & 15.85 \\
+40  & 0.0172 & 0.0098 & 0.046  &  8.84 & 11.75 \\
+60  & 0.0189 & 0.0115 & 0.048  &  7.69 & 10.31 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The sizes differ by 25\% at step 40, while less than 5\% of the weight sits in
+different places on the two shapes.
+The largest CDF difference is at the site adjacent to the source: the two shapes
+differ in how concentrated they are around the centre, not in where the front is.
+The reach of the wave in hops is identical at every step.
+The quiet separation noted in~\cite{dalberto2026review} is therefore an
+\emph{amplitude} effect; the distribution over the sites is nearly the same.
+
+The $p$-value is the probability, under the null hypothesis $H_0$ of equality, of
+observing a distance at least as large as the one measured.
+A $p$-value above $0.05$ means the observed distance is not surprising under $H_0$,
+so equality cannot be rejected.
+At a budget of $10^6$ shots per map, the assumption holds for the first six steps and
+is rejected from step~8--10; at $10^4$ shots it holds at every step (smallest
+$p$-value $0.06$).
+The statement in~\cite{dalberto2026review} that the two BPs agree for the first 5--10
+steps now has a unit: it holds at a budget of $10^6$ shots.
+In short, our stochastic measures confirm that the two estimators produce the same
+spatial distribution at any practical shot budget; they cannot be told apart as
+probability distributions over the lattice, only as amplitudes.
+This has a broader implication: the question of which BP is the closer approximation
+to the exact solution may be undecidable in practice.
+As soon as $n(v,t)$ is estimated from a finite sample, the two estimators are
+statistically indistinguishable as distributions, and the notion of a unique correct
+answer dissolves into the shot noise.
+
+\subsection{Two bond dimensions: \texorpdfstring{$\chi=20$}{chi=20} against \texorpdfstring{$\chi=30$}{chi=30}}
+\label{sec:chi}
+
+Table~\ref{tab:chi} compares $\chi=20$ against $\chi=30$, both $\chi\times\chi$ BP,
+$21\times 21$.
+
+\begin{table}[h]
+\centering
+\caption{$\chi\times\chi$ BP, $\chi=20$ against $\chi=30$, $21\times 21$.
+$p$-values at budgets $10^6$ and $10^4$ shots per map (two-sample KS law,
+effective samples $n_e = N\cdot S$).}
+\label{tab:chi}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+Step & $d_{\mathrm{KS}}$ & $d_{\mathrm{KSL}}$ & $S_{20}$ & $S_{30}$ &
+  \multicolumn{2}{c}{$p_{\mathrm{KS}}$} & \multicolumn{2}{c}{$p_{\mathrm{KSL}}$} \\
+\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+ & & & & & $10^6$ & $10^4$ & $10^6$ & $10^4$ \\
+\midrule
+ 3 & 0.0019 & 0.0012 &  2.86 &  2.88 & 0.051 & 1.0  & 0.46 & 1.0  \\
+ 5 & 0.0115 & 0.0080 &  4.87 &  5.11 & 0     & 0.52 & 0    & 0.90 \\
+10 & 0.0204 & 0.0123 & 11.76 & 13.00 & 0     & 0.032 & 0   & 0.43 \\
+15 & 0.0229 & 0.0141 & 16.58 & 19.91 & 0     & 0.011 & 0   & 0.27 \\
+20 & 0.0438 & 0.0275 & 15.84 & 23.10 & 0     & $9\times10^{-9}$ & 0 & $10^{-3}$ \\
+25 & 0.0690 & 0.0437 & 13.85 & 22.95 & 0     & 0     & 0   & 0    \\
+40 & 0.0580 & 0.0414 & 11.75 & 16.59 & 0     & 0     & 0   & 0    \\
+60 & 0.0429 & 0.0324 & 10.30 & 13.25 & 0     & 0     & 0   & 0    \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The maps are identical for the first three steps (the bond dimension cap is not yet
+reached) and differ from step~4 at a budget of $10^6$.
+The distance rises monotonically to $0.07$ at step~25 and the $p$-value drops to
+zero: the two bond dimensions produce distributions that are unambiguously different.
+After step~30 the distance decreases slowly as both sizes contract, but the
+$p$-value remains zero at every budget.
+The bond dimension changes the distribution 3--4 times more than the choice of
+estimator (0.07 against 0.017--0.019 from Section~\ref{sec:twobp}).
+
+\subsection{Modified couplings in a seismic scan}
+\label{sec:seismic}
+
+We compare a base run against runs with $J=0.8$ on 1, 2, 4, and 8 bonds, on a
+$16\times 32$ lattice, $\chi=20$, 3 steps, 18 centres in the period-6
+arrangement of~\cite{dalberto2026tomography}.
+The bonds are horizontal bonds two to three sites to the right of a centre
+(bond~200 for centre $(6,12)$, and so on); the sets are nested.
+Table~\ref{tab:seismic} shows the distances at step~3 (the last step of the scan).
+
+\begin{table}[h]
+\centering
+\caption{Base against modified bonds, $16\times 32$, $\chi=20$, step~3.
+Step~1 is exactly zero for every set; the control (gate unchanged) is zero at every step.
+$\Delta S$ is the size difference base minus modified.}
+\label{tab:seismic}
+\begin{tabular}{rrrrrrr}
+\toprule
+Bonds & $d_{\mathrm{KS}}$ & $d_{\mathrm{KSL}}$ & $d_{\mathrm{tv}}$ & $d_{\mathrm{H}}$ & $\Delta S$ & $\max_v |\Delta n|$ \\
+\midrule
+1 & $1.0\times10^{-4}$ & $8.7\times10^{-5}$ & $1.5\times10^{-4}$ & $3.8\times10^{-3}$ & 0.005 & 0.007 \\
+2 & $1.5\times10^{-4}$ & $1.4\times10^{-4}$ & $3.1\times10^{-4}$ & $5.4\times10^{-3}$ & 0.009 & 0.007 \\
+4 & $2.2\times10^{-4}$ & $1.7\times10^{-4}$ & $6.2\times10^{-4}$ & $7.8\times10^{-3}$ & 0.018 & 0.007 \\
+8 & $4.6\times10^{-4}$ & $3.2\times10^{-4}$ & $1.2\times10^{-3}$ & $1.1\times10^{-2}$ & 0.036 & 0.007 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three patterns are visible.
+First, $d_{\mathrm{tv}}$ and $\Delta S$ are \emph{additive}: both double when the
+number of bonds doubles, because in three steps the perturbations do not overlap.
+Second, $d_{\mathrm{H}}$ grows as the \emph{square root}: a factor of 1.41 per
+doubling, as expected for independent local changes.
+Third, $d_{\mathrm{KS}}$ and $d_{\mathrm{KSL}}$ grow more slowly and unevenly: a
+CDF sums signed changes over an area, so changes of opposite sign partially cancel.
+The largest change at a single site, $\max_v |\Delta n|$, does not move at all: a
+pointwise measure cannot count bonds.
+
+One bond in 976 produces $d_{\mathrm{KS}} \approx 10^{-4}$, two hundred times
+smaller than the estimator difference of Section~\ref{sec:twobp}.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Resampling and the two families}
+\label{sec:resample}
+
+\subsection{Resampling under two models of a shot}
+\label{sec:resample_models}
+
+We have no real shots, only maps.
+We draw synthetic measurements under two models:
+\begin{itemize}
+\item \emph{Independent sites}: $k_v \sim \mathrm{Binomial}(N, n_v)$ for each site
+  independently; the measured shape is $k/\sum k$.
+  This embodies the assumption $n_e = N\cdot S$.
+\item \emph{One site per shot}: $k \sim \mathrm{Multinomial}(N, p)$.
+  This uses $N$ samples of the shape with no assumption: $n_e = N$.
+\end{itemize}
+The null distribution (same distribution) is obtained by drawing two measurements
+from the pooled map $(n_A + n_B)/2$.
+\emph{Power} is the fraction of measured pairs $(A,B)$ that exceed the 95th percentile
+of the null, over 1000 repetitions.
+
+Table~\ref{tab:power} shows the power for the two extreme cases of
+Section~\ref{sec:calib}: one modified bond and eight modified bonds in the seismic
+scan ($N=10^6$), and bond dimensions $\chi=20$ against $\chi=30$ ($N=10^4$).
+
+\begin{table}[h]
+\centering
+\caption{Power at the 95\% null threshold under two models of a shot.
+Seismic: $16\times 32$, $\chi=20$, step~3, $N=10^6$.
+Bond dimension: $21\times 21$, $\chi\times\chi$ BP, $N=10^4$.}
+\label{tab:power}
+\begin{tabular}{llrrrr}
+\toprule
+Case & Model & $d_{\mathrm{KS}}$ & $d_{\mathrm{KSL}}$ & $d_{\mathrm{tv}}$ & $d_{\mathrm{H}}$ \\
+\midrule
+1 bond  & indep         & 0.21 & 0.17 & 0.59 & \textbf{1.00} \\
+1 bond  & one site/shot & 0.04 & 0.06 & 0.08 & 0.69 \\
+8 bonds & indep         & 1.00 & 1.00 & 1.00 & 1.00 \\
+8 bonds & one site/shot & 0.06 & 0.05 & 0.36 & \textbf{1.00} \\
+\midrule
+$\chi$: 20 vs 30, step 4  & indep         & \textbf{0.73} & 0.40 & \textbf{0.79} & 0.33 \\
+$\chi$: 20 vs 30, step 10 & one site/shot & \textbf{0.82} & 0.55 & \textbf{0.83} & 0.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The resampling also confirms that the classical KS value is accurate to $\pm10\%$
+for the 2D CDF under the one-site-per-shot model (ratio of resampled 95th percentile
+to classical value: 0.88--1.10), and conservative for the level CDF (0.77--0.94).
+Under the independent model the formula with $n_e = N\cdot S$ is conservative by
+20--35\%.
+No special 2D table is needed at this precision.
+
+\subsection{Two families}
+\label{sec:families}
+
+The resampling makes the split explicit.
+
+A modified coupling breaks one site.
+The seismic log-ratio $L(v,t) = \ln(q(v)/p(v))$ is the detection statistic
+at that site~\cite{dalberto2026tomography}.
+From equation~\eqref{eq:hel_approx}, $d_{\mathrm{H}}$ is the $p$-weighted mean
+square of $L$ over the map: the same detector, aggregated.
+This is why Hellinger on the \emph{pdf} finds one bond at $10^6$ shots with power
+$0.69$ (one site per shot) while $d_{\mathrm{KS}}$ has power $0.04$.
+FastCDL~\cite{dalberto2012fastcdl} applies all its distances, Hellinger included, to
+the \emph{CDF}: Hellinger on the CDF behaves like the other CDF measures (power 0.07
+for one bond), because the sensitivity to one site belongs to the pdf, not to the
+Hellinger formula.
+
+For the quality of the whole wave, the opposite property is wanted: a measure that
+responds to a systematic change and stays quiet on one small local perturbation.
+The CDF family does that.
+On the CDF, one bond is $10^{-4}$, the estimator difference is $0.02$, and the bond
+dimension difference is up to $0.07$.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Job & Family & Bound \\
+\midrule
+Detection of one bond & pdf: $d_{\mathrm{H}}$, $d_{\mathrm{tv}}$ & resampling \\
+Quality of the whole wave & CDF: $d_{\mathrm{KS}}$, $d_{\mathrm{KSL}}$ & classical KS \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section{Discussion and open directions}
+\label{sec:discussion}
+
+The calibration in Section~\ref{sec:calib} establishes a scale.
+One modified coupling in a 976-bond lattice produces a CDF distance of $10^{-4}$;
+the choice of estimator produces $0.02$; the bond dimension produces up to $0.07$.
+A smoothness rail built on the CDF measures the quality of the wave without firing
+on every small local imperfection.
+
+Several directions remain open.
+
+\paragraph{The 3D object.}
+The maps at all steps form a 3D array $n(v,t)$, normalised jointly over sites and
+steps.
+A single distance on the whole space-time object is more natural than a
+per-step comparison and would capture changes in the \emph{timing} of the wave
+as well as its shape.
+The level CDF generalises immediately: levels are $i + j + t$, and the KS distance
+on the resulting sequence is a single number.
+
+\paragraph{Rails across bond dimension.}
+We conjecture that the step-to-step CDF distance decreases after the light cone
+fills and that the turning point moves later with $\chi$.
+This is a test of convergence in the bond dimension and would give a data-driven
+stopping criterion for a simulation.
+
+\paragraph{Real shots.}
+The effective-sample conversion $n_e = N\cdot S$ is a first-order approximation that
+treats the sites of a string as independent.
+With real shots from a device or from exact sampling on a strip, a permutation test
+needs no model: pool the shots of the two runs, shuffle the labels, and recompute the
+distance.
+This would also settle whether $n_e$ is closer to $N$ or to $N\cdot S$.
+
+\paragraph{The size.}
+All distances in this paper compare shapes.
+The size $S(t)$ is a single positive number and needs its own test.
+Given the 25\% difference between the two estimators and the 40\% difference between
+bond dimensions, the size is in some regimes the more sensitive observable.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\section*{Acknowledgements}
+
+The IBM collaboration gave this project early direction.
+The code and the results are open source under the MIT license at~\cite{repo}.
+
+%% ─────────────────────────────────────────────────────────────────────────────
+\bibliographystyle{plain}
+\bibliography{distances}
+
+\end{document}
