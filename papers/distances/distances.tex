@@ -11,7 +11,7 @@
 \usepackage{xcolor}
 
 \title{\textbf{Statistical Distances for the Pauli Weight:\\
-Calibration and Two Families of Measures}}
+Calibration, Anomaly Detection, and Model Accuracy}}
 
 \author{Paolo D'Alberto\thanks{
   Advanced Micro Devices, Inc.
@@ -29,12 +29,17 @@ acts on site $v$ at step $t$ and, on a lattice, it is a multi-dimensional
 probability time series.  Comparing two such maps as distributions reveals
 structure that scalar summaries miss and admits a statistical interpretation:
 given a budget of $N$ shots, one can assign $p$-values and confidence
-intervals to any observed difference.  We calibrate a family of distances
-on differences we introduced ourselves --- a change of estimator, a change
-of bond dimension, and one to eight modified couplings in a seismic scan ---
-and find that two families serve two distinct purposes: cumulative measures
-for the quality of the whole wave, and site-by-site measures for the
-detection of a single modified coupling.
+intervals to any observed difference.  We calibrate a set of non-parametric
+distances on differences we introduced ourselves --- a change of estimator, a
+change of bond dimension, and one to eight modified couplings in a seismic scan
+--- and find that CDF measures serve the quality of the whole wave while
+site-by-site measures detect a single modified coupling.
+Beyond the toolkit, the results address an open question in tensor network
+simulation: the bond dimension $\chi$ and the number of cycles have no
+principled stopping criterion in the literature.  The distances give a
+precise, budget-dependent answer to when two choices of $\chi$ produce
+statistically different distributions, connecting software accuracy directly
+to the physics of the operator dynamics being simulated.
 \end{abstract}
 
 %% ─────────────────────────────────────────────────────────────────────────────
