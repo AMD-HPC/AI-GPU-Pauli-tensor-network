@@ -163,44 +163,30 @@ It is therefore natural to measure the distance between consecutive steps $n(v,t
 and $n(v,t+1)$ of the same run: a smooth physical evolution should produce small,
 nearly uniform changes, while a failure of the fixed point --- a change of BP
 solution --- should stand out as an anomaly.
-Table~\ref{tab:rail} shows $d_{\mathrm{KS}}$ and $d_{\mathrm{tv}}$ for two runs of
-the $\chi$ BP: one in which the messages were restarted when the bond dimension
-changed (causing a jump at step 24, as described in~\cite{dalberto2026review}),
-and one with messages kept.
+Figure~\ref{fig:rail} shows all four distances for both runs across all 60 steps.
 
-\begin{table}[h]
+\begin{figure}[ht]
 \centering
-\caption{Step-to-step distances, $21\times 21$, $\chi=20$, $\chi$ BP.
-\emph{Restart}: messages restarted on bond-dimension change (the original behaviour).
-\emph{Kept}: messages extended with zeros (the fix).
-Steps 23 through 29 shown around the jump of the restart run.}
-\label{tab:rail}
-\begin{tabular}{lrrrr}
-\toprule
- & \multicolumn{2}{c}{Restart} & \multicolumn{2}{c}{Kept} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Step $t \to t+1$ & $d_{\mathrm{KS}}$ & $d_{\mathrm{tv}}$ & $d_{\mathrm{KS}}$ & $d_{\mathrm{tv}}$ \\
-\midrule
-$23 \to 24$ & 0.0042 & 0.0080 & 0.0030 & 0.0060 \\
-$24 \to 25$ & \textbf{0.523}  & \textbf{0.523}  & 0.0030 & 0.0040 \\
-$25 \to 26$ & 0.034  & 0.050  & 0.0028 & 0.0038 \\
-$26 \to 27$ & 0.170  & 0.186  & 0.0025 & 0.0032 \\
-$27 \to 28$ & 0.430  & 0.491  & 0.0022 & 0.0030 \\
-$28 \to 29$ & 0.141  & 0.284  & 0.0020 & 0.0028 \\
-$29 \to 30$ & 0.014  & 0.022  & 0.0018 & 0.0026 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\textwidth]{fig_rail.png}
+\caption{Step-to-step distances, $21\times 21$, $\chi=20$, log scale.
+\emph{Restart} (red solid): messages restarted on bond-dimension change.
+\emph{Kept} (blue dashed): messages extended with zeros.
+Dotted vertical line: the jump at step~24.
+Script: \texttt{scripts/plot\_distances\_rail.py}.}
+\label{fig:rail}
+\end{figure}
 
 Previously, this anomaly was identified by intuition and flagged by an ad hoc
 threshold on the mean weight.
-Here we have a clean statistical measure: the jump is 100 to 800 times the background
-in one step, a difference that is unambiguous at any reasonable shot budget.
-Before it, the restart run is indistinguishable from the kept run.
-After it the wrong solution is itself smooth: the step-to-step distance returns to
-background within four to five steps.
-What is detected is therefore the \emph{change} of solution, not the wrong solution
-itself --- a textbook example of time series anomaly detection.
+The figure makes two things visible that a table cannot.
+First, the kept run decays smoothly and monotonically --- a predictable baseline
+that any time series method (regression, ARIMA, rolling mean) can fit from the
+early steps and use to flag deviations.
+Second, the separation is persistent: after the jump the restart run stays one
+decade above the kept baseline for 35 more steps, never returning.
+The jump at step~24 breaks the fitted baseline by three orders of magnitude in
+one step and is unambiguous at any reasonable shot budget --- a textbook example
+of time series anomaly detection.
 
 \subsection{Two estimators: the \texorpdfstring{$\chi$}{chi} BP against the \texorpdfstring{$\chi\times\chi$}{chi x chi} BP}
 \label{sec:twobp}
