@@ -127,6 +127,42 @@ stored state, and the paper's own distances from each BP to them give a measured
    - it is 11×11 at small χ, where the stored state is still sound only up to about step 30;
    - the tensors are truncated with the χ BP's environment, which may favour it.
 
+## 4. The rail as Paolo meant it: one step ahead, from the run's own past (added 21 Dec)
+
+Paolo's intent for §3.1 is to show that a simple regression or ARIMA finds the change easily,
+predicting one point from the past and then adding it and refitting. The σ is not the point. But
+`scripts/plot_arima_rail.py` does something else:
+- it fits **one global line to all steps 2–60 of the run with kept messages** (the future
+  included), never refitted;
+- it scores the run with the restart against that other run's line;
+- the docstring says AR(4), but `statsmodels` is imported and not used;
+- the bars turn red above 3σ while the reference lines and the text say 1σ.
+
+New `scripts/plot_rail_walkforward.py` (the old script is unchanged) does Paolo's procedure on
+each run separately:
+- log10 d_KS(t→t+1), a straight line fitted to the run's own past from step 12 (an expanding
+  window), one-step prediction, score = residual / spread of the past residuals;
+- then the point is added and the line refitted;
+- one-sided (only an increase is an anomaly); with `--exclude-flagged`, flagged points stay out of
+  later fits.
+
+Figure: `papers/distances/fig_rail_walkforward.png` (not in the .tex).
+
+| run | flagged (> 5σ) | largest score |
+|---|---|---|
+| with the restart (`_chi60.log`, the same run as `_dump.log`, jump at 24→25) | 24→25 (+14.5), then 25→26 … 30→31 (+6 to +15) while the wrong solution sets in | +15.0 |
+| messages kept | none | +3.8 at 20→21 (the same in both runs: a feature of the dynamics; my guess, not checked: the wave reaches the edge of 21×21 near step 20) |
+
+- No second run is needed. The change is found from the run's own history, by a wide margin, with
+  no false alarm on the run without a change of solution. That is the point of §3.1, in its
+  strongest form.
+- Without `--exclude-flagged` the jump enters the training set and only 24→25 is flagged.
+- Weakness: from step 44 the kept run drifts to +2σ, because its distances curve upward again
+  (3e-4 → 2e-3) and a straight line cannot follow. It does not trigger; a quadratic fit or a moving
+  window (`--window W`) would follow it better.
+- Suggested for the paper: replace `fig_arima.png` with this figure and say in one sentence
+  "predicted one step ahead from the run's own past"; drop the 1σ statement.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
