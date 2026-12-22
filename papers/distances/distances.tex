@@ -202,11 +202,16 @@ one step and is unambiguous at any reasonable shot budget --- a textbook example
 of time series anomaly detection.
 Figure~\ref{fig:arima} makes this quantitative with the simplest predictor, and
 with no second run: each run is predicted one step ahead from its own past only.
-A straight line is fitted in log space to the distances seen so far (from step~12,
-past the fast early growth of the wave), the next distance is predicted, its score is
-the residual in units of the spread $\sigma$ of the past residuals, and the point is
-then added and the line refitted; a point scoring above $5\sigma$ is flagged and kept
-out of later fits.
+At each step $t$, a least-squares straight line is fitted to $\log_{10} d_{\mathrm{KS}}$
+against the step, using every earlier step from step~12 on that was not flagged; at
+least five such steps are required, so the first score is at step~17.
+The line evaluated at $t$ is the prediction.
+The score of step $t$ is the observed value minus the prediction, in units of
+$\sigma$, the standard deviation of the fitted points about the line.
+A step is flagged when its score exceeds $+5\sigma$ (only an increase counts).
+A step that is not flagged joins the fit for the following steps; a flagged one does not.
+Steps before~12 are left out because there the distances fall by an order of
+magnitude as the wave first spreads, and a single line cannot describe both regimes.
 The restart run scores $14.5\sigma$ at the jump and stays flagged for six more steps,
 while the wrong solution sets in; the kept run is never flagged, its largest score
 being $3.8\sigma$ at step~20, where both runs show it.
