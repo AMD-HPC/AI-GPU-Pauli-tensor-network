@@ -217,8 +217,9 @@ Commits b881c08, f85b4f4, c7afd97, 254bf35.
     caption says it) and the legend in the empty lower-left corner, so the jump is not hidden.
   - If the text of §3.1 grows, the [H] figure may leave white space at the bottom of page 4;
     shrink it or move it back to [!t].
-- **Open, minor:** Figure 1's own title, drawn by `plot_distances_rail.py`, still says "jump at step
-  24", while the text and caption say "between steps 24 and 25".
+- **Fixed:** Figure 1's own title (from `plot_distances_rail.py`) now reads "the jump, the pair
+  24→25", and its x label says "step t (the pair t→t+1)", as in Figure 2. The dotted line stays
+  at x = 24 because x = t plots the distance from t to t+1.
 - **Background, for a later paper:** the predictor is the simplest one (a line in log space, so an
   exponential trend; no autoregressive term). From step 44 the kept run drifts to +2σ because its
   distances curve upward. A moving window, a quadratic, or a true AR/ARIMA model would follow it.

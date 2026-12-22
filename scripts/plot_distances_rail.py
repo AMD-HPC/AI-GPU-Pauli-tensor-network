@@ -78,12 +78,12 @@ def main():
         ax.set_xlim(a.step_min, a.step_max)
 
     for ax in axes[2:]:
-        ax.set_xlabel("step $t$", fontsize=11)
+        ax.set_xlabel(r"step $t$ (the pair $t \to t+1$)", fontsize=11)
 
     axes[0].legend(fontsize=9, loc="upper right")
     fig.suptitle(
         r"Step-to-step distances, $21\times21$, $\chi=20$"
-        "\n(dotted line: jump at step 24)",
+        "\n(dotted line: the jump, the pair $24 \\to 25$)",
         fontsize=11
     )
     fig.tight_layout()
