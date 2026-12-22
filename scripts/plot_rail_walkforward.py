@@ -79,9 +79,9 @@ def main():
         ax1.semilogy(t, d, lw=1.5, label=f"{name}: $d_{{KS}}$", **style[name])
         ax1.semilogy(t[ok], 10 ** pred[ok], lw=0.8, marker=".", ms=3, alpha=0.7,
                      color=style[name]["color"], ls=":", label=f"{name}: one-step prediction")
-        if name == "kept":
-            ax1.fill_between(t[ok], 10 ** (pred[ok] - a.threshold * sig[ok]), 10 ** (pred[ok] + a.threshold * sig[ok]),
-                             color="#2980b9", alpha=0.10, label=f"kept: prediction $\\pm{a.threshold:g}\\sigma$")
+        ax1.fill_between(t[ok], 10 ** (pred[ok] - a.threshold * sig[ok]), 10 ** (pred[ok] + a.threshold * sig[ok]),
+                         color=style[name]["color"], alpha=0.10,
+                         label=f"{name}: prediction $\\pm{a.threshold:g}\\sigma$")
         off = 0.2 if name == "restart" else -0.2
         ax2.bar(t[ok] + off, np.clip(z[ok], -6, 18), width=0.4, color=style[name]["color"], alpha=0.8, label=name)
         hits = [(int(t[k]), round(float(z[k]), 1)) for k in np.where(flag)[0]]
