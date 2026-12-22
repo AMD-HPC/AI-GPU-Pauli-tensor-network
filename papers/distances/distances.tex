@@ -192,19 +192,27 @@ decade above the kept baseline for 35 more steps, never returning.
 The jump at step~24 breaks the fitted baseline by three orders of magnitude in
 one step and is unambiguous at any reasonable shot budget --- a textbook example
 of time series anomaly detection.
-Figure~\ref{fig:arima} makes this quantitative: a simple linear regression fitted
-in log space to each run gives two decay lines with a $1\sigma$ band; the anomaly
-score (restart deviation from the kept baseline in units of $\sigma$) spikes to
-$6\sigma$ at step~24 and stays above $1\sigma$ for the remaining 35 steps.
+Figure~\ref{fig:arima} makes this quantitative with the simplest predictor, and
+with no second run: each run is predicted one step ahead from its own past only.
+A straight line is fitted in log space to the distances seen so far (from step~12,
+past the fast early growth of the wave), the next distance is predicted, its score is
+the residual in units of the spread $\sigma$ of the past residuals, and the point is
+then added and the line refitted; a point scoring above $5\sigma$ is flagged and kept
+out of later fits.
+The restart run scores $14.5\sigma$ at the jump and stays flagged for six more steps,
+while the wrong solution sets in; the kept run is never flagged, its largest score
+being $3.8\sigma$ at step~20, where both runs show it.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\textwidth]{fig_arima.png}
-\caption{Linear regression (log space) on the two runs, $21\times 21$, $\chi=20$.
-Top: actual distances with regression lines and $\pm1\sigma$ bands.
-Bottom: anomaly score of the restart run relative to the kept baseline;
-red bars exceed $1\sigma$.
-Script: \texttt{scripts/plot\_arima\_rail.py}.}
+\includegraphics[width=\textwidth]{fig_rail_walkforward.png}
+\caption{One-step-ahead prediction of the step-to-step distance from each run's own
+past, $21\times 21$, $\chi=20$.
+Top: the distances (solid, dashed), the one-step predictions (dotted), and the
+$\pm5\sigma$ band of the kept run's prediction.
+Bottom: score of each step in units of $\sigma$ of the past fit; the threshold is
+$5\sigma$, and only an increase counts.
+Script: \texttt{scripts/plot\_rail\_walkforward.py --exclude-flagged}.}
 \label{fig:arima}
 \end{figure}
 
