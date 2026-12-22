@@ -185,6 +185,44 @@ Commit after f85b4f4, `papers/distances/distances.tex` (now 10 pages):
 - `scripts/nvt_maps.py`: Hellinger clips p·q at 0 (trap of §2.12); its self-test passes.
 Not changed: the IBM acknowledgement (Paolo's call).
 
+## 6. Later the same evening: Figure 2, its wording, and the layout (with Paolo)
+
+Commits b881c08, f85b4f4, c7afd97, 254bf35.
+- **Figure 2 shows both predictions, each with its own ±5σ band.** Before the jump the two bands
+  coincide (the two runs share their history). The restart run's band keeps its pre-jump width
+  while the flagged steps 24→25 … 30→31 stay out of the fit; the first step admitted (31→32,
+  4.8σ) widens it at once. Paolo liked this delay; the paper now explains it, with its cost:
+  an expanding window remembers the transition, so a second, smaller change soon after would go
+  unflagged; a moving window (`--window W`) forgets it and recovers its sensitivity.
+- **The procedure stated exactly in §3.1** (Paolo asked how my own sentence reads at my level of
+  precision; it did not):
+  - at each step t, a least-squares straight line is fitted to log10 d_KS against the step, over
+    every earlier step from 12 on that was not flagged;
+  - at least five such steps are required, so the first score is at step 17;
+  - the line evaluated at t is the prediction;
+  - the score is (observed − prediction) / σ, with σ the standard deviation of the fitted points
+    about the line;
+  - one-sided at +5σ; a step that is not flagged joins later fits, a flagged one does not;
+  - why step 12: before it the distances fall by an order of magnitude as the wave first spreads.
+- **What the dotted curve in Figure 2 is:** the trail of one-step predictions, each from a
+  different line (the line is refitted every step), so it is a broken line whose segments are not
+  the fitted lines. Each fitted line is used once and not drawn. This came up in conversation and
+  is clear in the text now; the caption could add "lines refitted at every step" if a reader asks.
+- **Layout.**
+  - Figures 1 and 2 are on page 4, right after the end of §3.1's text, and §3.2 starts on page 5.
+    The paper is 9 pages.
+  - Figure 1 is at 0.64\textwidth, [!t]. Figure 2 is at 0.62\textwidth, pinned with [H] after its
+    paragraph. There is `\usepackage{placeins}` and a `\FloatBarrier` before §3.2.
+  - Figure 2 is redrawn on a 7.5×5.25 in canvas (readable at that width), with no suptitle (the
+    caption says it) and the legend in the empty lower-left corner, so the jump is not hidden.
+  - If the text of §3.1 grows, the [H] figure may leave white space at the bottom of page 4;
+    shrink it or move it back to [!t].
+- **Open, minor:** Figure 1's own title, drawn by `plot_distances_rail.py`, still says "jump at step
+  24", while the text and caption say "between steps 24 and 25".
+- **Background, for a later paper:** the predictor is the simplest one (a line in log space, so an
+  exponential trend; no autoregressive term). From step 44 the kept run drifts to +2σ because its
+  distances curve upward. A moving window, a quadratic, or a true AR/ARIMA model would follow it.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
