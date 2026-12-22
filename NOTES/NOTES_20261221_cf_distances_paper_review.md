@@ -24,11 +24,13 @@ stored state, and the paper's own distances from each BP to them give a measured
      closer to the stored state is another, answered without shots by the boundary references
      (χ BP closer on 11×11 at χ=4–8; §3 below in the paper's measures).
 2. **§3.3 and the "common pattern" paragraph: the reason for the early agreement.**
-   - *"Identical for the first three steps (the bond dimension cap is not yet reached)."* The logs
-     say otherwise: `21x21_k1_chi20_…_full.log` is at χ=20 from step 2, and
-     `21x21_k3_chi30_…_full.log` is at 28 at step 2 and 30 at step 3. Table 2's own caption says
-     χ_max reaches 20 from step 2. The maps agree because the weight that the cap at 20 discards
-     is still too small to show at that budget.
+   - *"Identical for the first three steps (the bond dimension cap is not yet reached)."* True of
+     most bonds, not of all. The largest bond is at the cap from step 2 (`21x21_k1_chi20_…_full.log`
+     at χ=20 from step 2; `21x21_k3_chi30_…_full.log` at 28 at step 2 and 30 at step 3), but the
+     mean bond dimension is only 3.7 at step 5 and 6.7 at step 10 (Table 2). **Correction after
+     Paolo's remark (21 Dec):** saturation is neither immediate nor everywhere. Suggested wording:
+     "in the first steps only a few bonds near the source have reached the cap, and the weight they
+     discard is too small to show at this budget".
    - *"The bond dimension has not yet saturated, so the approximation is exact and all estimators
      agree."* This cannot explain the two BPs: they run on the same tensors, so truncation does not
      enter. They agree early because in a small light cone the environments are nearly diagonal
