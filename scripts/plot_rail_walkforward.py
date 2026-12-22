@@ -68,7 +68,7 @@ def main():
     ap.add_argument("--window", type=int, default=0)
     a = ap.parse_args()
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True,
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.5, 5.25), sharex=True,
                                    gridspec_kw={"height_ratios": [2, 1]})
     style = {"restart": dict(color="#c0392b", ls="-"), "kept": dict(color="#2980b9", ls="--")}
     for name, path in RUNS.items():
@@ -89,7 +89,7 @@ def main():
         print(f"{name:8s} largest score {z[top]:+.1f} at {t[top]}->{t[top] + 1}; flagged (> {a.threshold:g}): "
               + (", ".join(f"{s}->{s + 1} ({v:+.1f})" for s, v in hits) or "none"))
     ax1.set_ylabel(r"$d_\mathrm{KS}$ (step $t \to t+1$)")
-    ax1.legend(fontsize=8, loc="upper right", ncol=2)
+    ax1.legend(fontsize=7, loc="lower left", ncol=2, framealpha=0.9)
     ax1.grid(True, which="both", lw=0.3, alpha=0.5)
     ax2.axhline(a.threshold, color="#555", lw=1.0, ls="--", label=f"threshold {a.threshold:g}$\\sigma$")
     ax2.set_ylabel(r"score ($\sigma$ of the past fit)")
@@ -97,9 +97,6 @@ def main():
     ax2.set_ylim(-6, 18)   # bars clipped to this range (a drop is not an anomaly: one-sided test)
     ax2.legend(fontsize=8, loc="upper right")
     ax2.grid(True, lw=0.3, alpha=0.5)
-    window = "expanding window" if not a.window else f"window {a.window}"
-    fig.suptitle(f"One-step-ahead linear prediction (log scale) from each run's own past, {window}, "
-                 f"from step {a.start}; $21\\times21$, $\\chi=20$", fontsize=10)
     fig.tight_layout()
     fig.savefig(a.out, dpi=150)
     print(f"saved {a.out}")

@@ -7,6 +7,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{float}
+\usepackage{placeins}
 \usepackage{hyperref}
 \usepackage{xcolor}
 
@@ -178,9 +179,9 @@ nearly uniform changes, while a failure of the fixed point --- a change of BP
 solution --- should stand out as an anomaly.
 Figure~\ref{fig:rail} shows all four distances for both runs across all 60 steps.
 
-\begin{figure}[ht]
+\begin{figure}[!t]
 \centering
-\includegraphics[width=\textwidth]{fig_rail.png}
+\includegraphics[width=0.64\textwidth]{fig_rail.png}
 \caption{Step-to-step distances, $21\times 21$, $\chi=20$, log scale.
 \emph{Restart} (red solid): messages restarted on bond-dimension change.
 \emph{Kept} (blue dashed): messages extended with zeros.
@@ -223,9 +224,9 @@ The price is memory: with an expanding window the band, once widened, narrows on
 slowly, so a second, smaller change soon after would go unflagged; a moving window
 forgets the transition and recovers its sensitivity.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{fig_rail_walkforward.png}
+\includegraphics[width=0.62\textwidth]{fig_rail_walkforward.png}
 \caption{One-step-ahead prediction of the step-to-step distance from each run's own
 past, $21\times 21$, $\chi=20$.
 Top: the distances (solid, dashed), the one-step prediction of each run (dotted),
@@ -235,6 +236,8 @@ $5\sigma$, and only an increase counts.
 Script: \texttt{scripts/plot\_rail\_walkforward.py --exclude-flagged}.}
 \label{fig:arima}
 \end{figure}
+
+\FloatBarrier
 
 \subsection{Two estimators: the \texorpdfstring{$\chi$}{chi} BP against the \texorpdfstring{$\chi\times\chi$}{chi x chi} BP}
 \label{sec:twobp}
