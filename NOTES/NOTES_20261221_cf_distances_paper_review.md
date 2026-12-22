@@ -163,6 +163,28 @@ Figure: `papers/distances/fig_rail_walkforward.png` (not in the .tex).
 - Suggested for the paper: replace `fig_arima.png` with this figure and say in one sentence
   "predicted one step ahead from the run's own past"; drop the 1σ statement.
 
+## 5. Applied to the paper (21 Dec, Paolo: "no need to wait when you are capable")
+
+Commit after f85b4f4, `papers/distances/distances.tex` (now 10 pages):
+- abstract: the criterion ("χ adequate for N shots when …") and the accuracy result, in place of
+  "no principled stopping criterion in the literature";
+- §2: the anchor robustness sentence; the level-CDF p-value as conservative because of ties; what
+  a shot is (Bell sampling: n Bell pairs, O(t) on one half, Bell measurement, P with probability
+  c_P²; valid because O(t) is unitary here);
+- §3.1: kicked XXZ in place of "Ising"; "the jump, between steps 24 and 25" (matches the review
+  paper); "one decade above … never returning" corrected to the measured ratios (3–10 up to step
+  40, about 2 after 50);
+- §3.2: the two BPs described as the environment table and its diagonal (the review paper's
+  diagonal approximation); the "undecidable" paragraph replaced by a pointer to §3.5;
+- §3.3: why the first steps agree (cap reached early but not everywhere, Paolo's correction);
+  p-values ≈0 marked as below 1e-15; the common-pattern paragraph with its two causes;
+- **new §3.5 "Accuracy against the exact value of the stored tensors"** with the table of §3 above
+  (Table 4) and its three readings and three limits;
+- §4: "no special 2D table" narrowed to that model and these maps;
+- §5: the criterion is one of adequacy for a budget, not of convergence.
+- `scripts/nvt_maps.py`: Hellinger clips p·q at 0 (trap of §2.12); its self-test passes.
+Not changed: the IBM acknowledgement (Paolo's call).
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*

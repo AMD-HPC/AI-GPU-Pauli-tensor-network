@@ -34,12 +34,13 @@ distances on differences we introduced ourselves --- a change of estimator, a
 change of bond dimension, and one to eight modified couplings in a seismic scan
 --- and find that CDF measures serve the quality of the whole wave while
 site-by-site measures detect a single modified coupling.
-Beyond the toolkit, the results address an open question in tensor network
-simulation: the bond dimension $\chi$ and the number of cycles have no
-principled stopping criterion in the literature.  The distances give a
-precise, budget-dependent answer to when two choices of $\chi$ produce
-statistically different distributions, connecting software accuracy directly
-to the physics of the operator dynamics being simulated.
+Beyond the toolkit, the distances give a budget-dependent criterion for the
+bond dimension: $\chi$ is adequate for an experiment of $N$ shots when its map
+cannot be told from that of a larger $\chi$ at that budget.  Against the exact
+value of the stored tensors, which a boundary contraction provides on an
+$11\times11$ lattice, the same distances measure the accuracy of the estimator
+itself: the error of the belief propagation becomes visible at $10^3$ to $10^5$
+shots per map, and it lies mostly in the size of the operator, not in its shape.
 \end{abstract}
 
 %% ─────────────────────────────────────────────────────────────────────────────
@@ -98,6 +99,9 @@ This is the multidimensional CDF of~\cite{dalberto2012fastcdl}: two rectangles a
 ordered when one contains the other, and parallel otherwise; that partial order is
 the natural CDF in more than one dimension and requires no source site.
 The \emph{KS distance on the 2D CDF} is $d_{\mathrm{KS}} = \max_{(i,j)} |F_A(i,j) - F_B(i,j)|$.
+The anchor $(0,0)$ is a choice; on the maps of this paper, anchoring at any of the
+four corners, or taking every site as origin with its four quadrants, changes
+$d_{\mathrm{KS}}$ by at most $0.03$ and by $0.002$ on smooth pairs.
 
 The \emph{level} of site $(i,j)$ is $L = i + j$.
 The \emph{level CDF} accumulates weight by level:
@@ -105,9 +109,10 @@ The \emph{level CDF} accumulates weight by level:
   G(L) \;=\; \sum_{i+j \le L} p(i,j).
   \label{eq:cdfL}
 \end{equation}
-$G$ is a true one-dimensional CDF; the Kolmogorov--Smirnov statistic on it is
-distribution-free, so its $p$-value does not depend on the shape of the underlying
-distribution~\cite{dalberto2012fastcdl}.
+$G$ is a true one-dimensional CDF~\cite{dalberto2012fastcdl}. The
+Kolmogorov--Smirnov statistic is distribution-free for continuous data; here the
+$N_r+N_c-1$ levels are few and the ties many, which makes the classical $p$-value
+conservative (Section~\ref{sec:resample}).
 The \emph{level KS distance} is $d_{\mathrm{KSL}} = \max_L |G_A(L) - G_B(L)|$.
 The two CDF distances differ in how they handle parallel events: $d_{\mathrm{KS}}$
 leaves probability mass on incomparable rectangles unordered and takes the supremum
@@ -133,6 +138,9 @@ log-ratio~\cite{dalberto2026tomography}, aggregated over the map.
 
 Assume $p(v,t)$ is estimated from a sample of $N$ shots, where one shot reports
 the sites of one Pauli string of $O(t)$: on average $S(t)$ sites.
+Such shots can be produced on a device by Bell sampling: prepare $n$ Bell pairs,
+apply $O(t)$, which is unitary here, to one half, and measure every pair in the Bell
+basis; each shot returns the string $P$ with probability $c_P^2$.
 We can then assign a confidence to any distance measure, relative to a budget $N$
 we consider appropriate for the analysis.
 Under the null hypothesis that $n_A = n_B$, the number of \emph{effective samples}
@@ -161,9 +169,9 @@ the goal here is to put that understanding on a statistical footing.
 \subsection{Step against step: a smoothness rail}
 \label{sec:rail}
 
-Tensor network simulations of the Ising problem advance one circuit layer at a time
-and use belief propagation to find a fixed point that simulates the perfect exchange
-of information across the lattice.
+Our simulation of the kicked XXZ circuit advances one circuit layer at a time and,
+at every step, estimates $n(v,t)$ with a belief propagation (BP) that starts from the
+messages of the step before.
 It is therefore natural to measure the distance between consecutive steps $n(v,t)$
 and $n(v,t+1)$ of the same run: a smooth physical evolution should produce small,
 nearly uniform changes, while a failure of the fixed point --- a change of BP
@@ -176,7 +184,7 @@ Figure~\ref{fig:rail} shows all four distances for both runs across all 60 steps
 \caption{Step-to-step distances, $21\times 21$, $\chi=20$, log scale.
 \emph{Restart} (red solid): messages restarted on bond-dimension change.
 \emph{Kept} (blue dashed): messages extended with zeros.
-Dotted vertical line: the jump at step~24.
+Dotted vertical line: the jump, between steps~24 and~25.
 Script: \texttt{scripts/plot\_distances\_rail.py}.}
 \label{fig:rail}
 \end{figure}
@@ -187,9 +195,9 @@ The figure makes two things visible that a table cannot.
 First, the kept run decays smoothly and monotonically --- a predictable baseline
 that any time series method (regression, ARIMA, rolling mean) can fit from the
 early steps and use to flag deviations.
-Second, the separation is persistent: after the jump the restart run stays one
-decade above the kept baseline for 35 more steps, never returning.
-The jump at step~24 breaks the fitted baseline by three orders of magnitude in
+Second, the separation lasts: after the jump the restart run stays above the kept
+one, by a factor of 3 to 10 up to step~40 and of about 2 after step~50.
+The jump between steps~24 and~25 breaks the baseline by two orders of magnitude in
 one step and is unambiguous at any reasonable shot budget --- a textbook example
 of time series anomaly detection.
 Figure~\ref{fig:arima} makes this quantitative with the simplest predictor, and
@@ -227,12 +235,12 @@ Script: \texttt{scripts/plot\_rail\_walkforward.py --exclude-flagged}.}
 \label{sec:twobp}
 
 Belief propagation on a tensor network passes messages between bonds.
-The \emph{$\chi$ BP} represents each message as a diagonal vector of $\chi$ singular
-values --- a spectral approximation that is cheap but discards the off-diagonal
-structure of the bond environment.
-The \emph{$\chi\times\chi$ BP} keeps the full $\chi\times\chi$ message matrix and
-therefore captures correlations between singular values at the cost of a larger
-fixed point.
+The message along a bond is its environment: a $\chi\times\chi$ table of overlaps
+between the $\chi$ directions of the bond as seen through the rest of the lattice.
+The \emph{$\chi\times\chi$ BP} keeps the whole table.
+The \emph{$\chi$ BP} keeps only its diagonal; this is the diagonal approximation
+of~\cite{dalberto2026review}, exact on a lattice without loops and cheaper by a
+factor of order $\chi$ per update.
 Both run on the same stored tensors; the question is whether the two distributions
 $p(v,t)$ they produce differ, and by how much.
 Table~\ref{tab:twobp} compares the two estimators step by step, $21\times 21$, $\chi=20$.
@@ -273,11 +281,8 @@ The two estimators are therefore indistinguishable as probability distributions
 over the lattice for the first 5--10 steps at any practical shot budget; after that
 the growing distance crosses the significance threshold and the difference becomes
 measurable.
-This has a broader implication: the question of which BP is the closer approximation
-to the exact solution may be undecidable in practice --- as soon as $n(v,t)$ is
-estimated from a finite sample, the two estimators are statistically
-indistinguishable as distributions, and the notion of a unique correct answer
-dissolves into the shot noise.
+Telling the two estimators apart is a different question from knowing which is
+right; Section~\ref{sec:accuracy} measures both against an exact value.
 
 \subsection{Two bond dimensions: \texorpdfstring{$\chi=20$}{chi=20} against \texorpdfstring{$\chi=30$}{chi=30}}
 \label{sec:chi}
@@ -289,7 +294,7 @@ $21\times 21$.
 \centering
 \caption{$\chi\times\chi$ BP, $\chi=20$ against $\chi=30$, $21\times 21$.
 $p$-values at budgets $10^6$ and $10^4$ shots per map (two-sample KS law,
-effective samples $n_e = N\cdot S$).}
+effective samples $n_e = N\cdot S$); $\approx0$ is below $10^{-15}$.}
 \label{tab:chi}
 \begin{tabular}{rrrrrrrrr}
 \toprule
@@ -299,19 +304,22 @@ Step & $d_{\mathrm{KS}}$ & $d_{\mathrm{KSL}}$ & $S_{20}$ & $S_{30}$ &
  & & & & & $10^6$ & $10^4$ & $10^6$ & $10^4$ \\
 \midrule
  3 & 0.0019 & 0.0012 &  2.86 &  2.88 & 0.051 & 1.0  & 0.46 & 1.0  \\
- 5 & 0.0115 & 0.0080 &  4.87 &  5.11 & 0     & 0.52 & 0    & 0.90 \\
-10 & 0.0204 & 0.0123 & 11.76 & 13.00 & 0     & 0.032 & 0   & 0.43 \\
-15 & 0.0229 & 0.0141 & 16.58 & 19.91 & 0     & 0.011 & 0   & 0.27 \\
-20 & 0.0438 & 0.0275 & 15.84 & 23.10 & 0     & $9\times10^{-9}$ & 0 & $10^{-3}$ \\
-25 & 0.0690 & 0.0437 & 13.85 & 22.95 & 0     & 0     & 0   & 0    \\
-40 & 0.0580 & 0.0414 & 11.75 & 16.59 & 0     & 0     & 0   & 0    \\
-60 & 0.0429 & 0.0324 & 10.30 & 13.25 & 0     & 0     & 0   & 0    \\
+ 5 & 0.0115 & 0.0080 &  4.87 &  5.11 & $\approx0$     & 0.52 & $\approx0$    & 0.90 \\
+10 & 0.0204 & 0.0123 & 11.76 & 13.00 & $\approx0$     & 0.032 & $\approx0$   & 0.43 \\
+15 & 0.0229 & 0.0141 & 16.58 & 19.91 & $\approx0$     & 0.011 & $\approx0$   & 0.27 \\
+20 & 0.0438 & 0.0275 & 15.84 & 23.10 & $\approx0$     & $9\times10^{-9}$ & $\approx0$ & $10^{-3}$ \\
+25 & 0.0690 & 0.0437 & 13.85 & 22.95 & $\approx0$     & $\approx0$     & $\approx0$   & $\approx0$    \\
+40 & 0.0580 & 0.0414 & 11.75 & 16.59 & $\approx0$     & $\approx0$     & $\approx0$   & $\approx0$    \\
+60 & 0.0429 & 0.0324 & 10.30 & 13.25 & $\approx0$     & $\approx0$     & $\approx0$   & $\approx0$    \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The maps are identical for the first three steps (the bond dimension cap is not yet
-reached) and differ from step~4 at a budget of $10^6$.
+The maps agree for the first three steps and differ from step~4 at a budget of
+$10^6$. The cap is reached early, but not everywhere: the largest bond is at 20 from
+step~2 while the mean bond dimension is 3.7 at step~5 (Table~\ref{tab:twobp}); in
+the first steps only a few bonds near the source are capped, and the weight they
+discard is too small to show.
 The distance rises monotonically to $0.07$ at step~25 and the $p$-value drops to
 zero: the two bond dimensions produce distributions that are unambiguously different.
 After step~30 the distance decreases slowly as both sizes contract, but the
@@ -365,10 +373,72 @@ first 1--5 steps, the $\chi$ BP and the $\chi\times\chi$ BP produce the same
 distribution, and $\chi=20$ and $\chi=30$ produce the same distribution.
 After that they all diverge, at a rate and in a direction that depends on which
 difference is being measured.
-The early agreement is not a coincidence: in the first few steps the bond dimension
-has not yet saturated, so the approximation is exact and all estimators agree.
-The statistical measures give a precise, budget-dependent answer to when saturation
-sets in and the distributions begin to diverge.
+The early agreement has two different causes.
+For two bond dimensions it is the cap: only a few bonds near the source have reached
+it, and what they discard is small.
+For the two BPs, which run on the same tensors, truncation plays no part: inside a
+small light cone the environments of the bonds are nearly diagonal, and the two
+updates nearly coincide~\cite{dalberto2026review}.
+In both cases the statistical measures give a budget-dependent answer to when the
+distributions begin to diverge.
+
+
+\subsection{Accuracy against the exact value of the stored tensors}
+\label{sec:accuracy}
+
+The comparisons above tell two maps apart; none of them says which map is right.
+On an $11\times11$ lattice at small bond dimension an answer exists for the
+tensors themselves: the double layer of the stored state can be contracted by a
+boundary matrix product state, with the boundary dimension doubled until the map no
+longer changes and with rows and columns giving the same answer (script
+\texttt{scripts/boundary\_mps\_nvt.py}~\cite{repo}).
+Table~\ref{tab:acc} gives the distances from each BP to that reference.
+$N^\star$ is the budget above which the two-sample KS test at 5\% would tell the BP
+map from the reference, from $d_{\mathrm{KS}} = 1.36\sqrt{2/n_e}$.
+
+\begin{table}[h]
+\centering
+\caption{Distances from each BP map to the exact value of the stored tensors,
+$11\times11$, source at the centre. $\Delta S/S$ is the relative error of the size;
+$N^\star$ the budget per map at which the shape error becomes visible
+(independent sites / one site per shot). $^*$At $\chi=8$ the reference has converged
+in the map, not yet in the total weight.}
+\label{tab:acc}
+\begin{tabular}{rrlrrrrr}
+\toprule
+$\chi$ & Step & BP & $\Delta S/S$ & $d_{\mathrm{KS}}$ & $d_{\mathrm{tv}}$ & $d_{\mathrm{H}}$ & $N^\star$ \\
+\midrule
+4 & 10 & $\chi$          & $+3.4\%$  & 0.0068 & 0.019 & 0.015 & $1.5\times10^4$ / $8\times10^4$ \\
+  &    & $\chi\times\chi$ & $+4.4\%$  & 0.0076 & 0.018 & 0.014 & $1.2\times10^4$ / $6\times10^4$ \\
+4 & 20 & $\chi$          & $+1.6\%$  & 0.0056 & 0.010 & 0.016 & $3.2\times10^4$ / $1.2\times10^5$ \\
+  &    & $\chi\times\chi$ & $+6.3\%$  & 0.0111 & 0.023 & 0.021 & $7.7\times10^3$ / $3.0\times10^4$ \\
+4 & 30 & $\chi$          & $+5.3\%$  & 0.0065 & 0.020 & 0.019 & $1.9\times10^4$ / $8.9\times10^4$ \\
+  &    & $\chi\times\chi$ & $+10.2\%$ & 0.0112 & 0.028 & 0.026 & $6.0\times10^3$ / $3.0\times10^4$ \\
+6 & 10 & $\chi$          & $+7.3\%$  & 0.0108 & 0.024 & 0.019 & $4.5\times10^3$ / $3.2\times10^4$ \\
+  &    & $\chi\times\chi$ & $+7.7\%$  & 0.0108 & 0.023 & 0.018 & $4.5\times10^3$ / $3.2\times10^4$ \\
+6 & 20 & $\chi$          & $-1.9\%$  & 0.0110 & 0.025 & 0.023 & $6.1\times10^3$ / $3.1\times10^4$ \\
+  &    & $\chi\times\chi$ & $+17.5\%$ & 0.0248 & 0.043 & 0.034 & $1.0\times10^3$ / $6.0\times10^3$ \\
+$8^*$ & 20 & $\chi$      & $+4.5\%$  & 0.0210 & 0.038 & 0.035 & $1.3\times10^3$ / $8.4\times10^3$ \\
+  &    & $\chi\times\chi$ & $+24.3\%$ & 0.0391 & 0.065 & 0.052 & $3.2\times10^2$ / $2.4\times10^3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things can be read from it.
+First, both BPs are wrong by more than they differ from each other: at step~10 they
+are equally far from the reference ($d_{\mathrm{KS}}=0.011$ each at $\chi=6$) while
+their mutual distance is of order $10^{-3}$. Agreement between two estimators does
+not mean that they are right.
+Second, where the two separate, the $\chi$ BP is the closer one in every measure,
+and mostly in size: at $\chi=6$, step~20, its size is off by $-2\%$ and that of the
+$\chi\times\chi$ BP by $+17\%$; the amplitude is where the error lies, as it is
+where the two estimators differ (Section~\ref{sec:twobp}).
+Third, the error has a unit: below $N^\star$, between $10^3$ and $10^5$ shots per
+map, the estimate is as good as the exact contraction would be.
+Three limits apply. The reference is exact for the stored, truncated tensors, not
+for the dynamics. The lattice is small, the bond dimension low, and the stored state
+itself stays sound only up to about step~30 there. And the tensors were truncated
+with the environment of the $\chi$ BP, which may favour it.
 
 %% ─────────────────────────────────────────────────────────────────────────────
 \section{Resampling: CDF and PDF Measures}
@@ -421,7 +491,8 @@ for the 2D CDF under the one-site-per-shot model (ratio of resampled 95th percen
 to classical value: 0.88--1.10), and conservative for the level CDF (0.77--0.94).
 Under the independent model the formula with $n_e = N\cdot S$ is conservative by
 20--35\%.
-No special 2D table is needed at this precision.
+Under that model and on these maps, no special 2D table is needed at this
+precision.
 
 \subsection{CDF measures vs PDF measures}
 \label{sec:families}
@@ -467,9 +538,11 @@ The standard default --- maximum $\chi$, double precision, as many cycles as
 possible --- was reasonable but lacked a principle: without a way to compare two
 choices as distributions, the effect of the bond dimension on the observable
 could not be quantified.
-The distances give a first answer: two bond dimensions are statistically
-indistinguishable until saturation sets in, and the step at which they diverge is
-now measurable at a given shot budget.
+The distances give a criterion: $\chi$ is adequate for an experiment of $N$ shots
+when its map cannot be told from that of a larger $\chi$ at that budget, and the
+step at which two bond dimensions part is measurable.
+It is a criterion of adequacy for a budget, not of convergence: on $21\times21$,
+$\chi=20$ and $\chi=30$ are far from converged.
 In this sense the work moves from mathematical software toward model accuracy and
 physical understanding --- the bond dimension is no longer a free knob to maximize
 but a parameter whose effect on the observable distribution can be quantified.

@@ -92,7 +92,8 @@ def distances(p, q):
     gl = cdf_levels(p) - cdf_levels(q)
     d["ksL"] = float(np.abs(gl).max()); d["ksL_at"] = int(np.abs(gl).argmax())
     d["tv"] = float(0.5 * np.abs(p - q).sum())
-    d["hel"] = float(np.sqrt(max(0.0, 1.0 - np.sqrt(p * q).sum())))
+    # clip: a map with entries of -1e-6 (contraction noise) made sqrt(p q) NaN, and max(0, NaN) = 0
+    d["hel"] = float(np.sqrt(max(0.0, 1.0 - np.sqrt(np.clip(p * q, 0.0, None)).sum())))
     m = 0.5 * (p + q)
     with np.errstate(divide="ignore", invalid="ignore"):
         kl = lambda a: np.where(a > 0, a * np.log2(a / m), 0.0).sum()
