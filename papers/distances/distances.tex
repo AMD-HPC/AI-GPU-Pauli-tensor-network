@@ -202,6 +202,13 @@ out of later fits.
 The restart run scores $14.5\sigma$ at the jump and stays flagged for six more steps,
 while the wrong solution sets in; the kept run is never flagged, its largest score
 being $3.8\sigma$ at step~20, where both runs show it.
+Because the flagged steps stay out of the fit, the band of the restart run keeps the
+width it had before the jump until the run has settled on its new solution: the first
+step admitted (score $4.8\sigma$) widens it at once, and from then on the predictor
+follows the new solution.
+The price is memory: with an expanding window the band, once widened, narrows only
+slowly, so a second, smaller change soon after would go unflagged; a moving window
+forgets the transition and recovers its sensitivity.
 
 \begin{figure}[ht]
 \centering
