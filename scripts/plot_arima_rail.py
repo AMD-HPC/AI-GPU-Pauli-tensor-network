@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Fit AR(4) on the kept-messages run (log d_KS), overlay restart run, show anomaly.
+"""SUPERSEDED by scripts/plot_rail_walkforward.py (Figure 2 in papers/distances).
 
-Usage:
+This script fits a single global line to the full kept-messages run (in-sample) and
+scores the restart run against that other run's fit.  The walk-forward script predicts
+each run from its own past only (online, no reference run needed), which is Paolo's
+intent for the anomaly detection section.  This file is kept for reference only.
+
+Original usage:
   /scratch/.venv/bin/python3 scripts/plot_arima_rail.py --out fig_arima.png
 """
 import argparse

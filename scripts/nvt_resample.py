@@ -21,8 +21,13 @@ FastCDL: helF, helFL) it prints
   python3 nvt_resample.py A.log B.log --step 3 --shape 16,32 --samples 1e6 [--reps 2000]
 """
 import argparse
+import os
+import sys
+
 import numpy as np
-import nvt_maps as m
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nvt_maps as m  # noqa: E402
 
 KEYS = ("ks", "ksL", "tv", "hel", "helF", "helFL")
 
