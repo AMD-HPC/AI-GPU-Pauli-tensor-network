@@ -68,6 +68,7 @@ differ, and the error becomes visible at 10³–10⁵ shots per map.
 | Vector field (curl) detection | `vector_field_detection.md` | Open; not tried |
 | Error type from measurables; a classifier (GNN) | 8 Dec note; 18 Nov B | The information is there (two surveys of 64 bonds); reliability not measured |
 | A hardware diagnostic tool | 18 Nov A | Open; it needs run-time topology and device data |
+| Experiments on a real device | — | **Out of our resources** (Paolo, 23 Dec) |
 | Trust map: per-bond non-canonicality | `NOTES_20261214_cf_what_next.md` | Open; proposed, not measured |
 | Space-time distance (levels i+j+t), stopping criterion, permutation test, a test for S(t) | distances paper §5 | Open |
 
@@ -94,20 +95,18 @@ matters, what it needs, and what a first result would look like.
 - **Then.** Use it to judge a repair: truncate with the χ×χ environment (BP-gauged bonds), and see
   whether the warning recedes and the accuracy table improves.
 
-### B. The bridge to a device: n(v,t) from real shots
+### B. Real shots, without a device
 *(distances paper: the shot model, the permutation test, n_e)*
 
-- **What.** The paper now says how n(v,t) is measured: Bell sampling gives each Pauli string with
-  probability c_P². The next step is to produce real shots.
-  - First, exactly on a small strip (the ladder reference), to settle whether the effective sample
-    size is N or N·S and to run the permutation test.
-  - Then, design a device experiment: which lattice, how many shots, and at which step the
-    simulation stops being trustworthy (A says where).
-- **Why.** Every paper so far is classical. The distances give the device experiment a budget and a
-  test; A gives it a reason.
-- **Needs.** A sampler on the exact ladder (CPU), and a partner device later. Per `CLAUDE.md`, no
-  device identifiers go in the papers.
-- **First result.** The n_e question settled with real samples, with no model of a shot.
+**Device experiments are out of our resources (Paolo, 23 Dec).** What survives runs on a CPU:
+
+- **What.** On the exact ladder reference, write the evolved operator as an MPS in the Pauli basis,
+  and sample Pauli strings from it exactly, with probability c_P². These are real shots, made in
+  simulation.
+- **Why.** They settle whether the effective sample size is N or N·S, and they let us run the
+  permutation test, which needs no model of a shot. Both are open in the distances paper.
+- **Needs.** A sampler on the exact ladder (CPU, small).
+- **First result.** The n_e question settled with real samples. A side item, not a direction.
 
 ### C. How much does the environment need to know? Rank-k BP
 *(`future_3d_architecture.md`, now connected to the two BPs)*
@@ -149,17 +148,17 @@ matters, what it needs, and what a first result would look like.
 
 ---
 
-## 4. CF's recommendation
+## 4. CF's recommendation (revised 23 Dec: no device)
 
-**Start with A and C together, and keep B as the horizon.**
+**A and C together; B as a side item on a CPU.**
 
-- They share the data: the 11×11 references and the matrix-message BP.
+- A and C share the data: the 11×11 references and the matrix-message BP.
 - They answer the deepest question December left open: what does the representation get wrong,
   and how much environment is needed to fix it?
 - The local card can do both.
-- They lead naturally to B. A says where the simulation stops; the distances say how many shots a
-  device needs to see it. That makes the device experiment the first one designed by its own
-  simulator.
+
+Without a device, the reference stays classical: the exact contractions (boundary MPS, ladder).
+That is enough for A and C, and B's sampler gives real shots on the ladder.
 
 D should run in parallel, at whatever pace the code allows. Regression tests first: they are cheap,
 and they protect everything else. E waits for D (run-time topology) and a GPU budget.
@@ -170,7 +169,7 @@ and they protect everything else. E waits for D (run-time topology) and a GPU bu
 2. Add a rank-k truncation to the matrix-message BP; one accuracy-vs-k curve at χ=6, step 20.
    *(CF or Dario's son.)*
 3. A regression test: three lattices, χ=10, three steps, the n(v,t) pinned. *(Dario's son.)*
-4. Write down the device-experiment question in one page: lattice, step, shots. *(Paolo, with CF.)*
+4. Optional: an exact Pauli-string sampler on the ladder. *(CF, CPU.)*
 
 ---
 
