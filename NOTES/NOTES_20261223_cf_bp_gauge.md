@@ -250,6 +250,18 @@ Preliminary: one variant, two steps.
 Progress goes to `logs/cf_local/gatefull/run_cut6_all.status`. Outputs:
 `bmps_gate*_chi4{.txt,_maps.txt}` and `bp_gauge_gate*_chi4.txt`.
 
+### 7.2 Crash test: HIP and Python separately (23 Dec)
+
+The second crash needed a physical power-off. To tell which part brings the machine down, the
+two parts are now separate scripts that Paolo starts by hand:
+- `logs/cf_local/gatefull/test_hip.sh`: the HIP simulation alone, run inside the container.
+  It reruns the χ-BP-environment variant with the new cut, 11×11 χ=4, 30 steps, about a minute.
+- `logs/cf_local/gatefull/test_python.sh [THREADS]`: the boundary-MPS reference alone, run on the
+  host, 4 threads by default. Step 10 only, D=64 and then D=128.
+
+The timeline so far points to Python under full CPU load: crash 1 happened with only the
+reference running, and the HIP runs alone went through.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
