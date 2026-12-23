@@ -53,7 +53,8 @@ Distances from each BP map to the boundary-MPS reference (`BMPS` lines in the re
 `N*` = budget at which the BP map becomes distinguishable from the exact value of the stored
 tensors (independent sites / one site per shot).
 Run: `python3 scripts/nvt_accuracy.py --ref BMPS_FILE --D 128 --steps 10,20 --bp A.log --bp B.log`
-Reference data: `logs/cf_local/accuracy_11x11.txt`
+Reference maps (input, `BMPS` lines): `logs/cf_local/bmps_11x11_chi4_maps.txt`,
+`logs/repro_fixed/normbp/bmps_11x11_chi{6,8}_maps.txt`. Output (Table 4): `logs/cf_local/accuracy_11x11.txt`
 
 **`plot_distances_rail.py`** — Figure 1 (4-panel log-scale time series).
 Both runs (restart / kept messages) across steps 2–60. Dotted line at t=24.
@@ -98,7 +99,9 @@ Both figures are committed and reproducible from the repo root.
   `logs/repro_fixed/normbp/` — period-6 quincunx, 18 centres, bonds 1/2/4/8
 
 11×11 boundary references (§3.5):
-  `logs/cf_local/accuracy_11x11.txt` — BMPS lines at D=128, χ=4/6/8, steps 10/20/30
+  `logs/cf_local/bmps_11x11_chi4_maps.txt` — BMPS reference maps, χ=4, steps 10/20/30 (CF)
+  `logs/repro_fixed/normbp/bmps_11x11_chi{6,8}_maps.txt` — χ=6 (steps 10, 20) and χ=8 (step 20) (DS)
+  `logs/cf_local/accuracy_11x11.txt` — the resulting table (Table 4), output of `nvt_accuracy.py`
 
 ---
 
