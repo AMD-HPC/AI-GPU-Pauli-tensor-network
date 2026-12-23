@@ -262,6 +262,14 @@ two parts are now separate scripts that Paolo starts by hand:
 The timeline so far points to Python under full CPU load: crash 1 happened with only the
 reference running, and the HIP runs alone went through.
 
+Results (Paolo, 23 Dec, 15:37 to 15:43):
+- **HIP alone:** 30 steps, `exit=0`, 71 s. No NaN; mean χ 2.95 / 3.28 / 3.35, like the χ×χ variant.
+- **Python alone at 4 threads:** D=64 in 26 s, D=128 in 133 s, the machine stayed up. Same answer
+  as before (mean 0.04263 at D=128, step 10).
+- Swap was not in use afterwards (16 GB swap, 64 GB RAM), but the peak memory was not measured.
+- The CPU is a water-cooled Threadripper. Main suspect: the power supply under load on every core.
+- Next: 8, then 16 threads, with `/usr/bin/time -v` (peak memory) and `sensors` (Tdie) watched.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
