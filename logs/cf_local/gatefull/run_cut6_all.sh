@@ -3,6 +3,10 @@
 # One job at a time, CPU limited to 8 threads (the machine powered off twice with all 32 cores busy,
 # once together with the GPU). Log of progress: logs/cf_local/gatefull/run_cut6_all.status
 set -u
+# HOST ONLY: it calls docker itself, and the references need the host's PyTorch (not in the container).
+if ! command -v docker >/dev/null || [ ! -d /home/paolo/Test/CppSim ]; then
+  echo "run this on the host (paolo@fastmmw), not inside the container: type 'exit' first"; exit 1; fi
+python3 -c "import torch" 2>/dev/null || { echo "python3 has no torch here: run on the host"; exit 1; }
 cd /home/paolo/Test/CppSim
 G=logs/cf_local/gatefull; ST=$G/run_cut6_all.status
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
@@ -11,7 +15,9 @@ echo "start $(date +%T)" > $ST
 # 1. GPU (MI60, container): rerun the chi-BP-environment variant with the new cut (cut off by the crash)
 docker start fast_rocm_env >/dev/null
 docker exec fast_rocm_env bash -lc 'cd /workspace/Test/CppSim && export HIP_VISIBLE_DEVICES=0 && N=logs/cf_local/gatefull && rm -rf $N/dump_diag_cut6_chi4 $N/11x11_chi4_gatediag_cut6.log && mkdir -p $N/dump_diag_cut6_chi4 && NV_KEEP=1 NV_GATE_FULL=1 NV_DUMP_DIR=$N/dump_diag_cut6_chi4 NV_DUMP_STEPS=1-30 ./main_split_rect11x11_k1 4 30 1e-3 --svd=gram64 --qr=cholesky64 --center=61 > $N/11x11_chi4_gatediag_cut6.log 2>&1; echo "exit=$?" >> $N/11x11_chi4_gatediag_cut6.log; chown -R 1000:1000 $N'
-echo "gpu done $(date +%T): $(tail -n1 $G/11x11_chi4_gatediag_cut6.log)" >> $ST
+last=$(tail -n1 $G/11x11_chi4_gatediag_cut6.log 2>/dev/null | tr -d '\0')
+echo "gpu done $(date +%T): $last" >> $ST
+[ "$last" = "exit=0" ] || { echo "GPU run failed ($last), stopping" | tee -a $ST; exit 1; }
 
 # 2. CPU, 8 threads: boundary-MPS reference (D=64,128) and gauge test for each tensor set
 for v in full_cut6 diag_cut6 full; do
