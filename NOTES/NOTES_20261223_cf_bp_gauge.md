@@ -206,6 +206,50 @@ code's own constant for this. Rerun tagged `_cut6` (`run_gatefull2.sh 4 30 _cut6
 written step 10 at D=64), and restarted (`run_refs.sh`). The code, logs and dumps survived; they
 were committed right after.
 
+### 7.1 Second crash, a correction, and how to finish (23 Dec, evening)
+
+**Second crash, about 15:20:50.** Neither crash left anything in the system log: no panic, no
+out-of-memory, no machine check, no GPU reset, no thermal warning. The log just stops, which
+looks like a hardware power-off. What was running:
+- crash 1: the boundary-MPS reference alone (PyTorch, all 32 CPU cores);
+- crash 2: the same, plus the MI60 run.
+
+The MI60 runs alone (15:04 to 15:08) went through. Suspect: full CPU load (power supply or
+thermal). The boot log also shows three disks timing out (`/media/ext4`, `/media/ext5`, one
+under `/mnt`). From now on: one job at a time, CPU limited to 8 threads.
+
+**Correction to §7: the cut was not the cause of the χ drop.** With `PSEUDO_SQRT_CUT` the χ×χ
+variant still has mean χ 2.95 / 3.29 / 3.33 at steps 10 / 20 / 30 (2.91 / 3.22 / 3.27 with the
+1e-3 cut; simple update 3.64 / 3.92 / 3.76). So the drop comes from the environment itself: with
+the norm-BP environment, the SVD of the gate finds fewer singular values above its cutoff. The
+fix stays (the SVD should decide what to drop), but my explanation in §7 was wrong.
+
+**Partial reference for the first χ×χ variant (1e-3 cut).** It was written before crash 2; step 30
+is not done at D=128:
+
+| step | reference mean n (D=128) | χ×χ BP on its tensors | error |
+|---|---|---|---|
+| 10 | 0.04263 | 0.04443 | +4.2% |
+| 20 | 0.03002 | 0.03133 | +4.4% |
+
+For comparison, on the simple-update tensors: χ×χ BP +4.4% / +6.3%, χ BP +3.4% / +1.6% (§4).
+Preliminary: one variant, two steps.
+
+**State of the outputs:**
+- `11x11_chi4_gatefull_cut6.log` and `dump_full_cut6_chi4/`: complete.
+- `11x11_chi4_gatediag_cut6.log`: cut off by the crash and corrupted, so it is rerun.
+
+**To finish** (host, repo root; about an hour, one job at a time, 8 threads):
+
+    bash logs/cf_local/gatefull/run_cut6_all.sh
+
+1. MI60: rerun the χ-BP-environment variant with the new cut.
+2. CPU: for `full_cut6`, `diag_cut6` and `full`, the boundary reference (D=64, 128) and the gauge
+   test.
+
+Progress goes to `logs/cf_local/gatefull/run_cut6_all.status`. Outputs:
+`bmps_gate*_chi4{.txt,_maps.txt}` and `bp_gauge_gate*_chi4.txt`.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
