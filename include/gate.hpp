@@ -403,7 +403,10 @@ struct GateOps {
      * the square root of its diagonal. Off (default): the diagonal path, unchanged.
      * Normalization and cut follow pseudo_sqrt: the message is scaled to Frobenius norm 1
      * (as the bond weights have sum lambda^2 = 1), eigenvalues below `cut` are dropped, and
-     * 1/sqrt is capped at 1/sqrt(cut). NOTES/NOTES_20261223_cf_bp_gauge.md §6. */
+     * 1/sqrt is capped at 1/sqrt(cut). The cut is PSEUDO_SQRT_CUT, not the SVD cutoff: the bond
+     * weights never fall below the SVD cutoff (the SVD removed those), but the eigenvalues of a
+     * BP message do (14% below 1e-3 on 11x11 chi=4, step 20), and cutting them there projects
+     * directions out of the tensor at every gate (chi 3.6 -> 2.9). NOTES/NOTES_20261223_cf_bp_gauge.md §6. */
     static bool gate_full_env() {
         static const bool on = [] { bool v = getenv("NV_GATE_FULL") != nullptr;
             if (v) printf("[gate] NV_GATE_FULL: gates absorb the matrix square root of chi x chi messages\n");
@@ -965,7 +968,7 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, PSEUDO_SQRT_CUT);
                             else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }
@@ -984,7 +987,7 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, PSEUDO_SQRT_CUT);
                             else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }
@@ -1269,7 +1272,7 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, PSEUDO_SQRT_CUT);
                             else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }
@@ -1288,7 +1291,7 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, PSEUDO_SQRT_CUT);
                             else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }

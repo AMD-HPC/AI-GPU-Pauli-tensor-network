@@ -165,6 +165,47 @@ the χ×χ BP fixed point of `norm_bp_msg`, not λ:
 With the switch off, nothing changes. Check: the switch off must reproduce
 `logs/cf_local/11x11_chi*_*.log` exactly.
 
+## 7. NV_GATE_FULL implemented and run on the MI60 (23 Dec, in progress)
+
+**Code** (commit 4a592f8, then the cut fix below):
+- `include/gate.hpp`: `GateOps::full_sqrt`. The message is symmetrized and scaled to Frobenius
+  norm 1; then Jacobi in double; then √M and the capped pseudo-inverse √M⁺ are put on the GPU.
+  `absorb_env`/`deabsorb_env` call `mode_n_contract` with them instead of `mode_n_scale`.
+- `include/strips.hpp`: before each colour, `bp_converge_norm` (200 sweeps) on the current
+  tensors, and its messages are copied into `state->messages` (bonds whose dimension matches).
+  One strip only (K=1).
+- With `NV_FULL` the gates get the χ×χ BP; with `NV_KEEP` they get the χ BP (diagonal). So there
+  are three ways to truncate: simple update (default), χ BP environment, χ×χ BP environment.
+
+**Checks.**
+- With the switch off, 11×11 χ=4, 30 steps: maps bit-identical to
+  `logs/cf_local/11x11_chi4_chi_keep.log` (max difference 0.0).
+- The confirmation of §6 item 4: the C(t) BP writes only its own χ-vectors (`ctv`, initialized once
+  from the diagonal of the gate messages). The fallback that writes `messages` runs only when no
+  χ-vector exists. So the gates of the default program read pure simple-update λ.
+- Scale check: the gate gives each site √(S/‖S‖) on the new bond (`build_M_from_U`/`_Vt`), so the
+  tensors carry √λ on every leg. On a tree the double-layer message is then diag(λ), normalized
+  as λ is. So √M is the right power.
+
+**First runs** (`logs/cf_local/gatefull/run_gatefull.sh 4 30`; 2 min 20 s for both on the MI60):
+logs `11x11_chi4_gate{full,diag}.log`, dumps `dump_{full,diag}_chi4/` (steps 1–30).
+
+| | simple update | gate env = χ BP | gate env = χ×χ BP |
+|---|---|---|---|
+| mean χ at steps 10 / 20 / 30 | 3.64 / 3.92 / 3.76 | 2.91 / 3.22 / 3.28 | 2.91 / 3.22 / 3.27 |
+
+**The drop in χ is an artifact of my cut, not of the environment.** `full_sqrt` used the SVD
+cutoff (1e-3) as its cut, which is what the diagonal path uses. For λ this is harmless: the SVD has
+already removed every λ below 1e-3. But 14% of the eigenvalues of the normalized χ×χ messages are
+below 1e-3 (simple-update tensors, step 20; median of the smallest per message 2.4e-3). Zeroing
+them in both √M and √M⁺ projects those directions out of the tensor at every gate, outside the
+SVD's control. **Fix:** the cut in `full_sqrt` is now `PSEUDO_SQRT_CUT` (10·FLT_EPSILON), the
+code's own constant for this. Rerun tagged `_cut6` (`run_gatefull2.sh 4 30 _cut6`).
+
+**Machine crash (23 Dec, about 15:14).** The reference job for the first runs was lost (it had
+written step 10 at D=64), and restarted (`run_refs.sh`). The code, logs and dumps survived; they
+were committed right after.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
