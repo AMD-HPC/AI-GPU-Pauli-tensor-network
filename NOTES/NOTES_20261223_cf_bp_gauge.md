@@ -51,8 +51,11 @@ Command:
    from identity messages, both BPs converge to a fixed point with n ≈ 1 at sites far from the
    source (mean 0.215, against the program's 0.0159). The program reaches the right fixed point
    because it carries its messages from step to step (`NV_KEEP`: new directions padded with
-   zeros). The script now does the same, walking from step 1. Started from identity on the
-   *gauged* tensors, the χ BP found the program's fixed point (mean 0.015871).
+   zeros). The script now does the same, walking from step 1. (In that first run, the tensors were
+   gauged with the messages of the *wrong* fixed point, and a χ BP started from identity on them
+   happened to find the program's fixed point, mean 0.015871. That is a different gauge from the
+   BP gauge of §4, where a start from identity lands on the wrong point: the basin depends on the
+   gauge.)
 
 ## 4. Results
 
