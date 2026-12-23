@@ -390,6 +390,101 @@ struct GateOps {
     }
     ~GateOps() {
         if (d_G) { HIP_CHECK(hipFree(d_G)); d_G = nullptr; }
+        for (int d = 0; d < MAX_DEGREE; d++) {
+            if (m_sq[d])  (void)hipFree(m_sq[d]);
+            if (m_isq[d]) (void)hipFree(m_isq[d]);
+        }
+    }
+
+    /* ── NV_GATE_FULL=1 (CF, 23 Dec 2026) ─────────────────────────────────
+     * The environment of a gate is a full chi x chi message (the driver copies the matrix
+     * BP of the norm into the state messages before each colour, strips.hpp), and
+     * absorb/deabsorb use its matrix square root and pseudo-inverse square root instead of
+     * the square root of its diagonal. Off (default): the diagonal path, unchanged.
+     * Normalization and cut follow pseudo_sqrt: the message is scaled to Frobenius norm 1
+     * (as the bond weights have sum lambda^2 = 1), eigenvalues below `cut` are dropped, and
+     * 1/sqrt is capped at 1/sqrt(cut). NOTES/NOTES_20261223_cf_bp_gauge.md §6. */
+    static bool gate_full_env() {
+        static const bool on = [] { bool v = getenv("NV_GATE_FULL") != nullptr;
+            if (v) printf("[gate] NV_GATE_FULL: gates absorb the matrix square root of chi x chi messages\n");
+            return v; }();
+        return on;
+    }
+    const bool gate_full_ = gate_full_env();
+    Scalar* m_sq [MAX_DEGREE] = {};
+    Scalar* m_isq[MAX_DEGREE] = {};
+    int     m_cap[MAX_DEGREE] = {};
+
+    void full_sqrt(const Scalar* M, int chi, int li, Scalar cut) {
+        hipStream_t st; rocblas_get_stream(handle, &st);
+        HIP_CHECK(hipStreamSynchronize(st));
+        const size_t n2 = (size_t)chi * chi;
+        if (m_cap[li] < (int)n2) {
+            if (m_sq[li])  HIP_CHECK(hipFree(m_sq[li]));
+            if (m_isq[li]) HIP_CHECK(hipFree(m_isq[li]));
+            HIP_CHECK(hipMalloc(&m_sq[li],  n2 * sizeof(Scalar)));
+            HIP_CHECK(hipMalloc(&m_isq[li], n2 * sizeof(Scalar)));
+            m_cap[li] = (int)n2;
+        }
+        std::vector<Scalar> h(n2);
+        HIP_CHECK(hipMemcpy(h.data(), M, n2 * sizeof(Scalar), hipMemcpyDeviceToHost));
+        // symmetric part, Frobenius norm 1, in double
+        std::vector<double> A(n2), V(n2, 0.0);
+        double fro = 0;
+        for (int j = 0; j < chi; j++) for (int i = 0; i < chi; i++) {
+            double a = 0.5 * ((double)h[i + (size_t)j*chi] + (double)h[j + (size_t)i*chi]);
+            A[i + (size_t)j*chi] = a; fro += a * a;
+        }
+        fro = std::sqrt(fro);
+        if (fro > 0) for (auto& a : A) a /= fro;
+        for (int i = 0; i < chi; i++) V[i + (size_t)i*chi] = 1.0;
+        // cyclic Jacobi: A = V diag(w) V^T
+        for (int sweep = 0; sweep < 60; sweep++) {
+            double off = 0;
+            for (int j = 0; j < chi; j++) for (int i = 0; i < j; i++) off += A[i + (size_t)j*chi] * A[i + (size_t)j*chi];
+            if (off < 1e-30) break;
+            for (int p = 0; p < chi - 1; p++) for (int q = p + 1; q < chi; q++) {
+                double apq = A[p + (size_t)q*chi];
+                if (std::fabs(apq) < 1e-300) continue;
+                double app = A[p + (size_t)p*chi], aqq = A[q + (size_t)q*chi];
+                double th = 0.5 * (aqq - app) / apq;
+                double t = (th >= 0 ? 1.0 : -1.0) / (std::fabs(th) + std::sqrt(th * th + 1.0));
+                double c = 1.0 / std::sqrt(t * t + 1.0), s = t * c;
+                for (int k = 0; k < chi; k++) {           // columns p, q
+                    double akp = A[k + (size_t)p*chi], akq = A[k + (size_t)q*chi];
+                    A[k + (size_t)p*chi] = c * akp - s * akq;
+                    A[k + (size_t)q*chi] = s * akp + c * akq;
+                }
+                for (int k = 0; k < chi; k++) {           // rows p, q
+                    double apk = A[p + (size_t)k*chi], aqk = A[q + (size_t)k*chi];
+                    A[p + (size_t)k*chi] = c * apk - s * aqk;
+                    A[q + (size_t)k*chi] = s * apk + c * aqk;
+                }
+                for (int k = 0; k < chi; k++) {
+                    double vkp = V[k + (size_t)p*chi], vkq = V[k + (size_t)q*chi];
+                    V[k + (size_t)p*chi] = c * vkp - s * vkq;
+                    V[k + (size_t)q*chi] = s * vkp + c * vkq;
+                }
+            }
+        }
+        std::vector<double> sq(chi), isq(chi);
+        const double maxi = 1.0 / std::sqrt((double)cut);
+        for (int k = 0; k < chi; k++) {
+            double w = A[k + (size_t)k*chi];
+            sq[k] = isq[k] = 0;
+            if (std::fabs(w) >= cut) { sq[k] = std::sqrt(std::fabs(w)); isq[k] = std::min(1.0 / sq[k], maxi); }
+        }
+        std::vector<Scalar> S(n2), Si(n2);
+        for (int j = 0; j < chi; j++) for (int i = 0; i < chi; i++) {
+            double a = 0, b = 0;
+            for (int k = 0; k < chi; k++) {
+                double vv = V[i + (size_t)k*chi] * V[j + (size_t)k*chi];
+                a += vv * sq[k]; b += vv * isq[k];
+            }
+            S[i + (size_t)j*chi] = (Scalar)a; Si[i + (size_t)j*chi] = (Scalar)b;
+        }
+        HIP_CHECK(hipMemcpy(m_sq[li],  S.data(),  n2 * sizeof(Scalar), hipMemcpyHostToDevice));
+        HIP_CHECK(hipMemcpy(m_isq[li], Si.data(), n2 * sizeof(Scalar), hipMemcpyHostToDevice));
     }
 
     // Threshold for pseudo_sqrt: channels with λ < PSEUDO_SQRT_CUT are dropped.
@@ -493,7 +588,8 @@ struct GateOps {
             int chi_tens = grid.bonds[site.bond_id[d]].chi;
             if(chi_tens == chi_msg){
                 // Vidal/sqrt gauge: message is diagonal → O(chi) scale, exact.
-                mode_n_scale(cur,shape.data(),ndim,ws.sqrt_env_v[li],
+                if (gate_full_) mode_n_contract(cur,shape.data(),ndim,m_sq[li],chi_tens,chi_tens,li,nxt);
+                else mode_n_scale(cur,shape.data(),ndim,ws.sqrt_env_v[li],
                              chi_tens,li,nxt);
                 std::swap(cur,nxt);
             }
@@ -623,7 +719,8 @@ struct GateOps {
             int chi_tens = grid.bonds[site.bond_id[d]].chi;
             if(chi_tens == chi_msg){
                 // Vidal/sqrt gauge: message is diagonal → O(chi) scale, exact.
-                mode_n_scale(cur,shape.data(),ndim,ws.inv_sqrt_env_v[li],
+                if (gate_full_) mode_n_contract(cur,shape.data(),ndim,m_isq[li],chi_tens,chi_tens,li,nxt);
+                else mode_n_scale(cur,shape.data(),ndim,ws.inv_sqrt_env_v[li],
                              chi_tens,li,nxt);
                 std::swap(cur,nxt);
             }
@@ -868,7 +965,8 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                pseudo_sqrt(env_messages[msg_idx], chi, ws,
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                            else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }
         }
@@ -886,7 +984,8 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                pseudo_sqrt(env_messages[msg_idx], chi, ws,
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                            else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }
         }
@@ -1170,7 +1269,8 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                pseudo_sqrt(env_messages[msg_idx], chi, ws,
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                            else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }
         }
@@ -1188,7 +1288,8 @@ struct GateOps {
                     (*env_messages_v)[msg_idx],
                     ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], chi, cutoff, cutoff);
             } else {
-                pseudo_sqrt(env_messages[msg_idx], chi, ws,
+                if (gate_full_) full_sqrt(env_messages[msg_idx], chi, li, cutoff);
+                            else pseudo_sqrt(env_messages[msg_idx], chi, ws,
                             ws.sqrt_env_v[li], ws.inv_sqrt_env_v[li], cutoff, cutoff);
             }
         }

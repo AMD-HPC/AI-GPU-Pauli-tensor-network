@@ -698,9 +698,30 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
 
         for (auto& c : cuts) inject_up(*c);
 
+        // NV_GATE_FULL=1 (CF, 23 Dec 2026): before each colour, the norm BP is converged on the
+        // current tensors and its messages replace the bond weights as the gates' environment
+        // (full chi x chi with NV_FULL, the diagonal BP otherwise). One strip only.
+        // NOTES/NOTES_20261223_cf_bp_gauge.md §6.
+        static const bool gate_full = GateOps::gate_full_env();
+        if (gate_full && K != 1) { fprintf(stderr, "NV_GATE_FULL needs one strip (K=1)\n"); exit(1); }
+        auto norm_env_to_gates = [&](Strip& s) {
+            if (!gate_full) return;
+            s.meas->bp_converge_norm(*s.grid, s.state->psi, 200);
+            for (auto& bond : s.grid->bonds) {
+                if (bond.chi_alloc == 1) continue;
+                for (int d = 0; d < 2; d++) {
+                    int idx = (d == 0) ? bond.msg_from_a() : bond.msg_from_b();
+                    if (s.meas->norm_bp_msg_chi[idx] != bond.chi) continue;   // keep the bond weights
+                    HIP_CHECK(hipMemcpy(s.state->messages[idx], s.meas->norm_bp_msg[idx],
+                        (size_t)bond.chi * bond.chi * sizeof(Scalar), hipMemcpyDeviceToDevice));
+                }
+            }
+        };
+
         // Colours 0, 1, 2: every strip at once. The cut bonds are colour 3.
         for_all_strips(strips, [&](Strip& s) {
             for (int col = 0; col < 3; col++) {
+                norm_env_to_gates(s);
                 if (gate_log) printf("[class] step %d colour %d\n", step, col);
                 do_trotter_one_color(*s.ctx, col, s.state->psi, s.state->messages, *s.grid,
                                      s.ptm, nullptr, *s.gops, *s.ws, chi_max, cutoff);
@@ -712,6 +733,7 @@ static inline int run_split(const SplitProgram& P, int argc, char** argv) {
         // Colour 3: fires the cut bonds, on the strips below the cuts.
         if (gate_log) printf("[class] step %d colour 3\n", step);
         for_all_strips(strips, [&](Strip& s) {
+            norm_env_to_gates(s);
             do_trotter_one_color(*s.ctx, 3, s.state->psi, s.state->messages, *s.grid,
                                  s.ptm, nullptr, *s.gops, *s.ws, chi_max, cutoff);
         });
