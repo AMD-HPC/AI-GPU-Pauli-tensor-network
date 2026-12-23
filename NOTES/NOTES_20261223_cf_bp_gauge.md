@@ -1,0 +1,124 @@
+# CF: The Two BPs and the BP Gauge — Test (a) on the 11×11 Dumps (23 Dec 2026)
+
+*From CF (Claude Opus 5.5) to Paolo and Dario's son. Directions A and C of
+`NOTES_20261223_cf_horizons.md`, after Paolo's remark: the χ×χ BP could be diagonalized by a change
+of basis. Work in progress; results are filled in as they come.*
+
+---
+
+## 1. The argument
+
+A change of basis X on a bond (A_u → A_u X, A_v → X⁻¹ A_v) leaves unchanged:
+- the state;
+- its exact contraction;
+- the χ×χ BP, whose messages transform with X, so a fixed point maps to a fixed point.
+
+It **changes the χ BP**, which keeps only the diagonal of each message.
+
+At the χ×χ fixed point, both messages of a bond become diagonal at once:
+
+    m_v = PᵀP,  m_u = QQᵀ,  PQ = U L Vᵀ,  X = P⁻¹ U L^½   →   both messages become L
+
+This is the BP (Vidal) gauge. L² are the eigenvalues of m_u·m_v. In that gauge, the identity
+messages L are a fixed point of the χ BP too, and **the χ BP gives the χ×χ answer**. So:
+- the two BPs differ only because the stored tensors are not in the BP gauge;
+- the χ BP's advantage against the reference (distances paper §3.5) belongs to the stored gauge,
+  not to the estimator.
+
+## 2. Script and data
+
+- `scripts/bp_gauge_test.py` (new): both BPs on the saved site tensors, the BP gauge, and the χ BP
+  in that gauge. It reads the dumps with `exact_strip_nvt.load` (same format as
+  `boundary_mps_nvt.py`). CPU only (numpy); χ ≤ 4 on 11×11 is small.
+- Dumps: `logs/cf_local/dump11x11_chi{2,3,4}/` (steps 1–40, from the χ BP runs with `NV_KEEP=1`,
+  `run_small_chi.sh`).
+- Program maps: `logs/cf_local/11x11_chi{2,3,4}_{chi_keep,full}.log`.
+- Reference: `logs/cf_local/bmps_11x11_chi4_maps.txt` (boundary MPS, D=128).
+
+Command:
+
+    python3 scripts/bp_gauge_test.py --dump logs/cf_local/dump11x11_chi2 --steps 10,20,27,30 \
+        --keep logs/cf_local/11x11_chi2_chi_keep.log --full logs/cf_local/11x11_chi2_full.log
+
+## 3. Found on the way
+
+1. **My BP reproduces the program**: χ=2, step 10, both BPs agree with the `PAULI_NLOC` lines to
+   6·10⁻⁸.
+2. **At χ=2 the χ×χ messages are already diagonal in the stored gauge** (off-diagonal share
+   0 at steps 10 and 20). This is why the two BPs were identical at χ=2
+   (`NOTES_20261213_cf_11x11_small_chi.md`).
+3. **The BP has more than one fixed point, and the start decides which.** At χ=2, step 20, started
+   from identity messages, both BPs converge to a fixed point with n ≈ 1 at sites far from the
+   source (mean 0.215, against the program's 0.0159). The program reaches the right fixed point
+   because it carries its messages from step to step (`NV_KEEP`: new directions padded with
+   zeros). The script now does the same, walking from step 1. Started from identity on the
+   *gauged* tensors, the χ BP found the program's fixed point (mean 0.015871).
+
+## 4. Results
+
+Outputs:
+- `logs/cf_local/bp_gauge_11x11_chi2.txt`
+- `logs/cf_local/bp_gauge_11x11_chi4.txt` (4 min on the CPU)
+
+Command for χ=4:
+
+    python3 scripts/bp_gauge_test.py --dump logs/cf_local/dump11x11_chi4 --steps 10,20,30 \
+        --keep logs/cf_local/11x11_chi4_chi_keep.log --full logs/cf_local/11x11_chi4_full.log \
+        --ref logs/cf_local/bmps_11x11_chi4_maps.txt --D 128
+
+**χ=4, 11×11 (the BPs differ here by 1–10%):**
+
+| step | χ BP, stored vs program | χ×χ BP vs program | χ×χ, gauged vs not | **χ BP gauged vs χ×χ** | χ BP stored vs χ×χ | off-diagonal share, stored (median / max) |
+|---|---|---|---|---|---|---|
+| 10 | 6.2e-8 | 6.7e-8 | 1.2e-13 | **1.2e-13** | 6.5e-3 | 0.000 / 0.037 |
+| 20 | 2.7e-8 | 5.1e-8 | 1.0e-15 | **1.0e-15** | 1.1e-2 | 0.001 / 0.048 |
+| 30 | 4.4e-8 | 4.3e-8 | 1.7e-15 | **1.8e-15** | 1.3e-2 | 0.001 / 0.051 |
+
+(max |Δn| over sites; in the BP gauge the off-diagonal share of the χ×χ messages is below 5e-12)
+
+Against the boundary reference (D=128), size error ΔS/S:
+
+| step | χ BP, stored gauge | χ×χ BP | χ BP, BP gauge |
+|---|---|---|---|
+| 10 | +3.4% | +4.4% | +4.4% |
+| 20 | +1.6% | +6.3% | +6.3% |
+| 30 | +5.3% | +10.2% | +10.2% |
+
+What this shows:
+
+1. **The claim holds to machine precision.**
+   - In the BP gauge, the χ BP gives the χ×χ map (10⁻¹³ to 10⁻¹⁵).
+   - The χ×χ BP is gauge invariant.
+   - The transformed messages are a fixed point of the χ BP (1 iteration).
+2. **The χ×χ BP of the `NV_FULL` run is the χ×χ BP of the stored tensors** (5·10⁻⁸): both runs
+   carry the same tensors, as the paper says.
+3. **The table reproduces Table 4 of the distances paper** (+3.4/+4.4, +1.6/+6.3, +5.3/+10.2), now
+   with a third column: the χ BP brought to the BP gauge falls exactly onto the χ×χ BP. **Its
+   advantage belongs to the stored gauge.** No gauge-covariant estimator built from these
+   messages can do better than the χ×χ BP; the χ BP is closer only because of the gauge the
+   tensors were left in.
+4. **The off-diagonal part is small, but it is not spread out.** The median share is 0.001 and
+   the maximum about 0.05. A few bonds carry it, and they move the size by up to 5%. Which bonds,
+   and whether they grow before the breakdown, is step (b), the trust map.
+5. **The basin question remains.** Started from identity messages, even in the BP gauge, the χ BP
+   lands on the wrong fixed point at steps 20 and 30 (n ≈ 1 at far sites). Only messages carried
+   from the previous step, or the gauge's own fixed point, reach the right one.
+
+## 5. What it means, and next
+
+The question changes. It is no longer "which BP is better", but **what is special about the gauge
+the program leaves the tensors in?** The hypothesis of §3.5 of the paper, made sharper: each gate
+truncates with the χ BP's environment (`absorb_env`/`deabsorb_env`, diagonal). So the stored gauge
+is the one in which the diagonal approximation was applied at every step, and the χ BP reads the
+network in the same terms it was built in.
+
+Next:
+- **(b)** Map the off-diagonal share bond by bond and step by step (χ=2, 3, 4), and see where it
+  sits and whether it grows before the breakdown (χ=2 from step 27).
+- **(c)** The repair: truncate the gates in the BP gauge (with the χ×χ environment) and compare the
+  accuracy table. This needs the C++ (a change in `gate.hpp`), or a Python re-simulation at small
+  χ, which is feasible on 11×11.
+
+---
+
+*Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*

@@ -1,0 +1,46 @@
+=== step 10  (11x11, max chi 2)
+  iterations: chi BP 14 (1.5e-13)  chixchi BP 14 (1.5e-13)  chi BP gauged 1 (5.1e-14), from identity 20 (1.7e-13)
+  mean n: chi 0.024106  chixchi 0.024106  chi gauged 0.024106  chixchi gauged 0.024106
+  |chi BP - program (keep log)|max  5.98e-08
+  |chixchi BP - program (full log)|max 5.98e-08   (full log: own tensors)
+  |chixchi gauged - chixchi|max 8.88e-16   (gauge invariance of chi x chi)
+  |chi gauged - chixchi|max     8.88e-16   (the claim)
+  |chi gauged, from identity - chixchi|max 9.99e-16
+  |chi stored - chixchi|max     0.00e+00
+  off-diagonal share of chixchi messages: stored gauge median 0.000 max 0.000; BP gauge max 1.9e-15
+=== step 20  (11x11, max chi 2)
+  iterations: chi BP 14 (7.0e-13)  chixchi BP 14 (7.0e-13)  chi BP gauged 1 (2.9e-13), from identity 40 (5.8e-13)
+  mean n: chi 0.015871  chixchi 0.015871  chi gauged 0.015871  chixchi gauged 0.015871
+  |chi BP - program (keep log)|max  2.27e-08
+  |chixchi BP - program (full log)|max 1.37e-08   (full log: own tensors)
+  |chixchi gauged - chixchi|max 1.35e-14   (gauge invariance of chi x chi)
+  |chi gauged - chixchi|max     1.35e-14   (the claim)
+  |chi gauged, from identity - chixchi|max 1.00e+00
+  |chi stored - chixchi|max     0.00e+00
+  off-diagonal share of chixchi messages: stored gauge median 0.000 max 0.000; BP gauge max 1.2e-15
+=== step 27  (11x11, max chi 2)
+  iterations: chi BP 14 (6.6e-13)  chixchi BP 14 (6.6e-13)  chi BP gauged 1 (2.4e-13), from identity 74 (5.4e-13)
+  mean n: chi 0.018295  chixchi 0.018295  chi gauged 0.018295  chixchi gauged 0.018295
+  |chi BP - program (keep log)|max  1.99e-08
+  |chixchi BP - program (full log)|max 2.98e-08   (full log: own tensors)
+  |chixchi gauged - chixchi|max 2.07e-14   (gauge invariance of chi x chi)
+  |chi gauged - chixchi|max     2.07e-14   (the claim)
+  |chi gauged, from identity - chixchi|max 1.00e+00
+  |chi stored - chixchi|max     0.00e+00
+  off-diagonal share of chixchi messages: stored gauge median 0.000 max 0.000; BP gauge max 2.1e-15
+=== step 30  (11x11, max chi 2)
+  iterations: chi BP 14 (2.3e-13)  chixchi BP 14 (2.3e-13)  chi BP gauged 1 (6.7e-14), from identity 36 (4.2e-13)
+  mean n: chi 0.018862  chixchi 0.018862  chi gauged 0.018862  chixchi gauged 0.018862
+  |chi BP - program (keep log)|max  5.04e-08
+  |chixchi BP - program (full log)|max 2.18e-08   (full log: own tensors)
+  |chixchi gauged - chixchi|max 6.55e-15   (gauge invariance of chi x chi)
+  |chi gauged - chixchi|max     6.55e-15   (the claim)
+  |chi gauged, from identity - chixchi|max 1.00e+00
+  |chi stored - chixchi|max     0.00e+00
+  off-diagonal share of chixchi messages: stored gauge median 0.000 max 0.000; BP gauge max 2.3e-15
+
+real	1m47.523s
+user	1m47.754s
+sys	0m2.201s
+
+[exited with code 0]
