@@ -122,6 +122,49 @@ Next:
   accuracy table. This needs the C++ (a change in `gate.hpp`), or a Python re-simulation at small
   χ, which is feasible on 11×11.
 
+## 6. Reading the HIP code for (c): which environment do the gates use? (23 Dec, provisional)
+
+Paolo's rule: the simulation is HIP, so (c) goes into `gate.hpp` behind a switch, with Python only
+as the checker. Same code on the MI60 here (gfx906, container `fast_rocm_env`) and the MI100 of
+Dario's son (gfx908); both have 32 GB.
+
+What the code does (split programs, `include/strips.hpp`, `include/trotter_2gpu.hpp`,
+`include/gate.hpp`):
+
+1. **The gate's environment is not the n(v,t) BP.** `apply_binary_gate` gets `ctx.frozen_msg`, a
+   snapshot (per colour) of `state->messages`, and no χ-vector. `pseudo_sqrt` takes the *diagonal*
+   of each message, and `absorb_env`/`deabsorb_env` scale each leg by √ and 1/√ of it
+   (`mode_n_scale`).
+2. **The gate writes its singular values as the bond's message.** Step 11 of
+   `apply_binary_gate`: λ_i = S_i/‖S‖, stored as diag(λ) in both directions. The next gate on a
+   neighbouring bond then reads that λ: this is **simple update** (the header says "matches
+   Julia's simple_update exactly").
+3. **The n(v,t) BPs are separate.** Both the χ BP and the χ×χ BP live in `norm_bp_msg`
+   (`bp_converge_norm`, `bp_norm_sweep_once`; `NV_FULL` and `NV_KEEP` act there). They never feed
+   the gates. This is why the χ and χ×χ runs carry identical tensors (§4, item 2).
+4. **The C(t) BP** (`ct_bp_sweep` → `bp_update`, the bilinear form with Z at the centre) runs every
+   step in these logs. Its fast path writes its own χ-vectors (`ctv`, `alloc_ct_bp_v`). **Not yet
+   confirmed:** that it never writes `state->messages` in any path. If it does, the gates would
+   read C(t)-BP messages at the start of each step.
+
+**Consequence for the hypothesis of §5 and for §3.5 of the distances paper.** The tensors are not
+truncated "with the χ BP's environment". They are truncated with the simple-update bond weights
+λ (subject to item 4). λ is diagonal, like the χ BP's messages, so the χ BP still reads the
+network in the terms the gates built it in, but through λ, not through its own messages. The
+paper's limit (c), "the tensors were truncated with the environment of the χ BP", should say
+"with the diagonal bond weights of simple update" once item 4 is confirmed.
+
+**Design for (c), then.** Under a switch (`NV_GATE_FULL=1`, say), the gate's environment becomes
+the χ×χ BP fixed point of `norm_bp_msg`, not λ:
+- at the start of each colour, snapshot the χ×χ messages into `frozen_msg`;
+- in `absorb_env`, use `mode_n_contract` with the matrix √M (the eigendecomposition `ssyevd` is
+  already in the workspace) instead of `mode_n_scale`;
+- in `deabsorb_env`, use the pseudo-inverse √M⁺, with the same cut as `pseudo_sqrt`;
+- the new bond's message stays λ from the SVD, which is the BP-gauge value on that bond.
+
+With the switch off, nothing changes. Check: the switch off must reproduce
+`logs/cf_local/11x11_chi*_*.log` exactly.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
