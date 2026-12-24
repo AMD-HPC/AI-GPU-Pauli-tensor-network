@@ -127,7 +127,7 @@ def main():
         steps, data = load_pair(lo, hi)
         xs = np.array(steps)
         ys = np.array([data[t]["ks"] for t in steps])
-        color = CMAP(0)
+        color = CMAP(i)
         ax.semilogy(xs, ys, color=color, lw=1.5,
                     label=fr"$\chi={chi_lo}\to{chi_hi}$")
         for N in BUDGETS:
