@@ -1,0 +1,5 @@
+# boundary MPS of the double layer, rows; mean abs / largest site difference against: the log (A), --compare (B), --exact (E), the previous D (dD)
+step  10  D   64  mean 0.03100  disc 5.2e-09  lnZ +0.2313 (rows +0.231..+0.231)  A 0.00074/0.0203  min +0.0e+00 max 0.9300  6s
+step  10  D  128  mean 0.03100  disc 6.2e-12  lnZ +0.2313 (rows +0.231..+0.231)  A 0.00074/0.0203  dD 0.00000/0.0000  min +0.0e+00 max 0.9300  19s
+step  20  D   64  mean 0.02340  disc 1.8e-08  lnZ +0.2012 (rows +0.201..+0.201)  A 0.00035/0.0090  min +6.7e-16 max 0.6657  7s
+step  20  D  128  mean 0.02340  disc 9.1e-12  lnZ +0.2013 (rows +0.201..+0.201)  A 0.00035/0.0090  dD 0.00000/0.0001  min +6.7e-16 max 0.6657  28s

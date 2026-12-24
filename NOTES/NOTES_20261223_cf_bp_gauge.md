@@ -345,6 +345,57 @@ In other words:
 Limits: the estimation error only (each BP against the exact contraction of its own tensors);
 11×11, χ=4, steps 10–30. The truncation error against the true dynamics (χ=2, the ladder) is open.
 
+## 10. The two errors against χ: truncation and BP (23 Dec, Paolo's question)
+
+Paolo: on 11×11, in the first 10–15 cycles there should be little loop interference (only the wave
+reflected from the boundary could interfere); the main limit of both BPs is χ, more than loops.
+
+Data (BP against the exact contraction of the same tensors; reference S = the exact size of the
+stored state at that χ). χ=2: exact contraction (`exact_11x11_chi2_maps.txt`, converted to
+`exact_11x11_chi2_as_bmps.txt`) → `logs/cf_local/accuracy_11x11_chi2.txt`. χ=3: new boundary MPS
+(steps 10, 20; D=64 and 128 agree to 1e-5) → `bmps_11x11_chi3{.txt,_maps.txt}`,
+`accuracy_11x11_chi3.txt`. χ=4, 6, 8: `accuracy_11x11.txt`.
+
+Step 10 (n > 1e-4 on 60 of 121 sites; the middle of an edge is at 1.4e-4, the corner at 1e-17):
+
+| χ | S (exact) | χ BP: ΔS/S, d_KS | χ×χ BP: ΔS/S, d_KS |
+|---|---|---|---|
+| 2 | 2.91 | +0.1%, 0.0002 | +0.1%, 0.0002 |
+| 3 | 3.75 | +2.3%, 0.0070 | +1.9%, 0.0060 |
+| 4 | 5.26 | +3.4%, 0.0068 | +4.4%, 0.0076 |
+| 6 | 6.52 | +7.3%, 0.0108 | +7.7%, 0.0108 |
+
+Step 20:
+
+| χ | S (exact) | χ BP | χ×χ BP |
+|---|---|---|---|
+| 2 | 2.00 | −4.1%, 0.030 (the χ=2 state is breaking down, §5.1 of the 13 Dec note) | same |
+| 3 | 2.83 | +0.3%, 0.0049 | +1.5%, 0.0032 |
+| 4 | 3.65 | +1.6%, 0.0056 | +6.3%, 0.0111 |
+| 6 | 5.10 | −1.9%, 0.0110 | +17.5%, 0.0248 |
+| 8 | 6.02 | +4.5%, 0.0210 | +24.3%, 0.0391 (ln Z of the reference not converged) |
+
+χ=2 against the exact contraction: +0.0% at step 5, +0.1% at 10, +0.5% at 15.
+
+What this shows:
+
+1. **Paolo is right that χ dominates the state.** At step 10 the exact size grows 2.91 → 3.75 →
+   5.26 → 6.52 from χ = 2 to 6; at step 20 it grows 2.00 → 6.02 from χ = 2 to 8, and has not
+   converged at χ=8. Each step in χ changes the state by 20–40%, ten times the BP error at that χ.
+   **The truncation error is the large one.**
+2. **The BP error is separate, small, and grows with χ.** At step 10 it is 0.1% → 2% → 3–4% → 7–8%
+   for χ = 2, 3, 4, 6, before any reflected wave arrives. It cannot be the boundary, and it is not
+   truncation (same tensors). It is the plaquettes *inside* the light cone: 4-site loops whose bonds
+   carry χ > 1. A larger χ gives the bonds room to carry correlations around a loop. At χ=2 there
+   is almost none (the messages are exactly diagonal, §3), and the BP is exact to 0.5% through
+   step 15. So the two views meet: the loop error is real, and its size is set by χ.
+3. **"The χ BP is closer" is not universal.** At χ=3 the χ×χ BP is closer in shape (d_KS) at both
+   steps, and in size at step 10. The χ BP's lead appears from χ=4 on and widens with χ: at step
+   20, −1.9% against +17.5% at χ=6. This fits §9: neither is the better approximation in general.
+4. **For the papers.** The error budget at fixed step is ordered: truncation (χ) ≫ BP (loops) ≈
+   the choice between the two BPs. The distances paper's §3.5 measures the second; the first needs
+   an exact reference of the dynamics, which exists only for χ=2 and the ladder.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
