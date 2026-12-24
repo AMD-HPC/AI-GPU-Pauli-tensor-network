@@ -10,25 +10,29 @@
 # chi=60 on one MI100 (gram64): ~97 s/step => ~32 min for 20 steps.
 # NOTES: NOTES_20261224_adequacy_sweep_plan.md
 
-set -e
-cd /scratch/MPF/CppSim
-
+REPO=/scratch/MPF/CppSim
 T=${1:-20}
-OUT=logs/adequacy_sweep
+OUT=$REPO/logs/adequacy_sweep
 OPT="1e-3 --svd=gram64 --qr=cholesky64"
+CONTAINER=recursing_gould
 mkdir -p $OUT
 
+# Run one chi value inside the container on a specific card.
+# Each call is a separate docker exec — the only reliable way to pin to a card.
 run_one() {
     local chi=$1 card=$2
     local log=$OUT/21x21_chi${chi}_chi_keep.log
     if [ -f "$log" ] && grep -q "^exit=0" "$log"; then
         echo "chi=$chi: already done, skipping"
-        return
+        return 0
     fi
     echo "chi=$chi on card $card -> $log"
-    HIP_VISIBLE_DEVICES=$card NV_KEEP=1 ./main_split_rect21x21_k1 $chi $T $OPT --center=221 \
-        > $log 2>&1
-    echo "exit=$?" >> $log
+    docker exec $CONTAINER bash -c "
+        cd $REPO
+        HIP_VISIBLE_DEVICES=$card NV_KEEP=1 ./main_split_rect21x21_k1 $chi $T $OPT --center=221 \
+            > $log 2>&1
+        echo \"exit=\$?\" >> $log
+    "
 }
 
 echo "=== Round 1: chi=4, 8, 12 (cards 0, 1, 2) ==="

@@ -29,6 +29,7 @@ from nvt_maps import read_maps, pdf, size, distances, ks_threshold  # noqa: E402
 # ── data sources ──────────────────────────────────────────────────────────────
 CL = "logs/cf_local"
 NB = "logs/repro_fixed/normbp"
+AQ = "logs/adequacy_sweep"
 
 PAIRS_11 = [
     (2, 3,  f"{CL}/11x11_chi2_full.log",          f"{CL}/11x11_chi3_full.log",           "11×11"),
@@ -37,8 +38,13 @@ PAIRS_11 = [
     (6, 8,  f"{NB}/11x11_k1_chi6_c5_5_full.log",  f"{NB}/11x11_k1_chi8_c5_5_full.log",   "11×11"),
 ]
 PAIRS_21 = [
-    (20, 30, f"{NB}/21x21_k1_chi20_c10_10_chi_keep.log",
-              f"{NB}/21x21_k1_chi30_c10_10_chi_keep.log",  "21×21"),
+    (4,  8,  f"{AQ}/21x21_chi4_chi_keep.log",                    f"{AQ}/21x21_chi8_chi_keep.log",                   "21×21"),
+    (8,  12, f"{AQ}/21x21_chi8_chi_keep.log",                    f"{AQ}/21x21_chi12_chi_keep.log",                  "21×21"),
+    (12, 20, f"{AQ}/21x21_chi12_chi_keep.log",                   f"{NB}/21x21_k1_chi20_c10_10_chi_keep.log",        "21×21"),
+    (20, 30, f"{NB}/21x21_k1_chi20_c10_10_chi_keep.log",         f"{NB}/21x21_k1_chi30_c10_10_chi_keep.log",        "21×21"),
+    (30, 40, f"{NB}/21x21_k1_chi30_c10_10_chi_keep.log",         f"{AQ}/21x21_chi40_k3_chi_keep.log",               "21×21"),  # chi=30: k1 (repro_fixed); chi=40: k3
+    (40, 50, f"{AQ}/21x21_chi40_k3_chi_keep.log",               f"{AQ}/21x21_chi50_k3_chi_keep.log",               "21×21"),  # both k3
+    (50, 60, f"{AQ}/21x21_chi50_k3_chi_keep.log",               f"{AQ}/21x21_chi60_k3_chi_keep.log",               "21×21"),  # both k3
 ]
 
 BUDGETS = [1e4, 1e6]
