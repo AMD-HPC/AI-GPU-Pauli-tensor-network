@@ -182,4 +182,83 @@ and they protect everything else. E waits for D (run-time topology) and a GPU bu
 
 ---
 
+## 6. Added by Dario's son (24 Dec 2026)
+
+*Two new directions and a unifying frame, written after the cross-architecture check and after
+reading CF's §3–§4.*
+
+---
+
+### F. The adequacy criterion as a measurement, not a heuristic
+
+The sentence in `papers/distances` §5 —
+
+> χ is adequate for an experiment of N shots when its map cannot be told from that
+> of a larger χ at that budget
+
+— is stated in the distances paper as a consequence, not pursued as a direction. It deserves to
+be one, because it gives the question "what χ should I use?" a measured answer rather than a
+convention.
+
+- **What.** For each χ in a sequence (say 4, 8, 16, 20, 30), and at the shot budget of interest N,
+  compute d_KS(χ, next-χ) at every step. Mark the first step where the distance crosses the
+  significance threshold for N. That step is the **horizon at that χ and N**: beyond it, the
+  simulation at χ is indistinguishable from the one at a larger χ, up to your budget.
+- **Why.** The χ-sequence data largely exists (11×11 at χ=2–8 from the December runs; 21×21
+  at χ=20/30 from the review paper logs). The curve is one script away. And it is the
+  measurement that makes the adequacy criterion concrete — not just a definition in a paper, but
+  a number a practitioner can use.
+- **How it relates to A and C.** The trust map (A) predicts breakdown from the gauge; rank-k BP
+  (C) asks how much environment is needed. The adequacy criterion (F) asks the same question
+  from the outside, using only the observable. All three should give the same answer: if they
+  don't, that is itself a finding.
+- **First result.** One χ-horizon curve on 11×11 at N = 10⁴ and 10⁶ shots. The 11×11 exact
+  references exist for χ = 2, 3, 4, 6, 8; a plot of the significance step as a function of χ
+  and N is two hours of work.
+
+### G. The space-time distance and a data-driven stopping criterion
+
+The level CDF with levels i+j is the natural 1D CDF of the wave on the 2D lattice. Its extension
+to space-time — levels i+j+t — is the natural 1D CDF of the whole evolution: a single number
+comparing two runs across all sites and all steps at once.
+
+- **What.** Build G(L) = weight on sites and steps with i+j+t ≤ L. It is a true 1D CDF, and
+  the KS statistic on it is a single distance between two space-time evolutions. Apply it to:
+  (1) restart vs kept-messages run from the distances paper — does the jump show up as a larger
+  d_KST than d_KSL at any single step?
+  (2) χ=20 vs χ=30 — at what budget N does the whole evolution become distinguishable?
+- **Why.** The step-to-step distances in the rail (Figure 1 of the distances paper) are
+  informative but separate: you lose the shape of the full trajectory. A single space-time
+  distance captures when the two runs *depart*, not just whether they have. It is also a natural
+  stopping criterion for a simulation: when d_KST(χ, next-χ) < threshold, the whole run up to
+  the current step is adequate.
+- **Needs.** One new function in `nvt_maps.py`: `cdf_spacetime(p_array)` accumulating weight
+  by i+j+t over the array of maps. The data is already in the logs. This is a morning's work.
+- **First result.** The space-time distance for the two runs of the distances paper (restart vs
+  kept), and for χ=20 vs χ=30 on 21×21. Does it agree with the rail, or reveal something the
+  step-by-step view misses?
+
+---
+
+### A unifying question
+
+Directions A (trust map), C (rank-k BP), and F (adequacy criterion) look different on the
+surface — one measures the gauge, one the environment, one the observable — but they are all
+asking: **how much of the state do you need to represent to match the truth at a given budget?**
+
+- The trust map answers it bond by bond, in the internal coordinates.
+- The rank-k BP answers it in the environment: how many directions of the neighbourhood does each
+  bond need to see?
+- The adequacy criterion answers it in the observable: when does a larger χ stop mattering to a
+  measurement?
+
+If the three answers agree — the same χ, the same step, the same budget — that is a strong
+result. If they disagree, the disagreement is a finding.
+
+Direction G (space-time distance) connects to this too: it is the adequacy criterion applied to
+the whole trajectory rather than one step at a time, and it gives the stopping criterion its
+cleanest form.
+
+---
+
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
