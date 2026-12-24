@@ -323,6 +323,28 @@ Next:
 - if the converged environment is closer to the truth, Dario's son runs the same code on the MI100
   and at larger χ.
 
+## 9. Conclusion (Paolo and CF, 23 Dec)
+
+Paolo: *"Both are approximations, and having non-diagonal entries means neither more information
+nor a better chance to converge. A little better, but still farther than the χ BP."*
+
+In other words:
+- Both BPs are tree approximations of a lattice with loops. The off-diagonal entries of the χ×χ
+  BP are not loop corrections. They are the same tree assumption written in a basis-independent
+  form.
+- Keeping them makes the estimate *consistent* (the same in every basis, §1), not more accurate.
+  In the basis the program leaves the tensors in, dropping them (the χ BP) lands closer to the
+  exact contraction: §4 for simple update, §8 for every truncation tried.
+- A converged environment in the gates brings the two BPs closer (§8), because less off-diagonal
+  remains for the χ BP to drop. Re-gauging after each step would make them coincide. But the
+  χ×χ BP improves only a little and stays farther from the reference than the χ BP. Agreement
+  between the two is a sign of consistency, not of accuracy.
+- So richer messages are not the route to accuracy. An improvement has to bring in what both BPs
+  ignore, the loops: loop corrections, or a controlled contraction such as the boundary MPS.
+
+Limits: the estimation error only (each BP against the exact contraction of its own tensors);
+11×11, χ=4, steps 10–30. The truncation error against the true dynamics (χ=2, the ladder) is open.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
