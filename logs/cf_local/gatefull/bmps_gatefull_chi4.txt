@@ -1,6 +1,7 @@
 # boundary MPS of the double layer, rows; mean abs / largest site difference against: the log (A), --compare (B), --exact (E), the previous D (dD)
-step  10  D   64  mean 0.04264  disc 1.2e-05  lnZ -0.0386 (rows -0.039..-0.038)  A 0.00179/0.0295  min +0.0e+00 max 0.7574  17s
-step  10  D  128  mean 0.04263  disc 1.0e-07  lnZ -0.0387 (rows -0.039..-0.039)  A 0.00180/0.0295  dD 0.00002/0.0008  min +0.0e+00 max 0.7574  74s
-step  20  D   64  mean 0.02998  disc 1.4e-05  lnZ +0.0601 (rows +0.057..+0.065)  A 0.00141/0.0118  min +0.0e+00 max 0.7915  21s
-step  20  D  128  mean 0.03002  disc 1.5e-07  lnZ +0.0644 (rows +0.064..+0.064)  A 0.00137/0.0120  dD 0.00005/0.0011  min +0.0e+00 max 0.7915  107s
-step  30  D   64  mean 0.03764  disc 2.1e-05  lnZ +0.1834 (rows +0.180..+0.190)  A 0.00324/0.0305  min +1.6e-15 max 0.6244  24s
+step  10  D   64  mean 0.04264  disc 1.2e-05  lnZ -0.0386 (rows -0.039..-0.038)  A 0.00179/0.0295  min +0.0e+00 max 0.7574  21s
+step  10  D  128  mean 0.04263  disc 1.0e-07  lnZ -0.0387 (rows -0.039..-0.039)  A 0.00180/0.0295  dD 0.00002/0.0008  min +0.0e+00 max 0.7574  100s
+step  20  D   64  mean 0.02998  disc 1.4e-05  lnZ +0.0601 (rows +0.057..+0.065)  A 0.00141/0.0118  min +0.0e+00 max 0.7915  27s
+step  20  D  128  mean 0.03002  disc 1.5e-07  lnZ +0.0644 (rows +0.064..+0.064)  A 0.00137/0.0120  dD 0.00005/0.0011  min +0.0e+00 max 0.7915  147s
+step  30  D   64  mean 0.03764  disc 2.1e-05  lnZ +0.1834 (rows +0.180..+0.190)  A 0.00324/0.0305  min +1.6e-15 max 0.6244  30s
+step  30  D  128  mean 0.03761  disc 4.2e-07  lnZ +0.1913 (rows +0.191..+0.192)  A 0.00327/0.0299  dD 0.00007/0.0016  min +1.6e-15 max 0.6244  150s

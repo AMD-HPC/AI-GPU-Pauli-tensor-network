@@ -1,0 +1,33 @@
+=== step 10  (11x11, max chi 4)
+  iterations: chi BP 23 (4.6e-13)  chixchi BP 30 (4.7e-13)  chi BP gauged 2 (6.3e-14), from identity 32 (7.2e-13)
+  mean n: chi 0.044121  chixchi 0.044429  chi gauged 0.044429  chixchi gauged 0.044429
+  |chixchi gauged - chixchi|max 6.97e-14   (gauge invariance of chi x chi)
+  |chi gauged - chixchi|max     7.11e-14   (the claim)
+  |chi gauged, from identity - chixchi|max 3.63e-14
+  |chi stored - chixchi|max     4.57e-03
+  off-diagonal share of chixchi messages: stored gauge median 0.000 max 0.030; BP gauge max 3.2e-14
+  vs reference D=128: chi stored  dS/S +0.0349  max|dn| 0.0277
+  vs reference D=128: chixchi     dS/S +0.0422  max|dn| 0.0295
+  vs reference D=128: chi gauged  dS/S +0.0422  max|dn| 0.0295
+=== step 20  (11x11, max chi 4)
+  iterations: chi BP 38 (5.5e-13)  chixchi BP 34 (9.5e-13)  chi BP gauged 1 (1.2e-14), from identity 81 (7.0e-13)
+  mean n: chi 0.030613  chixchi 0.031339  chi gauged 0.031339  chixchi gauged 0.031339
+  |chixchi gauged - chixchi|max 1.11e-15   (gauge invariance of chi x chi)
+  |chi gauged - chixchi|max     1.11e-15   (the claim)
+  |chi gauged, from identity - chixchi|max 2.10e-13
+  |chi stored - chixchi|max     6.26e-03
+  off-diagonal share of chixchi messages: stored gauge median 0.000 max 0.030; BP gauge max 1.7e-12
+  vs reference D=128: chi stored  dS/S +0.0192  max|dn| 0.0100
+  vs reference D=128: chixchi     dS/S +0.0433  max|dn| 0.0121
+  vs reference D=128: chi gauged  dS/S +0.0433  max|dn| 0.0121
+=== step 30  (11x11, max chi 4)
+  iterations: chi BP 36 (5.6e-13)  chixchi BP 81 (7.1e-13)  chi BP gauged 1 (1.5e-14), from identity 102 (8.8e-13)
+  mean n: chi 0.039723  chixchi 0.040859  chi gauged 0.040859  chixchi gauged 0.040859
+  |chixchi gauged - chixchi|max 3.00e-15   (gauge invariance of chi x chi)
+  |chi gauged - chixchi|max     2.89e-15   (the claim)
+  |chi gauged, from identity - chixchi|max 9.90e-01
+  |chi stored - chixchi|max     8.01e-03
+  off-diagonal share of chixchi messages: stored gauge median 0.000 max 0.038; BP gauge max 1.9e-12
+  vs reference D=128: chi stored  dS/S +0.0541  max|dn| 0.0226
+  vs reference D=128: chixchi     dS/S +0.0842  max|dn| 0.0299
+  vs reference D=128: chi gauged  dS/S +0.0842  max|dn| 0.0299

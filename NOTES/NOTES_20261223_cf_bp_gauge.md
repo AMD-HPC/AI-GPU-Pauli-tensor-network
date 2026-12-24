@@ -270,6 +270,59 @@ Results (Paolo, 23 Dec, 15:37 to 15:43):
 - The CPU is a water-cooled Threadripper. Main suspect: the power supply under load on every core.
 - Next: 8, then 16 threads, with `/usr/bin/time -v` (peak memory) and `sensors` (Tdie) watched.
 
+## 8. Results: three ways to truncate, each against its own exact reference (23 Dec, 16:31)
+
+Run by Paolo: `bash logs/cf_local/gatefull/run_cut6_all.sh`, CPU only, 4 threads, 15:50 to 16:31,
+no trouble. Outputs: `logs/cf_local/gatefull/bmps_gate*_chi4{.txt,_maps.txt}` and
+`bp_gauge_gate*_chi4.txt`. 11×11, χ=4, source at the centre, steps 10 / 20 / 30.
+
+The size error ΔS/S of each BP against the exact contraction (D=128) of *its own* tensors:
+
+| tensors truncated with | mean χ | χ BP | χ×χ BP | largest gap between the BPs | largest off-diagonal share |
+|---|---|---|---|---|---|
+| simple update, λ (the program) | 3.64 / 3.92 / 3.76 | +3.4 / +1.6 / +5.3% | +4.4 / +6.3 / +10.2% | 6.5 / 11.3 / 12.9 e-3 | 0.037 / 0.048 / 0.051 |
+| χ×χ BP environment, cut 1e-3 | 2.91 / 3.22 / 3.27 | +3.5 / +2.0 / +5.6% | +4.2 / +4.4 / +8.6% | 4.6 / 6.3 / 8.0 e-3 | 0.030 / 0.030 / 0.038 |
+| χ×χ BP environment, cut 1e-6 | 2.95 / 3.29 / 3.33 | +3.5 / +1.9 / +5.4% | +4.2 / +4.3 / +8.4% | 4.6 / 6.3 / 8.0 e-3 | 0.030 / 0.030 / 0.038 |
+| χ BP environment, cut 1e-6 | 2.95 / 3.28 / 3.35 | +3.5 / +2.7 / +6.3% | +4.2 / +4.1 / +8.6% | 4.5 / 4.2 / 6.7 e-3 | 0.031 / 0.030 / 0.038 |
+
+The exact maps of the tensor sets themselves (mean n): simple update 0.04348 / 0.03014 / 0.03723,
+the three others 0.0426 / 0.0300–0.0303 / 0.0376–0.0377. Largest site difference from simple
+update: 0.008 / 0.014–0.017 / 0.010–0.011.
+
+In every set, the χ BP brought to the BP gauge equals the χ×χ BP (10⁻¹³ to 10⁻¹⁵): the claim of
+§1 holds on all four.
+
+What this shows:
+
+1. **The cut does not matter.** Rows 2 and 3 agree to a few tenths of a percent. This confirms
+   the correction of §7.1.
+2. **Diagonal or full makes no difference to the environment either.** The χ BP environment and
+   the χ×χ environment give almost the same tensors, χ, errors and gaps. What matters is
+   replacing the simple-update bond weights λ (local: written by the last gate on each bond) with
+   a *converged* BP environment (global: the whole lattice, through the BP fixed point). The
+   question of §5 sharpens again: not "diagonal or full", but **local or converged**.
+3. **With a converged environment, the two BPs move towards each other from both sides.** The
+   χ×χ BP gets more accurate (step 20: +6.3 → +4.1–4.4%; step 30: +10.2 → +8.4–8.6%). The χ BP
+   gets slightly worse (step 20: +1.6 → +1.9–2.7%). The gap shrinks by 30–65%, and the
+   off-diagonal share by 20–40%. The χ BP's advantage shrinks, but it is still the closer of the
+   two.
+4. **The converged environment keeps about 20% fewer directions** (mean χ 2.95 against 3.64 at
+   step 10), with the same or better estimation error.
+5. **What this does not show.** Each reference is exact for its own tensors, so the table
+   measures the estimation error (the BP against the contraction of the stored state), not the
+   truncation error (the stored state against the true dynamics). The states differ from each
+   other by up to 0.017 per site. Which one is closer to the truth needs an exact reference of the
+   dynamics: 11×11 at χ=2 (exactly contractible), or the 7×41 ladder.
+
+Caveat for step 30: in the two cut-1e-6 sets, ln Z at D=128 spreads across rows (−0.21 to +0.19)
+although the map has converged (dD ≤ 4e-4). Steps 10 and 20 are solid.
+
+Next:
+- the truncation error, against the exact dynamics: χ=2 on 11×11 and the ladder, with
+  `NV_GATE_FULL`;
+- if the converged environment is closer to the truth, Dario's son runs the same code on the MI100
+  and at larger χ.
+
 ---
 
 *Paolo D'Alberto (AMD) · notes with Claude (Anthropic)*
