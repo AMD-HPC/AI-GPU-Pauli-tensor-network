@@ -84,6 +84,20 @@ def horizon(steps, data, N, pessimistic=False):
     return None
 
 
+BAND_COLORS = {1e4: "0.55", 1e6: "0.80"}
+
+
+def draw_bands(ax, opt):
+    """one grey band per budget: from the lowest optimistic threshold (n_e = N*S, over the
+    pairs) up to the pessimistic one (n_e = N, flat)."""
+    for N in BUDGETS:
+        ts = sorted(opt[N])
+        lo = np.array([min(opt[N][t]) for t in ts])
+        hi = np.full(len(ts), ks_threshold(N))
+        ax.fill_between(ts, lo, hi, color=BAND_COLORS[N], alpha=0.45, lw=0, zorder=0,
+                        label=BUDGET_LABELS[N] + r": $n_e$ from $NS$ to $N$")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -98,6 +112,7 @@ def main():
     ax = axes[0]
     print("11×11, chi x chi BP:")
     print(f"{'pair':>8}  {'horizon N=1e4 (n_e=N*S / n_e=N)':>32}  {'horizon N=1e6 (n_e=N*S / n_e=N)':>32}")
+    opt = {}
     for i, (chi_lo, chi_hi, lo, hi, _) in enumerate(PAIRS_11):
         steps, data = load_pair(lo, hi)
         steps = [t for t in steps if t <= a.tmax11]
@@ -107,11 +122,8 @@ def main():
         ax.semilogy(xs, ys, color=color, lw=1.5,
                     label=fr"$\chi={chi_lo}\to{chi_hi}$")
         for N in BUDGETS:
-            thr = np.array([ks_threshold(N * data[t]["S"]) for t in steps])
-            ax.semilogy(xs, thr, color=color, **BUDGET_STYLES[N])
-            h = horizon(steps, data, N)
-            if h is not None:
-                ax.axvline(h, color=color, lw=0.5, alpha=0.4)
+            for t in steps:
+                opt.setdefault(N, {}).setdefault(t, []).append(ks_threshold(N * data[t]["S"]))
         h4 = horizon(steps, data, 1e4)
         h6 = horizon(steps, data, 1e6)
         p4 = horizon(steps, data, 1e4, pessimistic=True)
@@ -128,19 +140,15 @@ def main():
     ax.xaxis.set_major_locator(ticker.MultipleLocator(5)); ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     # threshold legend entries
-    for N in BUDGETS:
-        ax.axhline(ks_threshold(N), color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"])
-    for N in BUDGETS:
-        ax.plot([], [], color="gray", label=BUDGET_LABELS[N] + r", $n_e=NS$", **BUDGET_STYLES[N])
-    for N in BUDGETS:
-        ax.plot([], [], color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"],
-                label=BUDGET_LABELS[N] + r", $n_e=N$")
-    ax.legend(fontsize=7, loc="lower right", ncol=2)
+    draw_bands(ax, opt)
+    ax.set_ylim(1e-6, 1)
+    ax.legend(fontsize=8, loc="lower right", ncol=2)
 
     # ── 21×21 panel ───────────────────────────────────────────────────────────
     ax = axes[1]
     print("\n21×21, chi BP:")
     print(f"{'pair':>8}  {'horizon N=1e4 (n_e=N*S / n_e=N)':>32}  {'horizon N=1e6 (n_e=N*S / n_e=N)':>32}")
+    opt = {}
     for i, (chi_lo, chi_hi, lo, hi, _) in enumerate(PAIRS_21):
         steps, data = load_pair(lo, hi)
         steps = [t for t in steps if t <= a.tmax21]
@@ -150,11 +158,8 @@ def main():
         ax.semilogy(xs, ys, color=color, lw=1.5,
                     label=fr"$\chi={chi_lo}\to{chi_hi}$")
         for N in BUDGETS:
-            thr = np.array([ks_threshold(N * data[t]["S"]) for t in steps])
-            ax.semilogy(xs, thr, color=color, **BUDGET_STYLES[N])
-            h = horizon(steps, data, N)
-            if h is not None:
-                ax.axvline(h, color=color, lw=0.5, alpha=0.4)
+            for t in steps:
+                opt.setdefault(N, {}).setdefault(t, []).append(ks_threshold(N * data[t]["S"]))
         h4 = horizon(steps, data, 1e4)
         h6 = horizon(steps, data, 1e6)
         p4 = horizon(steps, data, 1e4, pessimistic=True)
@@ -170,14 +175,9 @@ def main():
     ax.set_xlim(1, a.tmax21)
     ax.xaxis.set_major_locator(ticker.MultipleLocator(5)); ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
-    for N in BUDGETS:
-        ax.axhline(ks_threshold(N), color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"])
-    for N in BUDGETS:
-        ax.plot([], [], color="gray", label=BUDGET_LABELS[N] + r", $n_e=NS$", **BUDGET_STYLES[N])
-    for N in BUDGETS:
-        ax.plot([], [], color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"],
-                label=BUDGET_LABELS[N] + r", $n_e=N$")
-    ax.legend(fontsize=7, loc="lower right", ncol=2)
+    draw_bands(ax, opt)
+    ax.set_ylim(1e-6, 1)
+    ax.legend(fontsize=8, loc="lower right", ncol=2)
 
     fig.suptitle(
         r"Adequacy horizon: $d_\mathrm{KS}(\chi \to \chi')$ vs significance threshold at $N$ shots",
