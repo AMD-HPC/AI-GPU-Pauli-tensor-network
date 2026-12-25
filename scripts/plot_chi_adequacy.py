@@ -2,13 +2,17 @@
 """Direction F: the adequacy criterion as a measurement.
 
 For each consecutive pair (chi, next-chi), compute d_KS between the two n(v,t) maps at every
-step.  For a shot budget N, the KS significance threshold is 1.36*sqrt(2/n_e), n_e = N*S(t).
-The horizon at chi is the first step where d_KS crosses that threshold: before it, chi and
+step.  For a shot budget N, the KS significance threshold is 1.36*sqrt(2/n_e), with the
+effective sample size between two bounds (distances paper, Section 2):
+  n_e = N*S(t)  every site an independent sample (optimistic: lowest threshold, earliest horizon)
+  n_e = N       one site per shot                (pessimistic: flat threshold, latest horizon)
+The horizon at chi is the first step where d_KS crosses the threshold: before it, chi and
 next-chi produce maps that are indistinguishable at that budget; after it, the larger chi matters.
+The horizon is reported as a range [optimistic, pessimistic].
 
 Pairs used:
-  11x11, chi x chi BP:  2->3, 3->4, 4->6, 6->8   (logs/cf_local/ and logs/repro_fixed/normbp/)
-  21x21, chi BP:        20->30                      (logs/repro_fixed/normbp/)
+  11x11, chi x chi BP:  2->3, 3->4, 4->6, 6->8          (logs/cf_local/, logs/repro_fixed/normbp/)
+  21x21, chi BP:        4->8 ... 50->60, seven pairs     (logs/adequacy_sweep/, logs/repro_fixed/normbp/)
 
 Usage (repo root):
   python3 scripts/plot_chi_adequacy.py --out papers/distances/fig_chi_adequacy.png
@@ -69,10 +73,12 @@ def load_pair(lo, hi):
     return sorted(result), result
 
 
-def horizon(steps, data, N):
-    """first step where d_KS exceeds the KS threshold at budget N (using n_e = N*S)."""
+def horizon(steps, data, N, pessimistic=False):
+    """first step where d_KS exceeds the KS threshold at budget N
+    (n_e = N*S, or n_e = N if pessimistic)."""
     for t in steps:
-        thr = ks_threshold(N * data[t]["S"], alpha=0.05, two_sample=True)
+        ne = N if pessimistic else N * data[t]["S"]
+        thr = ks_threshold(ne, alpha=0.05, two_sample=True)
         if data[t]["ks"] > thr:
             return t
     return None
@@ -91,7 +97,7 @@ def main():
     # ── 11×11 panel ───────────────────────────────────────────────────────────
     ax = axes[0]
     print("11×11, chi x chi BP:")
-    print(f"{'pair':>8}  {'horizon N=1e4':>14}  {'horizon N=1e6':>14}")
+    print(f"{'pair':>8}  {'horizon N=1e4 (n_e=N*S / n_e=N)':>32}  {'horizon N=1e6 (n_e=N*S / n_e=N)':>32}")
     for i, (chi_lo, chi_hi, lo, hi, _) in enumerate(PAIRS_11):
         steps, data = load_pair(lo, hi)
         steps = [t for t in steps if t <= a.tmax11]
@@ -108,8 +114,11 @@ def main():
                 ax.axvline(h, color=color, lw=0.5, alpha=0.4)
         h4 = horizon(steps, data, 1e4)
         h6 = horizon(steps, data, 1e6)
-        print(f"  {chi_lo}->{chi_hi:>2}:  step {str(h4) if h4 else '>'+str(a.tmax11):>5}             "
-              f"step {str(h6) if h6 else '>'+str(a.tmax11):>5}")
+        p4 = horizon(steps, data, 1e4, pessimistic=True)
+        p6 = horizon(steps, data, 1e6, pessimistic=True)
+        fmt = lambda h: str(h) if h else '>' + str(a.tmax11)
+        print(f"  {chi_lo:>2}->{chi_hi:<2}:  steps {fmt(h4):>3} / {fmt(p4):>3}                  "
+              f"steps {fmt(h6):>3} / {fmt(p6):>3}")
 
     ax.set_title(r"11×11, $\chi\times\chi$ BP", fontsize=11)
     ax.set_xlabel("step $t$", fontsize=10)
@@ -120,13 +129,18 @@ def main():
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     # threshold legend entries
     for N in BUDGETS:
-        ax.plot([], [], color="gray", label=BUDGET_LABELS[N], **BUDGET_STYLES[N])
-    ax.legend(fontsize=8, loc="lower right")
+        ax.axhline(ks_threshold(N), color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"])
+    for N in BUDGETS:
+        ax.plot([], [], color="gray", label=BUDGET_LABELS[N] + r", $n_e=NS$", **BUDGET_STYLES[N])
+    for N in BUDGETS:
+        ax.plot([], [], color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"],
+                label=BUDGET_LABELS[N] + r", $n_e=N$")
+    ax.legend(fontsize=7, loc="lower right", ncol=2)
 
     # ── 21×21 panel ───────────────────────────────────────────────────────────
     ax = axes[1]
     print("\n21×21, chi BP:")
-    print(f"{'pair':>8}  {'horizon N=1e4':>14}  {'horizon N=1e6':>14}")
+    print(f"{'pair':>8}  {'horizon N=1e4 (n_e=N*S / n_e=N)':>32}  {'horizon N=1e6 (n_e=N*S / n_e=N)':>32}")
     for i, (chi_lo, chi_hi, lo, hi, _) in enumerate(PAIRS_21):
         steps, data = load_pair(lo, hi)
         steps = [t for t in steps if t <= a.tmax21]
@@ -143,8 +157,11 @@ def main():
                 ax.axvline(h, color=color, lw=0.5, alpha=0.4)
         h4 = horizon(steps, data, 1e4)
         h6 = horizon(steps, data, 1e6)
-        print(f"  {chi_lo}->{chi_hi}:  step {str(h4) if h4 else '>'+str(a.tmax21):>5}             "
-              f"step {str(h6) if h6 else '>'+str(a.tmax21):>5}")
+        p4 = horizon(steps, data, 1e4, pessimistic=True)
+        p6 = horizon(steps, data, 1e6, pessimistic=True)
+        fmt = lambda h: str(h) if h else '>' + str(a.tmax21)
+        print(f"  {chi_lo:>2}->{chi_hi:<2}:  steps {fmt(h4):>3} / {fmt(p4):>3}                  "
+              f"steps {fmt(h6):>3} / {fmt(p6):>3}")
 
     ax.set_title(r"21×21, $\chi$ BP", fontsize=11)
     ax.set_xlabel("step $t$", fontsize=10)
@@ -154,8 +171,13 @@ def main():
     ax.xaxis.set_major_locator(ticker.MultipleLocator(5)); ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     for N in BUDGETS:
-        ax.plot([], [], color="gray", label=BUDGET_LABELS[N], **BUDGET_STYLES[N])
-    ax.legend(fontsize=8, loc="lower right")
+        ax.axhline(ks_threshold(N), color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"])
+    for N in BUDGETS:
+        ax.plot([], [], color="gray", label=BUDGET_LABELS[N] + r", $n_e=NS$", **BUDGET_STYLES[N])
+    for N in BUDGETS:
+        ax.plot([], [], color="black", lw=1.4, alpha=0.55, ls=BUDGET_STYLES[N]["ls"],
+                label=BUDGET_LABELS[N] + r", $n_e=N$")
+    ax.legend(fontsize=7, loc="lower right", ncol=2)
 
     fig.suptitle(
         r"Adequacy horizon: $d_\mathrm{KS}(\chi \to \chi')$ vs significance threshold at $N$ shots",

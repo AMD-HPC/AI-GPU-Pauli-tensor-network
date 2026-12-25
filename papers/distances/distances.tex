@@ -38,9 +38,9 @@ site-by-site measures detect a single modified coupling.
 Beyond the toolkit, the distances give a budget-dependent criterion for the
 bond dimension: $\chi$ is adequate for an experiment of $N$ shots when its map
 cannot be told from that of a larger $\chi$ at that budget.  On a $21\times21$
-lattice with seven consecutive pairs from $\chi=4$ to $60$, the horizon grows
-monotonically from step~2 to step~9 and saturates at step~5 for $\chi\ge40$ at
-$10^6$ shots.  Against the exact
+lattice with seven consecutive pairs from $\chi=4$ to $60$, the step at which
+$\chi$ stops being adequate grows with $\chi$: from step~2 to steps~9--18 at
+$10^4$ shots, and more slowly, from step~2 to steps~5--6, at $10^6$ shots.  Against the exact
 value of the stored tensors, which a boundary contraction provides on an
 $11\times11$ lattice, the same distances measure the accuracy of the estimator
 itself: the error of the belief propagation becomes visible at $10^3$ to $10^5$
@@ -344,10 +344,24 @@ lattice for $\chi\in\{4,8,12,20,30,40,50,60\}$ and compute $d_{\mathrm{KS}}(\chi
 at each step against the threshold $1.36\sqrt{2/(N\bar{S})}$.
 Figure~\ref{fig:chi_adequacy} shows all seven consecutive pairs; the left panel repeats
 the analysis on $11\times11$ at $\chi\in\{2,3,4,6,8\}$ with the $\chi\times\chi$ BP.
-The horizon grows from step~2 (pair $4\to8$) to step~9 (pair $50\to60$) at $N=10^4$,
-and converges at $N=10^6$: both pairs $40\to50$ and $50\to60$ give horizon step~5,
-so beyond $\chi=40$ no additional bond dimension carries visible information to a
-$10^6$-shot experiment through step~4.
+Since $n_e$ lies between $N$ and $N\cdot S$ (Section~\ref{sec:defs}), each horizon is a
+range: the lower end uses $n_e=N\cdot S$, the upper end $n_e=N$.
+\begin{center}
+\begin{tabular}{lccccccc}
+\hline
+pair $\chi\to\chi'$ & $4\to8$ & $8\to12$ & $12\to20$ & $20\to30$ & $30\to40$ & $40\to50$ & $50\to60$\\
+\hline
+$N=10^4$ & 2 & 3--4 & 4--5 & 5--8 & 6--15 & 8--$>$20 & 9--18\\
+$N=10^6$ & 2 & 2 & 3 & 3--4 & 4--5 & 5 & 5--6\\
+\hline
+\end{tabular}
+\end{center}
+The horizon grows with $\chi$ at both budgets, quickly at $10^4$ shots and slowly at
+$10^6$.
+The growth is not an artefact of consecutive pairs moving closer together: against the
+fixed anchor $\chi=60$ (with $n_e=N\cdot S$) the horizons are steps 2, 3, 3, 5, 6, 7, 9
+at $10^4$ shots and 2, 2, 3, 3, 4, 4, 5 at $10^6$, for $\chi=4,\dots,50$.
+Whether the horizon at $10^6$ shots eventually stops moving would need $\chi>60$.
 On $11\times11$ no window of adequacy exists for the smallest pairs ($\chi=2\to3$,
 $3\to4$): small-$\chi$ truncation on a small lattice is too coarse to hide at any budget.
 
@@ -355,12 +369,15 @@ $3\to4$): small-$\chi$ truncation on a small lattice is too coarse to hide at an
 \centering
 \includegraphics[width=\textwidth]{fig_chi_adequacy.png}
 \caption{Adequacy horizon: $d_{\mathrm{KS}}(\chi\to\chi')$ (solid) against the significance
-threshold (dashed: $N=10^4$; dotted: $N=10^6$) at every step.
+threshold (dashed: $N=10^4$; dotted: $N=10^6$) at every step: thin coloured lines for
+$n_e=N\cdot S$ (one per pair), thick grey lines for $n_e=N$.
 \emph{Left}: $11\times11$, $\chi\times\chi$ BP, four pairs $\chi=2\to8$.
 \emph{Right}: $21\times21$, $\chi$ BP, seven pairs $\chi=4\to60$.
 The first step where the solid line crosses the threshold is the adequacy horizon at that budget;
-vertical ticks mark the horizon steps.
-At $N=10^6$ on $21\times21$ the horizon saturates at step~5 for $\chi\ge40$.
+vertical ticks mark the horizon steps for $n_e=N\cdot S$.
+The spike of the pair $50\to60$ at step~18 is a one-step failure of the $\chi=60$ run
+(the size jumps from 30 to 74 and back to 33); the smoothness rail of
+Section~\ref{sec:rail} flags it, and it changes no horizon.
 Script: \texttt{scripts/plot\_chi\_adequacy.py}.}
 \label{fig:chi_adequacy}
 \end{figure}
@@ -584,9 +601,8 @@ The distances give a criterion: $\chi$ is adequate for an experiment of $N$ shot
 when its map cannot be told from that of a larger $\chi$ at that budget
 (Section~\ref{sec:chi}).
 Measured across seven consecutive pairs from $\chi=4$ to $60$ on $21\times21$,
-the horizon grows monotonically and converges at $N=10^6$: for $\chi\ge40$ the
-whole wave through step~4 is equivalent to the larger bond dimension at a
-$10^6$-shot budget, the first quantitative instance of adequacy convergence.
+the horizon grows with $\chi$ at both budgets, quickly at $10^4$ shots and slowly at
+$10^6$: at $10^6$ shots, even $\chi=50$ is adequate only through step~4 or~5.
 It is a criterion of adequacy for a budget, not of convergence: on $21\times21$,
 $\chi=20$ and $\chi=30$ produce distributions that differ substantially, but through
 the first three steps neither exceeds the adequacy threshold at $10^6$ shots.

@@ -87,3 +87,27 @@ Suggested §3.3 addition:
 ---
 
 *Paolo D'Alberto (AMD) · Claude (Anthropic)*
+
+---
+
+## Revision (CF, 25 Dec 2026)
+
+Agreed with Paolo after review:
+
+1. **"Saturates at step 5 for χ ≥ 40 at 10⁶" was removed.** It rested on two pairs giving the
+   same whole step. Against the fixed anchor χ=60 the 10⁶ horizon is still moving
+   (χ = 4…50: 2, 2, 3, 3, 4, 4, 5), and with n_e = N the pair 50→60 gives 6. The paper now says
+   the horizon grows slowly at 10⁶; whether it stops needs χ > 60.
+2. **Both bounds on n_e.** The figure adds flat lines for n_e = N (pessimistic); the paper gives
+   each horizon as a range [n_e = N·S, n_e = N]:
+
+   | pair | 4→8 | 8→12 | 12→20 | 20→30 | 30→40 | 40→50 | 50→60 |
+   |---|---|---|---|---|---|---|---|
+   | N=10⁴ | 2 | 3–4 | 4–5 | 5–8 | 6–15 | 8–>20 | 9–18 |
+   | N=10⁶ | 2 | 2 | 3 | 3–4 | 4–5 | 5 | 5–6 |
+
+3. **The spike at step 18 (pair 50→60)** is a one-step failure of the χ=60 k3 run (size 30.1 →
+   73.7 → 32.8); the caption says so and points to the smoothness rail.
+
+Also: both panels end at step 20 (`--tmax11`, `--tmax21`). The k1/k3 mix in the 30→40 pair is
+not mentioned in the paper: the 1-card vs 3-card agreement was already shown.
