@@ -137,7 +137,7 @@ def main():
     ax.set_ylabel(r"$d_\mathrm{KS}(\chi \to \chi')$", fontsize=10)
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
     ax.set_xlim(1, a.tmax11)
-    ax.xaxis.set_major_locator(ticker.MultipleLocator(5)); ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
+    ax.set_xscale('log'); ax.xaxis.set_major_locator(ticker.FixedLocator([1, 2, 3, 5, 10, 20])); ax.xaxis.set_major_formatter(ticker.ScalarFormatter()); ax.xaxis.set_minor_locator(ticker.FixedLocator(range(1, 21))); ax.xaxis.set_minor_formatter(ticker.NullFormatter())
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     # threshold legend entries
     draw_bands(ax, opt)
@@ -173,7 +173,7 @@ def main():
     ax.set_ylabel(r"$d_\mathrm{KS}(\chi \to \chi')$", fontsize=10)
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
     ax.set_xlim(1, a.tmax21)
-    ax.xaxis.set_major_locator(ticker.MultipleLocator(5)); ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
+    ax.set_xscale('log'); ax.xaxis.set_major_locator(ticker.FixedLocator([1, 2, 3, 5, 10, 20])); ax.xaxis.set_major_formatter(ticker.ScalarFormatter()); ax.xaxis.set_minor_locator(ticker.FixedLocator(range(1, 21))); ax.xaxis.set_minor_formatter(ticker.NullFormatter())
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     draw_bands(ax, opt)
     ax.set_ylim(1e-6, 1)
