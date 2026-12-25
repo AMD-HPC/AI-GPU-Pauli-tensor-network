@@ -82,6 +82,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="papers/distances/fig_chi_adequacy.png")
+    ap.add_argument("--tmax11", type=int, default=20, help="last step shown, 11x11 panel")
+    ap.add_argument("--tmax21", type=int, default=20, help="last step shown, 21x21 panel (the sweep runs stop at 20)")
     a = ap.parse_args()
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
@@ -92,6 +94,7 @@ def main():
     print(f"{'pair':>8}  {'horizon N=1e4':>14}  {'horizon N=1e6':>14}")
     for i, (chi_lo, chi_hi, lo, hi, _) in enumerate(PAIRS_11):
         steps, data = load_pair(lo, hi)
+        steps = [t for t in steps if t <= a.tmax11]
         xs = np.array(steps)
         ys = np.array([data[t]["ks"] for t in steps])
         color = CMAP(i)
@@ -105,14 +108,15 @@ def main():
                 ax.axvline(h, color=color, lw=0.5, alpha=0.4)
         h4 = horizon(steps, data, 1e4)
         h6 = horizon(steps, data, 1e6)
-        print(f"  {chi_lo}->{chi_hi:>2}:  step {str(h4) if h4 else '>40':>5}             "
-              f"step {str(h6) if h6 else '>40':>5}")
+        print(f"  {chi_lo}->{chi_hi:>2}:  step {str(h4) if h4 else '>'+str(a.tmax11):>5}             "
+              f"step {str(h6) if h6 else '>'+str(a.tmax11):>5}")
 
     ax.set_title(r"11×11, $\chi\times\chi$ BP", fontsize=11)
     ax.set_xlabel("step $t$", fontsize=10)
     ax.set_ylabel(r"$d_\mathrm{KS}(\chi \to \chi')$", fontsize=10)
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
-    ax.set_xlim(1, 40)
+    ax.set_xlim(1, a.tmax11)
+    ax.xaxis.set_major_locator(ticker.MultipleLocator(5)); ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     # threshold legend entries
     for N in BUDGETS:
@@ -125,6 +129,7 @@ def main():
     print(f"{'pair':>8}  {'horizon N=1e4':>14}  {'horizon N=1e6':>14}")
     for i, (chi_lo, chi_hi, lo, hi, _) in enumerate(PAIRS_21):
         steps, data = load_pair(lo, hi)
+        steps = [t for t in steps if t <= a.tmax21]
         xs = np.array(steps)
         ys = np.array([data[t]["ks"] for t in steps])
         color = CMAP(i)
@@ -138,14 +143,15 @@ def main():
                 ax.axvline(h, color=color, lw=0.5, alpha=0.4)
         h4 = horizon(steps, data, 1e4)
         h6 = horizon(steps, data, 1e6)
-        print(f"  {chi_lo}->{chi_hi}:  step {str(h4) if h4 else '>60':>5}             "
-              f"step {str(h6) if h6 else '>60':>5}")
+        print(f"  {chi_lo}->{chi_hi}:  step {str(h4) if h4 else '>'+str(a.tmax21):>5}             "
+              f"step {str(h6) if h6 else '>'+str(a.tmax21):>5}")
 
     ax.set_title(r"21×21, $\chi$ BP", fontsize=11)
     ax.set_xlabel("step $t$", fontsize=10)
     ax.set_ylabel(r"$d_\mathrm{KS}(\chi \to \chi')$", fontsize=10)
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
-    ax.set_xlim(1, 60)
+    ax.set_xlim(1, a.tmax21)
+    ax.xaxis.set_major_locator(ticker.MultipleLocator(5)); ax.xaxis.set_minor_locator(ticker.MultipleLocator(1))
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     for N in BUDGETS:
         ax.plot([], [], color="gray", label=BUDGET_LABELS[N], **BUDGET_STYLES[N])
