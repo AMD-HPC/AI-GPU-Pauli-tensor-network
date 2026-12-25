@@ -103,6 +103,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="papers/distances/fig_chi_adequacy.png")
     ap.add_argument("--tmax11", type=int, default=20, help="last step shown, 11x11 panel")
+    ap.add_argument("--tmin21", type=int, default=2, help="first step shown, 21x21 panel (at step 1 every pair is ~0)")
     ap.add_argument("--tmax21", type=int, default=20, help="last step shown, 21x21 panel (the sweep runs stop at 20)")
     a = ap.parse_args()
 
@@ -172,7 +173,7 @@ def main():
     ax.set_xlabel("step $t$", fontsize=10)
     ax.set_ylabel(r"$d_\mathrm{KS}(\chi \to \chi')$", fontsize=10)
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
-    ax.set_xlim(1, a.tmax21)
+    ax.set_xlim(a.tmin21, a.tmax21)
     ax.set_xscale('log'); ax.xaxis.set_major_locator(ticker.FixedLocator([1, 2, 3, 5, 10, 20])); ax.xaxis.set_major_formatter(ticker.ScalarFormatter()); ax.xaxis.set_minor_locator(ticker.FixedLocator(range(1, 21))); ax.xaxis.set_minor_formatter(ticker.NullFormatter())
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     draw_bands(ax, opt)
