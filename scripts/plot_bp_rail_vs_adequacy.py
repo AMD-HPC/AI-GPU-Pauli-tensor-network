@@ -57,7 +57,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="papers/distances/fig_bp_rail.png")
-    ap.add_argument("--tmax", type=int, default=25)
+    ap.add_argument("--tmax", type=int, default=22)
     a = ap.parse_args()
 
     chi50_log = f"{AQ}/21x21_chi50_k3_40steps.log"
@@ -89,13 +89,13 @@ def main():
     ax.set_xlabel("step $t$", fontsize=10)
     ax.set_ylabel(r"$d_\mathrm{KS}$", fontsize=10)
     ax.set_title(r"BP self-rail vs adequacy: $\chi=50\to60$", fontsize=10)
-    ax.set_xlim(2, a.tmax)
+    ax.set_xlim(5, a.tmax)
     ax.set_ylim(1e-6, 1)
-    ticks = [t for t in [2, 3, 5, 10, 20, 25] if t <= a.tmax]
+    ticks = [t for t in [5, 10, 20, 22] if t <= a.tmax]
     ax.set_xscale("log")
     ax.xaxis.set_major_locator(ticker.FixedLocator(ticks))
     ax.xaxis.set_major_formatter(ticker.ScalarFormatter())
-    ax.xaxis.set_minor_locator(ticker.FixedLocator(range(2, a.tmax + 1)))
+    ax.xaxis.set_minor_locator(ticker.FixedLocator(range(5, a.tmax + 1)))
     ax.xaxis.set_minor_formatter(ticker.NullFormatter())
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
