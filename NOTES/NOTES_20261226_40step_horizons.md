@@ -24,15 +24,20 @@ chi=60 k3 40-step: done (exit=0, C_NL 40 = +0.078803)
 
 **chi=40→50:** h_N = 22 (resolved; old paper had ">20"). h_NS = 8 unchanged.
 
-**chi=50→60:** h_NS = 9. The 40-step chi=60 log still has the step-18 spike in
-PAULI_NLOC (S: 30→74→33), identical to the original 20-step run — the spike is
-reproducible. With the spike excluded, d_KS is below the pessimistic threshold for
-all 28 clean steps (19–28): **h_N (spike-excluded) > 28**. Paper uses ">28" for
-the right bound of chi=50→60 at N=10^4.
+**chi=50→60:** h_NS = 9. The 40-step chi=60 log has two BP convergence failures:
 
-A companion figure `scripts/plot_bp_rail_vs_adequacy.py` shows the chi=60 self-rail
-spikes at steps 17→18 and 18→19, confirming the spike is a BP convergence transient,
-not a physics change between chi=50 and chi=60.
+1. **Step 18 (transient):** S: 30→74→33. One step, recovers fully by step 20.
+   This is the known spike. Cross-KS at step 18 = 0.484 (above threshold), excluded.
+
+2. **Step 22→23+ (persistent):** S: 34→78→78→32→116→88→197→... Chi=60 is
+   unreliable from step 23 onward. Cross-KS at step 23 = 0.468, step 24 = 0.479.
+
+Clean cross-KS window (chi=50→60): steps 19–22 (four steps, all below 0.019 threshold).
+**h_N (spike-excluded) = ">22"**. Paper table: "9-->22".
+
+A companion figure `scripts/plot_bp_rail_vs_adequacy.py` (tmax=22, steps 5–22)
+shows the chi=60 self-rail spikes at steps 18/19, the clean recovery at steps 20–22,
+and the cross-KS spike at step 18. The figure ends before the second failure.
 
 ## Late-step BP convergence failures
 
@@ -61,11 +66,12 @@ QR race fix (7ac8e36).
 
 ## Paper updates applied
 
-- Table: chi=40→50 "8--22"; chi=50→60 "9-->28"
-- Text: "beyond the 20-step run" → "beyond 28 steps"
-- Caption: ">20" → ">28"; references companion figure
+- Table: chi=40→50 "8--22"; chi=50→60 "9-->22"
+- Text: "beyond the 20-step run" → "beyond step 22"
+- Caption: ">20" → ">22"; notes second failure begins at step 23; references companion figure
 - New companion figure: `fig_bp_rail.png` (script `plot_bp_rail_vs_adequacy.py`)
-- Figure shows chi=50 self-rail (smooth), chi=60 self-rail (spikes at 18/19), cross-KS (spikes at 18)
+  - Steps 5–22 (clean window); chi=50 self-rail (smooth blue), chi=60 self-rail
+    (spikes at 18/19 then returns pink), cross-KS (spikes at 18, recovers green)
 - Logs force-added: chi40, chi50, chi60 k3 40-step
 
 ---
