@@ -57,7 +57,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="papers/distances/fig_bp_rail.png")
-    ap.add_argument("--tmax", type=int, default=20)
+    ap.add_argument("--tmax", type=int, default=25)
     a = ap.parse_args()
 
     chi50_log = f"{AQ}/21x21_chi50_k3_40steps.log"
@@ -69,9 +69,7 @@ def main():
 
     fig, ax = plt.subplots(figsize=(5.5, 3.8))
 
-    CMAP = plt.cm.tab10
     # self-rail steps are keyed by the earlier step t (represents t->t+1 transition)
-    # plot at x = t + 0.5 for the midpoint, or just at t+1 (the step being "corrupted")
     # convention: plot rail[t] at x = t+1 (the step that arrives corrupted)
     xs50 = sorted(rail50); ys50 = [rail50[t] for t in xs50]
     xs60 = sorted(rail60); ys60 = [rail60[t] for t in xs60]
@@ -86,14 +84,14 @@ def main():
 
     # mark step 18 with a vertical dashed line
     ax.axvline(18, color="0.5", lw=0.8, ls=":", zorder=0)
-    ax.text(18.2, 0.6, "step 18", fontsize=8, color="0.4", va="top")
+    ax.text(18.2, 0.5, "step 18", fontsize=8, color="0.4", va="top")
 
     ax.set_xlabel("step $t$", fontsize=10)
     ax.set_ylabel(r"$d_\mathrm{KS}$", fontsize=10)
     ax.set_title(r"BP self-rail vs adequacy: $\chi=50\to60$", fontsize=10)
     ax.set_xlim(2, a.tmax)
     ax.set_ylim(1e-6, 1)
-    ticks = [t for t in [2, 3, 5, 10, 20] if t <= a.tmax]
+    ticks = [t for t in [2, 3, 5, 10, 20, 25] if t <= a.tmax]
     ax.set_xscale("log")
     ax.xaxis.set_major_locator(ticker.FixedLocator(ticks))
     ax.xaxis.set_major_formatter(ticker.ScalarFormatter())
