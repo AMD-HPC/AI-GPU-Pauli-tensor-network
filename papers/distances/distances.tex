@@ -351,7 +351,7 @@ range: the lower end uses $n_e=N\cdot S$, the upper end $n_e=N$.
 \hline
 pair $\chi\to\chi'$ & $4\to8$ & $8\to12$ & $12\to20$ & $20\to30$ & $30\to40$ & $40\to50$ & $50\to60$\\
 \hline
-$N=10^4$ & 2 & 3--4 & 4--5 & 5--8 & 6--15 & 8--22 & 9--$>$20\\
+$N=10^4$ & 2 & 3--4 & 4--5 & 5--8 & 6--15 & 8--22 & 9--$>$28\\
 $N=10^6$ & 2 & 2 & 3 & 3--4 & 4--5 & 5 & 5--6\\
 \hline
 \end{tabular}
@@ -364,7 +364,7 @@ at $10^4$ shots and 2, 2, 3, 3, 4, 4, 5 at $10^6$, for $\chi=4,\dots,50$.
 Whether the horizon at $10^6$ shots eventually stops moving would need $\chi>60$.
 At $10^4$ shots and $\chi\ge40$, the simulation cannot be told from a larger bond
 dimension for at least 8 steps ($n_e=N\cdot S$); the pessimistic bound ($n_e=N$) gives
-step~22 for $\chi=40\to50$ and is beyond the 20-step run for $\chi=50\to60$.
+step~22 for $\chi=40\to50$ and beyond step~28 for $\chi=50\to60$.
 The point is less the numbers than that they exist: which $\chi$, for how many steps, at
 what budget, has so far been answered by experience, and the distances turn it into a
 measurement with stated assumptions.
@@ -383,9 +383,24 @@ The step where a solid line enters a band is the earliest horizon at that budget
 where it leaves the band upward the latest (the ranges in the table above).
 The one-step spike of $\chi=50\to60$ at step~18 is a systematic transient in PAULI\_NLOC
 for $\chi=60$ (size $30\to74\to33$, absent in CHISTAT and $C(t)$); it is excluded from
-the horizon, so the right bound for that pair is $>$20.
+the horizon, so the right bound for that pair is $>$28 (Figure~\ref{fig:bp_rail}).
 Script: \texttt{scripts/plot\_chi\_adequacy.py}.}
 \label{fig:chi_adequacy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{fig_bp_rail.png}
+\caption{Step-to-step self-rail $d_{\mathrm{KS}}(t{\to}t{+}1)$ for $\chi=50$ (blue dashed)
+and $\chi=60$ (pink dashed), together with the adequacy cross-KS $d_{\mathrm{KS}}(\chi=50{\to}60)$
+(green solid) on $21\times21$.
+The $\chi=60$ self-rail spikes at steps $17{\to}18$ and $18{\to}19$ (plotted at the
+arriving step, $t{+}1$) while the $\chi=50$ self-rail is smooth throughout.
+The adequacy cross-KS spikes correspondingly at step~18, confirming that the step-18
+anomaly is a BP convergence transient in $\chi=60$, not a physics difference between the
+two bond dimensions.
+Script: \texttt{scripts/plot\_bp\_rail\_vs\_adequacy.py}.}
+\label{fig:bp_rail}
 \end{figure}
 
 The bond dimension changes the distribution 3--4 times more than the choice of

@@ -4,15 +4,13 @@
 
 Continuing from `NOTES_20261224_chi_adequacy_sweep.md`.
 
-## Status
+## Status — COMPLETE
 
 chi=40 k3 40-step: done (exit=0, C_NL 40 = +0.054641)
 chi=50 k3 40-step: done (exit=0, C_NL 40 = +0.060527)
-chi=60 k3 40-step: RUNNING at step 12/40 (~47 min remaining)
+chi=60 k3 40-step: done (exit=0, C_NL 40 = +0.078803)
 
-## Horizon results so far (2D KS, plot_chi_adequacy.py)
-
-Script run with `--tmax21 28` on current logs (chi=60 had 12 steps):
+## Final horizon results (2D KS, check_horizons2_tmp.py on 28 common steps)
 
 | pair | N=10^4 (n_e=N*S / n_e=N) | N=10^6 (n_e=N*S / n_e=N) |
 |------|--------------------------|--------------------------|
@@ -22,17 +20,19 @@ Script run with `--tmax21 28` on current logs (chi=60 had 12 steps):
 | 20→30| 5 / 8                    | 3 / 4                    |
 | 30→40| 6 / 15                   | 4 / 5                    |
 | 40→50| **8 / 22**               | **5 / 5**                |
-| 50→60| **9 / >14**              | **5 / 6**                |
+| 50→60| **9 / 18 (spike)**       | **5 / 6**                |
 
-Old paper values: chi=40→50 "8--$>$20" and "5"; chi=50→60 "9--18" and "5--6".
+**chi=40→50:** h_N = 22 (resolved; old paper had ">20"). h_NS = 8 unchanged.
 
-**Key change:** chi=40→50 N=10^4 h_N = 22 (not ">20"). The 40-step run resolved the
-second bound: at N=10^4 and n_e=N (most conservative), chi=40 and chi=50 are distinguishable
-from step 22. h_NS = 8 is unchanged (same as the old 20-step result).
+**chi=50→60:** h_NS = 9. The 40-step chi=60 log still has the step-18 spike in
+PAULI_NLOC (S: 30→74→33), identical to the original 20-step run — the spike is
+reproducible. With the spike excluded, d_KS is below the pessimistic threshold for
+all 28 clean steps (19–28): **h_N (spike-excluded) > 28**. Paper uses ">28" for
+the right bound of chi=50→60 at N=10^4.
 
-**chi=50→60 N=10^4 h_N pending:** h_NS = 9 is confirmed. h_N is >14 at time of writing
-(chi=60 at step 14). The old "18" was the step-18 BP glitch in the chi=60 k3 20-step run;
-the 40-step rerun should not have it (`21x21_chi60_k3_rerun.log` showed no spike).
+A companion figure `scripts/plot_bp_rail_vs_adequacy.py` shows the chi=60 self-rail
+spikes at steps 17→18 and 18→19, confirming the spike is a BP convergence transient,
+not a physics change between chi=50 and chi=60.
 
 ## Late-step BP convergence failures
 
@@ -59,13 +59,14 @@ chi=40 and chi=50: both 20-step and 40-step runs produce IDENTICAL n(v,t) at all
 steps (max|diff| = 0.00e+00 for every step checked). The runs are deterministic after the
 QR race fix (7ac8e36).
 
-## Next
+## Paper updates applied
 
-1. chi=60 k3 40-step finishes → run `plot_chi_adequacy.py --tmax21 40` → get chi=50→60 h_N
-2. Update paper table: "8--$>$20" → "8--22" for chi=40→50
-3. Update paper text: "for all 20 steps" → more precise statement
-4. Regenerate figure with --tmax21 40
-5. Force-add logs, commit and push
+- Table: chi=40→50 "8--22"; chi=50→60 "9-->28"
+- Text: "beyond the 20-step run" → "beyond 28 steps"
+- Caption: ">20" → ">28"; references companion figure
+- New companion figure: `fig_bp_rail.png` (script `plot_bp_rail_vs_adequacy.py`)
+- Figure shows chi=50 self-rail (smooth), chi=60 self-rail (spikes at 18/19), cross-KS (spikes at 18)
+- Logs force-added: chi40, chi50, chi60 k3 40-step
 
 ---
 
