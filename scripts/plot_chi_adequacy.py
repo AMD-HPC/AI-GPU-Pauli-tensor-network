@@ -46,9 +46,9 @@ PAIRS_21 = [
     (8,  12, f"{AQ}/21x21_chi8_chi_keep.log",                    f"{AQ}/21x21_chi12_chi_keep.log",                  "21×21"),
     (12, 20, f"{AQ}/21x21_chi12_chi_keep.log",                   f"{NB}/21x21_k1_chi20_c10_10_chi_keep.log",        "21×21"),
     (20, 30, f"{NB}/21x21_k1_chi20_c10_10_chi_keep.log",         f"{NB}/21x21_k1_chi30_c10_10_chi_keep.log",        "21×21"),
-    (30, 40, f"{NB}/21x21_k1_chi30_c10_10_chi_keep.log",         f"{AQ}/21x21_chi40_k3_chi_keep.log",               "21×21"),  # chi=30: k1 (repro_fixed); chi=40: k3
-    (40, 50, f"{AQ}/21x21_chi40_k3_chi_keep.log",               f"{AQ}/21x21_chi50_k3_chi_keep.log",               "21×21"),  # both k3
-    (50, 60, f"{AQ}/21x21_chi50_k3_chi_keep.log",               f"{AQ}/21x21_chi60_k3_chi_keep.log",               "21×21"),  # both k3
+    (30, 40, f"{NB}/21x21_k1_chi30_c10_10_chi_keep.log",         f"{AQ}/21x21_chi40_k3_40steps.log",                "21×21"),  # chi=30: k1 20-step; chi=40: k3 40-step
+    (40, 50, f"{AQ}/21x21_chi40_k3_40steps.log",               f"{AQ}/21x21_chi50_k3_40steps.log",               "21×21"),  # both k3 40-step
+    (50, 60, f"{AQ}/21x21_chi50_k3_40steps.log",               f"{AQ}/21x21_chi60_k3_40steps.log",               "21×21"),  # both k3 40-step
 ]
 
 BUDGETS = [1e4, 1e6]
@@ -138,7 +138,8 @@ def main():
     ax.set_ylabel(r"$d_\mathrm{KS}(\chi \to \chi')$", fontsize=10)
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
     ax.set_xlim(1, a.tmax11)
-    ax.set_xscale('log'); ax.xaxis.set_major_locator(ticker.FixedLocator([1, 2, 3, 5, 10, 20])); ax.xaxis.set_major_formatter(ticker.ScalarFormatter()); ax.xaxis.set_minor_locator(ticker.FixedLocator(range(1, 21))); ax.xaxis.set_minor_formatter(ticker.NullFormatter())
+    tmax11_ticks = [t for t in [1, 2, 3, 5, 10, 20, 30, 40] if t <= a.tmax11 + 1]
+    ax.set_xscale('log'); ax.xaxis.set_major_locator(ticker.FixedLocator(tmax11_ticks)); ax.xaxis.set_major_formatter(ticker.ScalarFormatter()); ax.xaxis.set_minor_locator(ticker.FixedLocator(range(1, a.tmax11 + 2))); ax.xaxis.set_minor_formatter(ticker.NullFormatter())
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     # threshold legend entries
     draw_bands(ax, opt)
@@ -174,7 +175,8 @@ def main():
     ax.set_ylabel(r"$d_\mathrm{KS}(\chi \to \chi')$", fontsize=10)
     ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
     ax.set_xlim(a.tmin21, a.tmax21)
-    ax.set_xscale('log'); ax.xaxis.set_major_locator(ticker.FixedLocator([1, 2, 3, 5, 10, 20])); ax.xaxis.set_major_formatter(ticker.ScalarFormatter()); ax.xaxis.set_minor_locator(ticker.FixedLocator(range(1, 21))); ax.xaxis.set_minor_formatter(ticker.NullFormatter())
+    tmax21_ticks = [t for t in [1, 2, 3, 5, 10, 20, 30, 40] if t <= a.tmax21 + 1]
+    ax.set_xscale('log'); ax.xaxis.set_major_locator(ticker.FixedLocator(tmax21_ticks)); ax.xaxis.set_major_formatter(ticker.ScalarFormatter()); ax.xaxis.set_minor_locator(ticker.FixedLocator(range(1, a.tmax21 + 2))); ax.xaxis.set_minor_formatter(ticker.NullFormatter())
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     draw_bands(ax, opt)
     ax.set_ylim(1e-6, 1)
