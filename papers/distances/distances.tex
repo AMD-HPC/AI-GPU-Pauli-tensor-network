@@ -259,13 +259,21 @@ quantify; the next sections introduce further BP variants and bond-dimension com
 \subsection{Two estimators: the \texorpdfstring{$\chi$}{chi} BP against the \texorpdfstring{$\chi\times\chi$}{chi x chi} BP}
 \label{sec:twobp}
 
-Belief propagation on a tensor network passes messages between bonds.
-The message along a bond is its environment: a $\chi\times\chi$ table of overlaps
-between the $\chi$ directions of the bond as seen through the rest of the lattice.
-The \emph{$\chi\times\chi$ BP} keeps the whole table.
-The \emph{$\chi$ BP} keeps only its diagonal; this is the diagonal approximation
-of~\cite{dalberto2026review}, exact on a lattice without loops and cheaper by a
-factor of order $\chi$ per update.
+The Pauli weight $n(v,t) = \langle\psi|P_v|\psi\rangle$ is an inner product:
+computing it contracts the bra and ket networks into a doubled tensor network whose
+bonds carry dimension $\chi^2$.
+Belief propagation on this doubled network passes messages between bonds; the message
+along a bond is its environment, a $\chi\times\chi$ table of overlaps between the
+$\chi$ directions of the bond as seen through the rest of the lattice.
+The \emph{$\chi\times\chi$ BP} keeps the whole table --- it is the natural estimator
+for the doubled network.
+The \emph{$\chi$ BP} keeps only its diagonal; in a canonical (Vidal) gauge, diagonal
+messages are an exact fixed point of the $\chi\times\chi$ BP, so the two agree.
+As the wave spreads, loops pull the gauge away from canonical and the off-diagonal
+entries of the environment grow; the $\chi$ BP then accumulates error while the
+$\chi\times\chi$ BP does not.
+The diagonal approximation is cheaper by a factor of order $\chi$ per update
+and was used in~\cite{dalberto2026review}.
 Both run on the same stored tensors; the question is whether the two distributions
 $p(v,t)$ they produce differ, and by how much.
 Table~\ref{tab:twobp} compares the two estimators step by step, $21\times 21$, $\chi=20$.
