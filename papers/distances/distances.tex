@@ -30,16 +30,20 @@ acts on site $v$ at step $t$ and, on a lattice, it is a multi-dimensional
 probability time series.  Comparing two such maps as distributions reveals
 structure that scalar summaries miss and admits a statistical interpretation:
 given a budget of $N$ shots, one can assign $p$-values and confidence
-intervals to any observed difference.  We calibrate a set of non-parametric
-distances on differences we introduced ourselves --- a change of estimator, a
-change of bond dimension, and one to eight modified couplings in a seismic scan
---- and find that CDF measures serve the quality of the whole wave while
-site-by-site measures detect a single modified coupling.
+intervals to any observed difference.
+Tensor networks approximate operator spreading by truncating the bond dimension;
+any such simulation is subject to three natural sources of variation: the choice
+of estimator, the bond dimension itself, and local coupling perturbations.
+We introduce non-parametric distances to measure how much the Pauli-weight
+distribution changes under each, using a seismic scan of one to eight modified
+couplings as a controlled ground truth, and find that CDF measures track the
+quality of the whole spreading wave while site-by-site measures locate a single
+modified coupling.
 Beyond the toolkit, the distances give a budget-dependent criterion for the
 bond dimension: $\chi$ is adequate for an experiment of $N$ shots when its map
 cannot be told from that of a larger $\chi$ at that budget.  On a $21\times21$
 lattice with seven consecutive pairs from $\chi=4$ to $60$, the step at which
-$\chi$ stops being adequate grows with $\chi$: from step~2 to steps~9--18 at
+$\chi$ stops being adequate grows with $\chi$: from step~2 to steps~9--22 at
 $10^4$ shots, and more slowly, from step~2 to steps~5--6, at $10^6$ shots.  Against the exact
 value of the stored tensors, which a boundary contraction provides on an
 $11\times11$ lattice, the same distances measure the accuracy of the estimator
