@@ -189,6 +189,9 @@ the goal here is to put that understanding on a statistical footing.
 Our simulation of the kicked XXZ circuit advances one circuit layer at a time and,
 at every step, estimates $n(v,t)$ with a belief propagation (BP) that starts from the
 messages of the step before.
+When the bond dimension $\chi$ grows during a run, the messages must be extended:
+the \emph{kept} variant pads them with zeros and continues, while the \emph{restart}
+variant re-initialises all messages from scratch at each bond-dimension change.
 It is therefore natural to measure the distance between consecutive steps $n(v,t)$
 and $n(v,t+1)$ of the same run: a smooth physical evolution should produce small,
 nearly uniform changes, while a failure of the fixed point --- a change of BP
