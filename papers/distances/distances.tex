@@ -70,12 +70,15 @@ distribution-level comparison admits a $p$-value given a budget of $N$ shots per
 locates the difference on the lattice, and separates systematic shifts of the whole
 wave from local perturbations at one site.
 
-Three situations make this useful in practice:
-(i) consecutive steps $t$ and $t+1$ of the same run should be nearly indistinguishable
-when nothing has gone wrong --- a \emph{smoothness rail};
-(ii) two estimators or two bond dimensions on the same tensors differ in ways that the
+Four situations make this useful in practice:
+(i) consecutive steps $t$ and $t+1$ of the same run should change by a small,
+slowly varying amount --- the operator spreads, so the maps differ, but smoothly;
+a sudden jump signals a failure of the numerical method, a \emph{smoothness rail};
+(ii) two independent runs of the same simulation at the same step should produce
+statistically identical maps --- an \emph{indistinguishability check};
+(iii) two estimators or two bond dimensions on the same tensors differ in ways that the
 simulation paper~\cite{dalberto2026review} reports but does not quantify statistically;
-(iii) a base run against a run with a modified coupling, the seismic
+(iv) a base run against a run with a modified coupling, the seismic
 setting~\cite{dalberto2026tomography}, raises the question of whether a small local
 change is detectable at all.
 
