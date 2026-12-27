@@ -226,28 +226,15 @@ one, by a factor of 3 to 10 up to step~40 and of about 2 after step~50.
 The jump between steps~24 and~25 breaks the baseline by two orders of magnitude in
 one step and is unambiguous at any reasonable shot budget --- a textbook example
 of time series anomaly detection.
-Figure~\ref{fig:arima} makes this quantitative with the simplest predictor, and
-with no second run: each run is predicted one step ahead from its own past only.
-At each step $t$, a least-squares straight line is fitted to $\log_{10} d_{\mathrm{KS}}$
-against the step, using every earlier step from step~12 on that was not flagged; at
-least five such steps are required, so the first score is at step~17.
-The line evaluated at $t$ is the prediction.
-The score of step $t$ is the observed value minus the prediction, in units of
-$\sigma$, the standard deviation of the fitted points about the line.
-A step is flagged when its score exceeds $+5\sigma$ (only an increase counts).
-A step that is not flagged joins the fit for the following steps; a flagged one does not.
-Steps before~12 are left out because there the distances fall by an order of
-magnitude as the wave first spreads, and a single line cannot describe both regimes.
-The restart run scores $14.5\sigma$ at the jump and stays flagged for six more steps,
-while the wrong solution sets in; the kept run is never flagged, its largest score
-being $3.8\sigma$ at step~20, where both runs show it.
-Because the flagged steps stay out of the fit, the band of the restart run keeps the
-width it had before the jump until the run has settled on its new solution: the first
-step admitted (score $4.8\sigma$) widens it at once, and from then on the predictor
-follows the new solution.
-The price is memory: with an expanding window the band, once widened, narrows only
-slowly, so a second, smaller change soon after would go unflagged; a moving window
-forgets the transition and recovers its sensitivity.
+Figure~\ref{fig:arima} makes this quantitative with the simplest predictor, with no
+second run: at each step $t$, a least-squares line is fitted to $\log_{10} d_{\mathrm{KS}}$
+on all unflagged steps from step~12, and a step is flagged when the residual exceeds
+$+5\sigma$ (only an increase counts; flagged steps are excluded from later fits).
+The restart run scores $14.5\sigma$ at the jump; the kept run is never flagged, its
+largest residual being $3.8\sigma$.
+The price of the expanding window is memory: a second change soon after the first
+would go unflagged until the band narrows; a moving window recovers sensitivity but
+forgets the transition.
 
 \begin{figure}[H]
 \centering
