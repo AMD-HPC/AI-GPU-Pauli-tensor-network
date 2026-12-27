@@ -274,6 +274,13 @@ entries of the environment grow; the $\chi$ BP then accumulates error while the
 $\chi\times\chi$ BP does not.
 The diagonal approximation is cheaper by a factor of order $\chi$ per update
 and was used in~\cite{dalberto2026review}.
+More fundamentally, any overlap between \emph{different} states,
+$\langle\psi_a|O|\psi_b\rangle$ with $\psi_a\ne\psi_b$, forms a doubled network
+whose two layers are distinct; the bond environment is then a rectangular table of
+bra-ket overlaps with no diagonal structure to exploit, so the $\chi\times\chi$ BP
+is the only principled estimator.
+This is the setting of multi-product filters, where inner products between
+different evolved states are the primary observable.
 Both run on the same stored tensors; the question is whether the two distributions
 $p(v,t)$ they produce differ, and by how much.
 Table~\ref{tab:twobp} compares the two estimators step by step, $21\times 21$, $\chi=20$.
