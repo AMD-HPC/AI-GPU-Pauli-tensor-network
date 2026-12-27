@@ -122,8 +122,9 @@ The \emph{level CDF} accumulates weight by level:
   \label{eq:cdfL}
 \end{equation}
 $G$ is a true one-dimensional CDF~\cite{dalberto2012fastcdl}. The
-Kolmogorov--Smirnov statistic is distribution-free for continuous data; here the
-$N_r+N_c-1$ levels are few and the ties many, which makes the classical $p$-value
+Kolmogorov--Smirnov statistic is distribution-free for continuous data; here,
+on an $N_r\times N_c$ lattice, only $N_r+N_c-1$ distinct levels exist
+($L=0,\dots,N_r+N_c-2$), so the ties are many and the classical $p$-value is
 conservative (Section~\ref{sec:resample}).
 The \emph{level KS distance} is $d_{\mathrm{KSL}} = \max_L |G_A(L) - G_B(L)|$.
 The two CDF distances differ in how they handle parallel events: $d_{\mathrm{KS}}$
