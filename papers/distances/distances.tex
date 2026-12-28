@@ -649,12 +649,14 @@ Where the loop-correction literature improves BP accuracy, this work measures wh
 BP accuracy is sufficient.
 The adequacy horizon can be understood in the language of loop expansions: Midha
 et al.~\cite{midha2026bp} prove that BP on a tensor network is accurate whenever
-loop contributions decay exponentially --- a condition equivalent to short-range
-connected correlations with length $\xi \le \mathcal{O}(1/(c-c_0))$, where $c$
-is the loop decay rate and $c_0$ a threshold that scales with the graph degree.
-As the operator wave spreads and entanglement saturates the bond dimension,
-effective loop contributions accumulate and $c$ decreases; the adequacy horizon
-marks the cycle where this condition begins to fail for the given $\chi$.
+loop contributions decay exponentially --- a condition equivalent to exponential
+decay of connected correlations.
+As the operator wave spreads and entanglement saturates the bond dimension, loop
+contributions accumulate; this is directly visible as the growing gap between the
+$\chi$ BP and the $\chi\times\chi$ BP in Table~\ref{tab:twobp}, which measures
+the effect of off-diagonal loop corrections at each step.
+The adequacy horizon marks the cycle where this condition begins to fail for the
+given $\chi$.
 The measures introduced here move the question of bond dimension and cycle count
 from a matter of convention to a matter of measurement.
 The standard default --- maximum $\chi$, double precision, as many cycles as
