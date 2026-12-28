@@ -75,3 +75,27 @@ decay, BP residual ~1e-6) because C(t) uses a different measure. The 5x5x6 chi=1
 Status: C(t) golden is good for both heights. The 5x5x9 chi=17 n(v,t) is NOT usable at steps
 6-8; to fix, rerun with BP messages kept across bond-dimension changes (the messages-kept path
 that removes the jump). The rail is the detector for this.
+
+## Optimization profile: this golden set is the "slow" (conservative) path
+
+Deliberate. The golden set is the accuracy ANCHOR, so it runs on the default numeric path and
+anything faster gets validated against it, not the other way round. From the run config line
+(Scalar=float, qr=householder, no CPPSIM_SVD / CPPSIM_STREAMS):
+
+ON in these runs:
+- FP32 (Scalar=float) throughout.
+- QR = Householder (default).
+- SVD = gesvd (default; CPPSIM_SVD unset).
+- 1 stream, no colour lanes (CPPSIM_STREAMS unset).
+- --state=NL (single state = 1/4 memory; this is what lets chi reach 17/18 on one card).
+- Lightcone chi-allocation ON (bonds outside the cone at chi=1 — also the trigger of the
+  n(v,t) restart jump, see NOTES_20261228_cubic_nvt_bp_restart.md).
+
+NOT used (available, opt-in):
+- --qr=cholesky64 (Gram in FP64) and --svd=gram64 (Gram SVD in FP64): mixed precision, 5-9x
+  faster and matches double (NOTES_20261130/20261202). The golden set does NOT use them.
+- FP64 build; multi-GPU split (3D z-slab not built yet).
+
+So: new / scaling / production cubic runs should use --svd=gram64 --qr=cholesky64 for speed, and
+be checked against this slow golden set (C(t) and the 3D CDF distances of n(v,t)) to confirm the
+fast path matches. The slow path is the reference; the fast path is what we scale with.
