@@ -111,3 +111,25 @@ distances between the two maps over the shared box vs step (identical at steps 1
 the z=5 wall, monotone rise). Bottom: the z-profile down the source column, 5x5x6 (solid) and
 5x5x9 (dashed) on top of each other through z<=5, then 5x5x9 runs on to z=6,7,8. Regenerate at
 golden chi (18/17) when those runs finish.
+
+## chi=16 confirmation (the clincher)
+
+Re-ran both heights at the *same* chi=16 (GPU 2, 8 steps) to test whether the z-face
+difference is physical (chi-independent) or truncation (shrinks with chi).
+
+| step | d_KS chi=8 | d_KS chi=16 | max|dn| site chi=16 |
+|---|---|---|---|
+| 1-2 | 0.000 | 0.000 | (0,0,0) identical |
+| 3 | 1.0e-7 | 3.1e-7 | (0,1,1) near source |
+| 4 | 1.5e-6 | 1.9e-6 | (2,1,5) far z-face |
+| 5 | 2.6e-6 | 5.9e-6 | (2,1,5) far z-face |
+| 6 | 5.5e-6 | 1.4e-5 | (0,1,5) far z-face |
+
+- Steps 1-2 bit-identical at both chi.
+- The difference is chi-independent at onset and, if anything, *grows* with chi (sharper
+  wavefront = stronger reflection), the opposite of a truncation artifact, and stays
+  localised at the far z-face (z=5/z=4) at both chi.
+- S(t) is larger at chi=16 (less weight truncated), as expected.
+
+Truncation is ruled out: the 5x5x6 vs 5x5x9 difference is the physical z-boundary reflection.
+The spatial-z direction is correct and the isotropic 3D Hamiltonian is self-consistent. Done.
