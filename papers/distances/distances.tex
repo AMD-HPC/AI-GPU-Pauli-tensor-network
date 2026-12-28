@@ -270,8 +270,10 @@ for the doubled network.
 The \emph{$\chi$ BP} keeps only its diagonal; in a canonical (Vidal) gauge, diagonal
 messages are an exact fixed point of the $\chi\times\chi$ BP, so the two agree.
 As the wave spreads, loops pull the gauge away from canonical and the off-diagonal
-entries of the environment grow; the $\chi$ BP then accumulates error while the
-$\chi\times\chi$ BP does not.
+entries of the environment grow; on a square lattice, operator paths split and
+recombine after just four edges (the shortest loop has length~4), so this
+self-interference begins at steps~2--3 and accumulates with every additional layer;
+the $\chi$ BP then accumulates error while the $\chi\times\chi$ BP does not.
 The diagonal approximation is cheaper by a factor of order $\chi$ per update
 and was used in~\cite{dalberto2026review}.
 More fundamentally, any overlap between \emph{different} states,
@@ -667,6 +669,20 @@ One modified coupling in a 976-bond lattice produces a CDF distance of $10^{-4}$
 the choice of estimator produces $0.02$; the bond dimension produces up to $0.07$.
 A smoothness rail built on the CDF measures the quality of the wave without firing
 on every small local imperfection.
+
+Two properties separate $n(v,t)$ from the scalar observables more common in the
+literature.
+First, $n(v,t) = \sum_{P:\,P_v\ne I} c_P^2$ is non-negative at every site and sums
+squared amplitudes; unlike a linear combination of signed amplitudes such as
+$\langle Z_{62}\rangle$, it is immune to phase cancellation among Pauli paths.
+Second, it covers the whole lattice at once: a BP convergence failure at the wavefront
+leaves the autocorrelation $C(t)$ at the origin untouched until the error propagates
+inward, whereas the size $S(t) = \sum_v n(v,t)$ responds immediately.
+The step-18 anomaly of Section~\ref{sec:chi} makes this concrete: $S(t)$ triples in
+one step while $C(t)$ at the centre remains smooth, because the transient lives at
+the edge of the wave, not at the source.
+A smooth scalar at the origin is therefore not evidence that the spatial correlation
+structure of the wave is intact.
 
 Several directions remain open.
 The maps at all steps form a 3D array $n(v,t)$; a single distance on the whole
