@@ -20,7 +20,12 @@
 #include <hip/hip_runtime.h>
 #include "types.hpp"   // Scalar, HIP_CHECK
 
-#define PERMUTE_MAX_DIM 6
+// Max tensor rank handled by the permute kernel = a site's largest degree + the
+// physical leg. Must be MAX_DEGREE+1: a degree-6 cubic site has 6 bonds + D = 7
+// dims. At 6 this dropped the 7th (physical) leg and wrote the meta arrays out of
+// bounds, scrambling every degree-6 gate whose cut bond was not already last
+// (caught by test_gate.cpp Test 10, the frozen-env identity idempotency probe).
+#define PERMUTE_MAX_DIM (MAX_DEGREE + 1)
 
 struct PermuteMeta {
     int shape_in [PERMUTE_MAX_DIM];   // input dimensions (for index decomposition)

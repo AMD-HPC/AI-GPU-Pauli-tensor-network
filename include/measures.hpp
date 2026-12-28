@@ -941,9 +941,13 @@ __global__ void normalize_and_delta(
     if (idx >= chi * chi) return;
     int row = idx % chi;
     int col = idx / chi;
-    Scalar inv_s = (fabs((double)*d_s) > 1e-12) ? (Scalar)1 / *d_s : (Scalar)1;
+    // Degenerate message (zero norm, e.g. a pure-identity region far from the
+    // operator): it carries no information. Fall back to the uniform 1/chi message
+    // (same value as init) instead of a hard zero, which would cascade to neighbours.
+    const bool degenerate = !(fabs((double)*d_s) > 1e-12);
+    Scalar inv_s = degenerate ? (Scalar)1 : (Scalar)1 / *d_s;
     if (row == col) {
-        Scalar normalized = d_mu[row] * inv_s;
+        Scalar normalized = degenerate ? (Scalar)1 / (Scalar)chi : d_mu[row] * inv_s;
         Scalar old_val    = old_msg[idx];
         Scalar new_val    = (alpha >= 1.f) ? normalized
                                            : (((Scalar)1 - alpha) * old_val + (Scalar)alpha * normalized);
@@ -1041,8 +1045,11 @@ __global__ void normalize_and_delta_v(
 {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= chi) return;
-    Scalar inv_s = (fabs((double)*d_s) > 1e-12) ? (Scalar)1 / *d_s : (Scalar)1;
-    Scalar normalized = d_mu[i] * inv_s;
+    // Degenerate message (zero norm): fall back to uniform 1/chi instead of a
+    // hard zero, which would cascade through a pure-identity region.
+    const bool degenerate = !(fabs((double)*d_s) > 1e-12);
+    Scalar inv_s = degenerate ? (Scalar)1 : (Scalar)1 / *d_s;
+    Scalar normalized = degenerate ? (Scalar)1 / (Scalar)chi : d_mu[i] * inv_s;
     Scalar old_val    = old_v[i];
     Scalar new_val    = (alpha >= 1.f) ? normalized
                                        : (((Scalar)1 - alpha) * old_val + (Scalar)alpha * normalized);

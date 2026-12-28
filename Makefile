@@ -183,6 +183,27 @@ main_pauli_sweep_cubic4x4x4: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
 	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_4x4x4 -DMAX_DEGREE=6 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
 	@echo "Built $@ (cubic_4x4x4, 3D, MAX_DEGREE=6)"
 
+main_pauli_sweep_cubic5x5x7: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
+	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
+	include/cubic_5x5x7.hpp \
+	include/cubic_5x5x7_ideal_kick_eps010_data.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_5x5x7 -DMAX_DEGREE=6 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
+	@echo "Built $@ (cubic_5x5x7, 3D, MAX_DEGREE=6)"
+
+main_pauli_sweep_cubic7x7x7: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
+	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
+	include/cubic_7x7x7.hpp \
+	include/cubic_7x7x7_ideal_kick_eps010_data.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_7x7x7 -DMAX_DEGREE=6 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
+	@echo "Built $@ (cubic_7x7x7, 3D, MAX_DEGREE=6)"
+
+main_pauli_sweep_cubic5x5x7_f64: $(SRC)/main_pauli_sweep.cpp $(HEADERS) include/scalar_blas.hpp \
+	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
+	include/cubic_5x5x7.hpp \
+	include/cubic_5x5x7_ideal_kick_eps010_data.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_5x5x7 -DMAX_DEGREE=6 -DSCALAR_DOUBLE -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
+	@echo "Built $@ (cubic_5x5x7, 3D, MAX_DEGREE=6, Scalar=double)"
+
 main_pauli_sweep_rect7x7: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
 	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
 	include/rect_7x7.hpp \
@@ -367,3 +388,5 @@ clean:
 	      test/test_overlap_* *.o
 
 .PHONY: clean
+main_pauli_sweep_cubic3x3x3_f64: $(SRC)/main_pauli_sweep.cpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_3x3x3 -DMAX_DEGREE=6 -DSCALAR_DOUBLE -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
