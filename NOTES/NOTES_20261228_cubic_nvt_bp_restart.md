@@ -53,3 +53,23 @@ neither chi BP nor chi x chi BP jumps." RESULTS PENDING - update here when they 
 Production implication: the cubic n(v,t) should run on the kept-messages path (make it the
 default for the cubic programs, matching the strip programs); then the golden 5x5x9 n(v,t) is
 clean. C(t) golden is already good for both heights.
+
+## CONFIRMED (NV_KEEP, 28 Dec): the fix works
+
+Rerun of 5x5x9 chi=17 with NV_KEEP=1 (keep the diagonal messages across chi changes, same
+squared-network BP otherwise). S(t):
+
+| step | default | NV_KEEP |
+|---|---|---|
+| 5 | 7.94 | 7.94 |
+| 6 | 56.77 | 9.37 |
+| 7 | 51.26 | 10.73 |
+| 8 | 12.22 | 12.22 |
+
+Steps 1-5 and 8-10 are bit-identical to the default; only the corrupted 6-7 are repaired, and
+S(t) now grows smoothly. The rail spikes (0.78) are gone, leaving a ~0.03 plateau; the lone
+remaining flag (6->7, +6.7 sigma) is the short-series walk-forward tuning artifact that the clean
+5x5x6 run also shows, not the anomaly. So the cold restart from identity was the cause and
+keeping the messages removes it - the 2D fix, confirmed in 3D. (NV_FULL=1 full-matrix rerun was
+also launched; it is the slower path and expected to be clean too.) Figure:
+figs/fig_cubic_rail_bpfix.png (default spiking vs NV_KEEP smooth vs 5x5x6 clean reference).
