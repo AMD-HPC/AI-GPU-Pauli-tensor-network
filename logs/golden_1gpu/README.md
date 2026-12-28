@@ -57,3 +57,21 @@ Golden C(t), center autocorrelation:
 - chi saturates at the ceiling (18 / 17) by step 2 (CHISTAT min=mean=max).
 - These are the 1-GPU reference for the future 3-GPU z-slab split; acceptance = CDF distance
   within tolerance (scripts/cubic_nvt_compare.py), not a bit-match.
+
+## CAVEAT: 5x5x9 chi=17 n(v,t) corrupted at steps 6-8 (found by the rail)
+
+The within-run smoothness rail (scripts/cubic_nvt_compare.py --rail) flagged step 5->6 of the
+5x5x9 chi=17 run at +30 sigma. Cause: the total weight S(t)=sum PAULI_NLOC (the mean Pauli
+size) jumps non-physically:
+
+  step 5: 7.94   step 6: 56.77   step 7: 51.26   step 8: 12.22   (should grow smoothly ~9,11,13)
+
+S is the average number of non-identity sites and cannot exceed 225 nor swing like this. This
+is the known n(v,t) normalization jump (squared network + BP-message restart,
+NOTES nvt_squared_network_finding, 2026-12-12), severe on this run. C(t) is unaffected (smooth
+decay, BP residual ~1e-6) because C(t) uses a different measure. The 5x5x6 chi=18 run is clean
+(S grows smoothly 1.5->15.9; rail a smooth ~0.03 plateau).
+
+Status: C(t) golden is good for both heights. The 5x5x9 chi=17 n(v,t) is NOT usable at steps
+6-8; to fix, rerun with BP messages kept across bond-dimension changes (the messages-kept path
+that removes the jump). The rail is the detector for this.
