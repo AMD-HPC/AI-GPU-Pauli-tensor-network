@@ -1,0 +1,59 @@
+# Golden set — 1-GPU cubic reference (for eventual 3-GPU validation)
+
+Single-GPU (MI100, 32 GB) reference runs for cubic lattices whose z-height is
+divisible by 3, so the upcoming 3-GPU z-slab split can reproduce them and be
+validated against these numbers.
+
+- Code commit: 24991b6 (degree-6 permute fix + 5x5x6/5x5x9 lattices),
+  branch fix-permute-degree6-cubic3d.
+- Date: 2026-12-28.
+- Model: IDEAL_KICK, epsilon=0.1 (CUBIC_*_IDEAL_KICK_EPS010).
+- State: --state=NL (single state = max chi on one GPU; pure dynamics).
+- Cutoff: 1e-10 (tight — keep everything up to chi_max). Steps: 10.
+- Single-GPU chi ceilings (measured): 5x5x6 -> chi<=18, 5x5x9 -> chi<=17
+  (chi^6 psi tensors are the memory wall).
+
+## Runs (log file per config)
+
+| lattice | chi | file |
+|---------|-----|------|
+| 5x5x6 | 8  | 5x5x6_chi8_nl.log  (fast baseline) |
+| 5x5x6 | 18 | 5x5x6_chi18_nl.log (max chi) |
+| 5x5x9 | 8  | 5x5x9_chi8_nl.log  (fast baseline) |
+| 5x5x9 | 17 | 5x5x9_chi17_nl.log (max chi) |
+
+Command (each): ./main_pauli_sweep_cubic{tag} {chi} 10 1e-10 --state=NL
+
+## What to compare (3-GPU must reproduce)
+
+- STEP t C_nl ...  — center autocorrelation C(t). Bulk/boundary-independent at
+  early t; C(1)=-0.896086, C(2)=+0.805089 across z-heights at this commit.
+- FMEAN t all X    — mean Pauli weight (lattice-wide).
+- PAULI_NL / PAULI_NLOC t ... — per-site n(v,t) profile (the spatial observable).
+- CHISTAT t ...    — bond-dimension distribution (min/mean/max).
+
+Tolerance for the 3-GPU match: BP/gauge reconvergence makes exact bit-match
+unlikely across a lattice split; compare C(t) and n(v,t) to ~1e-3 relative.
+
+## COMPLETE (28 Dec 2026)
+
+All four runs finished, 10 steps each (chi=8 baselines + chi=18/17 golden), on commit 24991b6.
+Golden C(t), center autocorrelation:
+
+| step | 5x5x6 chi=18 | 5x5x9 chi=17 |
+|---|---|---|
+| 1 | -0.896086 | -0.896086 |
+| 2 | +0.800599 | +0.800716 |
+| 3 | -0.720009 | -0.720972 |
+| 4 | +0.633176 | +0.637344 |
+| 6 | +0.519820 | +0.528502 |
+| 8 | +0.403274 | +0.413494 |
+| 10 | +0.328764 | +0.341951 |
+
+- C(1)=-0.896086 identical (the 3D 6-neighbour value); C(2) identical to 4 digits.
+- C(t) diverges with t (step 3 at the 4th digit, ~4% by step 10): the z-boundary reflection
+  (5x5x6 has the nearer far-face) plus the small chi difference (18 vs 17). Same effect the
+  n(v,t) comparison isolates cleanly (NOTES_20261228_cubic_zbounce_nvt_cdf.md).
+- chi saturates at the ceiling (18 / 17) by step 2 (CHISTAT min=mean=max).
+- These are the 1-GPU reference for the future 3-GPU z-slab split; acceptance = CDF distance
+  within tolerance (scripts/cubic_nvt_compare.py), not a bit-match.
