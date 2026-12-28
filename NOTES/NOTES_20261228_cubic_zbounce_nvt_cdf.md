@@ -103,3 +103,11 @@ So the rail is self-contained and runs on the existing tests, but on these small
 it is dominated by boundary reflections and the single flag is that. The clean isolation of
 the z-bounce is the two-cube shared-box comparison (the rail of a single run mixes all three
 faces). The rail is the consistency tool for the larger/longer runs.
+
+## Figure
+
+scripts/plot_cubic_zbounce.py -> figs/fig_cubic_zbounce_chi8.png (chi=8). Top: the four CDF
+distances between the two maps over the shared box vs step (identical at steps 1-2, onset at
+the z=5 wall, monotone rise). Bottom: the z-profile down the source column, 5x5x6 (solid) and
+5x5x9 (dashed) on top of each other through z<=5, then 5x5x9 runs on to z=6,7,8. Regenerate at
+golden chi (18/17) when those runs finish.
