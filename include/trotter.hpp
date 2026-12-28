@@ -239,8 +239,9 @@ inline void do_trotter(
             tmp_sz = std::max(tmp_sz, (size_t)vol);
         }
         Scalar* tmp; HIP_CHECK(hipMalloc(&tmp, tmp_sz * sizeof(Scalar)));
-        for (auto& site : grid.sites)
+        for (auto& site : grid.sites) {
             gate_ops.apply_unary_gate(psi[site.id], site, grid, site_ptm, tmp);
+        }
         HIP_CHECK(hipFree(tmp));
     }
 }
