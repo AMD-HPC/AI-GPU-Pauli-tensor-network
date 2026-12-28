@@ -14,6 +14,7 @@ Usage:
 Reuses cubic_nvt_compare.{parse,coord,cdf_distances}. Colours are Okabe-Ito (CVD-safe).
 """
 import os
+import re
 import sys
 
 import matplotlib
@@ -25,6 +26,14 @@ import cubic_nvt_compare as C  # noqa: E402
 
 OI = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9",
       "green": "#009E73", "vermillion": "#D55E00", "blue": "#0072B2", "purple": "#CC79A7"}
+
+
+def read_chi(path):
+    for line in open(path, errors="replace"):
+        m = re.search(r"\bchi=(\d+)", line)
+        if m:
+            return int(m.group(1))
+    return None
 
 
 def main():
@@ -58,11 +67,13 @@ def main():
     ax1.axvline(bounce, color=OI["black"], lw=1.0, ls=":", alpha=0.6)
     ax1.text(bounce + 0.1, ax1.get_ylim()[0] * 3, "wavefront reaches\nthe z=%d wall" % (nz_lo - 1),
              fontsize=8, va="bottom")
-    ax1.text(1.5, ax1.get_ylim()[1] / 4, "steps 1-2:\nmaps identical ($d=0$)", fontsize=8,
-             ha="center", color="#444")
+    ax1.text(0.02, 0.97, "steps 1-2: maps identical ($d=0$)", fontsize=8,
+             ha="left", va="top", color="#444", transform=ax1.transAxes)
     ax1.set_xlabel("Trotter step $t$")
     ax1.set_ylabel("distance between the two maps")
-    ax1.set_title("n(v,t) distribution distance:  5x5x6 vs 5x5x9  (shared box, $\\chi=8$)")
+    chi = read_chi(logA)
+    ax1.set_title("n(v,t) distribution distance:  5x5x6 vs 5x5x9  (shared box%s)"
+                  % (f", $\\chi={chi}$" if chi else ""))
     ax1.legend(fontsize=8, loc="lower right", framealpha=0.9)
     ax1.grid(True, which="both", lw=0.3, alpha=0.5)
 
