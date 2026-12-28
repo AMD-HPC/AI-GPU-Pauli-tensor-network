@@ -117,5 +117,7 @@ Accuracy vs the slow golden:
 - S(t) smooth (9.37 at step 6, no jump) - n(v,t) clean.
 
 Conclusion: the fast mixed-precision path reproduces the slow golden to FP32 at 2.2x the speed.
-Use it for scaling; keep the slow set as the anchor. (jacobi SVD variant running for comparison -
-documented ~5x vs gesvd but FP32 working precision, not match-to-double; result to be added.)
+Use it for scaling; keep the slow set as the anchor. jacobi SVD (--svd=jacobi): NOT VIABLE on cubic chi=17 - it HANGS on step 4, the first
+fully-saturated chi=17 step (gesvdj non-convergence on the degree-6 bond matrices; GPU at 100%
+with no progress for >10 min). Early steps were no faster than gram64 anyway (step 3 gates 28.8s
+vs gram64 24.3s). So gram64 is the fastest RELIABLE path; jacobi is out.
