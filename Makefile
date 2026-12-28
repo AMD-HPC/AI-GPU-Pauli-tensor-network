@@ -190,6 +190,20 @@ main_pauli_sweep_cubic5x5x7: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
 	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_5x5x7 -DMAX_DEGREE=6 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
 	@echo "Built $@ (cubic_5x5x7, 3D, MAX_DEGREE=6)"
 
+main_pauli_sweep_cubic5x5x6: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
+	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
+	include/cubic_5x5x6.hpp \
+	include/cubic_5x5x6_ideal_kick_eps010_data.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_5x5x6 -DMAX_DEGREE=6 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
+	@echo "Built $@ (cubic_5x5x6, 3D, MAX_DEGREE=6)"
+
+main_pauli_sweep_cubic5x5x9: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
+	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
+	include/cubic_5x5x9.hpp \
+	include/cubic_5x5x9_ideal_kick_eps010_data.hpp
+	$(HIPCC) $(CXXFLAGS) $(DEFINES) -DGRAPH_cubic_5x5x9 -DMAX_DEGREE=6 -o $@ $(SRC)/main_pauli_sweep.cpp $(LIBS)
+	@echo "Built $@ (cubic_5x5x9, 3D, MAX_DEGREE=6)"
+
 main_pauli_sweep_cubic7x7x7: $(SRC)/main_pauli_sweep.cpp $(HEADERS) \
 	include/heavyhex.hpp include/heavyhex_physics.hpp include/trotter.hpp \
 	include/cubic_7x7x7.hpp \
