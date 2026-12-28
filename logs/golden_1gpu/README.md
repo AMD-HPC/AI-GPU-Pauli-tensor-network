@@ -99,3 +99,23 @@ NOT used (available, opt-in):
 So: new / scaling / production cubic runs should use --svd=gram64 --qr=cholesky64 for speed, and
 be checked against this slow golden set (C(t) and the 3D CDF distances of n(v,t)) to confirm the
 fast path matches. The slow path is the reference; the fast path is what we scale with.
+
+## FAST single test (mixed precision) vs the slow golden - validated (28 Dec)
+
+5x5x9 chi=17, NV_KEEP=1 --svd=gram64 --qr=cholesky64, 1 lane. (2 lanes --streams=2 OOM at this
+ceiling size: a lane allocates a second gate workspace; lanes need chi headroom. gram64 itself
+fits - VRAM 93% vs golden 89%.)
+
+Speed (total over 10 steps):   FAST 1542 s   vs   SLOW golden 3330 s   = 2.2x.
+- Gates (the bond-matrix SVD) 280 -> 140 s/step at saturation (~2x from gram64; less than the
+  ~6x seen on 2D at chi=20, degree-6 gates carry more non-SVD cost).
+- NV_KEEP removes the bp_norm restart spikes that bloated slow steps 6-7 (566 s, 953 s) to ~230 s.
+
+Accuracy vs the slow golden:
+- C(t): matches to ~5e-4 (FP32 rounding, tightening with t to ~1e-4).
+- n(v,t): CDF distance fast(gram64) vs keep(gesvd) d_KS 2.9e-3 -> 6e-5 over steps 1-10 (FP32).
+- S(t) smooth (9.37 at step 6, no jump) - n(v,t) clean.
+
+Conclusion: the fast mixed-precision path reproduces the slow golden to FP32 at 2.2x the speed.
+Use it for scaling; keep the slow set as the anchor. (jacobi SVD variant running for comparison -
+documented ~5x vs gesvd but FP32 working precision, not match-to-double; result to be added.)
