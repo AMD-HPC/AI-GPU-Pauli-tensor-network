@@ -78,3 +78,28 @@ might need a different gate is answered by the bulk being bit-identical.)
 - Golden 1-GPU set: 5x5x6 chi=18, 5x5x9 chi=17 (running, GPU 0/1). The acceptance metric for
   the future 3-GPU z-slab split is a CDF distance within tolerance, not a bit-match (BP/gauge
   reconvergence forbids bit-match). These multidimensional CDF measures are that metric.
+
+## Smoothness rail on the runs already made (Paolo asked)
+
+The rail (distances paper Sec. 7, scripts/plot_rail_walkforward.py) is the step-to-step CDF
+distance d(t->t+1) within one run, with a walk-forward score: predict log10 d_KS one step
+ahead from the run's own past, flag a residual above a threshold (one-sided). It needs no
+reference run, so it runs on any n(v,t) log already produced. Added as a mode to
+cubic_nvt_compare.py (LOG NX NY --rail), reusing the 3D CDF measures and a pure-python port
+of the walk-forward.
+
+chi=8, both cubes: d_KS(t->t+1) falls 0.21 -> 0.02 as the light cone fills (steps 1-5), then
+flattens around 0.02-0.04. One step is flagged, 5->6 at +6.7 sigma, *identically in both
+heights* (same score). That identity is the tell: it is a feature of the shared early
+dynamics, not a per-run defect. Two reasons it fires and should not be read as an anomaly:
+
+- A 5-cube reflects immediately: the source (1,1,1) is one hop from three faces, so the wave
+  bounces from step 2-3 and the "rail is monotone after the cone fills" premise (true on the
+  paper's 21x21 open runs over 60 steps, start=12) does not hold on this geometry.
+- Tuning: on a 10-step run only start=2, min_train=3 is possible, so the fit sees the steep
+  initial decay only and over-predicts continued falling; any flattening scores high.
+
+So the rail is self-contained and runs on the existing tests, but on these small/short cubes
+it is dominated by boundary reflections and the single flag is that. The clean isolation of
+the z-bounce is the two-cube shared-box comparison (the rail of a single run mixes all three
+faces). The rail is the consistency tool for the larger/longer runs.

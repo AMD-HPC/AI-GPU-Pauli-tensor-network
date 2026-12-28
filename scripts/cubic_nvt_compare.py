@@ -96,9 +96,82 @@ def cdf_distances(nA, nB, nx, ny, nz_lo):
     dH = (max(0.0, 1.0-bc))**0.5
     return dict(SA=SA, SB=SB, dKS=dKS, dKSL=dKSL, dtv=0.5*dtv, dH=dH)
 
+def _fit(xs, ys):
+    """ordinary least squares line y=a*x+b; residual std with ddof=2."""
+    n = len(xs)
+    sx = sum(xs); sy = sum(ys); sxx = sum(x*x for x in xs); sxy = sum(x*y for x, y in zip(xs, ys))
+    den = n*sxx - sx*sx
+    a = (n*sxy - sx*sy)/den if den else 0.0
+    b = (sy - a*sx)/n
+    if n > 2:
+        s = (sum((y-(a*x+b))**2 for x, y in zip(xs, ys))/(n-2))**0.5
+    else:
+        s = 0.0
+    return a, b, s
+
+def walk_forward(t, y, start, min_train, threshold, window=0):
+    """One-step-ahead prediction of y=log10(d_KS) from a run's own past (Paolo's procedure,
+    plot_rail_walkforward.py): fit a line to points seen so far, predict the next, score the
+    residual in units of past residual spread sigma; flag score>threshold (one-sided: only an
+    increase is an anomaly). Returns lists pred, sig, z, flag."""
+    import math
+    n = len(y)
+    pred = [math.nan]*n; sig = [math.nan]*n; z = [math.nan]*n; flag = [False]*n
+    train = []
+    i0 = next((i for i, tt in enumerate(t) if tt >= start), n)
+    for k in range(i0, n):
+        tr = train[-window:] if window else train
+        tr = [i for i in tr if not math.isnan(y[i])]
+        if len(tr) >= min_train and not math.isnan(y[k]):
+            a, b, s = _fit([float(t[i]) for i in tr], [y[i] for i in tr])
+            pred[k] = a*t[k] + b; sig[k] = s
+            if s > 0:
+                z[k] = (y[k] - pred[k])/s
+                flag[k] = z[k] > threshold
+        if not math.isnan(y[k]):
+            train.append(k)
+    return pred, sig, z, flag
+
+def rail_mode(log, nx, ny, start, min_train, threshold):
+    """Smoothness rail of one run: step-to-step 3D CDF distance d(t->t+1), then the
+    walk-forward consistency score on d_KS. Self-contained, no reference run."""
+    import math
+    steps_map, nz = parse(log, nx, ny)
+    steps = sorted(steps_map)
+    pairs = [(steps[k], steps[k+1]) for k in range(len(steps)-1)]
+    rows = [(s, cdf_distances(steps_map[s], steps_map[t2], nx, ny, nz)) for (s, t2) in pairs]
+    ts = [s for s, _ in rows]
+    ylist = [d['dKS'] for _, d in rows]
+    ylog = [math.log10(v) if v > 0 else math.nan for v in ylist]
+    pred, sig, zc, flag = walk_forward(ts, ylog, start, min_train, threshold)
+    print(f"# rail of {log} ({nx}x{ny}x{nz}); step t->t+1; walk-forward on log10 d_KS "
+          f"(start={start}, min_train={min_train}, threshold={threshold}sigma)")
+    print("# t->t+1   d_KS      d_KSL     d_tv      d_H       pred_dKS   score   flag")
+    flagged = []
+    for i, (s, d) in enumerate(rows):
+        pr = f"{10**pred[i]:.3e}" if not math.isnan(pred[i]) else "   -   "
+        zz = f"{zc[i]:+5.1f}" if not math.isnan(zc[i]) else "  -  "
+        fl = "FLAG" if flag[i] else ""
+        if flag[i]:
+            flagged.append((s, zc[i]))
+        print(f"  {s:3d}->{s+1:<3d}  {d['dKS']:.3e} {d['dKSL']:.3e} {d['dtv']:.3e} {d['dH']:.3e}  "
+              f"{pr}  {zz}  {fl}")
+    print("# flagged (score>%g): %s" % (threshold,
+          ", ".join(f"{s}->{s+1} ({z:+.1f})" for s, z in flagged) or "none"))
+
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
-    opts = dict(x[2:].split("=") for x in sys.argv[1:] if x.startswith("--"))
+    opts = {}
+    for x in sys.argv[1:]:
+        if x.startswith("--"):
+            kv = x[2:].split("=", 1)
+            opts[kv[0]] = kv[1] if len(kv) > 1 else True
+    # rail mode: one log (LOG NX NY [--rail]); comparison mode: two logs (6 positional)
+    if "rail" in opts or len(a) == 3:
+        rail_mode(a[0], int(a[1]), int(a[2]),
+                  int(opts.get("start", "2")), int(opts.get("min_train", "3")),
+                  float(opts.get("threshold", "5")))
+        return
     logA, nxA, nyA, logB, nxB, nyB = a[0], int(a[1]), int(a[2]), a[3], int(a[4]), int(a[5])
     assert (nxA, nyA) == (nxB, nyB), "cross-sections must match"
     nx, ny = nxA, nyA
