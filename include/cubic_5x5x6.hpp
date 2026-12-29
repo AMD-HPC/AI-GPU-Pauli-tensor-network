@@ -23,7 +23,10 @@ struct FlatCubic5x5x6Grid : Grid {
         return z * CUBIC_5x5x6_NX * CUBIC_5x5x6_NY + y * CUBIC_5x5x6_NX + x;
     }
 
-    explicit FlatCubic5x5x6Grid(int chi_max_)
+    // z_offset: global z-layer of this grid's local z=0. A z-slab at global z0 must colour
+    // its Z-bonds by GLOBAL z parity ((local_z + z_offset) % 2), so the colour schedule matches
+    // the full cube across the cut (the 3D analog of the rect split grid's v_row_offset).
+    explicit FlatCubic5x5x6Grid(int chi_max_, int z_offset = 0)
         : Grid(chi_max_, CUBIC_5x5x6_N_COLORS)
     {
         n_sites = CUBIC_5x5x6_N_SITES;
@@ -66,7 +69,7 @@ struct FlatCubic5x5x6Grid : Grid {
         for (int z = 0; z < CUBIC_5x5x6_NZ - 1; z++)
         for (int y = 0; y < CUBIC_5x5x6_NY; y++)
         for (int x = 0; x < CUBIC_5x5x6_NX; x++) {
-            int color = (z % 2 == 0) ? 4 : 5;
+            int color = ((z + z_offset) % 2 == 0) ? 4 : 5;
             _add_bond(bid++, site_id(x, y, z), site_id(x, y, z+1), color);
         }
 
