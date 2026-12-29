@@ -55,6 +55,21 @@ seen in the 2D two-card program (per-domain vs global normalisation) does NOT ap
 - The plane-site tensor is degree 6 (4 in-plane + boff0 + stub); the generic swap(boff,stub)
   permute from 2D carries over because both slabs assign the same bond slots to the plane site.
 
+## 3-GPU (k=3) works too, same session
+
+5x5x9, cuts z=3,5 -> slabs z0-3 (card 0, source at (1,1,1)), z3-5 (card 1, the MIDDLE slab:
+plays "below" at its top cut z3 and "above" at its bottom cut z5), z5-8 (card 2). Depths 4,3,4.
+chi=8, 8 steps, vs the 1-GPU 5x5x9 chi=8 golden:
+
+- C(t): max |Δ| = 4.8e-5 over 8 steps (the second cut adds essentially nothing over k=2's 3.8e-5).
+- n(v,t): max|dn| ~1.4e-5 = FP32 round-off; S(t) matches to 1e-4.
+- Log: logs/golden_1gpu/zbounce_check/zslab_k3_chi8.log. Binary main_zslab_cubic5x5x9_k3_c3_5.
+
+The MIDDLE slab works: both cuts (each up/lo with its own scratch on the `up` card, its own mesh
+from per-cut Ha,Hb) reproduce the single-GPU cube. The single-node 1 -> 2 -> 3 card story is now
+real, every step to float precision. (5x5x6 cannot do k=3 -- only odd planes 1,3 are available and
+that leaves a 2-layer slab; 5x5x9 is the smallest cube that does.)
+
 ## Next (after the break)
 
 1. chi=18 confirmation against the 5x5x6 chi=18 golden (slower: plane-site scratch is D*chi^6,
