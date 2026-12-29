@@ -73,3 +73,47 @@ remaining flag (6->7, +6.7 sigma) is the short-series walk-forward tuning artifa
 keeping the messages removes it - the 2D fix, confirmed in 3D. (NV_FULL=1 full-matrix rerun was
 also launched; it is the slower path and expected to be clean too.) Figure:
 figs/fig_cubic_rail_bpfix.png (default spiking vs NV_KEEP smooth vs 5x5x6 clean reference).
+
+## KEEP is the reference; chi vs chixchi; golden = the 3-GPU agreement target (28 Dec, with Paolo)
+
+Reference and BP scheme:
+- No-restart is the reference requirement for n(v,t): the restart-from-identity is a bug; any
+  reference must keep its messages. The default golden n(v,t) is disqualified where restarts
+  fire (5x5x9 steps 6-7).
+- NV_FULL (chixchi BP) and NV_KEEP (chi, diagonal/squared-network BP) are DIFFERENT BP schemes
+  that can converge to DIFFERENT fixed points (known in 2D; the open "quiet ~25% separation").
+  The ~1.4% gap here (S step 6: NV_FULL 9.24 vs NV_KEEP 9.37) is that chi-vs-chixchi
+  separation, NOT an accuracy ladder - neither is exact. A reference n(v,t) must be LABELLED by
+  its scheme: "chi BP, no restart" (NV_KEEP) or "chixchi BP, no restart" (NV_FULL).
+
+Fast vs slow on 1 GPU - the agreement:
+- gram64 agrees with gesvd to FP32. Like-for-like (both NV_KEEP): n(v,t) CDF d_KS 2.9e-3 ->
+  6e-5 across all 10 steps; C(t) to ~5e-4. The only place fast "disagrees" with the slow
+  GOLDEN is n(v,t) steps 6-7 (d_KS 0.77) = the GOLDEN restart bug, not the fast path.
+- jacobi SVD hangs at saturated chi (not viable); 2 lanes OOM at the ceiling; NV_FULL ~1920 s/step
+  (reference only). Fastest reliable = gram64 + cholesky64 + NV_KEEP, 2.2x, FP32-faithful.
+
+The golden purpose = the 3-GPU agreement target:
+- The 1-GPU golden exists so the future 3-GPU z-slab split can be validated: C(t) tightly,
+  n(v,t) within a CDF-distance tolerance (BP reconverges across the cut, so not bit-match).
+- WHY no-restart is REQUIRED (not just nicer): on 3 GPUs the slab split changes the per-slab chi
+  schedule, so restarts would fire at DIFFERENT steps than on 1 GPU -> spurious "disagreement"
+  that is pure bug-timing artifact. No-restart -> both smooth -> the comparison measures the
+  real question (does the split change the physics).
+- Compare scheme-to-scheme: chi-BP 3-GPU vs NV_KEEP golden, chixchi-BP 3-GPU vs NV_FULL golden.
+
+3-GPU needs BOTH BP schemes (Paolo, agreed):
+- (1) scheme-matched agreement test (both goldens); (2) the chixchi-vs-chi comparison (to be
+  redone in 3D) is exactly what multi-GPU unlocks at the larger volumes where chixchi is
+  expensive, so both must run there; (3) they cross the slab cut differently: chi BP exchanges
+  the diagonal chi-vector across cut-planes (light); chixchi BP exchanges full chixchi matrices
+  and does the full-matrix update from the neighbour slab (heavy). 2-GPU already ships
+  norm_bp_msg (chixchi storage) across the cut, so the skeleton is partly there; the full-matrix
+  cross-cut UPDATE is the new piece. Build the cut-plane exchange to carry EITHER a chi-vector OR
+  a chixchi matrix per cut bond -> both modes. The hard part is global BP across the cuts at all
+  (2-GPU Bethe residual / ghost-row); chixchi across the cut is the ambitious version and its
+  natural home.
+
+Status: NOT locking NV_KEEP as default yet (Paolo: "do not worry, very likely we will redo the
+chixchi vs chi comparison"). Golden C(t) is good for both heights; the golden n(v,t) reference is
+the NV_KEEP (chi BP, no restart) runs (logs/golden_1gpu/bpfix/*_keep.log), to be labelled as such.
