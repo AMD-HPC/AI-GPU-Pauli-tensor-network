@@ -1,5 +1,13 @@
 # START HERE next cubic session: multi-GPU z-slab — harden, scale, payoff (plan, 29 Dec)
 
+## Intent / north star (Paolo, 28 Dec)
+
+Reproduce, in 3D, the TWO analyses we did in 2D: the TIMING/scaling study (the multi-GPU
+performance paper) AND the DISTANCE analysis (n(v,t) statistical/stochastic distances). i.e.
+"do the 2D timing + distance analysis again, in the cube." That is the whole cubic goal; every
+experiment below serves one of those two pillars (items 1-2 = timing, the distance pillar =
+the 3D stochastic-distance lift that starts the day after, on the maps this engine produces).
+
 The z-slab engine is correct (1->2->3 cards, FP32-exact vs golden; see
 NOTES_20261228_cubic_zslab_2gpu_works.md, branch at ec23cb4). Tomorrow = make the
 "multigpu for 3D" story airtight and then USE it to do a cube 1-GPU can't.
