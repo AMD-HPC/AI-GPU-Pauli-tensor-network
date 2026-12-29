@@ -48,7 +48,10 @@ struct {C} : Grid {{
         return z * {P}_NX * {P}_NY + y * {P}_NX + x;
     }}
 
-    explicit {C}(int chi_max_)
+    // z_offset: global z-layer of this grid's local z=0. A z-slab at global z0 must colour
+    // its Z-bonds by GLOBAL z parity ((local_z + z_offset) % 2), so the colour schedule matches
+    // the full cube across the cut (the 3D analog of the rect split grid's v_row_offset).
+    explicit {C}(int chi_max_, int z_offset = 0)
         : Grid(chi_max_, {P}_N_COLORS)
     {{
         n_sites = {P}_N_SITES;
@@ -91,7 +94,7 @@ struct {C} : Grid {{
         for (int z = 0; z < {P}_NZ - 1; z++)
         for (int y = 0; y < {P}_NY; y++)
         for (int x = 0; x < {P}_NX; x++) {{
-            int color = (z % 2 == 0) ? 4 : 5;
+            int color = ((z + z_offset) % 2 == 0) ? 4 : 5;
             _add_bond(bid++, site_id(x, y, z), site_id(x, y, z+1), color);
         }}
 
