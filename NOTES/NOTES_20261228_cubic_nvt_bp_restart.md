@@ -107,12 +107,33 @@ The golden purpose = the 3-GPU agreement target:
   redone in 3D) is exactly what multi-GPU unlocks at the larger volumes where chixchi is
   expensive, so both must run there; (3) they cross the slab cut differently: chi BP exchanges
   the diagonal chi-vector across cut-planes (light); chixchi BP exchanges full chixchi matrices
-  and does the full-matrix update from the neighbour slab (heavy). 2-GPU already ships
-  norm_bp_msg (chixchi storage) across the cut, so the skeleton is partly there; the full-matrix
-  cross-cut UPDATE is the new piece. Build the cut-plane exchange to carry EITHER a chi-vector OR
-  a chixchi matrix per cut bond -> both modes. The hard part is global BP across the cuts at all
-  (2-GPU Bethe residual / ghost-row); chixchi across the cut is the ambitious version and its
-  natural home.
+  and does the full-matrix update from the neighbour slab (heavy).
+
+CORRECTION (Paolo: "the 3GPU 2D already deals with the BP algorithm, read the notes"). The
+cross-cut BP is NOT unbuilt - the 2D multi-GPU already does global BP across cuts, and the k-strip
+generator generalises it. What exists today (do not re-invent it):
+- The measurement BP across the cut is a bidirectional norm_bp_msg exchange with its own
+  convergence loop: each domain runs bp_converge_norm locally, then swaps the cut-bond boundary
+  messages (GPU1's msg_from_b into GPU0's stub and vice versa) and runs correction sweeps until the
+  boundary message change < 1e-4, then compute_pauli_profile(skip_bp_converge). Hooks:
+  set_norm_bp_msg / norm_bp_msg_ptr / bp_norm_sweep_once / skip_bp_converge in measures.hpp
+  (NOTES_20261124_2gpu_bp_exchange.md). The gate-level frozen BP (Lambda_cut via stubs) is already
+  bit-identical to 1-GPU; only the measurement BP needs the cross-domain messages, and it has them.
+- This is generalised to k strips / k-1 cuts in include/strips.hpp (split::run_split) via
+  scripts/gen_rect_split.py --cuts; k=2 is byte-identical to the old 2-GPU program, a middle strip
+  works, and a second cut costs no extra BP rounds (NOTES_20261204_kstrip_results.md). So "global BP
+  across the cut" for the diagonal (chi-vector) scheme is BUILT, validated, and runs on 3 cards.
+- Known, accepted residual: split-domain normalisation differs from the global domain, giving
+  ~15-17% at boundary-adjacent sites; it is systematic and cancels in delta_lnT (the seismic
+  ratio). That is the real open edge of the exchange, not the existence of the exchange.
+
+So for the 3-GPU cubic, the chi-BP cross-cut machinery is reuse, not new work. The two genuinely
+new pieces are: (a) the cut is now a PLANE (a 2D face of the cube), so the exchange runs over a 2D
+sheet of cut bonds instead of a 1D row - same per-bond protocol, more bonds; and (b) the chixchi
+full-matrix cross-cut UPDATE - the 2D code already ships norm_bp_msg (chixchi storage) across the
+cut, but the heavy full-matrix update from the neighbour slab in the chixchi regime is the new part.
+Build the cut-plane exchange to carry EITHER a chi-vector OR a chixchi matrix per cut bond -> both
+modes; the chixchi cross-cut update is the ambitious version and its natural home.
 
 Status: NOT locking NV_KEEP as default yet (Paolo: "do not worry, very likely we will redo the
 chixchi vs chi comparison"). Golden C(t) is good for both heights; the golden n(v,t) reference is
