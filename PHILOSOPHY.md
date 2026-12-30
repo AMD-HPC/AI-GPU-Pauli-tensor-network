@@ -8,7 +8,7 @@
 ## What CppSim is
 
 CppSim is a GPU tensor network simulator for real-time quantum dynamics on 2D
-lattices. It simulates the kicked Heisenberg (XXX) model in the Heisenberg
+and 3D lattices. It simulates the kicked Heisenberg (XXZ) model in the Heisenberg
 picture using Pauli transfer matrices (PTMs) and belief propagation (BP).
 It runs on AMD GPUs (MI60, MI100, MI355X) in float32, achieves 9–10× speedup
 over reference Julia implementations at saturated bond dimension, and has been
@@ -71,10 +71,16 @@ at initialization in a custom layout designed for the access patterns of the
 Trotter step and BP sweep. No dynamic allocation occurs during simulation.
 This eliminates allocation overhead, fragmentation, and unpredictable latency.
 
-**Multi-GPU design.** Communication between GPUs is minimal and planned:
-GPUs exchange only scalar observables and MPF coefficients, not tensor state.
-The parallelism schedule (GPU0: Trotter; GPU1: inner products/measurements)
-is pre-defined, not discovered at runtime, eliminating synchronization overhead.
+**Multi-GPU design.** Two complementary modes, both pre-defined at compile time
+rather than discovered at runtime.
+*MPF pipeline* (heavy-hex): GPU 0 runs Trotter on noise-amplified states; GPU 1
+computes inner products in parallel. Only scalar overlaps cross the interconnect.
+*Lattice split* (2D k-strip, 3D z-slab): the site tensor state is distributed
+across cards; each GPU owns a contiguous strip or slab of lattice sites. Per-cut
+communication is a thin ghost-layer exchange of BP message χ-vectors at each cut
+plane — not full tensor state. C(t) is assembled from per-slab Bethe log-factors
+via a convergence loop. Both modes match single-GPU reference runs to float
+precision.
 
 **Counterintuitive portability.** Simplicity and bare-metal GPU support make
 the simulator predictable and portable across GPU generations. Higher-level
@@ -173,11 +179,15 @@ generations without modification. This is a direct consequence of the
 
 ## 7. Papers
 
-| Paper | Topic | Location |
+| Paper | arXiv | Location |
 |-------|-------|----------|
-| 2D Ising lightcone (arXiv:2606.30985) | First χ=100 TN simulation on 10×10, 11×11 | `Paper/` |
-| Heavy-hex MPF (arXiv:2607.22827) | Heisenberg on heavy-hex, γ-MPF, inner products | `PaperHeavyHex/` |
-| Pauli Lightcone (in preparation) | Wavemap, entropy-optimal MPF, two-regime result | `PaperFrontier/` |
+| GPU-First Heisenberg-Picture TN Dynamics | [2606.30985](https://arxiv.org/abs/2606.30985) | `papers/ising_lightcone/` |
+| TN Simulation on Heavy-Hex Lattices | [2607.22827](https://arxiv.org/abs/2607.22827) | `papers/heavyhex/` |
+| The Pauli Lightcone Frontier | [2608.25254](https://arxiv.org/abs/2608.25254) | `papers/frontier/` |
+| QIML 2026: Pauli Lightcone as Space-Time Observable | AAAI QIML 2026 | `papers/frontier/aaai/` |
+| Red-Blue Hamiltonian Tomography | [2611.17555](https://arxiv.org/abs/2611.17555) | `papers/tomography/` |
+| A Multi-GPU Study of 2D Operator Dynamics | [2612.27778](https://arxiv.org/abs/2612.27778) | `papers/review/` |
+| Statistical Distances for Pauli Weight Maps | in review | `papers/distances/` |
 
 ---
 
@@ -240,55 +250,28 @@ by enabling larger chi inside the lightcone within the same memory budget.
 
 ## 9. What comes next
 
-The control experiment (calibrated uniform synthetic noise on the heavy-hex
-topology) has confirmed that the information-starved regime is caused by
-per-bond PTM heterogeneity, not sparse lightcone coverage.
-Under uniform noise, the same topology becomes information-rich and entropy
-MPF recovers 49% more information than the best noisy sample.
+**3D cubic operator dynamics** is the active frontier. The 3D z-slab multi-GPU
+split is working (5×5×15, 3×MI100, 15 Trotter steps, matched to float precision
+against 1-GPU reference). The first systematic 3D cubic study at these sizes is
+the stated goal — the same two analyses done in 2D, now in 3D:
 
-Longer simulations (20+ cycles) to observe the wavemap after boundary
-reflection.
+- **Timing and scaling**: χ^6 gate scaling (degree-6 cubic sites) is confirmed.
+  Scaling from 1 to 3 cards demonstrated on a single node.
 
-3D topologies: the lightcone-aware allocation saves >10× in 3D, making
-previously infeasible simulations accessible.
+- **Statistical distances**: n(v,t) distances (W₁, radial KS, stochastic
+  resampling) need to be lifted from 2D to 3D. The 2D tooling exists in
+  `scripts/map_distances.py` and `scripts/nvt_resample.py`; the 3D CDF backbone
+  is in `scripts/cubic_nvt_compare.py`. The stochastic layer — effective sample
+  count n_e, Bell-sampling shot budget, KS detection threshold — is the key
+  result that turns "two 3D maps differ" into "a device with N shots can or
+  cannot resolve the difference."
 
-Hardware measurement: n(v,t) is measurable on a quantum processor via
-randomized benchmarking, which would allow the wavemap to characterize
-hardware noise directly from Hamiltonian dynamics — closing the loop between
-classical simulation and quantum experiment.
+**χ×χ BP across the z-cut.** The current z-slab exchange ships χ-vectors (the
+diagonal BP approximation). The full χ×χ update across the cut plane is the one
+genuinely new heavy piece for 3D (the 2D k-strip already does the diagonal
+version). This is a future step, not yet implemented.
 
-**V2: The reflected lightcone.**
-When the wavefront reaches the lattice boundary and reflects, a second frontier
-forms moving inward. Two fronts coexist: the original outgoing wave and the
-reflected inward wave, with noise acting on both independently.
-This has not been investigated. The reflected wave will require:
-- Larger chi: the inward wave interferes with the bulk interior where chi has
-  already saturated, requiring higher bond dimension to represent the superposition
-- More BP sweeps: the loop corrections become more important as the reflected wave
-  re-traverses the same bonds from the opposite direction
-- A new wavemap definition: the frontier is no longer simply the maximum-distance
-  newly-reached sites; there are now two fronts at different distances
-
-The information loss observable becomes richer: does the bulk entropy loss grow
-linearly in time after reflection, or does the returning wave partially cancel
-the noise-induced decoherence in the interior?
-This is the natural V2 of the lightcone paper — same tools, new physics.
-
-**Noise classification via machine learning — the next paper.**
-CppSim can generate a labeled training dataset at scale:
-sweep over a library of noise models (pure damping, rotation, heterogeneous
-per-bond, correlated errors, mixed), compute the wavemap (l_gamma(v),
-L_gamma(v)) for each, and label each simulation with the noise type and
-per-bond parameters.
-A classifier trained on this dataset — a graph neural network operating
-on the lattice graph is the natural architecture — learns the map from
-wavemap signatures to noise types.
-Deployed on hardware: measure n(v,t) via randomized benchmarking, compute
-the wavemap, run the classifier.
-Noise type identified without any further simulation or analytical inversion.
-
-CppSim becomes a noise characterization laboratory — generating ground truth
-that no experiment alone can provide.
-This is the path from simulation to tool to instrument to diagnostic:
-the wavemap observables defined in the frontier paper are the features;
-the classifier is the model; the QPU measurement is the deployment.
+**Hardware measurement.** n(v,t) is measurable on a quantum processor via
+randomized Pauli measurements. The wavemap would then characterize hardware
+dynamics directly — closing the loop between classical simulation and QPU
+experiment.

@@ -54,70 +54,75 @@ at any useful bond dimension.
 | A Multi-GPU Study of 2D Operator Dynamics: Timing, Autocorrelation, and Pauli Weight | `papers/review/` | [![arXiv](https://img.shields.io/badge/arXiv-2612.27778-b31b1b.svg)](https://arxiv.org/abs/2612.27778) |
 | QIML 2026: The Pauli Lightcone Frontier as a Space-Time Observable | `papers/frontier/aaai/` | AAAI QIML 2026 (accepted) |
 | Red-Blue Hamiltonian Tomography via the Operator Lightcone Wavemap | `papers/tomography/` | [![arXiv](https://img.shields.io/badge/arXiv-2611.17555-b31b1b.svg)](https://arxiv.org/abs/2611.17555) |
+| Statistical Distances for Pauli Weight Maps | `papers/distances/` | (in review) |
 
 ## Repository Structure
 
 ```
 CppSim/
-├── include/          # Core library headers (topology-agnostic kernels)
-│   ├── types.hpp             # Scalar type, D constant
-│   ├── grid.hpp              # Base Grid class (Site, Bond, Gate)
-│   ├── heavyhex.hpp          # FlatHeavyHexGrid — 68 sites, 76 bonds
-│   ├── heavyhex_physics.hpp  # HeavyHexState, SimNoiseless, SimNoisy
-│   ├── gate.hpp              # apply_binary_gate (hot path)
-│   ├── measures.hpp          # BP, autocorrelation, Pauli weight profile
-│   ├── workspace.hpp         # Pre-allocated GPU buffer pool
-│   ├── diag_gauge_ip.hpp     # DG gauge inner product (GPU)
-│   └── heavyhex_*_data.hpp   # Pre-built PTMs (ideal, noisy, ergodic)
+├── include/          # Topology-agnostic kernels (shared by all programs)
+│   ├── types.hpp, grid.hpp     # Scalar type, base Grid (Site, Bond, Gate)
+│   ├── gate.hpp                # apply_binary_gate — hot path, degree-agnostic
+│   ├── measures.hpp            # BP sweeps, C(t), n(v,t) (all topologies)
+│   ├── strips.hpp              # 2D k-strip multi-GPU split
+│   ├── zslabs.hpp              # 3D z-slab multi-GPU split
+│   ├── workspace.hpp           # Pre-allocated GPU buffer pool
+│   ├── diag_gauge_ip.hpp       # DG gauge inner product (GPU, heavy-hex MPF)
+│   └── *_data.hpp              # Pre-built PTMs for each topology
 │
-├── examples/         # Simulation binaries (build with Makefile)
-│   ├── main_heavyhex_gamma_mpf_2gpu.cpp   # PRIMARY: gamma-MPF, 2-GPU
-│   ├── main_heavyhex_gamma_mpf_DG_2gpu.cpp  # DG gauge (research)
-│   ├── main_lightcone.cpp                 # Lightcone measurement
-│   ├── main_gauge_compare.cpp             # Gauge comparison
-│   └── ...                               # Legacy variants
+├── examples/         # Hand-written and generator-produced simulation binaries
+│   ├── main_heavyhex_gamma_mpf_2gpu.cpp   # Heavy-hex gamma-MPF (2-GPU pipeline)
+│   ├── main_ising*.cpp                    # 2D Ising (arXiv:2606.30985 baseline)
+│   └── ...                               # ~40 binaries; most are generated
 │
-├── scripts/          # Analysis and plotting
-│   ├── analyze_ip_mpf.py        # MPF extrapolation analysis
-│   ├── analyze_lightcone.py     # Lightcone frontier velocity
-│   ├── make_fig4_qr_sweep.py    # Figure 4 generation
-│   ├── plot_ip_timing.py        # Timing + MPF figure
-│   ├── build_ptm.py             # Build PTMs from graph JSON
-│   ├── run_lightcone_sweep.sh   # Parallel lightcone sweep
-│   ├── run_dg_sweep.sh          # DG parameter sweep
+├── scripts/          # Generators, analysis, and plotting (~156 scripts)
+│   ├── gen_rect_split.py        # 2D rectangular k-strip program generator
+│   ├── gen_cubic_split.py       # 3D cubic z-slab program generator
+│   ├── gen_cubic_header.py      # Per-bond PTM header for cubic topologies
+│   ├── cubic_nvt_compare.py     # 3D CDF distances + --rail comparisons
+│   ├── map_distances.py         # 2D n(v,t) statistical / stochastic distances
+│   ├── nvt_resample.py          # Shot-noise resampling + KS threshold
+│   ├── plot_timing_ct_5x5x15.py # Gates vs BP timing + C(t) (3D payoff)
+│   ├── plot_nvt_plane_ct.py     # Receiver-plane heatmaps + C(t) combined
+│   ├── plot_dks_consecutive.py  # Consecutive-step d_KS(n(v,t), n(v,t+1))
 │   ├── bfs_detect.py            # BFS + integral bond detection (tomography)
-│   ├── run_full_antenna_grid.py # Full row/col antenna grid scan
-│   ├── run_multibond_sweep.py   # Multi-bond detection sweep (4, 8 bonds)
-│   ├── plot_seismic_3scan.py    # 3-scan × 3-cycle seismic figure
-│   └── integral_detect.py       # Integrated B(v)/N(v) log-ratio detection
+│   └── ...
 │
 ├── test/             # Unit and validation tests
-├── data/graphs/      # Graph topologies (heavy_hex_3x3, rect_7x7, rect_8x8)
-├── logs/             # Simulation output logs
-│   ├── mawgm_f64/        # Single-bond tomography trials (f64, 20 trials)
-│   ├── mawgm_v2/         # Two-bond tomography trials (10 trials)
-│   ├── mawgm_4b/         # Four-bond trials (5 trials)
-│   └── mawgm_8b/         # Eight-bond trials (2 trials)
-├── archive/          # Legacy code and checkpoints
+├── data/graphs/      # Graph topologies (heavy_hex_3x3, rect_NxN, cubic NxNxN)
+├── logs/
+│   ├── golden_1gpu/      # 1-GPU reference runs for 3D cubic (χ=18, χ=17)
+│   ├── repro_fixed/      # 2D multi-GPU campaign logs (χ=10–70, 11×11)
+│   ├── zslab_*/          # 3D z-slab runs (5×5×15, χ=17, 3 cards)
+│   ├── mawgm_*/          # Tomography trials (1-, 2-, 4-, 8-bond)
+│   └── ...               # Legacy heavy-hex, lightcone logs
+├── NOTES/            # Session-by-session research notes
 ├── REVIEW.md         # Reviewer guide for the tomography paper
 └── papers/
-    ├── ising_lightcone/  # 2D Ising lightcone (arXiv:2606.30985)
-    ├── heavyhex/         # Heavy-hex MPF (arXiv:2607.22827)
-    ├── frontier/         # Pauli lightcone frontier (arXiv:2608.25254) + AAAI QIML
-    └── tomography/       # Red-Blue Hamiltonian Tomography (in preparation)
+    ├── ising_lightcone/  # arXiv:2606.30985
+    ├── heavyhex/         # arXiv:2607.22827
+    ├── frontier/         # arXiv:2608.25254 + AAAI QIML 2026
+    ├── review/           # arXiv:2612.27778  (2D multi-GPU study)
+    ├── distances/        # Statistical distances for Pauli weight (in review)
+    └── tomography/       # arXiv:2611.17555
 ```
 
 ## Build
 
+Programs for rectangular and cubic lattices are generated from topology descriptors,
+then compiled with the shared Makefile:
+
 ```bash
-# Primary MPF binary (gamma-MPF, 2-GPU pipeline)
+# 3D cubic z-slab (5×5×15, 3 cards, cuts at z=5 and z=10)
+python3 scripts/gen_cubic_split.py --nx 5 --ny 5 --nz 15 --cuts 5,10
+make main_zslab_cubic5x5x15_k3_c5_10
+
+# 2D rectangular k-strip (11×11, 2 cards, cut at row 5)
+python3 scripts/gen_rect_split.py --nx 11 --ny 11 --cuts 5
+make main_split_rect11x11_k2_c5
+
+# Heavy-hex gamma-MPF (hand-written, 2-GPU pipeline)
 make PHYS_DIM=4 main_heavyhex_gamma_mpf_2gpu
-
-# Lightcone measurement
-make PHYS_DIM=4 main_lightcone
-
-# Gauge comparison tool
-make PHYS_DIM=4 main_gauge_compare
 ```
 
 Requires: ROCm ≥ 6.0, rocBLAS, rocSOLVER, HIP C++17.
@@ -125,85 +130,82 @@ Always pass `PHYS_DIM=4` (Pauli basis, D=4).
 
 ## Quick Start
 
-### Gamma-MPF: zero-noise extrapolation
+### 3D cubic z-slab (3-GPU, 375 sites)
+
+```bash
+# Generate, build, run (NV_KEEP=1 keeps BP messages across steps — required)
+python3 scripts/gen_cubic_split.py --nx 5 --ny 5 --nz 15 --cuts 5,10
+make main_zslab_cubic5x5x15_k3_c5_10
+NV_KEEP=1 ./main_zslab_cubic5x5x15_k3_c5_10 17 15 1e-3 --center=188 --cards=0,1,2 \
+    > logs/my_cubic_run.log
+
+# Analyze n(v,t) distances and receiver-plane figure
+python3 scripts/cubic_nvt_compare.py logs/my_cubic_run.log --nx 5 --ny 5
+python3 scripts/plot_nvt_plane_ct.py
+```
+
+### 2D rectangular k-strip (2-GPU, 11×11)
+
+```bash
+python3 scripts/gen_rect_split.py --nx 11 --ny 11 --cuts 5
+make main_split_rect11x11_k2_c5
+NV_KEEP=1 ./main_split_rect11x11_k2_c5 70 10 1e-3 --center=60 --cards=0,1 \
+    > logs/my_2d_run.log
+```
+
+### Heavy-hex gamma-MPF
 
 ```bash
 # 2-GPU: GPU 0 Trotter, GPU 1 inner products (overlapped)
 ./main_heavyhex_gamma_mpf_2gpu 250 10 1e-3 --center=13 2>/dev/null | \
     tee logs/mpf_run.log
-
-# Analyze
 python3 scripts/plot_ip_timing.py --ip logs/mpf_run.log
-```
-
-### Lightcone calibration
-
-```bash
-# Measure operator spreading
-./main_lightcone 70 20 1e-3 --center=13 > logs/lightcone.dat
-
-# Analyze: v_hop, heatmap
-python3 scripts/analyze_lightcone.py \
-    --dat logs/lightcone.dat \
-    --graph data/graphs/heavy_hex_3x3.json \
-    --center 13 --out lightcone_analysis.png
 ```
 
 ### Hamiltonian tomography (bond fault detection)
 
 ```bash
-# Run seismic BFS detection on existing logs — no GPU required
 python3 scripts/bfs_detect.py \
     --logdir logs/mawgm_f64/trial_1 \
     --broken logs/mawgm_f64/trial_1/broken.json \
     --top_k 1
-
-# Multi-bond sweep (generates new simulations + evaluates)
-python3 scripts/run_multibond_sweep.py --n_bonds 4 --n_trials 5
-
-# Generate 3-scan × 3-cycle seismic figure
-python3 scripts/plot_seismic_3scan.py \
-    --logdir logs/mawgm_f64/trial_4 \
-    --plan data/scans/rect_7x7_scan_3gpu.json \
-    --graph data/graphs/rect_7x7.json \
-    --out fig_seismic.png
 ```
 
 See `REVIEW.md` for a full guide to reproducing the tomography results.
 
-### Delta sweep (Figure 4)
+## Key Results
 
-```bash
-bash scripts/run_dg_sweep.sh 250 10
-python3 scripts/make_fig4_qr_sweep.py --dir logs/dg_sweep_XXXXX
-```
-
-## Key Results (heavy-hex 3×3, 68 sites)
+### 3D cubic 5×5×15 (375 sites, 3×MI100, χ=17)
 
 | Metric | Value |
 |--------|-------|
-| Chi convergence | χ=200: \|err\| < 10⁻⁴ (ref χ=430) |
+| Step time (saturated, χ=17) | ~310 s/step (gates 180 s, BP 130 s) |
+| χ saturation step | 4 |
+| C(1) | −0.895583 (exact: −0.896086; 0.06% step-1 ct_bp artifact) |
+| Consecutive d_KS | 0.22 (t=1→2) → 0.007 (t=14→15), knee at t≈4 |
+| Multi-GPU agreement | 2-GPU and 3-GPU match 1-GPU to float precision (|ΔC| < 5×10⁻⁵) |
+
+Gate time scales as χ^6 (degree-6 cubic sites); BP scales as χ^3.
+At saturated χ, gates dominate by ~1.4×.
+
+### 2D rectangular 11×11 (121 sites, 2×MI100, χ=70)
+
+| Metric | Value |
+|--------|-------|
+| Step time (gates + BP) | ~510 s/step total |
+| Multi-GPU agreement | 2-GPU C(t) matches 1-GPU to 10⁻⁶ |
+| Speedup (gram64+cholesky64) | ~5–9× vs default SVD/QR |
+
+See arXiv:2612.27778 for the full 2D multi-GPU timing and autocorrelation study.
+
+### Heavy-hex 3×3 (68 sites, gamma-MPF)
+
+| Metric | Value |
+|--------|-------|
 | Lightcone velocity | v_hop = 0.253 ± 0.002 hops/cycle (ε=0.10) |
 | Faithful cycles | 12 from site 13 (3 hops to boundary) |
 | Speedup vs Julia | ~10× at χ=430 |
 | IP overhead at δ=10⁻³ | Zero — hidden under Trotter |
-| MPF error (QR, δ=10⁻³) | ~3.8e-2 mean \|ΔC\| over 10 cycles |
-
-### Timing at χ=250, 10 cycles
-
-| δ | Trotter (s) | QR IP (s) | Hidden? |
-|---|------------|-----------|---------|
-| 10⁻³ | ~10 | ~8 | yes |
-| 10⁻⁴ | ~25 | ~60 | no |
-
-Operating point: **δ=10⁻³** balances accuracy and zero IP overhead.
-
-### MPF physics (gamma=1,2 noisy states)
-
-- γ=1: slower decay than C_nl (noise slows quantum spreading)
-- γ=2: kills quantum recurrence at cycle 5, drops below C_nl
-- From cycle 5: C_nl bracketed between γ=1 (above) and γ=2 (below)
-  → MPF operates as **interpolation**, not extrapolation → better conditioning
 
 ## Design
 
@@ -213,8 +215,13 @@ work on any `Grid` subclass. New topology = new grid class + PTMs, no kernel cha
 **Heisenberg picture + PTMs**: operators evolve, not states. PTMs are 16×16 real
 matrices acting on the Pauli basis {I,X,Y,Z}⊗².
 
-**2-GPU pipeline**: GPU 0: Trotter (4 states); GPU 1: 9 inner product pairs
-(parallel streams). Cycle time = max(t_Trotter, t_IP).
+**Two multi-GPU modes.** (1) *MPF pipeline* (heavy-hex): GPU 0 runs Trotter on 4
+noise-amplified states; GPU 1 computes inner products in parallel. No tensor state
+crosses the interconnect — only scalar overlaps. (2) *Lattice split* (2D k-strip /
+3D z-slab): the site tensor state is distributed; each GPU owns a contiguous strip
+(2D) or slab (3D) of sites. Per-cut communication is a thin ghost-layer exchange of
+BP message χ-vectors. Both modes are validated to float-precision agreement with
+single-GPU reference runs.
 
 **Lightcone**: n(v,t) Pauli weight per site measures operator spreading.
 v_hop = 0.253 hops/cycle is topology+ε dependent only — not χ or δ.
