@@ -106,49 +106,35 @@ In this work we:
 We simulate the \emph{kicked XXZ model} on the $L_x\times L_y\times L_z$
 simple cubic lattice with periodic boundary conditions in $x$ and $y$
 and open boundaries in $z$.
-Each Trotter step consists of two stages.
-
-\paragraph{Bond gates.}
-For every nearest-neighbor bond $b=(a,b')$ we apply the two-body unitary
+Each Trotter step applies a two-body unitary
 \begin{equation}
-  U_b = e^{i(\varepsilon J/2)(X_aX_{b'}+Y_aY_{b'})} \, e^{i(J/2)Z_aZ_{b'}},
+  U_b = e^{i(\varepsilon J/2)(X_aX_{b'}+Y_aY_{b'})} \, e^{i(J/2)Z_aZ_{b'}}
   \label{eq:gate}
 \end{equation}
-where $J=1$ and $\varepsilon=0.1$.
-Bonds are grouped into color classes so that no two bonds in the same class
-share a site; within each class all gates are independent and are applied in parallel.
-On the simple cubic lattice six color classes suffice.
+to every nearest-neighbor bond $b=(a,b')$, with $J=1$ and $\varepsilon=0.1$.
+Bonds are grouped into six color classes so that gates within each class are
+independent and applied in parallel; after all bond gates every site receives
+a single-qubit kick $R_x(0.9\pi) = e^{-i\,0.45\pi\,X}$.
 
-\paragraph{Kick.}
-After all bond gates, every site receives a single-qubit kick $R_x(0.9\pi) = e^{-i\,0.45\pi\,X}$.
-
-\paragraph{Exact anchor.}
-For any bulk site (all six bonds present) the exact one-step autocorrelation is
-\begin{equation}
-  C(1) = -0.896086,
-  \label{eq:ct1}
-\end{equation}
-computed from a direct contraction of the single-step operator tree.
-This value is model-dependent and independent of lattice size or $\chi$.
-Every production run is verified against~\eqref{eq:ct1} before analysis proceeds.
-
-\paragraph{Physical observables.}
-We work in the Heisenberg picture.
-The initial operator is $O = Z_{\mathbf{0}}$ on a chosen bulk site $\mathbf{0}$.
-The \emph{non-identity Pauli weight}
+We work in the Heisenberg picture with initial operator $O = Z_{\mathbf{0}}$
+on a chosen bulk site $\mathbf{0}$.
+The primary observable is the \emph{non-identity Pauli weight}
 \begin{equation}
   n(\mathbf{v},t) = \Pr\bigl[O(t) \text{ has non-trivial support at site } \mathbf{v}\bigr]
-  \in [0,1]
+  \in [0,1],
 \end{equation}
-measures the probability that the evolved operator $O(t) = U^t O U^{-t}$
-acts non-trivially at site $\mathbf{v}$ after $t$ Trotter cycles.
-At frontier sites (where $\chi \approx 1$) BP computes $n(\mathbf{v},t)$ exactly.
-The autocorrelation
+the probability that the evolved operator $O(t) = U^t O U^{-t}$ acts
+non-trivially at site $\mathbf{v}$ after $t$ Trotter cycles.
+The autocorrelation $C(t) = 1 - 2\,n(\mathbf{0},t)$ measures how much of the
+original operator survives at the source; $C(0)=1$ and $C(t)\to 0$ as the
+operator delocalizes.
+For any bulk site the exact one-step value
 \begin{equation}
-  C(t) = 1 - 2\,n(\mathbf{0},t)
+  C(1) = -0.896086
+  \label{eq:ct1}
 \end{equation}
-measures how much of the original operator survives at the initial site;
-$C(0)=1$ and $C(t)\to 0$ as the operator delocalizes.
+is computable by direct contraction and serves as a validation anchor:
+every production run is verified against~\eqref{eq:ct1} before analysis proceeds.
 
 % ----------------------------------------------------------------
 \section{The $z$-slab multi-GPU split}
