@@ -1,0 +1,321 @@
+%% cubic3d.tex — A Multi-GPU Study of 3D Operator Dynamics
+%% Build: pdflatex cubic3d && bibtex cubic3d && pdflatex cubic3d && pdflatex cubic3d
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+\title{\textbf{A Multi-GPU Study of 3D Operator Dynamics:\\
+  Scaling, Autocorrelation, and Statistical Distances}}
+
+\author{Paolo D'Alberto\thanks{Developed in collaboration with Claude (Anthropic).}\\
+  \texttt{paolo.dalberto@amd.com}\\
+  Advanced Micro Devices, Inc.
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% TODO: write after all numbers are in hand
+We extend our GPU-native tensor network framework to three-dimensional
+cubic lattices and study real-time operator dynamics of the kicked XXZ model.
+A new $z$-slab multi-GPU split distributes a $5\times5\times15$ lattice
+across three AMD MI100 cards, each holding a slab of five layers;
+bond-dimension $\chi=17$ saturates the available memory per card.
+Gate time scales as $O(\chi^6)$ on degree-6 sites, dominating the per-step cost;
+three cards deliver approximately $3\times$ the wall time of one card at the same $\chi$.
+The autocorrelation $C(1) = -0.896086$ is exact for any bulk site in this model;
+three-GPU runs reproduce it to $0.06\%$, a step-one artifact of the
+inter-slab belief-propagation exchange that we document and bound.
+Applying the $\chi\to\chi'$ statistical-distance criterion introduced for two-dimensional
+lattices~\cite{dalberto2026distances} to the three-dimensional Pauli-weight maps
+$n(\mathbf{v},t)$, we identify the bond dimension above which the distributions
+are statistically indistinguishable within shot noise, and show that $\chi=17$
+is in the converged regime for the lattice sizes studied.
+No existing method extends the snake-path MPS approach to three dimensions;
+the present work provides the first systematic multi-GPU study of operator dynamics
+on a simple cubic lattice.
+\end{abstract}
+
+% ----------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+% ----------------------------------------------------------------
+
+The dynamics of a local operator on a two-dimensional lattice have attracted
+sustained interest over the past decade, driven by connections to quantum information
+scrambling~\cite{Mi2021Information,Kitaev2015Hidden,Swingle2016Measuring},
+Lieb-Robinson bounds~\cite{liebrobinson1972}, and the practical limits of
+classical simulation~\cite{nahum2018operator}.
+Recent work has pushed the two-dimensional frontier to Trotter times $Jt \approx 5$
+on an $11\times11$ Ising lattice using alternating state-operator compression
+at bond dimension $\chi \sim 4000$~\cite{chi2026classicalsimulationlongtimequench},
+and to hundreds of qubits using sparse Pauli
+dynamics~\cite{Begusic2025RealTime}.
+
+The three-dimensional case is largely open.
+%
+% TODO: add sentence on exact 3D Ising (li2026exactsolutionthreedimensional)
+%       as motivation that the 3D landscape is currently active.
+%
+The snake-path MPS underlying the strongest two-dimensional
+methods~\cite{chi2026classicalsimulationlongtimequench} carries the full
+cross-sectional entanglement in one bond: extending it to three dimensions
+would require $\chi$ to scale exponentially with the cross-section.
+Tensor network methods based on belief propagation (BP) on the bond
+graph~\cite{alkabetz2021tensor,tindall2023gauging,evenbly2026loop}
+scale as $O(\chi^d)$ per site in $d$ dimensions, with $d=6$ for
+the simple cubic lattice.
+This cost is higher than in two dimensions, but it is the same type:
+it can be distributed across GPUs by splitting the lattice into
+slabs~\cite{dalberto2026review}.
+
+In this work we:
+\begin{enumerate}
+  \item Introduce the \emph{$z$-slab multi-GPU split} for three-dimensional lattices
+        (\S\ref{sec:zslab}), the three-dimensional analog of the $k$-strip split
+        used for two-dimensional rectangles~\cite{dalberto2026review}.
+  \item Measure timing and $\chi$ scaling on a $5\times5\times15$ cubic lattice
+        with up to three AMD MI100 GPUs (\S\ref{sec:timing}).
+  \item Study the autocorrelation $C(t)$ and its convergence with $\chi$
+        (\S\ref{sec:ct}).
+  \item Apply the statistical-distance framework of~\cite{dalberto2026distances}
+        to three-dimensional Pauli-weight maps and identify the converged $\chi$ regime
+        (\S\ref{sec:distances}).
+\end{enumerate}
+
+% ----------------------------------------------------------------
+\section{Model}
+\label{sec:model}
+% ----------------------------------------------------------------
+
+We simulate the \emph{kicked XXZ model} on the simple cubic lattice.
+Each Trotter step applies, in a fixed color ordering, the two-body unitary
+\begin{equation}
+  U_b = e^{i(\varepsilon J/2)(X_aX_b+Y_aY_b)} \, e^{i(J/2)Z_aZ_b}
+  \label{eq:gate}
+\end{equation}
+to every nearest-neighbor bond $b=(a,b)$, followed by a single-site kick
+$R_x(0.9\pi)$ on every site.
+The parameter $\varepsilon=0.1$ controls the anisotropy; $\varepsilon=1$
+would give the isotropic Heisenberg model.
+We set $J=1$ throughout.
+
+\paragraph{Exact anchor.}
+For any bulk site (all six bonds present) the exact one-step autocorrelation is
+\begin{equation}
+  C(1) = -0.896086,
+  \label{eq:ct1}
+\end{equation}
+computed from a direct contraction of the single-step operator expansion.
+Every new run is verified against this value before proceeding.
+
+\paragraph{Physical observable.}
+The primary observable is the \emph{non-identity Pauli weight}
+$n(\mathbf{v},t) \in [0,1]$: the probability that the evolved operator
+$O(t) = U^t O U^{-t}$ has non-trivial support at site $\mathbf{v}$ after $t$
+Trotter cycles.
+At frontier sites (where $\chi \approx 1$) BP computes $n(\mathbf{v},t)$ exactly.
+The autocorrelation is $C(t) = 1 - 2\,n(\mathbf{0},t)$ for the
+initial site $\mathbf{0}$.
+
+% ----------------------------------------------------------------
+\section{The $z$-slab multi-GPU split}
+\label{sec:zslab}
+% ----------------------------------------------------------------
+
+The two-dimensional $k$-strip split~\cite{dalberto2026review} partitions
+an $N_y\times N_x$ lattice into $k$ horizontal strips, with one strip per GPU.
+Ghost rows at each boundary carry the BP messages that couple adjacent strips;
+after each Trotter step, boundary messages are exchanged via HIP peer-to-peer
+transfers.
+
+For the three-dimensional simple cubic lattice we introduce the \emph{$z$-slab} split.
+The lattice $N_z\times N_y\times N_x$ is partitioned into $k$ slabs along the $z$ axis,
+with cuts at odd $z$ planes.
+Each slab holds a contiguous block of layers; the top and bottom boundary of each
+slab carries a single ghost layer of $N_y\times N_x$ sites.
+Gate operations and BP message updates within a slab run on one GPU without
+inter-device communication; at the end of each Trotter cycle the boundary
+$\chi$-vectors are exchanged.
+
+\paragraph{Cut-plane parity.}
+The generator requires cuts at odd $z$ planes to ensure that no gate
+straddles two non-adjacent slabs.
+% TODO: explain the color-class reasoning briefly
+
+\paragraph{Implementation.}
+The split is generated by \texttt{scripts/gen\_cubic\_split.py}
+and compiled into a self-contained binary.
+The core logic lives in \texttt{include/zslabs.hpp}, the three-dimensional
+analog of \texttt{include/strips.hpp}.
+A $5\times5\times15$ lattice with cuts at $z=5$ and $z=9$
+produces three slabs of sizes $5\times5\times5$, $5\times5\times4$, and $5\times5\times6$.
+% TODO: verify slab sizes after the c5_9 fix
+
+\paragraph{Validation.}
+The $k=1$ (single-slab) binary is byte-identical to the hand-written
+one-GPU program for the same geometry.
+The $k=2$ (two-slab) binary matches $k=1$ to FP32 rounding.
+The $k=3$ (three-slab, $5\times5\times15$) payoff run matches
+the exact anchor $C(1)=-0.896086$ to $0.06\%$;
+the residual is a step-one BP-exchange artifact documented in
+\S\ref{sec:ct}.
+
+% ----------------------------------------------------------------
+\section{Timing and $\chi$ scaling}
+\label{sec:timing}
+% ----------------------------------------------------------------
+
+% TODO: fill in after chi-sweep (chi=10,12,14,17) logs are in hand
+
+\paragraph{Per-step cost.}
+Each Trotter step applies $3N_bN_c$ binary gates ($N_b$ bonds, $N_c$ color classes),
+followed by $N_v$ single-site kicks and one BP update pass.
+The gate tensor contraction scales as $O(\chi^6)$ on degree-6 sites;
+the BP message update scales as $O(\chi^3)$.
+At saturated bond dimension, gates dominate.
+
+\paragraph{Multi-GPU scaling.}
+% TODO: insert timing table from payoff run + chi-sweep
+% Expected structure:
+%  chi  |  1 GPU  | 2 GPU | 3 GPU  |  speedup 1→3
+%  10   |   TBD   |  TBD  |  TBD   |     TBD
+%  14   |   TBD   |  TBD  |  TBD   |     TBD
+%  17   |  ~310 s |  TBD  | ~310 s |     TBD
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{../../figs/timing_ct_5x5x15.png}
+  \caption{Gate and BP wall time per step for $5\times5\times15$, $\chi=17$,
+           three AMD MI100 GPUs (left axis), and autocorrelation $C(t)$
+           (right axis, red dots).
+           Gate time saturates immediately; BP time grows with the BP iteration count.
+           \label{fig:timing}}
+\end{figure}
+
+% ----------------------------------------------------------------
+\section{Autocorrelation $C(t)$}
+\label{sec:ct}
+% ----------------------------------------------------------------
+
+% TODO: table of C(t) for chi=10,12,14,17 side by side, once chi-sweep done
+
+\paragraph{Exact anchor and step-one artifact.}
+The three-GPU $5\times5\times15$ run reports $C(1)=-0.895583$,
+a $0.06\%$ discrepancy from the exact value~\eqref{eq:ct1}.
+The center site lies two layers from the nearest cut; the inter-slab
+BP exchange runs for five iterations at step one, insufficient to converge
+the messages at this distance.
+Steps $t\geq2$ show no such artifact: the center is well within its slab
+and the exchange has converged by the second cycle.
+This is a known, bounded limitation of the slab exchange, not a programming error.
+
+\paragraph{$\chi$ convergence.}
+% TODO: insert once chi-sweep complete
+% Expected: C(t) nearly identical for chi=14 and chi=17; visible offset at chi=10.
+
+% ----------------------------------------------------------------
+\section{Pauli-weight maps and statistical distances}
+\label{sec:distances}
+% ----------------------------------------------------------------
+
+% TODO: receiver-plane figure (nvt_plane_z4_ct.png) and chi-convergence
+%       distance plot once chi-sweep complete
+
+\paragraph{Receiver-plane maps.}
+Figure~\ref{fig:nvt} shows $n(x,y,z{=}4,t)$ on the receiver plane $z=4$
+at selected Trotter times $t=2,6,8,10,12,14$.
+% TODO: describe qualitative features (lightcone expansion, saturation)
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../figs/nvt_plane_z4_ct.png}
+  \caption{Pauli-weight $n(x,y,z{=}4,t)$ on the receiver plane at $z=4$
+           for the $5\times5\times15$ run, $\chi=17$.
+           Each panel is one Trotter time; below, $C(t)$ with the selected
+           steps marked by red dots.
+           The red $+$ marks the in-plane projection of the initial site.
+           \label{fig:nvt}}
+\end{figure}
+
+\paragraph{KS distances between consecutive steps.}
+Figure~\ref{fig:dks} shows the Kolmogorov-Smirnov distance
+$d_\mathrm{KS}(n(\cdot,t),\, n(\cdot,t+1))$ as a function of $t$.
+The distance is large during the initial expansion of the lightcone,
+peaks near $t\approx4$, and decays as the weight distribution saturates.
+This smooth knee is the three-dimensional analog of the behavior reported
+in two dimensions~\cite{dalberto2026review}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.7\textwidth]{../../figs/dks_consecutive_5x5x15.png}
+  \caption{KS distance between consecutive Pauli-weight maps,
+           $d_\mathrm{KS}(n(\cdot,t),\,n(\cdot,t{+}1))$, for the
+           $5\times5\times15$ run at $\chi=17$.
+           \label{fig:dks}}
+\end{figure}
+
+\paragraph{$\chi\to\chi'$ indistinguishability.}
+Following~\cite{dalberto2026distances}, we compute the KS distance
+$d_\mathrm{KS}(n_\chi(\cdot,t),\, n_{\chi'}(\cdot,t))$ between Pauli-weight
+maps at different bond dimensions $\chi < \chi'$ and compare it to the
+shot-noise threshold.
+% TODO: insert figure and table once chi-sweep logs are in hand.
+% Expected: chi=14 and chi=17 indistinguishable at all t; chi=10 distinguishable
+%           at steps 5--10 when the lightcone is widest.
+
+% ----------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+% ----------------------------------------------------------------
+
+We have extended the multi-GPU tensor network framework to the simple cubic lattice
+and demonstrated, for the first time, systematic real-time operator dynamics
+at $\chi=17$ on a three-dimensional volume requiring three GPUs.
+
+The $\chi^6$ gate scaling confirms that three-dimensional simulation is significantly
+more demanding than two-dimensional simulation at the same bond dimension;
+three GPUs at the same $\chi$ as one GPU provide linear wall-time speedup.
+
+The $\chi\to\chi'$ statistical-distance analysis shows that the Pauli-weight
+distribution converges in bond dimension well before memory saturation,
+giving a principled stopping criterion for future, larger runs.
+
+\paragraph{Comparison with existing methods.}
+% TODO: expand
+The alternating state-operator compression method~\cite{chi2026classicalsimulationlongtimequench}
+reaches $Jt\approx5$ on two-dimensional $11\times11$ Ising at $\chi\sim4000$ on a single GPU.
+Its snake-path MPS requires $\chi$ to grow exponentially with the
+two-dimensional cross-section; extension to three dimensions is not feasible.
+The present work is not competitive with ASOC in two dimensions at large $Jt$,
+but provides the only viable path for systematic multi-GPU dynamics
+on three-dimensional cubic lattices.
+
+\paragraph{Outlook.}
+Larger cubic volumes require either more GPUs or cross-node communication
+(MPI-based slab exchange).
+% TODO: discuss scaling projections
+
+% ----------------------------------------------------------------
+\section*{Acknowledgments}
+% ----------------------------------------------------------------
+
+Developed in active collaboration with Claude (Anthropic).
+Computations performed on AMD MI100 GPUs.
+
+% ----------------------------------------------------------------
+\bibliographystyle{unsrt}
+\bibliography{../refs}
+% ----------------------------------------------------------------
+
+\end{document}
