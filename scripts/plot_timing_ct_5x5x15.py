@@ -1,69 +1,77 @@
 #!/usr/bin/env python3
 """
-plot_timing_ct_5x5x15.py — two-panel figure for 5x5x15 k=3 payoff run:
-  top:    gate time and BP time per step  (s/step)
-  bottom: C(t) autocorrelation
+plot_timing_ct_5x5x15.py — gate and BP wall time per step (chi=17, 5x5x15)
+with |C(t)| on a second y-axis.
 
 Usage:  python3 scripts/plot_timing_ct_5x5x15.py
-Input:  logs/zslab_5x5x15_k3_chi17_c188.log
 Output: figs/timing_ct_5x5x15.png
 """
-import os, re
+import os
+import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOG  = os.path.join(REPO, "logs", "zslab_5x5x15_k3_chi17_c188.log")
+LOG  = os.path.join(REPO, "logs/zslab_5x5x15_k3_chi17_c188.log")
+FIGS = os.path.join(REPO, "figs")
+os.makedirs(FIGS, exist_ok=True)
 
-steps, gates, bp, ct = [], [], [], []
+steps, gates, ctbp, total, ct = [], [], [], [], []
+
 with open(LOG) as f:
+    time_buf = {}
     for line in f:
-        m = re.match(r"TIME\s+(\d+)\s+gates\s+([\d.]+)\s+ct_bp\s+([\d.]+)\s+total\s+([\d.]+)", line)
-        if m:
-            s, g, b, tot = int(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4))
-            steps.append(s); gates.append(g); bp.append(tot - g)
-        m2 = re.match(r"C_NL\s+(\d+)\s+([+-][\d.]+)", line)
-        if m2:
-            ct.append((int(m2.group(1)), float(m2.group(2))))
+        if line.startswith("TIME"):
+            p = line.split()
+            t = int(p[1])
+            time_buf[t] = dict(gates=float(p[3]), ctbp=float(p[5]), total=float(p[7]))
+        elif line.startswith("C_NL"):
+            p = line.split()
+            t = int(p[1])
+            if t in time_buf:
+                steps.append(t)
+                gates.append(time_buf[t]["gates"])
+                ctbp.append(time_buf[t]["ctbp"])
+                total.append(time_buf[t]["total"])
+                ct.append(abs(float(p[2])))
 
-ct_steps = [x[0] for x in ct]
-ct_vals  = [x[1] for x in ct]
+steps = np.array(steps)
+gates = np.array(gates)
+ctbp  = np.array(ctbp)
+ct    = np.array(ct)
 
-BLUE   = "#257de0"
-ORANGE = "#f47230"
-GRAY   = "#444444"
+fig, ax1 = plt.subplots(figsize=(7, 4.5))
 
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6, 6), sharex=True,
-                                gridspec_kw={"height_ratios": [1.4, 1]})
-fig.patch.set_facecolor("white")
+# timing bars
+width = 0.4
+ax1.bar(steps - width/2, gates, width, color="#4477aa", label="Gates")
+ax1.bar(steps - width/2, ctbp,  width, bottom=gates, color="#66aadd", label="$C(t)$ BP")
+ax1.set_xlabel("Trotter step $t$", fontsize=12)
+ax1.set_ylabel("Wall time per step (s)", fontsize=11, color="#333333")
+ax1.set_ylim(0, 360)
+ax1.tick_params(axis="y", labelcolor="#333333")
+ax1.legend(loc="upper left", fontsize=9, framealpha=0.9)
+ax1.grid(True, axis="y", lw=0.3, alpha=0.5)
 
-# ── top: timing ───────────────────────────────────────────────────────────────
-ax1.plot(steps, gates, color=BLUE,   lw=2, marker="o", ms=4,
-         mec="white", mew=1, label="Gates")
-ax1.plot(steps, bp,    color=ORANGE, lw=2, marker="s", ms=4,
-         mec="white", mew=1, label="BP")
-ax1.set_ylabel("Wall time  (s / step)", fontsize=10)
-ax1.legend(fontsize=9, framealpha=0.9, loc="center right")
-ax1.grid(color="#eeeeee", lw=0.8, zorder=0)
-ax1.spines[["top", "right"]].set_visible(False)
-ax1.tick_params(labelsize=9)
-ax1.set_title("5×5×15  (χ=17, 3 cards)", fontsize=11, pad=8)
-ax1.set_ylim(bottom=0)
+# |C(t)| on right axis
+ax2 = ax1.twinx()
+ax2.plot(steps, ct, "o-", color="#cc3311", lw=2, ms=5, label=r"$|C(t)|$")
+ax2.set_ylabel(r"$|C(t)|$", fontsize=11, color="#cc3311")
+ax2.set_ylim(0, 1.05)
+ax2.tick_params(axis="y", labelcolor="#cc3311")
+ax2.legend(loc="upper right", fontsize=9, framealpha=0.9)
 
-# ── bottom: C(t) ──────────────────────────────────────────────────────────────
-ax2.axhline(0, color="#cccccc", lw=0.8, zorder=0)
-ax2.plot(ct_steps, ct_vals, color=GRAY, lw=2, marker="o", ms=4,
-         mec="white", mew=1)
-ax2.set_xlabel("Cycle (step)", fontsize=10)
-ax2.set_ylabel("C(t)", fontsize=10)
-ax2.grid(color="#eeeeee", lw=0.8, zorder=0)
-ax2.spines[["top", "right"]].set_visible(False)
-ax2.tick_params(labelsize=9)
-ax2.set_xlim(0.5, max(steps) + 0.5)
+ax1.set_title(r"$5\times5\times15$ cubic lattice, $\chi=17$, three AMD MI100 GPUs",
+              fontsize=10)
+ax1.set_xticks(steps)
+plt.tight_layout()
 
-fig.tight_layout(h_pad=0.6)
-out = os.path.join(REPO, "figs", "timing_ct_5x5x15.png")
-os.makedirs(os.path.dirname(out), exist_ok=True)
-fig.savefig(out, dpi=150, bbox_inches="tight")
-print(f"wrote {out}")
+out = os.path.join(FIGS, "timing_ct_5x5x15.png")
+plt.savefig(out, dpi=150)
+print(f"Saved {out}")
+
+# summary
+print(f"\nStep  Gates(s)  C(t)BP(s)  |C(t)|")
+for i, t in enumerate(steps):
+    print(f"  {t:2d}   {gates[i]:6.1f}    {ctbp[i]:6.2f}    {ct[i]:.4f}")
