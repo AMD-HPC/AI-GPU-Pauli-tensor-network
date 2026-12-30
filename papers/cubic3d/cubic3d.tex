@@ -147,10 +147,10 @@ Ghost rows at each boundary carry the BP messages that couple adjacent strips;
 after each Trotter step, boundary messages are exchanged via HIP peer-to-peer transfers.
 
 For the three-dimensional simple cubic lattice we introduce the \emph{$z$-slab split}.
-The $N_z\times N_y\times N_x$ lattice is partitioned into $k$ contiguous slabs
+The $N_x\times N_y\times N_z$ lattice is partitioned into $k$ contiguous slabs
 along the $z$ axis.
 Each slab holds one or more complete $z$-layers; a single ghost layer of
-$N_y\times N_x$ sites at each exposed boundary carries the BP messages
+$N_x\times N_y$ sites at each exposed boundary carries the BP messages
 that couple adjacent slabs.
 Gate operations and BP message updates within a slab run entirely on one GPU;
 inter-slab communication is limited to the exchange of boundary $\chi$-vectors
