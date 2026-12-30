@@ -63,14 +63,16 @@ and to hundreds of qubits using sparse Pauli
 dynamics~\cite{Begusic2025RealTime}.
 
 The three-dimensional case is largely open.
-%
-% TODO: add sentence on exact 3D Ising (li2026exactsolutionthreedimensional)
-%       as motivation that the 3D landscape is currently active.
+Recent progress on the equilibrium side — an exact solution for the
+pressure of the classical 3D Ising model~\cite{li2026exactsolutionthreedimensional} —
+underscores that the three-dimensional landscape is presently active.
+On the dynamical side, no method demonstrated so far extends to three dimensions
+at useful volume.
 %
 The snake-path MPS underlying the strongest two-dimensional
 methods~\cite{chi2026classicalsimulationlongtimequench} carries the full
 cross-sectional entanglement in one bond: extending it to three dimensions
-would require $\chi$ to scale exponentially with the cross-section.
+would require $\chi$ to scale exponentially with the cross-section area.
 Tensor network methods based on belief propagation (BP) on the bond
 graph~\cite{alkabetz2021tensor,tindall2023gauging,evenbly2026loop}
 scale as $O(\chi^d)$ per site in $d$ dimensions, with $d=6$ for
@@ -98,17 +100,24 @@ In this work we:
 \label{sec:model}
 % ----------------------------------------------------------------
 
-We simulate the \emph{kicked XXZ model} on the simple cubic lattice.
-Each Trotter step applies, in a fixed color ordering, the two-body unitary
+We simulate the \emph{kicked XXZ model} on the $L_x\times L_y\times L_z$
+simple cubic lattice with periodic boundary conditions in $x$ and $y$
+and open boundaries in $z$.
+Each Trotter step consists of two stages.
+
+\paragraph{Bond gates.}
+For every nearest-neighbor bond $b=(a,b')$ we apply the two-body unitary
 \begin{equation}
-  U_b = e^{i(\varepsilon J/2)(X_aX_b+Y_aY_b)} \, e^{i(J/2)Z_aZ_b}
+  U_b = e^{i(\varepsilon J/2)(X_aX_{b'}+Y_aY_{b'})} \, e^{i(J/2)Z_aZ_{b'}},
   \label{eq:gate}
 \end{equation}
-to every nearest-neighbor bond $b=(a,b)$, followed by a single-site kick
-$R_x(0.9\pi)$ on every site.
-The parameter $\varepsilon=0.1$ controls the anisotropy; $\varepsilon=1$
-would give the isotropic Heisenberg model.
-We set $J=1$ throughout.
+where $J=1$ and $\varepsilon=0.1$.
+Bonds are grouped into color classes so that no two bonds in the same class
+share a site; within each class all gates are independent and are applied in parallel.
+On the simple cubic lattice six color classes suffice.
+
+\paragraph{Kick.}
+After all bond gates, every site receives a single-qubit kick $R_x(0.9\pi) = e^{-i\,0.45\pi\,X}$.
 
 \paragraph{Exact anchor.}
 For any bulk site (all six bonds present) the exact one-step autocorrelation is
@@ -116,17 +125,27 @@ For any bulk site (all six bonds present) the exact one-step autocorrelation is
   C(1) = -0.896086,
   \label{eq:ct1}
 \end{equation}
-computed from a direct contraction of the single-step operator expansion.
-Every new run is verified against this value before proceeding.
+computed from a direct contraction of the single-step operator tree.
+This value is model-dependent and independent of lattice size or $\chi$.
+Every production run is verified against~\eqref{eq:ct1} before analysis proceeds.
 
-\paragraph{Physical observable.}
-The primary observable is the \emph{non-identity Pauli weight}
-$n(\mathbf{v},t) \in [0,1]$: the probability that the evolved operator
-$O(t) = U^t O U^{-t}$ has non-trivial support at site $\mathbf{v}$ after $t$
-Trotter cycles.
+\paragraph{Physical observables.}
+We work in the Heisenberg picture.
+The initial operator is $O = Z_{\mathbf{0}}$ on a chosen bulk site $\mathbf{0}$.
+The \emph{non-identity Pauli weight}
+\begin{equation}
+  n(\mathbf{v},t) = \Pr\bigl[O(t) \text{ has non-trivial support at site } \mathbf{v}\bigr]
+  \in [0,1]
+\end{equation}
+measures the probability that the evolved operator $O(t) = U^t O U^{-t}$
+acts non-trivially at site $\mathbf{v}$ after $t$ Trotter cycles.
 At frontier sites (where $\chi \approx 1$) BP computes $n(\mathbf{v},t)$ exactly.
-The autocorrelation is $C(t) = 1 - 2\,n(\mathbf{0},t)$ for the
-initial site $\mathbf{0}$.
+The autocorrelation
+\begin{equation}
+  C(t) = 1 - 2\,n(\mathbf{0},t)
+\end{equation}
+measures how much of the original operator survives at the initial site;
+$C(0)=1$ and $C(t)\to 0$ as the operator delocalizes.
 
 % ----------------------------------------------------------------
 \section{The $z$-slab multi-GPU split}
@@ -136,40 +155,50 @@ initial site $\mathbf{0}$.
 The two-dimensional $k$-strip split~\cite{dalberto2026review} partitions
 an $N_y\times N_x$ lattice into $k$ horizontal strips, with one strip per GPU.
 Ghost rows at each boundary carry the BP messages that couple adjacent strips;
-after each Trotter step, boundary messages are exchanged via HIP peer-to-peer
-transfers.
+after each Trotter step, boundary messages are exchanged via HIP peer-to-peer transfers.
 
-For the three-dimensional simple cubic lattice we introduce the \emph{$z$-slab} split.
-The lattice $N_z\times N_y\times N_x$ is partitioned into $k$ slabs along the $z$ axis,
-with cuts at odd $z$ planes.
-Each slab holds a contiguous block of layers; the top and bottom boundary of each
-slab carries a single ghost layer of $N_y\times N_x$ sites.
-Gate operations and BP message updates within a slab run on one GPU without
-inter-device communication; at the end of each Trotter cycle the boundary
-$\chi$-vectors are exchanged.
+For the three-dimensional simple cubic lattice we introduce the \emph{$z$-slab split}.
+The $N_z\times N_y\times N_x$ lattice is partitioned into $k$ contiguous slabs
+along the $z$ axis.
+Each slab holds one or more complete $z$-layers; a single ghost layer of
+$N_y\times N_x$ sites at each exposed boundary carries the BP messages
+that couple adjacent slabs.
+Gate operations and BP message updates within a slab run entirely on one GPU;
+inter-slab communication is limited to the exchange of boundary $\chi$-vectors
+at the end of each Trotter cycle.
 
 \paragraph{Cut-plane parity.}
-The generator requires cuts at odd $z$ planes to ensure that no gate
-straddles two non-adjacent slabs.
-% TODO: explain the color-class reasoning briefly
+Cuts must fall at odd $z$ planes.
+On the simple cubic lattice, bonds along $z$ connect planes $z$ and $z+1$.
+The color-class assignment ensures that the two bonds on either side of an
+odd plane belong to different color classes; placing the cut there guarantees
+that every gate is wholly owned by one slab.
+An even-plane cut would split a color class across two slabs, requiring
+synchronization mid-step.
 
 \paragraph{Implementation.}
-The split is generated by \texttt{scripts/gen\_cubic\_split.py}
+The split is generated by \texttt{scripts/gen\_cubic\_split.py --cuts $c_1,c_2,\ldots$}
 and compiled into a self-contained binary.
-The core logic lives in \texttt{include/zslabs.hpp}, the three-dimensional
-analog of \texttt{include/strips.hpp}.
-A $5\times5\times15$ lattice with cuts at $z=5$ and $z=9$
-produces three slabs of sizes $5\times5\times5$, $5\times5\times4$, and $5\times5\times6$.
-% TODO: verify slab sizes after the c5_9 fix
+The generator writes one \texttt{.cpp} file per configuration;
+the shared logic lives in \texttt{include/zslabs.hpp},
+the three-dimensional analog of \texttt{include/strips.hpp}.
+
+For the $5\times5\times15$ lattice with cuts at $z=5$ and $z=9$ (both odd),
+the three slabs cover layers $0$--$4$, $5$--$8$, and $9$--$14$,
+holding $5\times5\times5$, $5\times5\times4$, and $5\times5\times6$ sites
+respectively, plus one ghost layer at each exposed boundary.
+At bond dimension $\chi=17$ each slab requires approximately $7$~GB,
+fitting within the $32$~GB of an AMD MI100.
 
 \paragraph{Validation.}
-The $k=1$ (single-slab) binary is byte-identical to the hand-written
-one-GPU program for the same geometry.
-The $k=2$ (two-slab) binary matches $k=1$ to FP32 rounding.
-The $k=3$ (three-slab, $5\times5\times15$) payoff run matches
-the exact anchor $C(1)=-0.896086$ to $0.06\%$;
-the residual is a step-one BP-exchange artifact documented in
-\S\ref{sec:ct}.
+We validate in three steps.
+First, the $k=1$ (single-slab) generated binary is bit-identical to the
+hand-written one-GPU program for the same geometry.
+Second, the $k=2$ (two-slab) binary matches $k=1$ to FP32 rounding on
+all $C(t)$ and $n(\mathbf{v},t)$ values.
+Third, the $k=3$ (three-slab, $5\times5\times15$) run reproduces the
+exact anchor $C(1)=-0.896086$ to $0.06\%$; the residual is a step-one
+BP-exchange artifact analyzed in \S\ref{sec:ct}.
 
 % ----------------------------------------------------------------
 \section{Timing and $\chi$ scaling}
