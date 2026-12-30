@@ -3,175 +3,175 @@
 ## What this project is
 
 A C++/HIP GPU-accelerated belief propagation tensor network simulator for
-real-time quantum dynamics in the Heisenberg picture. Computes the non-identity
-Pauli weight n(v,t) — the probability that the evolved operator has support at
-site v at cycle t — as a space-time observable for quantum noise characterization
-and error mitigation.
+real-time quantum dynamics in the Heisenberg picture, running on AMD GPUs.
+Computes the non-identity Pauli weight n(v,t) — the probability that the evolved
+operator has non-trivial support at site v at cycle t — as a space-time observable
+for quantum noise characterization, error mitigation, and Hamiltonian tomography.
+
+Covers 2D rectangular and heavy-hex lattices, and (new) 3D cubic lattices.
+Multi-GPU via k-strip split (2D) or z-slab split (3D).
 
 **Formerly known as CppSim.**
 
+## Read first
+
+**Always read `NOTES/NOTES_20261230_handoff.md` before starting work.**
+Then check for any newer handoff note (sorted by date, take the latest).
+
 ## Philosophy: Physics to Compute
 
-The central design principle is that physical observables should drive the
-computational structure, not the other way around. Key consequences:
+Physical observables drive the computational structure, not the other way round.
 
-- n(v,t) is a probability field, not a heuristic — Jaynes (1957) justifies
-  cross-entropy as the correct minimization objective
-- The lightcone frontier (where χ≈1) is where the simulation is MOST faithful —
-  this is where we fit MPF coefficients α(t), not in the interior
-- Noise amplification γ=1,2,3 maps directly to ZNE gate-folding — the physics
-  connects to hardware experiments without model assumptions
-- BP once per full Trotter cycle (after all color classes) makes the computation
-  color-order independent — a deliberate design choice
+- n(v,t) is a probability field — BP computes it exactly at frontier sites (χ≈1)
+- BP once per full Trotter cycle (after all color classes) = color-order independent
+- Multi-GPU split follows the lattice geometry: strips (2D) or slabs (3D)
+- Mixed-precision SVD/QR (gram64 + cholesky64) is 2–9× faster and matches FP64
 
-## Build (CRITICAL)
+## Environment
 
 ```bash
-# Always inside Docker:
-bash docker_run.sh
-cd /scratch/MPF/CppSim
+# Python venv (always activate on host)
+source /scratch/.venv/bin/activate
 
-# Build any binary with PHYS_DIM=4 mandatory:
-make PHYS_DIM=4 <binary_name>
+# GPU commands: always inside Docker
+docker exec recursing_gould bash    # container name on this machine
+# or launch fresh: bash /scratch/docker_run.sh
 
-# Examples:
-make PHYS_DIM=4 main_pauli_sweep        # heavy-hex hardware PTMs
-make PHYS_DIM=4 main_pauli_sweep_hh_dep # heavy-hex uniform dep noise
-make PHYS_DIM=4 main_pauli_sweep_rect7x7 # rect 7x7 synthetic dep
+# Working directory: /scratch/MPF/CppSim
 ```
 
-Python environment: `source /scratch/.venv/bin/activate`
+GPU: 3× AMD MI100 (32 GB each). Check with `rocm-smi`.
 
-## Key binaries and what they do
+## Build
 
-| Binary | Topology | Noise | Purpose |
-|--------|---------|-------|---------|
-| `main_pauli_sweep_hh_dep` | Heavy-hex 3×3 | Uniform dep | Paper figures (CLEAN) |
-| `main_pauli_sweep_rect7x7` | Rect 7×7 | Synthetic dep | Paper figures (CLEAN) |
-| `main_pauli_sweep` | Heavy-hex 3×3 | Hardware PTMs | Research only |
-| `main_heavyhex_gamma_mpf_2gpu` | Heavy-hex | Hardware PTMs | 2-GPU inner product MPF |
-
-**IMPORTANT**: For paper figures, NEVER use `--v_hop` flag — it kills distant-site
-signal and makes MPF entropy = MPF frontier (degenerate). No `--v_hop` for papers.
-
-## Output format (PAULI logs)
-
-```
-PAULI_NL  <step>  <w_0> <w_1> ... <w_{n_sites-1}>
-PAULI_N1  <step>  <w_0> ...
-PAULI_N2  <step>  <w_0> ...
-PAULI_N3  <step>  <w_0> ...
-STEP <t>  C_nl <val>  C_n1 <val>  C_n2 <val>  C_n3 <val>  chi <val> ...
-```
-
-## Key files (hot path — touch carefully)
-
-- `include/gate.hpp` — `apply_binary_gate`: hot path, GPU kernel
-- `include/measures.hpp` — BP, autocorrelation, Pauli weight profile
-- `include/heavyhex_physics.hpp` — HeavyHexState, noise PTM interleaving
-- `include/trotter.hpp` — topology-agnostic Trotter step
-- `include/workspace.hpp` — pre-allocated GPU buffer pool (zero malloc during sim)
-- `examples/main_pauli_sweep.cpp` — primary research binary (compile-time topology)
-
-## Physics context (read before touching anything)
-
-**n(v,t)**: Non-identity Pauli weight at site v, cycle t. It is the probability
-(from normalization Σ c_P² = 1) that the operator acts non-trivially at v.
-Exact at the frontier where χ≈1. This is not an approximation.
-
-**Frontier F(t)**: Sites first crossing threshold ε_th = 1e-4 at cycle t. 
-At frontier sites: χ≈1 by construction → simulation exact → ideal fitting point.
-On real quantum hardware: no χ at all, n(v,t) measurable via local Pauli measurements.
-
-**Wavemap**: l_γ(v) = arrival delay, L_γ(v) = cross-entropy loss per site.
-Both bounded by Lieb-Robinson. Both exact at frontier. Together they characterize
-how noise deforms the lightcone, site by site and cycle by cycle.
-
-**α(t) MPF**: Fit one coefficient vector per cycle over the union frontier
-F(t) = F_nl(t) ∪ F_γ1(t) ∪ F_γ2(t) ∪ F_γ3(t). Thin spatial shell, χ≈1 everywhere.
-Extrapolate inward to all sites. Achieves 55-65% information loss recovery.
-
-**χ and the frontier**: χ saturates in the interior (e.g., χ=50 for rect 7×7).
-Truncation error affects the interior. The frontier is protected — χ≈1 there by
-construction. The frontier observables are therefore least sensitive to χ choices.
-Full χ study in arXiv:2606.30985.
-
-**Near-degeneracy v_γ2 ≈ v_γ3 on heavy-hex**: This is a topological property
-of the degree-2/3 graph structure, consistent with a propagation limit set by the
-minimum-degree bonds. Not proven purely topological — finer γ sampling would
-distinguish. Do not overclaim.
-
-**Information-starved regime**: When noise is heterogeneous per bond (different
-rotation angles per bond), the MPF optimizer finds no room to improve because the
-LR constraint is already saturated. This is a prediction — demonstrated numerically
-but requiring hardware validation for confirmation.
-
-## PTM noise models
-
-The code compiles different PTM sets at build time:
-- `HEAVY_HEX_3x3_IDEAL_KICK_EPS010`: uniform J=1 gate (used in ALL binaries)
-- `HEAVY_HEX_3x3_DEP_IDEAL_KICK_EPS010`: uniform synthetic depolarizing noise
-- `HEAVY_HEX_3x3_NOISY_EPS010`: hardware PTMs (research only, not in paper)
-- `RECT_7x7_IDEAL_KICK_EPS010`: rect 7×7 uniform J=1 gate + synthetic dep
-
-Couplings are uniform J=1 in all paper results. The methodology is coupling-agnostic
-— device-characterized J_ij can be substituted without modifying the code.
-
-## Analysis scripts
+Programs for rectangular and cubic lattices are **generated**, then compiled:
 
 ```bash
-# MPF entropy analysis (main script):
-python3 scripts/plot_mpf_entropy.py \
-    --log logs/PAPER_hh_dep_200_10c.log \
-    --graph data/graphs/heavy_hex_3x3.json \
-    --center 13 --threshold 1e-4 --layout graph \
-    --out output.png
+# 3D cubic z-slab (5×5×15, 3 cards, cuts at z=5 and z=10)
+python3 scripts/gen_cubic_split.py --nx 5 --ny 5 --nz 15 --cuts 5,10
+make main_zslab_cubic5x5x15_k3_c5_10
 
-# QIML-style 4-row figure:
-python3 scripts/plot_mpf_entropy.py ... --qiml --out fig_qiml.png
+# 2D rectangular k-strip (11×11, 2 cards, cut at row 5)
+python3 scripts/gen_rect_split.py --nx 11 --ny 11 --cuts 5
+make main_split_rect11x11_k2_c5
 
-# Wavefront GIF:
-python3 scripts/make_gif.py logs/mi355x_20260519/11x11_chi100_n70_all.log \
-    -o wavefront.gif --fps 3
+# Hand-written binaries (heavy-hex MPF, tomography)
+make PHYS_DIM=4 main_heavyhex_gamma_mpf_2gpu
+make PHYS_DIM=4 main_pauli_sweep_rect7x7
 ```
 
-## Papers in this repo
+Always pass `PHYS_DIM=4` for hand-written binaries. Generated programs bake it in.
 
-| Directory | Title | arXiv |
-|-----------|-------|-------|
-| `papers/ising_lightcone/` | GPU-First Heisenberg-Picture TN Dynamics | 2606.30985 |
-| `papers/heavyhex/` | TN Simulation on Heavy-Hex Lattices | 2607.22827 |
-| `papers/frontier/` | The Pauli Lightcone (long version) | 2608.25254 |
-| `papers/frontier/aaai/` | QIML 2026 short paper | accepted |
+## Running simulations
 
-## Known implementation gaps (fix before production)
+```bash
+# 3D cubic — NV_KEEP=1 is REQUIRED (keeps BP messages across steps)
+NV_KEEP=1 ./main_zslab_cubic5x5x15_k3_c5_10 17 15 1e-3 \
+    --center=188 --cards=0,1,2 > logs/my_run.log
 
-1. **n_MPF ≥ 0 constraint missing**: `fit_alpha_t()` and `fit_alpha_d()` in
-   `scripts/plot_mpf_entropy.py` enforce n_MPF ≤ n_nl but NOT n_MPF ≥ 0.
-   Current workaround: floor values at zero in post-processing.
-   Fix: add `{'type': 'ineq', 'fun': lambda a, A=A: A @ a}` to SLSQP constraints.
+# 2D rectangular
+NV_KEEP=1 ./main_split_rect11x11_k2_c5 70 10 1e-3 \
+    --center=60 --cards=0,1 > logs/my_run.log
 
-2. **b(d) information latency disqualified**: option 3 in `fit_alpha_d()` was
-   removed — it violates Lieb-Robinson (n_MPF > n_nl at some sites).
-   A per-site LR constraint reformulation is needed to revive it.
+# Mixed-precision (5–9× faster, matches golden to FP32)
+NV_KEEP=1 ./main_zslab_cubic5x5x9_k3_c3_5 17 10 1e-3 \
+    --svd=gram64 --qr=cholesky64 --cards=0,1,2
+```
+
+**NV_KEEP=1** prevents the n(v,t) cold-restart jump (the squared-network bug,
+documented in NOTES_nvt_squared_network_finding). Without it, n(v,t) is
+unreliable at steps where χ changes; C(t) is unaffected.
+
+## Key log format lines
+
+```
+TIME   <step>  gates <s>  ct_bp <s>  total <s>
+CHISTAT <step>  min <χ>  mean <χ>  max <χ>
+C_NL   <step>  <value>
+PAULI_NLOC <step>  <w_0> ... <w_{n_sites-1}>   # flat, z-consecutive for z-slab
+```
+
+## Git workflow
+
+- **Commit directly to main** — no branches.
+- Commit via docker: `git -c user.name=paolod -c user.email=paolod@amd.com commit`
+- Push from host (SSH key is on the host, not in docker).
+- Logs are gitignored — force-add with `git add -f logs/filename.log`.
+- figs/ and large .hpp data files must also be force-added.
+- `/tmp` is NOT shared between host and docker. Use `/scratch/` to pass files.
+
+## 3D cubic: current state (Dec 2026)
+
+Branch `fix-permute-degree6-cubic3d` merged to main (PR #1, 2026-12-29).
+
+- **z-slab split** (`include/zslabs.hpp`): 1→2→3 GPU, validated to FP32 vs golden.
+- **Golden 1-GPU set**: `logs/golden_1gpu/` — 5×5×6 χ=18, 5×5×9 χ=17 (see README there).
+  CAVEAT: 5×5×9 χ=17 n(v,t) steps 6–8 corrupted (restart bug); use
+  `logs/golden_1gpu/bpfix/*_keep.log` or compare C(t) only.
+- **Payoff run**: `logs/zslab_5x5x15_k3_chi17_c188.log` — 5×5×15, χ=17, 3 cards, 15 steps.
+  C(1)=−0.895583 (exact −0.896086; 0.06% step-1 ct_bp artifact, not a bug).
+- **Exact anchor**: C(1) = **−0.896086** for any bulk 6-bond site in this model.
+- **Figures**: `figs/timing_ct_5x5x15.png`, `figs/dks_consecutive_5x5x15.png`,
+  `figs/nvt_plane_z4_ct.png`.
+
+**What's next (the goal):** reproduce in 3D the two 2D analyses — timing/scaling
+AND statistical distances. The stochastic-distance layer (3D lift of
+`scripts/nvt_resample.py`) hasn't been started yet.
+
+## Key files
+
+| File | Purpose |
+|------|---------|
+| `include/gate.hpp` | `apply_binary_gate` — hot path, degree-agnostic |
+| `include/measures.hpp` | BP, C(t), n(v,t) — shared by all programs |
+| `include/strips.hpp` | 2D k-strip multi-GPU split |
+| `include/zslabs.hpp` | 3D z-slab multi-GPU split |
+| `include/workspace.hpp` | Pre-allocated GPU buffer pool |
+| `scripts/gen_cubic_split.py` | 3D program generator |
+| `scripts/gen_rect_split.py` | 2D program generator |
+| `scripts/cubic_nvt_compare.py` | 3D CDF distances + --rail validation |
+| `scripts/map_distances.py` | 2D n(v,t) statistical distances |
+| `scripts/nvt_resample.py` | Shot-noise resampling + KS threshold (2D only) |
+
+## Physics context
+
+**n(v,t)**: Non-identity Pauli weight ∈ [0,1]. Exact at frontier (χ≈1).
+
+**χ scaling**: 2D degree-4 sites → gate O(χ^4), BP O(χ^2).
+3D degree-6 sites → gate O(χ^6), BP O(χ^3). Gates dominate at saturated χ.
+
+**C(1) = −0.896086**: universal exact value for any bulk 6-bond site in the
+3D XXZ model (ε=0.1, kick Rx(0.9π)). Use as the correctness anchor for any
+new 3D run.
+
+**BP update timing**: messages frozen during Trotter, updated once per full
+cycle (after all color classes). Color-order independent by design.
+
+**χ×χ BP vs χ BP**: NV_FULL (χ×χ) and NV_KEEP (χ) are different approximation
+schemes, not an accuracy ladder. Each is a valid reference within its scheme.
+The 2.5–3% fork between them is real physics, not a bug.
+
+## Papers
+
+| arXiv | Topic |
+|-------|-------|
+| 2606.30985 | GPU-First 2D TN dynamics |
+| 2607.22827 | Heavy-hex MPF |
+| 2608.25254 | Pauli lightcone frontier |
+| 2611.17555 | Hamiltonian tomography (Red-Blue) |
+| 2612.27778 | 2D multi-GPU study (review) |
+| — | Statistical distances (in review) |
+| — | AAAI QIML 2026 (accepted) |
 
 ## What NOT to do
 
-- Do NOT add `--v_hop` to paper figure runs — kills distant-site signal
-- Do NOT use `main_pauli_sweep` (hardware PTMs) for paper figures
-- Do NOT suggest Python rewrites of the hot path — it's HIP C++ by design
-- Do NOT cite the unpublished Lindblad MPF paper (robertson2025lmpf / lmpf-ref)
-  — it was removed from all papers; use arXiv:2609.05024 instead
-- Do NOT add `ibm_basquecountry` or device-specific identifiers to papers
-
-## Future directions
-
-1. **Boundary physics**: systematic study of wavefront reflection at lattice
-   boundary, phantom waves, frontier collapse at cycle 13 on heavy-hex
-2. **Per-site LR constraint**: enforce n_MPF ≥ 0 AND n_MPF ≤ n_nl pointwise
-   in the optimizer — enables b(d) latency correction revival
-3. **ML noise classifier**: GNN on wavemap features (l_γ(v), L_γ(v)) trained
-   on CppSim ground truth, deployed on hardware for noise diagnosis
+- **Never run GPU binaries outside Docker** — they fail or corrupt GPU state.
+- **Never commit without `NV_KEEP=1`** in a 3D run log — n(v,t) will be corrupted at steps where χ grows.
+- **Never add --v_hop for paper figures** — kills distant-site signal, makes MPF degenerate.
+- **Never compare n(v,t) default-split to default-golden at steps 6–8 of 5×5×9 χ=17** — that's the restart bug.
+- **Never use `jacobi` SVD on saturated 3D runs** — it hangs (gesvdj non-convergence at degree-6).
+- **No branches** — commit directly to main.
+- **No /tmp for host↔docker** — use /scratch/.
 
 ## Collaboration
 
