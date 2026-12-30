@@ -26,30 +26,27 @@
 
 \begin{abstract}
 We extend our GPU-native tensor network framework to three-dimensional
-cubic lattices and study real-time operator dynamics of the kicked XXZ model.
-A new $z$-slab multi-GPU split distributes a $5\times5\times15$ lattice
-across three AMD MI100 cards, each holding a slab of five layers;
-bond dimension $\chi=17$ saturates the $32$~GB of memory available per card.
+lattices and present a complexity and quality study for 3D real-time
+operator dynamics.
+Using the kicked XXZ model on a $5\times5\times15$ cubic lattice,
+we distribute the computation across up to three AMD 32\,GB MI100 GPUs
+by splitting along the last dimension, reaching a maximum bond dimension
+of $\chi=17$.
 Gate time scales empirically as $\chi^{3.7}$ in the range $\chi=10$--$17$,
-where psi-tensor operations dominate the asymptotic $\chi^6$ workspace cost;
-three cards reduce wall time linearly at the same $\chi$.
-The autocorrelation $C(1) = -0.896086$ is exact for any bulk site;
-three-GPU runs reproduce it to $0.06\%$, a step-one artifact of the inter-slab
-belief-propagation exchange that we document and bound.
-Applying the $\chi\to\chi'$ statistical-distance criterion
-of~\cite{dalberto2026distances} to three-dimensional Pauli-weight maps,
-we find that \emph{no adequacy window exists} at $\chi \leq 17$:
-all tested bond dimensions $\chi \in \{10,12,14\}$ are statistically distinguishable
-from $\chi=17$ with as few as $10^3$ shots from Trotter step $t=3$ onward.
-The autocorrelation $C(t)$ shows clear chi-dependence throughout,
-with $\chi=14$ and $\chi=17$ differing by $12\%$ at $t=15$.
-Chi~$=17$ is not a converged result; it is the hardware frontier on three AMD MI100 GPUs.
-A converged three-dimensional simulation requires $\chi \gg 17$, beyond the capacity
-of any single-node GPU system currently available.
-No existing method extends the snake-path MPS approach to three dimensions;
-the present work provides the first systematic multi-GPU study of operator dynamics
-on a simple cubic lattice and a quantitative measure of how far current hardware
-falls short of convergence.
+where psi-tensor operations dominate the asymptotic $\chi^6$ workspace cost.
+Applying statistical-distance measures to three-dimensional Pauli-weight maps,
+we find \emph{no adequacy window} at $\chi\leq17$: all tested bond dimensions
+$\chi\in\{10,12,14\}$ are statistically distinguishable from $\chi=17$ with
+as few as $10^3$ shots from Trotter step $t=3$ onward.
+When two simulations at different $\chi$ are indistinguishable within shot noise,
+the larger $\chi$ adds no measurable value; here they are always distinguishable,
+so the simulation has not converged.
+The autocorrelation $C(t)$ confirms this: $\chi=14$ and $\chi=17$ differ by
+$12\%$ at $t=15$.
+Chi~$=17$ is the hardware frontier on three MI100 GPUs, not a converged result.
+A converged three-dimensional simulation requires $\chi\gg17$;
+our memory analysis estimates the ceiling at $\chi\approx26$ on the largest
+GPUs currently available to us.
 \end{abstract}
 
 % ----------------------------------------------------------------
