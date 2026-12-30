@@ -145,6 +145,50 @@
   static PtmFn s_ptm_n2 = [](int b)->const float*{ return CUBIC_4x4x4_IDEAL_KICK_EPS010[b]; };
   static PtmFn s_ptm_n3 = [](int b)->const float*{ return CUBIC_4x4x4_IDEAL_KICK_EPS010[b]; };
   static const float* s_site_ptm = CUBIC_4x4x4_IDEAL_KICK_EPS010_SITE_PTM;
+#elif defined(GRAPH_cubic_5x5x7)
+  #include "cubic_5x5x7.hpp"
+  #include "cubic_5x5x7_ideal_kick_eps010_data.hpp"
+  #define GRID_TAG   "cubic_5x5x7"
+  #define GRID_CLASS FlatCubic5x5x7Grid
+  #define N_COLORS   6
+  static PtmFn s_ptm_nl = [](int b)->const float*{ return CUBIC_5x5x7_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n1 = [](int b)->const float*{ return CUBIC_5x5x7_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n2 = [](int b)->const float*{ return CUBIC_5x5x7_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n3 = [](int b)->const float*{ return CUBIC_5x5x7_IDEAL_KICK_EPS010[b]; };
+  static const float* s_site_ptm = CUBIC_5x5x7_IDEAL_KICK_EPS010_SITE_PTM;
+#elif defined(GRAPH_cubic_5x5x6)
+  #include "cubic_5x5x6.hpp"
+  #include "cubic_5x5x6_ideal_kick_eps010_data.hpp"
+  #define GRID_TAG   "cubic_5x5x6"
+  #define GRID_CLASS FlatCubic5x5x6Grid
+  #define N_COLORS   6
+  static PtmFn s_ptm_nl = [](int b)->const float*{ return CUBIC_5x5x6_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n1 = [](int b)->const float*{ return CUBIC_5x5x6_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n2 = [](int b)->const float*{ return CUBIC_5x5x6_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n3 = [](int b)->const float*{ return CUBIC_5x5x6_IDEAL_KICK_EPS010[b]; };
+  static const float* s_site_ptm = CUBIC_5x5x6_IDEAL_KICK_EPS010_SITE_PTM;
+#elif defined(GRAPH_cubic_5x5x9)
+  #include "cubic_5x5x9.hpp"
+  #include "cubic_5x5x9_ideal_kick_eps010_data.hpp"
+  #define GRID_TAG   "cubic_5x5x9"
+  #define GRID_CLASS FlatCubic5x5x9Grid
+  #define N_COLORS   6
+  static PtmFn s_ptm_nl = [](int b)->const float*{ return CUBIC_5x5x9_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n1 = [](int b)->const float*{ return CUBIC_5x5x9_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n2 = [](int b)->const float*{ return CUBIC_5x5x9_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n3 = [](int b)->const float*{ return CUBIC_5x5x9_IDEAL_KICK_EPS010[b]; };
+  static const float* s_site_ptm = CUBIC_5x5x9_IDEAL_KICK_EPS010_SITE_PTM;
+#elif defined(GRAPH_cubic_7x7x7)
+  #include "cubic_7x7x7.hpp"
+  #include "cubic_7x7x7_ideal_kick_eps010_data.hpp"
+  #define GRID_TAG   "cubic_7x7x7"
+  #define GRID_CLASS FlatCubic7x7x7Grid
+  #define N_COLORS   6
+  static PtmFn s_ptm_nl = [](int b)->const float*{ return CUBIC_7x7x7_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n1 = [](int b)->const float*{ return CUBIC_7x7x7_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n2 = [](int b)->const float*{ return CUBIC_7x7x7_IDEAL_KICK_EPS010[b]; };
+  static PtmFn s_ptm_n3 = [](int b)->const float*{ return CUBIC_7x7x7_IDEAL_KICK_EPS010[b]; };
+  static const float* s_site_ptm = CUBIC_7x7x7_IDEAL_KICK_EPS010_SITE_PTM;
 #elif defined(GRAPH_rect_7x7_swapped)
   #include "rect_7x7_swapped.hpp"
   #include "rect_7x7_ideal_kick_eps010_data.hpp"

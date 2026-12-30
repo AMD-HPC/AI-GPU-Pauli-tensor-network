@@ -1072,6 +1072,8 @@ struct GateOps {
         // relative precision — that is exactly what the double build is for
         // (dgesvd gives 15 digits → accurate Vidal messages → correct BP).
         int kfull=std::min(k1D,k2D);
+        if (cks_on) fprintf(stderr,"[CKS] bond=%d pre-SVD k1D=%d k2D=%d kfull=%d U=%p Vt=%p oR4=%p svd_work=%p svd_info=%p\n",
+            bond.id,k1D,k2D,kfull,(void*)ws.U,(void*)ws.Vt,(void*)ws.oR4,(void*)ws.svd_work,(void*)ws.svd_info);
         // Zero U and Vt — gesvd(outofplace) may leave unused entries stale.
         // Stale garbage from the previous gate feeds the reconstruction GEMM and
         // causes run-to-run non-determinism (and corruption at chi saturation).
@@ -1121,10 +1123,12 @@ struct GateOps {
                 ws.svd_work, rocblas_outofplace, ws.svd_info));
         }
         HIP_CHECK(hipStreamSynchronize(rbstream));
+        if (cks_on) fprintf(stderr,"[CKS] bond=%d post-SVD-sync OK\n", bond.id);
 
         // D2H singular values to determine new_chi (data-dependent truncation rank)
         std::vector<Scalar> hS(kfull);
         HIP_CHECK(hipMemcpy(hS.data(),ws.S,(size_t)kfull*sizeof(Scalar),hipMemcpyDeviceToHost));
+        if (cks_on) fprintf(stderr,"[CKS] bond=%d post-D2H-S new_chi-loop starting kfull=%d\n", bond.id, kfull);
         Scalar smax=hS.empty()?1.f:hS[0];
         int new_chi=0;
         for(int i=0;i<kfull;i++){
@@ -1250,12 +1254,17 @@ struct GateOps {
               m2,new_chi*D,k2,ws.Q2,m2,ws.A2,k2,ws.cv2,m2);
 
         gt_tick(GateTiming::RECON);
+        if (cks_on) {
+            HIP_CHECK(hipStreamSynchronize(rbstream));
+            fprintf(stderr,"[CKS] bond=%d post-GEMM new_chi=%d m1=%d m2=%d\n",bond.id,new_chi,m1,m2);
+        }
         // ── Step 9: inverse permute to canonical layout ───────────────
         // cv is in permuted layout [env_permuted..., new_chi, D].
         // Restore canonical [UP,DOWN,LEFT,RIGHT order..., D] so that
         // deabsorb_env (which uses canonical direction order) works correctly.
         inverse_permute_cut(ws.cv1, ws.Q1, sv1, cd1, new_chi, grid);
         inverse_permute_cut(ws.cv2, ws.Q2, sv2, cd2, new_chi, grid);
+        if (cks_on) fprintf(stderr,"[CKS] bond=%d post-inv-permute\n", bond.id);
 
         // ── Step 9b: deabsorb inv_sqrt envs ──────────────────────────
         // Recompute pseudo_sqrt per site immediately before its deabsorb so
@@ -1278,6 +1287,7 @@ struct GateOps {
             }
         }
         deabsorb_env(ws.cv1,sv1,grid,ws,cd1,new_chi,frozen_chi,ws.Q1);
+        if (cks_on) fprintf(stderr,"[CKS] bond=%d post-deabsorb-sv1\n", bond.id);
 
         for(int d=0;d<MAX_DEGREE;d++){
             if(sv2.bond_id[d]<0||d==cd2) continue;
@@ -1297,6 +1307,7 @@ struct GateOps {
             }
         }
         deabsorb_env(ws.cv2,sv2,grid,ws,cd2,new_chi,frozen_chi,ws.Q2);
+        if (cks_on) fprintf(stderr,"[CKS] bond=%d post-deabsorb-sv2\n", bond.id);
 
         gt_tick(GateTiming::UNPERM);
         // ── Step 10: copy back to psi ─────────────────────────────────

@@ -610,16 +610,16 @@ static double vertex_scalar_d(
 #ifndef VS_CHUNK
 #define VS_CHUNK 64
 #endif
-/* Diagonal environment of a site: for each of the (up to 4) bond modes its size c[j], the
- * message m[j] (nullptr = factor 1) and the stride ms[j] between consecutive message
- * entries: 1 for a chi-vector, chi+1 for the diagonal of a chi×chi matrix. */
+/* Diagonal environment of a site: for each of the (up to MAX_DEGREE) bond modes its size
+ * c[j], the message m[j] (nullptr = factor 1) and the stride ms[j] between consecutive
+ * message entries: 1 for a chi-vector, chi+1 for the diagonal of a chi×chi matrix. */
 struct DiagEnv {
-    const Scalar* m[4];
-    int c[4];
-    int ms[4];
+    const Scalar* m[MAX_DEGREE];
+    int c[MAX_DEGREE];
+    int ms[MAX_DEGREE];
 };
 __global__ void vs_diag_partial_kernel(
-    const Scalar* __restrict__ slice,           // psi[..., p]: n = c0·c1·c2·c3 elements
+    const Scalar* __restrict__ slice,           // psi[..., p]: n = c0·c1·...·c5 elements
     DiagEnv e, long long n, double w, double* partial, int accumulate,
     int sq)                                     // 1: use psi^2 (norm network)
 {
@@ -629,7 +629,9 @@ __global__ void vs_diag_partial_kernel(
     long long end = beg + VS_CHUNK; if (end > n) end = n;
     int i0 = (int)(beg % e.c[0]); long long q = beg / e.c[0];
     int i1 = (int)(q % e.c[1]); q /= e.c[1];
-    int i2 = (int)(q % e.c[2]); int i3 = (int)(q / e.c[2]);
+    int i2 = (int)(q % e.c[2]); q /= e.c[2];
+    int i3 = (int)(q % e.c[3]); q /= e.c[3];
+    int i4 = (int)(q % e.c[4]); int i5 = (int)(q / e.c[4]);
     double acc = 0.0;
     for (long long i = beg; i < end; i++) {
         double v = (double)slice[i];
@@ -638,8 +640,18 @@ __global__ void vs_diag_partial_kernel(
         if (e.m[1]) v *= (double)e.m[1][(long long)i1 * e.ms[1]];
         if (e.m[2]) v *= (double)e.m[2][(long long)i2 * e.ms[2]];
         if (e.m[3]) v *= (double)e.m[3][(long long)i3 * e.ms[3]];
+        if (e.m[4]) v *= (double)e.m[4][(long long)i4 * e.ms[4]];
+        if (e.m[5]) v *= (double)e.m[5][(long long)i5 * e.ms[5]];
         acc += v;
-        if (++i0 == e.c[0]) { i0 = 0; if (++i1 == e.c[1]) { i1 = 0; if (++i2 == e.c[2]) { i2 = 0; ++i3; } } }
+        if (++i0 == e.c[0]) { i0 = 0;
+          if (++i1 == e.c[1]) { i1 = 0;
+            if (++i2 == e.c[2]) { i2 = 0;
+              if (++i3 == e.c[3]) { i3 = 0;
+                if (++i4 == e.c[4]) { i4 = 0; ++i5; }
+              }
+            }
+          }
+        }
     }
     if (accumulate) partial[t] += w * acc; else partial[t] = w * acc;
 }
@@ -661,7 +673,7 @@ static double vertex_scalar_diag(
     static const bool use_ref = getenv("CT_PROD_REF") != nullptr;
     if (use_ref) return vertex_scalar_diag_ref(handle, site, psi, grid, messages_v, O_gpu_d, dbl_a, dbl_b);
 
-    DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+    DiagEnv e{{}, {1,1,1,1,1,1}, {1,1,1,1,1,1}};
     for (int d = 0; d < MAX_DEGREE; d++) {
         if (site.bond_id[d] < 0) continue;
         const Bond& b = grid.bonds[site.bond_id[d]];
@@ -670,7 +682,7 @@ static double vertex_scalar_diag(
         if (b.chi_alloc == 1) continue;            // outside lightcone: identity message
         e.m[li] = messages_v[b.msg_incoming(site.id)];   // may be nullptr: factor 1
     }
-    const long long n = (long long)e.c[0] * e.c[1] * e.c[2] * e.c[3];
+    const long long n = (long long)e.c[0]*e.c[1]*e.c[2]*e.c[3]*e.c[4]*e.c[5];
     const long long nchunk = (n + VS_CHUNK - 1) / VS_CHUNK;
 
     hipStream_t rbstream; rocblas_get_stream(handle, &rbstream);
@@ -929,9 +941,13 @@ __global__ void normalize_and_delta(
     if (idx >= chi * chi) return;
     int row = idx % chi;
     int col = idx / chi;
-    Scalar inv_s = (fabs((double)*d_s) > 1e-12) ? (Scalar)1 / *d_s : (Scalar)1;
+    // Degenerate message (zero norm, e.g. a pure-identity region far from the
+    // operator): it carries no information. Fall back to the uniform 1/chi message
+    // (same value as init) instead of a hard zero, which would cascade to neighbours.
+    const bool degenerate = !(fabs((double)*d_s) > 1e-12);
+    Scalar inv_s = degenerate ? (Scalar)1 : (Scalar)1 / *d_s;
     if (row == col) {
-        Scalar normalized = d_mu[row] * inv_s;
+        Scalar normalized = degenerate ? (Scalar)1 / (Scalar)chi : d_mu[row] * inv_s;
         Scalar old_val    = old_msg[idx];
         Scalar new_val    = (alpha >= 1.f) ? normalized
                                            : (((Scalar)1 - alpha) * old_val + (Scalar)alpha * normalized);
@@ -965,8 +981,8 @@ __global__ void bp_msg_partial_kernel(
     double* partial)
 {
     const int* cs = e.c;
-    long long st[4]; st[0] = 1; for (int j = 1; j < 4; j++) st[j] = st[j-1] * cs[j-1];
-    int om[3]; { int q = 0; for (int j = 0; j < 4; j++) if (j != kmode) om[q++] = j; }
+    long long st[MAX_DEGREE]; st[0] = 1; for (int j = 1; j < MAX_DEGREE; j++) st[j] = st[j-1] * cs[j-1];
+    int om[MAX_DEGREE-1]; { int q = 0; for (int j = 0; j < MAX_DEGREE; j++) if (j != kmode) om[q++] = j; }
     const int chi_k = cs[kmode];
     long long t = (long long)blockIdx.x * blockDim.x + threadIdx.x;
     int k = (int)(t % chi_k);
@@ -975,11 +991,14 @@ __global__ void bp_msg_partial_kernel(
     if (beg >= n_other) return;
     long long end = beg + BPM_CHUNK; if (end > n_other) end = n_other;
     int i0 = (int)(beg % cs[om[0]]); long long q = beg / cs[om[0]];
-    int i1 = (int)(q % cs[om[1]]);   int i2 = (int)(q / cs[om[1]]);
+    int i1 = (int)(q % cs[om[1]]); q /= cs[om[1]];
+    int i2 = (int)(q % cs[om[2]]); q /= cs[om[2]];
+    int i3 = (int)(q % cs[om[3]]); int i4 = (int)(q / cs[om[3]]);
     const long long base = (long long)k * st[kmode];
     double acc = 0.0;
     for (long long o = beg; o < end; o++) {
-        const long long idx = base + i0 * st[om[0]] + i1 * st[om[1]] + i2 * st[om[2]];
+        const long long idx = base + i0 * st[om[0]] + i1 * st[om[1]] + i2 * st[om[2]]
+                                   + i3 * st[om[3]] + i4 * st[om[4]];
         double v = 0.0;
         for (int pp = 0; pp < np; pp++) {
             double x = (double)slice[idx + pp * n_slice];
@@ -988,8 +1007,16 @@ __global__ void bp_msg_partial_kernel(
         if (e.m[om[0]]) v *= (double)e.m[om[0]][(long long)i0 * e.ms[om[0]]];
         if (e.m[om[1]]) v *= (double)e.m[om[1]][(long long)i1 * e.ms[om[1]]];
         if (e.m[om[2]]) v *= (double)e.m[om[2]][(long long)i2 * e.ms[om[2]]];
+        if (e.m[om[3]]) v *= (double)e.m[om[3]][(long long)i3 * e.ms[om[3]]];
+        if (e.m[om[4]]) v *= (double)e.m[om[4]][(long long)i4 * e.ms[om[4]]];
         acc += v;
-        if (++i0 == cs[om[0]]) { i0 = 0; if (++i1 == cs[om[1]]) { i1 = 0; ++i2; } }
+        if (++i0 == cs[om[0]]) { i0 = 0;
+          if (++i1 == cs[om[1]]) { i1 = 0;
+            if (++i2 == cs[om[2]]) { i2 = 0;
+              if (++i3 == cs[om[3]]) { i3 = 0; ++i4; }
+            }
+          }
+        }
     }
     partial[k + (long long)chi_k * chunk] = acc;
 }
@@ -1018,8 +1045,11 @@ __global__ void normalize_and_delta_v(
 {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= chi) return;
-    Scalar inv_s = (fabs((double)*d_s) > 1e-12) ? (Scalar)1 / *d_s : (Scalar)1;
-    Scalar normalized = d_mu[i] * inv_s;
+    // Degenerate message (zero norm): fall back to uniform 1/chi instead of a
+    // hard zero, which would cascade through a pure-identity region.
+    const bool degenerate = !(fabs((double)*d_s) > 1e-12);
+    Scalar inv_s = degenerate ? (Scalar)1 : (Scalar)1 / *d_s;
+    Scalar normalized = degenerate ? (Scalar)1 / (Scalar)chi : d_mu[i] * inv_s;
     Scalar old_val    = old_v[i];
     Scalar new_val    = (alpha >= 1.f) ? normalized
                                        : (((Scalar)1 - alpha) * old_val + (Scalar)alpha * normalized);
@@ -1367,7 +1397,7 @@ struct Measures {
                 // every neighbour bond and on the outgoing bond.
                 static const bool bp_ref = getenv("CT_BP_REF") != nullptr;
                 if (!bp_ref && !full_bp && messages_v) {
-                    DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+                    DiagEnv e{{}, {1,1,1,1,1,1}, {1,1,1,1,1,1}};
                     int* cdim = e.c;
                     bool ok = true;
                     for (int d = 0; d < MAX_DEGREE; d++) {
@@ -1382,7 +1412,7 @@ struct Measures {
                     const int out_idx = (dir==0) ? bond.msg_from_a() : bond.msg_from_b();
                     if (ok && (*messages_v)[out_idx]) {
                         const int kmode = src.bond_local[src_dir];
-                        const long long n_slice = (long long)cdim[0] * cdim[1] * cdim[2] * cdim[3];
+                        const long long n_slice = (long long)cdim[0]*cdim[1]*cdim[2]*cdim[3]*cdim[4]*cdim[5];
                         const long long n_other = n_slice / chi;
                         const long long nchunk  = (n_other + BPM_CHUNK - 1) / BPM_CHUNK;
                         const int p_sel = (src_id == center_site) ? D - 1 : 0;   // Z : I
@@ -1672,7 +1702,7 @@ struct Measures {
                 // diagonals of the chi×chi norm messages). NV_REF=1 selects the reference path.
                 static const bool nv_ref = getenv("NV_REF") != nullptr;
                 if (!nv_ref) {
-                    DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+                    DiagEnv e{{}, {1,1,1,1,1,1}, {1,1,1,1,1,1}};
                     bool ok = true;
                     for (int d = 0; d < MAX_DEGREE; d++) {
                         if (src.bond_id[d] < 0) continue;
@@ -1687,7 +1717,7 @@ struct Measures {
                     const int out_idx = (dir==0) ? bond.msg_from_a() : bond.msg_from_b();
                     if (ok && messages[out_idx]) {
                         const int kmode = src.bond_local[src_dir];
-                        const long long n_slice = (long long)e.c[0] * e.c[1] * e.c[2] * e.c[3];
+                        const long long n_slice = (long long)e.c[0]*e.c[1]*e.c[2]*e.c[3]*e.c[4]*e.c[5];
                         const long long n_other = n_slice / chi;
                         const long long nchunk  = (n_other + BPM_CHUNK - 1) / BPM_CHUNK;
                         double* partial = reinterpret_cast<double*>(ws.cv1);
@@ -2594,7 +2624,7 @@ struct Measures {
             // diagonals of the norm messages (vs_diag_partial_kernel); the D slices of a site
             // are launched together and read back with one copy. NV_REF=1: reference path.
             if (!nv_ref) {
-                DiagEnv e{{nullptr, nullptr, nullptr, nullptr}, {1, 1, 1, 1}, {1, 1, 1, 1}};
+                DiagEnv e{{}, {1,1,1,1,1,1}, {1,1,1,1,1,1}};
                 bool ok = true;
                 for (int bd = 0; bd < MAX_DEGREE; bd++) {
                     if (site.bond_id[bd] < 0) continue;

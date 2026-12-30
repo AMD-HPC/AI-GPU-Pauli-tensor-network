@@ -85,7 +85,7 @@ static constexpr int D = PHYS_DIM;
  * This constant sizes arrays — not all entries will be used.
  * ========================================================= */
 #ifndef MAX_DEGREE
-#define MAX_DEGREE 4
+#define MAX_DEGREE 6
 #endif
 
 /* =========================================================
