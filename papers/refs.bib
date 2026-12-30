@@ -1,0 +1,633 @@
+% ============================================================
+% refs.bib — unified bibliography for AI-GPU-Pauli-tensor-network
+% Created 2026-12-30 by merging:
+%   review/review.bib, distances/distances.bib,
+%   tomography/tomography.bib, frontier/frontier_mpf.bib,
+%   heavyhex/heavyhex.bib, frontier/aaai/qiml26.bib
+%
+% Key-collision resolutions:
+%   tindall2023gauging  → Tindall+Fishman, SciPost 2023 (BP gauging)
+%   tindall2024eagle    → Tindall+Fishman+Stoudenmire+Sels, PRX Q 2024 (Eagle IBM)
+%   mpf-ref             → Robertson et al., PRX Q 2025 (TN-MPF)
+%   low2019mpf          → Low+Kliuchnikov+Wiebe, 2019 (original MPF)
+%   rudolph2025simulating   → Angrisani+...+Holmes, PRX Q 2026 (Pauli noise)
+%   rudolph2025simulating2d → Rudolph+Tindall, 2025, arXiv:2507.11424 (2D TN)
+%   dalberto2026cppsim  → alias for dalberto2026ising (arXiv:2606.30985)
+%   robertson2026lindblad → alias for robertson2026lindbladmultiproductformulas
+%
+% Usage: \bibliography{../refs}  (or ../../refs from aaai/)
+% arXiv zips: copy refs.bib into the zip alongside the .tex
+% ============================================================
+
+
+% ============================================================
+% Our papers
+% ============================================================
+
+@misc{dalberto2026ising,
+  author        = {D'Alberto, Paolo},
+  title         = {{GPU}-First {Heisenberg}-Picture Tensor Network Dynamics
+                   for the 2{D} Transverse-Field {Ising} Model},
+  year          = {2026},
+  eprint        = {2606.30985},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.MS},
+  url           = {https://arxiv.org/abs/2606.30985}
+}
+
+% alias used in heavyhex.bib and frontier_mpf.bib
+@misc{dalberto2026cppsim,
+  author        = {D'Alberto, Paolo},
+  title         = {{GPU}-First {Heisenberg}-Picture Tensor Network Dynamics
+                   for the 2{D} Transverse-Field {Ising} Model},
+  year          = {2026},
+  eprint        = {2606.30985},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.MS},
+  url           = {https://arxiv.org/abs/2606.30985}
+}
+
+@misc{dalberto2026heavyhex,
+  author        = {D'Alberto, Paolo},
+  title         = {Tensor Network Simulation of the {Heisenberg} Model on Heavy-Hex Lattices},
+  year          = {2026},
+  eprint        = {2607.22827},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.MS},
+  url           = {https://arxiv.org/abs/2607.22827}
+}
+
+@misc{dalberto2026frontier,
+  author        = {D'Alberto, Paolo},
+  title         = {The {Pauli} Lightcone: Information-Theoretic Error Mitigation
+                   Beyond the Autocorrelation},
+  year          = {2026},
+  eprint        = {2608.25254},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2608.25254}
+}
+
+@misc{robertson2026lindbladmultiproductformulas,
+  title         = {Lindblad Multiproduct Formulas},
+  author        = {Robertson, Niall F. and D'Urbano, Andrea and Dekusar, Anton and
+                   Rossmannek, Max and Switzer, Eric D. and Garrison, James R. and
+                   Lorente, Nicolas and Pasichnyk, Igor and D'Alberto, Paolo and
+                   Osama, Muhammad and Streeter, Zachary and Eckert, Yasuko and
+                   Evangelinos, Constantinos and Zhuk, Sergiy},
+  year          = {2026},
+  eprint        = {2609.05024},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2609.05024}
+}
+
+% alias used in tomography.bib
+@misc{robertson2026lindblad,
+  title         = {Lindblad Multiproduct Formulas},
+  author        = {Robertson, Niall F. and D'Urbano, Andrea and Dekusar, Anton and
+                   Rossmannek, Max and Switzer, Eric D. and Garrison, James R. and
+                   Lorente, Nicolas and Pasichnyk, Igor and D'Alberto, Paolo and
+                   Osama, Muhammad and Streeter, Zachary and Eckert, Yasuko and
+                   Evangelinos, Constantinos and Zhuk, Sergiy},
+  year          = {2026},
+  eprint        = {2609.05024},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2609.05024}
+}
+
+@misc{dalberto2026tomography,
+  author        = {D'Alberto, Paolo},
+  title         = {Red-Blue {Hamiltonian} Tomography via the Operator Lightcone Wavemap},
+  year          = {2026},
+  eprint        = {2611.17555},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.MS},
+  url           = {https://arxiv.org/abs/2611.17555}
+}
+
+@misc{dalberto2026review,
+  author        = {D'Alberto, Paolo},
+  title         = {{A Multi-GPU Study of 2D Operator Dynamics: Timing, Autocorrelation,
+                   and Pauli Weight}},
+  year          = {2026},
+  eprint        = {2612.27778},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2612.27778}
+}
+
+@misc{repo,
+  author = {D'Alberto, Paolo},
+  title  = {{AI-GPU-Pauli-tensor-network}},
+  year   = {2026},
+  note   = {MIT License},
+  url    = {https://github.com/AMD-AIG-AIMA/AI-GPU-Pauli-tensor-network}
+}
+
+@misc{dalberto2012fastcdl,
+  author  = {D'Alberto, Paolo},
+  title   = {{Fast Computation of Distribution-Free Nonparametric Statistics and Confidence Regions}},
+  year    = {2012},
+  eprint  = {1205.1880},
+  archivePrefix = {arXiv},
+  url     = {https://arxiv.org/abs/1205.1880}
+}
+
+
+% ============================================================
+% Tensor networks and belief propagation
+% ============================================================
+
+@article{alkabetz2021tensor,
+  author  = {Alkabetz, Roy and Arad, Itai},
+  title   = {Tensor networks contraction and the belief propagation algorithm},
+  journal = {Phys.\ Rev.\ Research},
+  volume  = {3},
+  pages   = {023073},
+  year    = {2021},
+  doi     = {10.1103/PhysRevResearch.3.023073}
+}
+
+% Gauging tensor networks with BP (Tindall+Fishman, SciPost 2023)
+@article{tindall2023gauging,
+  author  = {Tindall, Joseph and Fishman, Matthew T.},
+  title   = {Gauging tensor networks with belief propagation},
+  journal = {SciPost Phys.},
+  volume  = {15},
+  pages   = {222},
+  year    = {2023},
+  doi     = {10.21468/SciPostPhys.15.6.222}
+}
+
+% alias used in qiml26.bib
+@article{tindall2023gauging_bp,
+  author  = {Tindall, Joseph and Fishman, Matthew T.},
+  title   = {Gauging tensor networks with belief propagation},
+  journal = {SciPost Phys.},
+  volume  = {15},
+  pages   = {222},
+  year    = {2023},
+  doi     = {10.21468/SciPostPhys.15.6.222}
+}
+
+% IBM Eagle kicked Ising experiment (Tindall+Fishman+Stoudenmire+Sels, PRX Q 2024)
+@article{tindall2024eagle,
+  author  = {Tindall, Joseph and Fishman, Matthew and Stoudenmire, E. Miles and Sels, Dries},
+  title   = {Efficient Tensor Network Simulation of {IBM}'s Eagle Kicked {Ising} Experiment},
+  journal = {PRX Quantum},
+  volume  = {5},
+  pages   = {010308},
+  year    = {2024},
+  doi     = {10.1103/PRXQuantum.5.010308}
+}
+
+@article{evenbly2026loop,
+  author        = {Evenbly, Glen and Pancotti, Nicola and Milsted, Ashley and Gray, Johnnie
+                   and Chan, Garnet Kin-Lic},
+  title         = {Loop series expansions for tensor networks},
+  journal       = {Phys.\ Rev.\ Research},
+  volume        = {8},
+  pages         = {013245},
+  year          = {2026},
+  doi           = {10.1103/vqks-cr6x},
+  eprint        = {2409.03108},
+  archivePrefix = {arXiv}
+}
+
+@misc{midha2026bp,
+  author        = {Midha, Siddhant and Sommers, Grace M. and Tindall, Joseph and
+                   Abanin, Dmitry A.},
+  title         = {{Belief Propagation and Tensor Network Expansions for Many-Body
+                   Quantum Systems}},
+  year          = {2026},
+  eprint        = {2604.03228},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2604.03228}
+}
+
+@misc{tindall2025disordered,
+  title         = {Dynamics of disordered quantum systems with two- and three-dimensional
+                   tensor networks},
+  author        = {Tindall, Joseph and Mello, Alessio and Fishman, Matthew and
+                   Stoudenmire, E. Miles and Sels, Dries},
+  year          = {2025},
+  eprint        = {2503.05693},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2503.05693}
+}
+
+@article{ITensor,
+  title     = {{The ITensor Software Library for Tensor Network Calculations}},
+  author    = {Fishman, Matthew and White, Steven R. and Stoudenmire, E. Miles},
+  journal   = {SciPost Phys.\ Codebases},
+  pages     = {4},
+  year      = {2022},
+  doi       = {10.21468/SciPostPhysCodeb.4}
+}
+
+@article{yedidia2005constructing,
+  author  = {Yedidia, Jonathan S. and Freeman, William T. and Weiss, Yair},
+  title   = {Constructing free-energy approximations and generalized belief propagation algorithms},
+  journal = {IEEE Trans.\ Inf.\ Theory},
+  volume  = {51},
+  number  = {7},
+  pages   = {2282--2312},
+  year    = {2005},
+  doi     = {10.1109/TIT.2005.850085}
+}
+
+@article{chertkov2006loop,
+  author  = {Chertkov, Michael and Chernyak, Vladimir Y.},
+  title   = {Loop series for discrete statistical models on graphs},
+  journal = {J.\ Stat.\ Mech.},
+  volume  = {2006},
+  pages   = {P06009},
+  year    = {2006},
+  doi     = {10.1088/1742-5468/2006/06/P06009}
+}
+
+% ASOC — alternating state-operator compression (Chi, Ouyang, Yang, Lin, Chan 2026)
+@misc{chi2026classicalsimulationlongtimequench,
+  author        = {Chi, Runze and Ouyang, Xiao-Yu and Yang, Yilun and Lin, Lin
+                   and Chan, Garnet Kin-Lic},
+  title         = {Classical simulation of long-time quench dynamics in two dimensions},
+  year          = {2026},
+  eprint        = {2612.46167},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2612.46167}
+}
+
+
+% ============================================================
+% Pauli / operator dynamics
+% ============================================================
+
+@article{nahum2018operator,
+  author  = {Nahum, Adam and Vijay, Sagar and Haah, Jeongwan},
+  title   = {Operator Spreading in Random Unitary Circuits},
+  journal = {Phys.\ Rev.\ X},
+  volume  = {8},
+  pages   = {021014},
+  year    = {2018}
+}
+
+@article{Begusic2025RealTime,
+  author  = {Begu\v{s}i\'{c}, Tomislav and Chan, Garnet Kin-Lic},
+  title   = {Real-Time Operator Evolution in Two and Three Dimensions
+             via Sparse {Pauli} Dynamics},
+  journal = {PRX Quantum},
+  volume  = {6},
+  number  = {2},
+  pages   = {020302},
+  year    = {2025},
+  doi     = {10.1103/PRXQuantum.6.020302}
+}
+
+% Pauli propagation with arbitrary local noise (Angrisani, Mele, Rudolph, Cerezo, Holmes)
+@article{rudolph2025simulating,
+  author    = {Angrisani, Armando and Mele, Antonio A. and Rudolph, Manuel S.
+               and Cerezo, M. and Holmes, Zo\"{e}},
+  title     = {Simulating quantum circuits with arbitrary local noise using
+               {Pauli} propagation},
+  journal   = {PRX Quantum},
+  volume    = {7},
+  pages     = {020313},
+  year      = {2026},
+  doi       = {10.1103/fb28-wlv2},
+  eprint    = {2501.13101},
+  archivePrefix = {arXiv}
+}
+
+% Sampling from quantum circuits with 2D TN (Rudolph+Tindall 2025)
+@misc{rudolph2025simulating2d,
+  title         = {Simulating and Sampling from Quantum Circuits with 2{D} Tensor Networks},
+  author        = {Rudolph, Manuel S. and Tindall, Joseph},
+  year          = {2025},
+  eprint        = {2507.11424},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2507.11424}
+}
+
+@article{Tan2025Operator,
+  author  = {Tan, Zhiyang and Brouwer, Piet W.},
+  title   = {Operator spreading in random unitary circuits with
+             unitary-invariant gate distributions},
+  journal = {Phys.\ Rev.\ B},
+  volume  = {111},
+  number  = {18},
+  pages   = {184301},
+  year    = {2025},
+  doi     = {10.1103/PhysRevB.111.184301}
+}
+
+
+% ============================================================
+% Multi-product formulas
+% ============================================================
+
+% TN-enhanced MPF — Robertson et al. PRX Quantum 2025
+@article{mpf-ref,
+  author  = {Robertson, Niall F. and Pokharel, Bibek and Fuller, Bryce
+             and Switzer, Eric and Shtanko, Oles and Amico, Mirko
+             and Byrne, Adam and D'Urbano, Andrea and Hayes-Shuptar, Salome
+             and Akhriev, Albert and Keenan, Nathan and Bravyi, Sergey
+             and Zhuk, Sergiy},
+  title   = {Tensor Network Enhanced Dynamic Multiproduct Formulas},
+  journal = {PRX Quantum},
+  volume  = {6},
+  number  = {2},
+  pages   = {020360},
+  year    = {2025},
+  doi     = {10.1103/8bzc-dlgt}
+}
+
+% alias used in heavyhex.bib for the same paper
+@article{robertson2025dynamic,
+  author  = {Robertson, Niall F. and Pokharel, Bibek and Fuller, Bryce
+             and Switzer, Eric and Shtanko, Oles and Amico, Mirko
+             and Byrne, Adam and D'Urbano, Andrea and Hayes-Shuptar, Salome
+             and Akhriev, Albert and Keenan, Nathan and Bravyi, Sergey
+             and Zhuk, Sergiy},
+  title   = {Tensor Network Enhanced Dynamic Multiproduct Formulas},
+  journal = {PRX Quantum},
+  volume  = {6},
+  number  = {2},
+  pages   = {020360},
+  year    = {2025},
+  doi     = {10.1103/8bzc-dlgt}
+}
+
+% Original MPF — Low+Kliuchnikov+Wiebe 2019
+@misc{low2019mpf,
+  title         = {Well-conditioned multi-product formulas for hardware-friendly
+                   {Hamiltonian} simulation},
+  author        = {Low, Guang Hao and Kliuchnikov, Vadym and Wiebe, Nathan},
+  year          = {2019},
+  eprint        = {1907.11679},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/1907.11679}
+}
+
+
+% ============================================================
+% Error mitigation and noise characterization
+% ============================================================
+
+@article{giurgica2020digital,
+  author    = {Giurgica-Tiron, Tudor and Hindy, Yousef and LaRose, Ryan
+               and Mari, Andrea and Zeng, William J.},
+  title     = {Digital zero noise extrapolation for quantum error mitigation},
+  journal   = {2020 IEEE International Conference on Quantum Computing and
+               Engineering (QCE)},
+  pages     = {306--316},
+  year      = {2020},
+  doi       = {10.1109/QCE49297.2020.00045},
+  eprint    = {2005.10921},
+  archivePrefix = {arXiv}
+}
+
+@article{Chen2026Efficient,
+  author  = {Chen, Senrui and Zhang, Zeyi and Jiang, Liang and Flammia, Steven T.},
+  title   = {Efficient Self-Consistent Learning of Gate Set {Pauli} Noise},
+  journal = {PRX Quantum},
+  volume  = {7},
+  number  = {1},
+  pages   = {010305},
+  year    = {2026},
+  doi     = {10.1103/PRXQuantum.7.010305}
+}
+
+@misc{yu2026lightconescalingincircuitnoise,
+  title         = {Light-Cone Scaling of In-Circuit Noise in Randomized Measurements},
+  author        = {Yu, Pan and He, Yan and Wu, Yadong},
+  year          = {2026},
+  eprint        = {2607.17740},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2607.17740}
+}
+
+@misc{eddins2024lightconeshading,
+  title         = {Lightcone shading for classically accelerated quantum error mitigation},
+  author        = {Eddins, Andrew and Tran, Minh C. and Rall, Patrick},
+  year          = {2024},
+  eprint        = {2409.04401},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2409.04401}
+}
+
+@misc{eddins2026noisecanceling,
+  title         = {Computing noise-canceling observables via {Pauli} propagation},
+  author        = {Eddins, Andrew and Johnson, Caleb and Baiardi, Alberto and
+                   Tacchino, Francesco and van den Berg, Ewout and Elkabetz, Roy and
+                   Tripathi, Vinay and Majumder, Swarnadeep and Rossmannek, Max and
+                   Shirizly, Liran and Kandala, Abhinav},
+  year          = {2026},
+  eprint        = {2606.20441},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2606.20441}
+}
+
+@misc{thompson2025nonzero,
+  title         = {Non-zero noise extrapolation: accurately simulating noisy quantum
+                   circuits with tensor networks},
+  author        = {Thompson, Anthony P. and Soeteman, Arie and Cade, Chris and Niesen, Ido},
+  year          = {2025},
+  eprint        = {2501.13237},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2501.13237}
+}
+
+@article{Hu2025Demonstration,
+  author  = {Hu, Hong-Ye and Gu, Andi and Majumder, Swarnadeep and Ren, Hang
+             and Zhang, Yipei and Wang, Derek S. and You, Yi-Zhuang
+             and Minev, Zlatko and Yelin, Susanne F. and Seif, Alireza},
+  title   = {Demonstration of robust and efficient quantum property learning
+             with shallow shadows},
+  journal = {Nature Communications},
+  volume  = {16},
+  number  = {1},
+  pages   = {2943},
+  year    = {2025},
+  doi     = {10.1038/s41467-025-57349-w}
+}
+
+@inproceedings{chang2026noise,
+  author       = {Chang, Rui-An and Ippoliti, Matteo},
+  title        = {Noise-based operator weight spectroscopy for quantum dynamics},
+  booktitle    = {APS Global Physics Summit 2026},
+  series       = {Bulletin of the American Physical Society},
+  volume       = {71},
+  pages        = {B17.00001},
+  year         = {2026},
+  month        = {March},
+  organization = {American Physical Society},
+  url          = {https://meetings-archive.aps.org/smt/2026/mar-b17/1/}
+}
+
+
+% ============================================================
+% Quantum scrambling and OTOCs
+% ============================================================
+
+@article{Mi2021Information,
+  title         = {Information scrambling in quantum circuits},
+  author        = {Mi, Xiao and Roushan, Pedram and Quintana, Chris and others},
+  journal       = {Science},
+  volume        = {374},
+  number        = {6574},
+  pages         = {1479--1483},
+  year          = {2021},
+  doi           = {10.1126/science.abg5029},
+  eprint        = {2101.08870},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+@misc{Kitaev2015Hidden,
+  author       = {Kitaev, Alexei},
+  title        = {Hidden correlations in the {H}awking radiation and thermal noise},
+  howpublished = {Talk at the {F}undamental {P}hysics {P}rize {S}ymposium, Nov. 2014,
+                  and {KITP} seminar, Feb. 2015},
+  year         = {2015},
+  url          = {https://online.kitp.ucsb.edu/online/joint98/kitaev/}
+}
+
+@article{Swingle2016Measuring,
+  title   = {Measuring the scrambling of quantum information},
+  author  = {Swingle, Brian and Bentsen, Gregory and Schleier-Smith, Monika
+             and Hayden, Patrick},
+  journal = {Physical Review A},
+  volume  = {94},
+  pages   = {040302},
+  year    = {2016},
+  doi     = {10.1103/PhysRevA.94.040302},
+  eprint  = {1602.06271},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph}
+}
+
+
+% ============================================================
+% Lieb-Robinson bounds
+% ============================================================
+
+@article{liebrobinson1972,
+  author  = {Lieb, E. H. and Robinson, D. W.},
+  title   = {The finite group velocity of quantum spin systems},
+  journal = {Commun.\ Math.\ Phys.},
+  volume  = {28},
+  pages   = {251--257},
+  year    = {1972}
+}
+
+
+% ============================================================
+% Hardware: heavy-hex topology and experiments
+% ============================================================
+
+@article{heavyhex-topology,
+  title   = {Topological and Subsystem Codes on Low-Degree Graphs with Flag Qubits},
+  author  = {Chamberland, Christopher and Zhu, Guanyu and Yoder, Theodore J.
+             and Hertzberg, Jared B. and Cross, Andrew W.},
+  journal = {PRX Quantum},
+  volume  = {2},
+  pages   = {030345},
+  year    = {2021},
+  doi     = {10.1103/PRXQuantum.2.030345}
+}
+
+@misc{cobos2025z2higgs,
+  title         = {Observation of deconfinement and string breaking in a
+                   {$Z_2$}-{Higgs} lattice gauge theory},
+  author        = {Cobos, R. and others},
+  year          = {2025},
+  eprint        = {2507.08088},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/2507.08088}
+}
+
+@article{switzer2026dtc,
+  title   = {Realization of two-dimensional discrete time crystals with anisotropic
+             {Heisenberg} coupling},
+  author  = {Switzer, Eric D. and Robertson, Niall F. and Keenan, Nathan and
+             Rodr\'iguez-Alcaraz, Alejandro and D'Urbano, Andrea and Pokharel, Bibek and
+             Rahman, T. S. and Shtanko, Oles and Zhuk, Sergiy and Lorente, Nicolas},
+  journal = {Nature Communications},
+  volume  = {17},
+  pages   = {605},
+  year    = {2026},
+  doi     = {10.1038/s41467-026-12345-0}
+}
+
+
+% ============================================================
+% Numerical methods
+% ============================================================
+
+@inproceedings{fukaya2014choleskyqr2,
+  author    = {Fukaya, Takeshi and Nakatsukasa, Yuji and Yanagisawa, Yuka
+               and Yamamoto, Yusaku},
+  title     = {{CholeskyQR2}: a simple and communication-avoiding algorithm for
+               computing a tall-skinny {QR} factorization on a large-scale parallel system},
+  booktitle = {Proc.\ 5th Workshop on Latest Advances in Scalable Algorithms for
+               Large-Scale Systems (ScalA)},
+  pages     = {31--38},
+  year      = {2014},
+  doi       = {10.1109/ScalA.2014.11}
+}
+
+
+% ============================================================
+% Physics foundations
+% ============================================================
+
+@article{Jaynes1957PartI,
+  title   = {Information Theory and Statistical Mechanics},
+  author  = {Jaynes, E. T.},
+  journal = {Physical Review},
+  volume  = {106},
+  pages   = {620--630},
+  year    = {1957},
+  doi     = {10.1103/PhysRev.106.620}
+}
+
+@article{Jaynes1957PartII,
+  title   = {Information Theory and Statistical Mechanics. {II}},
+  author  = {Jaynes, E. T.},
+  journal = {Physical Review},
+  volume  = {108},
+  pages   = {171--190},
+  year    = {1957},
+  doi     = {10.1103/PhysRev.108.171}
+}
+
+@article{roth1966diagnosis,
+  author  = {Roth, J. P.},
+  title   = {Diagnosis of Automata Failures: A Calculus and a Method},
+  journal = {IBM Journal of Research and Development},
+  volume  = {10},
+  number  = {4},
+  pages   = {278--291},
+  year    = {1966},
+  doi     = {10.1147/rd.104.0278}
+}
+
+@inproceedings{hong1981pebble,
+  author    = {Hong, Jia-Wei and Kung, H. T.},
+  title     = {{I/O} Complexity: The Red-Blue Pebble Game},
+  booktitle = {Proceedings of the Thirteenth Annual ACM Symposium on Theory of
+               Computing (STOC '81)},
+  pages     = {326--333},
+  year      = {1981},
+  doi       = {10.1145/800076.802486}
+}
