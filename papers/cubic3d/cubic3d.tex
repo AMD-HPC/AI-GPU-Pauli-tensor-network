@@ -67,17 +67,21 @@ The three-dimensional case is largely open.
 Recent progress on the equilibrium side — an exact solution for the
 pressure of the classical 3D Ising model~\cite{li2026exactsolutionthreedimensional} —
 underscores that the three-dimensional landscape is presently active.
-On the dynamical side, no method demonstrated so far extends to three dimensions
-at useful volume.
-%
+On the dynamical side, sparse Pauli dynamics has evolved an operator on an
+$11\times11\times11$ cubic lattice after a quench of the transverse-field Ising model,
+with a sweep of its truncation threshold~\cite{Begusic2025RealTime}, and tensor
+networks with belief propagation have evolved the state of Ising spin glasses on
+dimerized cubic and diamond lattices~\cite{tindall2025disordered}.
+What a tensor network evolving an \emph{operator} can reach on the simple cubic
+lattice, and how far its bond dimension can be trusted there, has not been measured.
 The snake-path MPS underlying the strongest two-dimensional
 methods~\cite{chi2026classicalsimulationlongtimequench} carries the full
 cross-sectional entanglement in one bond: extending it to three dimensions
 would require $\chi$ to scale exponentially with the cross-section area.
 Tensor network methods based on belief propagation (BP) on the bond
 graph~\cite{alkabetz2021tensor,tindall2023gauging,evenbly2026loop}
-scale as $O(\chi^d)$ per site in $d$ dimensions, with $d=6$ for
-the simple cubic lattice.
+scale as $O(\chi^z)$ per site with $z$ neighbors: $z=4$ on the square lattice and
+$z=6$ on the simple cubic lattice.
 This cost is higher than in two dimensions, but it is the same type:
 it can be distributed across GPUs by splitting the lattice into
 slabs~\cite{dalberto2026review}.
@@ -424,8 +428,10 @@ Maps that shot noise cannot separate in shape can still be far from converged in
 % ----------------------------------------------------------------
 
 We have extended the multi-GPU tensor network framework to the simple cubic lattice
-and demonstrated, for the first time, systematic real-time operator dynamics
-on a three-dimensional cubic volume using three AMD 32\,GB GPUs.
+and run real-time operator dynamics on $375$ sites with three AMD 32\,GB GPUs.
+To our knowledge, this is the first multi-GPU tensor-network study of operator dynamics
+on the simple cubic lattice, and the first to measure the adequacy of the bond
+dimension in three dimensions against a shot budget.
 The central finding is not a converged result but a quantitative measure
 of how far current hardware falls short of convergence.
 
@@ -457,10 +463,12 @@ The alternating state-operator compression method~\cite{chi2026classicalsimulati
 reaches $Jt\approx5$ on two-dimensional $11\times11$ Ising at $\chi\sim4000$ on a single GPU.
 Its snake-path MPS requires $\chi$ to grow exponentially with the cross-section area;
 extension to three dimensions is not feasible.
-The present work is the only approach demonstrated for systematic
-operator dynamics on three-dimensional cubic lattices,
-and the adequacy-horizon framework is the only tool that places
-a statistical certificate on the quality of the result, and on its limits.
+Sparse Pauli dynamics~\cite{Begusic2025RealTime} reaches a larger cubic lattice
+($1331$ sites) for a different model and times up to $t=1$, and controls its accuracy
+with a threshold on the Pauli coefficients.
+Our approach returns the whole map $n(\mathbf v,t)$ at every step, and the adequacy
+horizon attaches a shot budget to the choice of $\chi$: it states where the result can
+be trusted, and where it cannot.
 
 % ----------------------------------------------------------------
 \section*{Acknowledgments}

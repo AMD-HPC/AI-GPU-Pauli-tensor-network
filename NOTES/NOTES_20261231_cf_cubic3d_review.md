@@ -75,7 +75,26 @@ D_phys=2 (the tensors have 4) and periodic x, y (the lattice is open).
 - §5: the gap between the two BPs is not a loop correction, and the adequacy horizon is about truncation,
   not about the loop condition of Midha et al.
 
-## 5. State
+## 5. The priority claims (agreed with Paolo)
+
+"First systematic operator dynamics in 3D", "no method extends to 3D" and "the only approach" were too
+broad. Prior work, checked in the papers:
+- **Begušić & Chan** (arXiv:2409.03097, our `Begusic2025RealTime`): *operator* evolution, sparse Pauli,
+  simple cubic 11×11×11 = 1331 sites, transverse-field Ising, t ≤ 1, threshold sweep, 16 CPU cores.
+- **Tindall et al.** (arXiv:2503.05693, now cited): *state* evolution, tensor network with BP simple update,
+  dimerized cubic (36, 54 sites) and diamond (192 sites, scaling up to 900), χ = 2–16, loop corrections.
+
+The paper now says: *"To our knowledge, this is the first multi-GPU tensor-network study of operator
+dynamics on the simple cubic lattice, and the first to measure the adequacy of the bond dimension in three
+dimensions against a shot budget."* This rests on three web searches, not on a full literature review. If you
+know a counterexample, please say so. Please use this wording elsewhere too (README, talks). Two more
+papers may be worth reading before arXiv: 2612.13693 (BP for tensor networks, a free-energy view) and 2604.24760
+(generalized BP).
+
+A comparison worth making: Begušić & Chan write that tensor networks "have yet to make an impact" on 3D
+lattices. Running their model (TFIM, h = 1) on our cube would give a direct cross-check between methods.
+
+## 6. State
 
 Both PDFs and both arXiv zips are rebuilt; each zip compiles on its own. The adequacy figure
 (site order) and the C(t) figure (anchor) are redrawn. The timing figure still says "MI100" in its title; I
