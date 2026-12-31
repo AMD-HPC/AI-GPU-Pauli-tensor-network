@@ -1,0 +1,22 @@
+(x,y,z) of the source; 5x5x9, chi=4, MI60 (gfx906); exact C(1) = -0.895581
+c_1_1_1  STEP 1  C_nl -0.895582  
+c_1_1_3  STEP 1  C_nl -0.895582  
+c_1_1_4  STEP 1  C_nl -0.895582  
+c_1_2_4  STEP 1  C_nl -0.896014  
+c_2_2_1  STEP 1  C_nl -0.895582  
+c_2_2_3  STEP 1  C_nl -0.895583  
+c_2_2_4  STEP 1  C_nl -0.895583  
+c_2_2_7  STEP 1  C_nl -0.895583  
+c_3_3_4  STEP 1  C_nl -0.895583  
+c_3_3_7  STEP 1  C_nl -0.895583  
+r_111_chi8_a  STEP 1  C_nl -0.895582  
+r_111_chi8_b  STEP 1  C_nl -0.895582  
+r_111_chi8_cut1e-3  STEP 1  C_nl -0.895582  
+r_111_chi8_gram  STEP 1  C_nl -0.895582  
+r_124_chi4_a  STEP 1  C_nl -0.896014  
+r_124_chi4_b  STEP 1  C_nl -0.896014  
+r_124_chi4_c  STEP 1  C_nl -0.896014  
+r_124_chi4_cut1e-3  STEP 1  C_nl -0.896014  
+r_124_chi4_cut1e-6  STEP 1  C_nl -0.896014  
+r_124_chi4_gram  STEP 1  C_nl -0.895582  
+r_124_chi8  STEP 1  C_nl -0.896014  
