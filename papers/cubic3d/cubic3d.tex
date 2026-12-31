@@ -190,25 +190,23 @@ The gate tensor contraction scales as $O(\chi^6)$ on degree-6 sites;
 the BP message update scales as $O(\chi^3)$.
 At saturated bond dimension, gates dominate.
 
-\paragraph{Measured timing.}
 Table~\ref{tab:timing} reports the mean per-step wall times for the
 $5\times5\times15$ chi-sweep on three MI100 GPUs.
 Gate time dominates at every $\chi$; the belief-propagation pass for $C(t)$
 contributes less than $7\%$ of the total at $\chi=10$ and $11\%$ at $\chi=17$.
 Fitting a power law to the gate times gives an empirical exponent of $\chi^{3.7}$
-across the range $\chi=10$--$17$.
-This is below the asymptotic $\chi^6$ because the psi-tensor operations scale
-as $O(\chi^4)$ and dominate the workspace contractions $O(\chi^6)$ at accessible
-bond dimensions; both terms will be present at all $\chi$, with the $\chi^6$
-term becoming dominant only well beyond the hardware ceiling.
+across the range $\chi=10$--$17$, below the asymptotic $\chi^6$ because
+psi-tensor operations ($O(\chi^4)$) dominate workspace contractions ($O(\chi^6)$)
+at accessible bond dimensions; the $\chi^6$ term becomes dominant only
+well beyond the hardware ceiling.
 
 \begin{table}[h]
 \centering
 \caption{Mean per-step wall time (seconds), $5\times5\times15$ lattice,
          three AMD MI100 GPUs.
-         ``Gates'' includes all bond-gate contractions and SVD updates;
-         ``$C(t)$ BP'' is the belief-propagation pass for the autocorrelation;
-         ``Total'' includes $n(\mathbf{v},t)$ accumulation and I/O.
+         Gates includes all bond-gate contractions and SVD updates;
+         $C(t)$ BP is the belief-propagation pass for the autocorrelation;
+         Total includes $n(\mathbf{v},t)$ accumulation and I/O.
          \label{tab:timing}}
 \begin{tabular}{rrrr}
 \toprule
@@ -222,22 +220,24 @@ $\chi$ & Gates (s) & $C(t)$ BP (s) & Total (s) \\
 \end{tabular}
 \end{table}
 
-\paragraph{VRAM ceiling.}
 The per-GPU memory consists of psi tensors ($O(\chi^4)$ per bond) and
 workspace plus BP scratch ($O(\chi^6)$ per bond).
-At $\chi=17$ each slab requires $22$~GB on a $32$~GB MI100 (68\% utilisation);
-$\chi=18$ requires $32$~GB (100\%, out of memory).
-Chi~$=17$ is therefore the hard ceiling for the $5\times5\times15$ geometry
-on AMD MI100.
-An AMD MI355X (288~GB) would raise the ceiling to $\chi \approx 26$.
+At $\chi=17$ each slab requires $22$~GB on a $32$~GB MI100 (68\%);
+$\chi=18$ requires $32$~GB and runs out of memory.
+Chi~$=17$ is the hard ceiling for this geometry on AMD MI100;
+an AMD MI355X (288~GB) would raise it to $\chi\approx26$.
+Figure~\ref{fig:timing} shows the per-step gate and BP wall times at $\chi=17$;
+the chi-ramp at steps $1$--$4$ (bond dimension growing from $1$ to $17$) is
+immediately visible, followed by saturation at $\sim180$~s per step.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.8\textwidth]{../../figs/timing_ct_5x5x15.png}
-  \caption{Gate and BP wall time per step for $5\times5\times15$, $\chi=17$,
-           three AMD MI100 GPUs (left axis), and $|C(t)|$ (right axis, red dots).
-           Gate time saturates immediately at the per-step cost; BP time grows
-           with the number of BP iterations needed for convergence.
+  \caption{Gate and $C(t)$ BP wall time per step for $5\times5\times15$, $\chi=17$,
+           three AMD MI100 GPUs (left axis), and $|C(t)|$ (right axis, red).
+           Steps $1$--$4$ show the chi-ramp as the bond dimension grows from $1$
+           to $\chi=17$; from step $5$ onward the cost saturates near $180$~s
+           for gates and $20$~s for BP.
            \label{fig:timing}}
 \end{figure}
 
