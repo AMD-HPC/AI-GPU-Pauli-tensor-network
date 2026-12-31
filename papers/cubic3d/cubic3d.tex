@@ -234,7 +234,8 @@ The chi-ramp at steps $1$--$4$ is immediately visible in both; from step $5$
 onward the gesvd variant saturates near $180$~s per gate step while the
 mixed-precision variant saturates near $95$~s --- a factor of $1.9\times$.
 The $C(t)$ BP cost is identical for both and not affected by the SVD choice.
-The two variants agree on $C(t)$ to four significant figures at every step.
+The two variants agree on $C(t)$ within $0.05\%$ at every step.
+These timing runs use an SVD cutoff of $10^{-3}$; all other results use $10^{-10}$.
 
 \begin{figure}[H]
   \centering
@@ -253,12 +254,15 @@ The two variants agree on $C(t)$ to four significant figures at every step.
 \label{sec:ct}
 % ----------------------------------------------------------------
 
-The three-GPU $5\times5\times15$ run reports $C(1)=-0.895583$ at every $\chi$,
-within $2\times10^{-6}$ of the exact value~\eqref{eq:ct1}.
+The three-GPU $5\times5\times15$ run reports $C(1)=-0.89558$ at every $\chi$,
+within $3\times10^{-6}$ of the exact value~\eqref{eq:ct1}.
 The one-GPU reference runs on $5\times5\times6$ and $5\times5\times9$ report
-$-0.896086$, a relative deviation of $0.06\%$ that depends on the SVD routine and not on $\chi$ or the cutoff;
-we attribute it to the gauge freedom of a degenerate pair of Schmidt values, to which the diagonal BP is sensitive;
-it is far below the differences between bond dimensions discussed here.
+$-0.896086$, a relative deviation of $0.06\%$.
+In one-GPU tests a deviation of this size appears at some source positions, does not
+depend on $\chi$ or on the cutoff, and disappears when the SVD routine is changed; we
+attribute it to the gauge freedom of a degenerate pair of Schmidt values, to which the
+diagonal BP is sensitive.
+It is far below the differences between bond dimensions discussed here.
 
 Figure~\ref{fig:ct} shows $|C(t)|$ for $\chi \in \{10,12,14,17\}$.
 Two regimes are visible.
@@ -297,12 +301,12 @@ Table~\ref{tab:ct} records selected values.
 $t$ & $\chi=10$ & $\chi=12$ & $\chi=14$ & $\chi=17$ \\
 \midrule
  1 & $-0.8956$ & $-0.8956$ & $-0.8956$ & $-0.8956$ \\
- 2 & $+0.8034$ & $+0.8017$ & $+0.8012$ & $+0.8005$ \\
- 4 & $+0.6999$ & $+0.6773$ & $+0.6569$ & $+0.6372$ \\
- 6 & $+0.6043$ & $+0.5692$ & $+0.5393$ & $+0.5182$ \\
- 8 & $+0.5589$ & $+0.4904$ & $+0.4422$ & $+0.4149$ \\
-10 & $+0.5535$ & $+0.4593$ & $+0.3845$ & $+0.3581$ \\
-15 & $-0.5395$ & $-0.4389$ & $-0.3374$ & $-0.2966$ \\
+ 2 & $+0.8034$ & $+0.8017$ & $+0.8012$ & $+0.8006$ \\
+ 4 & $+0.6999$ & $+0.6773$ & $+0.6569$ & $+0.6371$ \\
+ 6 & $+0.6043$ & $+0.5692$ & $+0.5393$ & $+0.5180$ \\
+ 8 & $+0.5589$ & $+0.4904$ & $+0.4422$ & $+0.4146$ \\
+10 & $+0.5535$ & $+0.4593$ & $+0.3845$ & $+0.3579$ \\
+15 & $-0.5395$ & $-0.4389$ & $-0.3374$ & $-0.2964$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -365,7 +369,7 @@ $12\to14$ and $14\to17$ exceed it from $t=9$, the last by a small margin.
 The spatial arrangement of Pauli weight continues to change with every $\chi$ increment.
 
 \emph{Magnitude non-convergence ($d_\mathrm{KSL}$):}
-$10\to12$ exceeds the $N=10^4$ band from $t=13$; $12\to14$ stays below it.
+$10\to12$ exceeds the $N=10^4$ band from $t=13$ ($n_e=N$).
 $12\to14$ and $14\to17$ stay below significance at all steps.
 
 \emph{Hellinger ($d_H$):}

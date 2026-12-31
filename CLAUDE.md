@@ -110,11 +110,12 @@ Paper `papers/cubic3d/` submitted for AMD publication review (RFP 9662, 2026-12-
   CAVEAT: 5×5×9 χ=17 n(v,t) steps 6–8 corrupted (restart bug); use
   `logs/golden_1gpu/bpfix/*_keep.log` or compare C(t) only.
 - **Payoff run**: `logs/zslab_5x5x15_k3_chi17_c188.log` — 5×5×15, χ=17, 3 cards, 15 steps.
-  C(1)=−0.895583 (exact −0.895581). CAVEAT: SVD cutoff 1e-3; the χ=10,12,14 runs used 1e-10.
+  Timing only (SVD cutoff 1e-3). For n(v,t) and C(t) use the 1e-10 run, as for χ=10,12,14:
+  `logs/zslab_5x5x15_k3_chi17_cut1e-10_gram64_c188.log`. A 1e-3 cutoff zeroes the weak front sites.
 - **Exact anchor**: C(1) = cos(0.9π)·cos¹²(0.1) = **−0.895581** for any 6-bond site.
-  The 1-GPU golden runs give −0.896086 (0.06% off, cause open; NOTES_20261231_cf_cubic3d_review.md).
+  The 1-GPU golden runs give −0.896086 (0.06% off; likely SVD gauge freedom, NOTES_20261231_cf_c1_gauge.md).
 - **Mixed precision**: `--svd=gram64 --qr=cholesky64` gives 1.9× speedup at χ=17;
-  C(t) agrees within 0.05% (step 15: −0.29649 gesvd / −0.29663 gram64). Log: `logs/zslab_5x5x15_k3_chi17_gram64_c188.log`.
+  C(t) agrees within 0.05% (step 15: −0.29663 gesvd / −0.29649 gram64). Log: `logs/zslab_5x5x15_k3_chi17_gram64_c188.log`.
 - **Figures**: `figs/timing_ct_5x5x15.png`, `figs/nvt_plane_z4_ct.png`,
   `figs/chi_adequacy_3d_ks.png` (three-panel: d_KSL / d_KS3D / Hellinger,
   consecutive pairs χ=10→12→14→17, calibrated at N=10^4 and N=10^6).
