@@ -4,7 +4,7 @@ plot_chi_adequacy_3d.py — adequacy horizon for chi→chi'=17, 5×5×15 cubic l
 
 Reproduces the style of Figure 3 in the distances paper:
   - X-axis: Trotter step t (log scale)
-  - Y-axis: d_KS(chi→chi'=17, t) (log scale)
+  - Y-axis: d_KSL(chi→chi'=17, t) — level KS on sorted site values (log scale)
   - Colored solid lines: one per chi pair (chi=10, 12, 14)
   - Gray bands: 5% significance threshold at two shot budgets N
       upper edge (pessimistic, model=one): n_e = N         → thr = A/sqrt(N)
@@ -117,7 +117,7 @@ for chi in COMPARE:
 ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlabel("Trotter step $t$", fontsize=12)
-ax.set_ylabel(r"$d_\mathrm{KS}(\chi\to\chi'=17)$", fontsize=12)
+ax.set_ylabel(r"$d_\mathrm{KSL}(\chi\to\chi'=17)$", fontsize=12)
 ax.set_title(r"Adequacy horizon, $5\times5\times15$ cubic lattice (3 MI100 GPUs)",
              fontsize=10)
 ax.set_xlim(steps_arr[0] * 0.8, steps_arr[-1] * 1.2)

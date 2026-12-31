@@ -244,7 +244,6 @@ immediately visible, followed by saturation at $\sim180$~s per step.
 
 % TODO: table of C(t) for chi=10,12,14,17 side by side, once chi-sweep done
 
-\paragraph{Exact anchor and step-one artifact.}
 The three-GPU $5\times5\times15$ run reports $C(1)=-0.895583$,
 a $0.06\%$ discrepancy from the exact value~\eqref{eq:ct1}.
 The center site lies two layers from the nearest cut; the inter-slab
@@ -254,7 +253,6 @@ Steps $t\geq2$ show no such artifact: the center is well within its slab
 and the exchange has converged by the second cycle.
 This is a known, bounded limitation of the slab exchange, not a programming error.
 
-\paragraph{$\chi$ convergence.}
 Figure~\ref{fig:ct} shows $|C(t)|$ for $\chi \in \{10,12,14,17\}$.
 Two regimes are visible.
 
@@ -306,7 +304,6 @@ $t$ & $\chi=10$ & $\chi=12$ & $\chi=14$ & $\chi=17$ \\
 \label{sec:distances}
 % ----------------------------------------------------------------
 
-\paragraph{Receiver-plane maps.}
 Figure~\ref{fig:nvt} shows $n(x,y,z{=}4,t)$ on the receiver plane $z=4$
 at selected Trotter times $t=2,6,8,10,12,14$, all at $\chi=17$.
 At $t=2$ the weight is concentrated near the in-plane source projection;
@@ -326,61 +323,62 @@ The periodic $x$-$y$ boundaries are visible as the fourfold symmetry of the patt
            \label{fig:nvt}}
 \end{figure}
 
-\paragraph{$\chi\to\chi'$ adequacy horizon.}
-Following~\cite{dalberto2026distances}, we compute the KS distance
-$d_\mathrm{KS}(\chi\to\chi')$ between the shape-normalised Pauli-weight maps
-$p(\mathbf{v},t) = n(\mathbf{v},t)/S(t)$ at $\chi \in \{10,12,14\}$
-versus the reference $\chi'=17$, treating all $375$ sites as the sample domain.
+Following~\cite{dalberto2026distances}, we measure two complementary statistical
+distances between the shape-normalised maps $p(\mathbf{v},t) = n(\mathbf{v},t)/S(t)$
+at $\chi \in \{10,12,14\}$ and the reference $\chi'=17$.
+The \emph{level} KS distance $d_\mathrm{KSL}$ sorts all $375$ site values into a
+one-dimensional CDF and reports their maximum deviation; it is sensitive to shifts
+in the overall value distribution but blind to spatial arrangement.
+The \emph{3D CDF} KS distance $d_\mathrm{KS}$ computes the maximum deviation of
+the three-dimensional cumulative distribution $F(x,y,z) = \sum_{x'\leq x,y'\leq y,z'\leq z}p(\mathbf{v})$,
+taken over all eight corner orientations; it is sensitive to spatial mis-registration
+but dilutes uniform magnitude shifts.
+Both thresholds are calibrated independently by resampling $500$ null pairs from the
+$\chi=17$ reference map at each step, using $N = 10^4$ and $N = 10^6$ shots to match
+the budgets of~\cite{dalberto2026distances}.
+Each band spans the pessimistic ($n_e = N$) upper edge to the optimistic
+($n_e = N\cdot S(t)$) lower edge.
 
-A distance $d_\mathrm{KS}$ is \emph{statistically significant} at $5\%$ when
-it exceeds the two-sample KS threshold $A/\sqrt{n_e}$, where $n_e$ is the
-number of effective samples and $A = 1.834$ is calibrated from resampling
-on this geometry.
-Under the physically realistic ``one-shot'' model ($n_e = N$ shots per map),
-the $5\%$ threshold at $N=10^3$ shots is $0.058$; at $N=10^5$ shots it is $0.006$.
-
-Figure~\ref{fig:adequacy} shows the result.
+Figure~\ref{fig:adequacy} shows the result for both metrics side by side.
 Three qualitative regimes are visible.
 
-\emph{Steps 1--2 (pre-saturation):} all three pairs fall \emph{below} the $N=10^3$
-band --- the distributions are indistinguishable with $10^3$ shots.
-However, the bond dimension is still growing from $1$ toward its maximum;
-no substantial physics has yet occurred, so this adequacy is uninformative.
+\emph{Steps 1--2 (pre-saturation):} all pairs fall below the $N=10^4$ band in
+both metrics --- the distributions are indistinguishable.
+The bond dimension is still growing from $1$; no substantial physics has occurred.
 
 \emph{Steps 3--4 (chi-ramp transient):} all pairs spike simultaneously to
-$d_\mathrm{KS} \approx 0.17$--$0.23$, well above both bands.
-During these steps each run grows its bond dimension from $1$ to its maximum;
-the shape changes are dominated by this numerical transient rather than physical dynamics.
+$d_\mathrm{KSL} \approx 0.17$--$0.23$, well above both bands.
+The shape changes during these steps are dominated by the bond-dimension ramp
+rather than physical dynamics.
 
-\emph{Steps 5--15 (asymptotic regime):} the pairs separate --- $\chi=10$
-diverges most ($d_\mathrm{KS} \approx 0.13$--$0.22$), $\chi=14$ least
-($d_\mathrm{KS} \approx 0.06$--$0.09$) --- and all grow monotonically.
-Every pair lies above the $N=10^3$ band at essentially every step,
-meaning that $10^3$ shots suffice to detect the truncation error.
-$\chi=14$ briefly dips into the band at steps $6$--$8$ (the valley after
-the saturation transient) but climbs back above from step $9$ onward.
-All pairs are far above the $N=10^5$ band at every step.
+\emph{Steps 5--15 (asymptotic regime):} $\chi=10$ and $\chi=12$ are above the
+$N=10^4$ band in both metrics throughout, meaning $10^4$ shots suffice to detect
+their truncation error.
+$\chi=14$ sits inside the $N=10^4$ band but above the $N=10^6$ band from $t \geq 9$:
+it requires $10^6$ shots to detect.
+Both metrics agree on this classification.
 
-\emph{The 3D case has no adequacy window.}
-In two dimensions, Figure~3 of~\cite{dalberto2026distances} shows a wide band
-of steps where the lower-$\chi$ distribution is indistinguishable from the reference
-at $N=10^4$--$10^6$ shots, defining a clear convergence horizon.
-In three dimensions we find no such window at $\chi \leq 17$.
-The truncation errors are simply too large at every accessible bond dimension.
+The two metrics measure different aspects of the same truncation error.
+$d_\mathrm{KSL}$ is large because lower $\chi$ shifts the magnitude of the weight
+uniformly across sites; $d_\mathrm{KS}$ is smaller because the spatial arrangement
+is approximately preserved.
+In both cases $\chi=14$ is statistically indistinguishable from $\chi=17$ at $N=10^4$,
+yet $C(t)$ shows a $12\%$ difference at $t=15$: the statistical test at $10^4$ shots
+is not powerful enough to certify convergence.
+In two dimensions, Figure~3 of~\cite{dalberto2026distances} shows a wide adequacy
+window at $N=10^4$--$10^6$; no such window exists here at any $\chi \leq 17$.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.72\textwidth]{../../figs/chi_adequacy_3d.png}
+  \includegraphics[width=\textwidth]{../../figs/chi_adequacy_3d_ks.png}
   \caption{Adequacy horizon for the $5\times5\times15$ cubic lattice.
-           Solid lines: $d_\mathrm{KS}(\chi\to\chi'=17)$ on the shape-normalised
-           Pauli-weight map, as a function of Trotter step $t$.
-           Gray bands: $5\%$ significance threshold for $N=10^3$ (dark) and
-           $N=10^5$ (light) shots; the band spans the pessimistic
-           ($n_e=N$) upper edge to the optimistic ($n_e=N\cdot S(t)$) lower edge.
-           A line above the band indicates the two bond dimensions are statistically
-           distinguishable at that shot budget.
-           \emph{No line falls below the $N=10^3$ band in the asymptotic regime
-           ($t \geq 5$)}: $\chi=17$ is not a converged result.
+           Left: $d_\mathrm{KSL}(\chi\to\chi'=17)$ (level KS on sorted site values).
+           Right: $d_\mathrm{KS}(\chi\to\chi'=17)$ (3D CDF KS, 8-corner maximum).
+           Gray bands: $5\%$ significance threshold at $N=10^4$ (dark) and $N=10^6$
+           (light); each band spans the pessimistic ($n_e=N$) upper edge to the
+           optimistic ($n_e=N\cdot S(t)$) lower edge.
+           $\chi=10$ and $\chi=12$ are above the $N=10^4$ band in both metrics;
+           $\chi=14$ falls between the two bands (detectable at $10^6$ shots but not $10^4$).
            \label{fig:adequacy}}
 \end{figure}
 
@@ -395,7 +393,6 @@ on a three-dimensional cubic volume using three AMD MI100 GPUs.
 The central finding is not a converged result but a quantitative measure
 of how far current hardware falls short of convergence.
 
-\paragraph{The 3D frontier.}
 Chi~$=17$ is both the hardware ceiling on three MI100 GPUs and a demonstrably
 inadequate bond dimension for the $5\times5\times15$ lattice.
 The $C(t)$ chi-sweep shows $\chi=14$ and $\chi=17$ differ by $12\%$ at $t=15$;
@@ -414,7 +411,6 @@ Knowing \emph{where} the frontier lies --- and that it is out of reach
 for current hardware --- is a prerequisite for designing experiments
 and allocating compute on future systems.
 
-\paragraph{What convergence would require.}
 Memory scales as $O(\chi^4)$ for psi tensors and $O(\chi^6)$ for workspace;
 both grow rapidly with $\chi$.
 On a single AMD MI355X (288~GB), the ceiling rises to $\chi\approx26$,
@@ -429,7 +425,6 @@ while preserving the full $\chi^6$ workspace term,
 raising the accessible ceiling to $\chi\approx30$ on MI355X ---
 a path worth exploring if appropriate hardware becomes available.
 
-\paragraph{Comparison with existing methods.}
 The alternating state-operator compression method~\cite{chi2026classicalsimulationlongtimequench}
 reaches $Jt\approx5$ on two-dimensional $11\times11$ Ising at $\chi\sim4000$ on a single GPU.
 Its snake-path MPS requires $\chi$ to grow exponentially with the cross-section area;
