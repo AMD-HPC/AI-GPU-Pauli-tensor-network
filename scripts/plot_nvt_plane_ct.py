@@ -6,7 +6,7 @@ plot_nvt_plane_ct.py — combined figure:
 
 Usage:  python3 scripts/plot_nvt_plane_ct.py [--z Z0] [--steps t1,t2,...]
 Defaults: z=4, steps=2,6,8,10,12,14
-Input:  logs/zslab_5x5x15_k3_chi17_c188.log
+Input:  logs/zslab_5x5x15_k3_chi17_cut1e-10_gram64_c188.log
 Output: figs/nvt_plane_z{Z0}_ct.png
 """
 import os, sys, argparse
@@ -30,7 +30,7 @@ Z0     = args.z
 TSTEPS = [int(x) for x in args.steps.split(",")]
 NX, NY = 5, 5
 
-LOG = os.path.join(REPO, "logs", "zslab_5x5x15_k3_chi17_c188.log")
+LOG = os.path.join(REPO, "logs", "zslab_5x5x15_k3_chi17_cut1e-10_gram64_c188.log")
 nvt, nz = parse(LOG, nx=NX, ny=NY)
 
 ct = {}
