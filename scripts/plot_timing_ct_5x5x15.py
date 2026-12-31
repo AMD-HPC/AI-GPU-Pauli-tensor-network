@@ -78,7 +78,7 @@ ax2.set_ylim(0, 1.05)
 ax2.tick_params(axis="y", labelcolor="#cc3311")
 ax2.legend(loc="upper right", fontsize=9, framealpha=0.9)
 
-ax1.set_title(r"$5\times5\times15$ cubic lattice, $\chi=17$, three AMD MI100 GPUs",
+ax1.set_title(r"$5\times5\times15$ cubic lattice, $\chi=17$, three 32 GB GPUs",
               fontsize=10)
 ax1.set_xticks(steps)
 plt.tight_layout()
