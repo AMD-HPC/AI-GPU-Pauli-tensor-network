@@ -222,18 +222,27 @@ At $\chi=17$ each slab requires $22$~GB on a $32$~GB MI100 (68\%);
 $\chi=18$ requires $32$~GB and runs out of memory.
 Chi~$=17$ is the hard ceiling for this geometry on AMD MI100;
 an AMD MI355X (288~GB) would raise it to $\chi\approx26$.
-Figure~\ref{fig:timing} shows the per-step gate and BP wall times at $\chi=17$;
-the chi-ramp at steps $1$--$4$ (bond dimension growing from $1$ to $17$) is
-immediately visible, followed by saturation at $\sim180$~s per step.
+
+Figure~\ref{fig:timing} shows the per-step gate and BP wall times at $\chi=17$
+for two SVD variants.
+The default uses LAPACK \texttt{gesvd} in float32; a mixed-precision variant
+forms the Gram matrix of the bond matrix in float64 and solves by Cholesky
+decomposition, which is faster when the bond matrix is tall and thin.
+The chi-ramp at steps $1$--$4$ is immediately visible in both; from step $5$
+onward the gesvd variant saturates near $180$~s per gate step while the
+mixed-precision variant saturates near $95$~s --- a factor of $1.9\times$.
+The $C(t)$ BP cost is identical for both and not affected by the SVD choice.
+The two variants agree on $C(t)$ to four significant figures at every step.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.8\textwidth]{../../figs/timing_ct_5x5x15.png}
   \caption{Gate and $C(t)$ BP wall time per step for $5\times5\times15$, $\chi=17$,
            three AMD MI100 GPUs (left axis), and $|C(t)|$ (right axis, red).
-           Steps $1$--$4$ show the chi-ramp as the bond dimension grows from $1$
-           to $\chi=17$; from step $5$ onward the cost saturates near $180$~s
-           for gates and $20$~s for BP.
+           Solid lines: float32 \texttt{gesvd}; dashed lines: mixed-precision
+           Gram--Cholesky SVD.
+           From step $5$ onward the mixed-precision variant runs at $95$~s per
+           gate step versus $180$~s for \texttt{gesvd}, a factor of $1.9\times$.
            \label{fig:timing}}
 \end{figure}
 
