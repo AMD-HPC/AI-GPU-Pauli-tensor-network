@@ -185,9 +185,7 @@ analyzed in \S\ref{sec:ct}.
 
 All gate contractions and SVD updates run in single precision (float32);
 the belief-propagation scratch for $C(t)$ uses float64.
-The bond-matrix SVD is the dominant operation within each gate step,
-using the standard LAPACK \texttt{gesvd} routine without the
-mixed-precision Gram--Cholesky optimisation available for two-dimensional runs.
+The bond-matrix SVD is the dominant operation within each gate step.
 Table~\ref{tab:timing} reports the mean per-step wall times for the
 $5\times5\times15$ chi-sweep on three MI100 GPUs.
 Gate time dominates at every $\chi$; the belief-propagation pass for $C(t)$
