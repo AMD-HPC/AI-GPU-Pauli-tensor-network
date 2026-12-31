@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """
-plot_chi_adequacy_3d_ks.py — adequacy horizon comparing d_KSL and d_KS for 5×5×15.
+plot_chi_adequacy_3d_ks.py — adequacy horizon for 5×5×15, three metrics.
 
-d_KSL : level KS — 1D KS on sorted site values (ignores spatial order).
-d_KS  : 3D CDF KS — max over all 8 corner orientations of the 3D cumsum CDF
-         difference, i.e. max_{corner, (x,y,z)} |F_A(x,y,z) - F_B(x,y,z)|.
+Consecutive pairs (chi→chi+n, not all vs chi=17) test convergence directly:
+if chi is sufficient, d(chi, chi') should be indistinguishable from shot noise.
 
-For each metric the significance threshold is calibrated independently via
-resampling on the chi=17 reference map (500 null pairs per step, N=1000 shots).
+Metrics:
+  d_KSL    : level KS  — 1D KS on sorted site values (ignores spatial order).
+  d_KS     : 3D CDF KS — max over 8 corner orientations of |F_A - F_B|.
+  d_H      : Hellinger — bounded [0,1], sqrt-dampened, sensitive to frontier weight.
+
+For each metric the significance threshold is calibrated via resampling on the
+upper-chi reference of each pair (500 null pairs per step, N=10^4 and N=10^6).
 
 Output:
-  figs/chi_adequacy_3d_ks.png  — both metrics side by side (two panels)
+  figs/chi_adequacy_3d_ks.png  — three panels (KSL, KS3D, Hellinger)
   Console: tables of distances and calibrated thresholds per step.
 """
 import os
@@ -86,6 +90,12 @@ def d_ks3d(a, b):
     return best
 
 
+def d_hellinger(a, b):
+    """Hellinger distance: (1/sqrt(2)) * ||sqrt(p) - sqrt(q)||_2, bounded in [0,1]."""
+    a, b = shape_norm(a), shape_norm(b)
+    return float(np.sqrt(np.sum((np.sqrt(np.maximum(a, 0)) - np.sqrt(np.maximum(b, 0)))**2)) / np.sqrt(2))
+
+
 # ── Resampling calibration ────────────────────────────────────────────────────
 
 def calibrate(p_true, fn, n_shots=1000, n_trials=500, alpha=0.05):
@@ -107,93 +117,119 @@ def calibrate(p_true, fn, n_shots=1000, n_trials=500, alpha=0.05):
 nvt   = {chi: parse_nvt(os.path.join(REPO, path)) for chi, path in RUNS.items()}
 steps = sorted(nvt[CHI_REF].keys())
 steps_arr = np.array(steps)
-COMPARE = [chi for chi in sorted(RUNS) if chi != CHI_REF]
-COLORS  = {10: "#1a5494", 12: "#4499cc", 14: "#ee8833"}
+
+# Consecutive pairs: (lower, upper) — each row is one curve
+CHI_SORTED = sorted(RUNS.keys())
+PAIRS  = [(CHI_SORTED[i], CHI_SORTED[i+1]) for i in range(len(CHI_SORTED)-1)]
+COLORS = {(10,12): "#1a5494", (12,14): "#4499cc", (14,17): "#ee8833"}
+LABELS = {(10,12): r"$\chi=10\to12$",
+          (12,14): r"$\chi=12\to14$",
+          (14,17): r"$\chi=14\to17$"}
 
 # ── Compute distances ─────────────────────────────────────────────────────────
 
-ksl  = {chi: [] for chi in COMPARE}
-ks3d = {chi: [] for chi in COMPARE}
+ksl  = {p: [] for p in PAIRS}
+ks3d = {p: [] for p in PAIRS}
+hell = {p: [] for p in PAIRS}
 S_t  = []  # total un-normalised Pauli weight at chi_ref per step
 
 for t in steps:
-    ref = nvt[CHI_REF][t]
-    S_t.append(ref.sum())
-    for chi in COMPARE:
-        v = nvt[chi].get(t)
-        if v is None:
-            ksl[chi].append(np.nan); ks3d[chi].append(np.nan)
+    S_t.append(nvt[CHI_REF][t].sum())
+    for (lo, hi) in PAIRS:
+        va = nvt[lo].get(t)
+        vb = nvt[hi].get(t)
+        if va is None or vb is None:
+            ksl[(lo,hi)].append(np.nan)
+            ks3d[(lo,hi)].append(np.nan)
+            hell[(lo,hi)].append(np.nan)
         else:
-            ksl[chi].append(d_ksl(v, ref))
-            ks3d[chi].append(d_ks3d(v, ref))
+            ksl[(lo,hi)].append(d_ksl(va, vb))
+            ks3d[(lo,hi)].append(d_ks3d(va, vb))
+            hell[(lo,hi)].append(d_hellinger(va, vb))
 
 # ── Calibrate thresholds ──────────────────────────────────────────────────────
 # Calibrate at every step; check stability.
 
 S_t = np.array(S_t)
 
+# Threshold: calibrated on the upper chi of each pair (conservative — if the
+# upper distribution is the "truth", what is the null fluctuation?).
 print("Calibrating thresholds via resampling (500 null pairs per step) ...")
-thr_ksl_1e4  = []
-thr_ks3d_1e4 = []
-thr_ksl_1e6  = []
-thr_ks3d_1e6 = []
+thr_ksl_1e4  = {p: [] for p in PAIRS}
+thr_ks3d_1e4 = {p: [] for p in PAIRS}
+thr_hell_1e4 = {p: [] for p in PAIRS}
+thr_ksl_1e6  = {p: [] for p in PAIRS}
+thr_ks3d_1e6 = {p: [] for p in PAIRS}
+thr_hell_1e6 = {p: [] for p in PAIRS}
 
 for t in steps:
-    p_true = nvt[CHI_REF][t]
-    thr_ksl_1e4.append(calibrate(p_true, d_ksl,  n_shots=10000,  n_trials=500))
-    thr_ks3d_1e4.append(calibrate(p_true, d_ks3d, n_shots=10000,  n_trials=500))
-    thr_ksl_1e6.append(calibrate(p_true, d_ksl,  n_shots=1000000, n_trials=500))
-    thr_ks3d_1e6.append(calibrate(p_true, d_ks3d, n_shots=1000000, n_trials=500))
-    print(f"  t={t:2d}  thr_KSL(1e4)={thr_ksl_1e4[-1]:.4f}  "
-          f"thr_KS3D(1e4)={thr_ks3d_1e4[-1]:.4f}  thr_KS3D(1e6)={thr_ks3d_1e6[-1]:.4f}")
+    for (lo, hi) in PAIRS:
+        p_true = nvt[hi][t]   # upper chi is the reference for each pair
+        thr_ksl_1e4[(lo,hi)].append(calibrate(p_true, d_ksl,      n_shots=10000,   n_trials=500))
+        thr_ks3d_1e4[(lo,hi)].append(calibrate(p_true, d_ks3d,    n_shots=10000,   n_trials=500))
+        thr_hell_1e4[(lo,hi)].append(calibrate(p_true, d_hellinger, n_shots=10000,  n_trials=500))
+        thr_ksl_1e6[(lo,hi)].append(calibrate(p_true, d_ksl,      n_shots=1000000, n_trials=500))
+        thr_ks3d_1e6[(lo,hi)].append(calibrate(p_true, d_ks3d,    n_shots=1000000, n_trials=500))
+        thr_hell_1e6[(lo,hi)].append(calibrate(p_true, d_hellinger, n_shots=1000000, n_trials=500))
+    print(f"  t={t:2d}  thr_KSL(14→17,1e4)={thr_ksl_1e4[(14,17)][-1]:.4f}  "
+          f"thr_KS3D(14→17,1e4)={thr_ks3d_1e4[(14,17)][-1]:.4f}  "
+          f"thr_H(14→17,1e4)={thr_hell_1e4[(14,17)][-1]:.4f}")
 
-thr_ksl_1e4  = np.array(thr_ksl_1e4)
-thr_ks3d_1e4 = np.array(thr_ks3d_1e4)
-thr_ksl_1e6  = np.array(thr_ksl_1e6)
-thr_ks3d_1e6 = np.array(thr_ks3d_1e6)
+for p in PAIRS:
+    thr_ksl_1e4[p]  = np.array(thr_ksl_1e4[p])
+    thr_ks3d_1e4[p] = np.array(thr_ks3d_1e4[p])
+    thr_hell_1e4[p] = np.array(thr_hell_1e4[p])
+    thr_ksl_1e6[p]  = np.array(thr_ksl_1e6[p])
+    thr_ks3d_1e6[p] = np.array(thr_ks3d_1e6[p])
+    thr_hell_1e6[p] = np.array(thr_hell_1e6[p])
 
-# ── Plot (two panels) ─────────────────────────────────────────────────────────
+# ── Plot (three panels) ───────────────────────────────────────────────────────
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+fig, axes = plt.subplots(1, 3, figsize=(16, 5))
 
-for ax, metric, dist, thr1e4, thr1e6, label in [
+PANELS = [
     (axes[0], "KSL",  ksl,  thr_ksl_1e4,  thr_ksl_1e6,
-     r"$d_\mathrm{KSL}$ (level KS)"),
+     r"$d_\mathrm{KSL}$ (level KS)",
+     r"Level KS ($d_\mathrm{KSL}$)"),
     (axes[1], "KS3D", ks3d, thr_ks3d_1e4, thr_ks3d_1e6,
-     r"$d_\mathrm{KS}$ (3D CDF)"),
-]:
-    # Each N gives a band: upper edge (pessimistic, n_e=N) to lower edge
-    # (optimistic, n_e=N·S(t)).  Threshold scales as 1/sqrt(n_e), so the
-    # lower edge = thr(N) / sqrt(S(t)).
-    lower_1e4 = thr1e4 / np.sqrt(np.maximum(S_t, 1.0))
-    lower_1e6 = thr1e6 / np.sqrt(np.maximum(S_t, 1.0))
+     r"$d_\mathrm{KS}$ (3D CDF)",
+     r"3D CDF KS ($d_\mathrm{KS}$, 8-corner)"),
+    (axes[2], "H",    hell, thr_hell_1e4,  thr_hell_1e6,
+     r"$d_H$ (Hellinger)",
+     r"Hellinger ($d_H$, bounded $[0,1]$)"),
+]
 
-    ax.fill_between(steps_arr, lower_1e4, thr1e4,
+for ax, metric, dist, thr1e4, thr1e6, ylabel, title in PANELS:
+    # Use the 14→17 pair threshold as the common band (most conservative)
+    thr4 = thr1e4[(14, 17)]
+    thr6 = thr1e6[(14, 17)]
+    lower_1e4 = thr4 / np.sqrt(np.maximum(S_t, 1.0))
+    lower_1e6 = thr6 / np.sqrt(np.maximum(S_t, 1.0))
+
+    ax.fill_between(steps_arr, lower_1e4, thr4,
                     color="gray", alpha=0.35, linewidth=0, label=r"$N=10^4$ band")
-    ax.fill_between(steps_arr, lower_1e6, thr1e6,
+    ax.fill_between(steps_arr, lower_1e6, thr6,
                     color="gray", alpha=0.18, linewidth=0, label=r"$N=10^6$ band")
-    ax.plot(steps_arr, thr1e4, "-",  color="#777777", lw=0.8)
-    ax.plot(steps_arr, thr1e6, "--", color="#aaaaaa", lw=0.8)
+    ax.plot(steps_arr, thr4, "-",  color="#777777", lw=0.8)
+    ax.plot(steps_arr, thr6, "--", color="#aaaaaa", lw=0.8)
 
-    for chi in COMPARE:
-        ax.plot(steps_arr, dist[chi], "o-", color=COLORS[chi], lw=1.8, ms=4,
-                label=rf"$\chi={chi}\to17$")
+    for p in PAIRS:
+        ax.plot(steps_arr, dist[p], "o-", color=COLORS[p], lw=1.8, ms=4,
+                label=LABELS[p])
 
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel("Trotter step $t$", fontsize=12)
-    ax.set_ylabel(label, fontsize=12)
+    ax.set_ylabel(ylabel, fontsize=12)
     ax.set_xticks([1, 2, 3, 5, 10, 15])
     ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax.set_xlim(steps_arr[0] * 0.8, steps_arr[-1] * 1.2)
     ax.set_ylim(5e-4, 5e-1)
     ax.grid(True, which="both", lw=0.3, alpha=0.4)
     ax.legend(fontsize=9, framealpha=0.9, loc="lower right")
+    ax.set_title(title, fontsize=10)
 
-axes[0].set_title(r"Level KS ($d_\mathrm{KSL}$)", fontsize=11)
-axes[1].set_title(r"3D CDF KS ($d_\mathrm{KS}$, 8-corner max)", fontsize=11)
-
-fig.suptitle(r"Adequacy horizon, $5\times5\times15$ cubic lattice, $\chi'=17$",
+fig.suptitle(r"Adequacy horizon, $5\times5\times15$ cubic lattice — consecutive pairs",
              fontsize=11)
 plt.tight_layout()
 out = os.path.join(FIGS, "chi_adequacy_3d_ks.png")
@@ -202,18 +238,17 @@ print(f"\nSaved {out}")
 
 # ── Print comparison table ────────────────────────────────────────────────────
 
-print(f"\n{'chi':>4}  {'t':>3}  {'d_KSL':>8}  {'tKSL_4':>8}  {'tKSL_6':>8}  "
-      f"{'d_KS3D':>8}  {'tKS3D_4':>8}  {'tKS3D_6':>8}  status[1e4/1e6]")
+print(f"\n{'pair':>8}  {'t':>3}  {'d_KSL':>8}  {'d_KS3D':>8}  {'d_H':>8}  status[KSL/KS3D/H] at N=1e4")
 print("─" * 90)
 for i, t in enumerate(steps):
-    for chi in COMPARE:
-        dl = ksl[chi][i];  tl = thr_ksl_1e4[i];  tl6 = thr_ksl_1e6[i]
-        dk = ks3d[chi][i]; tk = thr_ks3d_1e4[i]; tk6 = thr_ks3d_1e6[i]
-        sl4 = "ABOVE" if dl > tl  else "below"
-        sl6 = "ABOVE" if dl > tl6 else "below"
-        sk4 = "ABOVE" if dk > tk  else "below"
-        sk6 = "ABOVE" if dk > tk6 else "below"
-        print(f"{chi:>4}  {t:>3}  {dl:>8.4f}  {tl:>8.4f}  {tl6:>8.4f}  "
-              f"{dk:>8.4f}  {tk:>8.4f}  {tk6:>8.4f}  "
-              f"KSL:[{sl4}/{sl6}]  KS3D:[{sk4}/{sk6}]")
+    for p in PAIRS:
+        dl = ksl[p][i];  tl4 = thr_ksl_1e4[p][i];  tl6 = thr_ksl_1e6[p][i]
+        dk = ks3d[p][i]; tk4 = thr_ks3d_1e4[p][i]; tk6 = thr_ks3d_1e6[p][i]
+        dh = hell[p][i]; th4 = thr_hell_1e4[p][i];  th6 = thr_hell_1e6[p][i]
+        sl4 = "A" if dl > tl4 else "b"
+        sk4 = "A" if dk > tk4 else "b"
+        sh4 = "A" if dh > th4 else "b"
+        lbl = f"{p[0]}→{p[1]}"
+        print(f"{lbl:>8}  {t:>3}  {dl:>8.4f}  {dk:>8.4f}  {dh:>8.4f}  "
+              f"[{sl4}/{sk4}/{sh4}]  thr4=[{tl4:.4f}/{tk4:.4f}/{th4:.4f}]")
     print()
