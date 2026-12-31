@@ -183,13 +183,6 @@ analyzed in \S\ref{sec:ct}.
 
 % TODO: fill in after chi-sweep (chi=10,12,14,17) logs are in hand
 
-\paragraph{Per-step cost.}
-Each Trotter step applies $3N_bN_c$ binary gates ($N_b$ bonds, $N_c$ color classes),
-followed by $N_v$ single-site kicks and one BP update pass.
-The gate tensor contraction scales as $O(\chi^6)$ on degree-6 sites;
-the BP message update scales as $O(\chi^3)$.
-At saturated bond dimension, gates dominate.
-
 All gate contractions and SVD updates run in single precision (float32);
 the belief-propagation scratch for $C(t)$ uses float64.
 The bond-matrix SVD is the dominant operation within each gate step,
