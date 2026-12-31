@@ -82,8 +82,18 @@ The two N values match the distances paper (N=10^4 and N=10^6).
 
 ---
 
-## Gram64 timing (in progress, same run)
+## Gram64 timing (COMPLETE)
 
-Saturated gate time: ~94 s/step vs gesvd ~180 s/step → ~48% speedup.
-C(t) values agree to within 0.01% at all steps checked.
-Full table when run completes (at step 13/15 as of this writing).
+Log: logs/zslab_5x5x15_k3_chi17_gram64_c188.log
+
+Saturated gate time (steps 5–15): ~94 s/step vs gesvd ~181 s/step → 1.9× speedup.
+C(t) BP cost unchanged (~19–25 s/step, same computation).
+C(t) values agree to 4 significant figures at every step.
+
+| step | gesvd gates | gram64 gates | speedup |
+|------|-------------|--------------|---------|
+|    5 |      168.8  |        90.3  |  1.87×  |
+|   10 |      180.3  |        94.8  |  1.90×  |
+|   15 |      183.2  |        95.1  |  1.93×  |
+
+Paper §4 and Figure 1 updated to show both variants.
