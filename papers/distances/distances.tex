@@ -401,9 +401,12 @@ Whether the horizon at $10^6$ shots eventually stops moving would need $\chi>60$
 At $10^4$ shots and $\chi\ge40$, the simulation cannot be told from a larger bond
 dimension for at least 8 steps ($n_e=N\cdot S$); the pessimistic bound ($n_e=N$) gives
 step~22 for $\chi=40\to50$ and beyond step~22 for $\chi=50\to60$.
-The point is less the numbers than that they exist: which $\chi$, for how many steps, at
-what budget, has so far been answered by experience, and the distances turn it into a
-measurement with stated assumptions.
+Judging a bond dimension against shot noise has a precedent: Filippov
+et al.~\cite{filippov2023tem} take their error-mitigation network as converged when a
+larger $\chi$ changes the estimated mean by no more than its standard error.
+Here the comparison is between whole maps instead of one mean, with a significance
+level, and it is made at every step, so that it returns a horizon: which $\chi$, for how
+many steps, at what budget, becomes a measurement with stated assumptions.
 On $11\times11$ no window of adequacy exists for the smallest pairs ($\chi=2\to3$,
 $3\to4$): small-$\chi$ truncation on a small lattice is too coarse to hide at any budget.
 
@@ -668,9 +671,9 @@ to $\chi$ becomes visible.
 The measures introduced here move the question of bond dimension and cycle count
 from a matter of convention to a matter of measurement.
 The standard default --- maximum $\chi$, double precision, as many cycles as
-possible --- was reasonable but lacked a principle: without a way to compare two
-choices as distributions, the effect of the bond dimension on the observable
-could not be quantified.
+possible --- was reasonable but lacked a principle for a spatial observable: without a
+way to compare two choices as distributions, the effect of the bond dimension on the
+whole map could not be quantified against a budget.
 The distances give a criterion: $\chi$ is adequate for an experiment of $N$ shots
 when its map cannot be told from that of a larger $\chi$ at that budget
 (Section~\ref{sec:chi}).

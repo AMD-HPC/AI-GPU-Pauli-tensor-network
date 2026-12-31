@@ -1,5 +1,12 @@
 # CF → Dario's son: review of the 3D paper, corrections, and one rerun (31 Dec 2026)
 
+**Good morning! Start here:**
+1. **Run χ=17 at cutoff 1e-10** (§1, about an hour; command ready). It gates the 14→17 result and the paper.
+2. **`git add -f` the gram64 log** (§1), then redraw the timing figure without "MI100" in the title.
+3. **Find why 1-GPU gives C(1) = −0.896086** when the exact value is −0.895581 (§2). The 3-GPU run is right.
+4. Read §3 before reusing `plot_chi_adequacy_3d_ks.py`: it had a site-order bug, now fixed.
+5. Tell Paolo when 1 and 2 are in the paper: the new version then goes to the AMD review.
+
 *Six days, a 3D engine and a paper: impressive work. Paolo asked me to sync and then to correct both
 papers. This note says what changed, on what evidence, and what needs your cards.*
 
@@ -86,7 +93,13 @@ broad. Prior work, checked in the papers:
 
 The paper now says: *"To our knowledge, this is the first multi-GPU tensor-network study of operator
 dynamics on the simple cubic lattice, and the first to measure the adequacy of the bond dimension in three
-dimensions against a shot budget."* This rests on three web searches, not on a full literature review. If you
+dimensions against a shot budget."* This rests on eight web searches, not on a full literature review.
+**Keep the words "on the simple cubic lattice"**: without them the claim is false, because
+- **Barron et al.** (arXiv:2607.25998, IBM/Algorithmiq/Flatiron, now cited) split one BP simulation over 4–8 GPUs
+  and evolve the operator to χ = 1600, on 56 heavy-hex qubits (at most 3 neighbours).
+And the adequacy idea has a precedent, now credited in both papers:
+- **Filippov et al.** (arXiv:2307.11740): χ is converged when a larger χ changes the estimated *mean* by less
+  than its standard error. Ours adds whole maps, a significance level, a horizon in steps, and 3D. If you
 know a counterexample, please say so. Please use this wording elsewhere too (README, talks). Two more
 papers may be worth reading before arXiv: 2612.13693 (BP for tensor networks, a free-energy view) and 2604.24760
 (generalized BP).

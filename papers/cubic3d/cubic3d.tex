@@ -85,6 +85,9 @@ $z=6$ on the simple cubic lattice.
 This cost is higher than in two dimensions, but it is the same type:
 it can be distributed across GPUs by splitting the lattice into
 slabs~\cite{dalberto2026review}.
+Distributing belief propagation over several GPUs has also carried operator evolution to
+$\chi=1600$ on a 56-qubit heavy-hex lattice~\cite{barron2026observable}, where a site has
+at most three neighbors; with six, the same memory holds a far smaller $\chi$.
 
 In this work we:
 \begin{enumerate}
@@ -377,6 +380,9 @@ the early spike of $d_\mathrm{KSL}$.
 The square-root transform compresses the magnitude differences that $d_\mathrm{KSL}$
 detects, requiring larger shot budgets to reach significance.
 
+Taking a bond dimension as converged when raising it changes the estimate by less than
+the shot noise was proposed for a scalar mean in~\cite{filippov2023tem}; the adequacy
+horizon extends the idea to whole maps.
 The adequacy horizon of~\cite{dalberto2026distances} is the first step at which
 $d_\mathrm{KS}$ exceeds the threshold, given as a range from $n_e=N\cdot S$ to $n_e=N$:
 \begin{center}
