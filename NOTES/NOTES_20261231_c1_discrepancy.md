@@ -1,10 +1,15 @@
 # C(1) discrepancy: 1-GPU golden −0.896086 vs exact −0.895581 (31 Dec 2026)
 
-**Summary**: the golden 1-GPU C(1) is 0.06% off because the auto-selected center
-site (1,1,1) is only 1 bond-length from the z=0 boundary of the 5×5×9 lattice.
-The step-1 lightcone reaches z=0, introducing a boundary site with degree 5
-into the BP contraction. The Bethe cancellation that makes C(1) exact holds only
-when all step-1 lightcone sites are interior (degree 6). This is NOT a code bug.
+**CORRECTED — see `NOTES_20261231_cf_c1_gauge.md`.**
+
+The boundary explanation below was refuted by CF's experiments (same source (1,1,1)
+gives the correct value on a different card; gram64 also gives the correct value
+for any source). The true cause is SVD gauge freedom: degenerate Schmidt values
+at step 1 let gesvd return any rotation of that pair; the diagonal BP is gauge-
+sensitive, so different cards / SVD routines give different C(1). This is not a
+code bug but a known limitation of the chi-vector BP approximation.
+
+**Superseded analysis (kept for reference):**
 
 ## Exact formula
 

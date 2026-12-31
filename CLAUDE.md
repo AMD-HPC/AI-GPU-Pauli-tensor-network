@@ -47,9 +47,9 @@ GPU: 3× AMD 32 GB GPUs. Check with `rocm-smi`.
 Programs for rectangular and cubic lattices are **generated**, then compiled:
 
 ```bash
-# 3D cubic z-slab (5×5×15, 3 cards, cuts at z=5 and z=10)
-python3 scripts/gen_cubic_split.py --nx 5 --ny 5 --nz 15 --cuts 5,10
-make main_zslab_cubic5x5x15_k3_c5_10
+# 3D cubic z-slab (5×5×15, 3 cards, cuts at z=5 and z=9; cuts must be odd)
+python3 scripts/gen_cubic_split.py --nx 5 --ny 5 --nz 15 --cuts 5,9
+make main_zslab_cubic5x5x15_k3_c5_9
 
 # 2D rectangular k-strip (11×11, 2 cards, cut at row 5)
 python3 scripts/gen_rect_split.py --nx 11 --ny 11 --cuts 5
@@ -66,7 +66,7 @@ Always pass `PHYS_DIM=4` for hand-written binaries. Generated programs bake it i
 
 ```bash
 # 3D cubic — NV_KEEP=1 is REQUIRED (keeps BP messages across steps)
-NV_KEEP=1 ./main_zslab_cubic5x5x15_k3_c5_10 17 15 1e-3 \
+NV_KEEP=1 ./main_zslab_cubic5x5x15_k3_c5_9 17 15 1e-3 \
     --center=188 --cards=0,1,2 > logs/my_run.log
 
 # 2D rectangular
@@ -114,7 +114,7 @@ Paper `papers/cubic3d/` submitted for AMD publication review (RFP 9662, 2026-12-
 - **Exact anchor**: C(1) = cos(0.9π)·cos¹²(0.1) = **−0.895581** for any 6-bond site.
   The 1-GPU golden runs give −0.896086 (0.06% off, cause open; NOTES_20261231_cf_cubic3d_review.md).
 - **Mixed precision**: `--svd=gram64 --qr=cholesky64` gives 1.9× speedup at χ=17;
-  C(t) agrees to 4 sig figs. Log: `logs/zslab_5x5x15_k3_chi17_gram64_c188.log`.
+  C(t) agrees within 0.05% (step 15: −0.29649 gesvd / −0.29663 gram64). Log: `logs/zslab_5x5x15_k3_chi17_gram64_c188.log`.
 - **Figures**: `figs/timing_ct_5x5x15.png`, `figs/nvt_plane_z4_ct.png`,
   `figs/chi_adequacy_3d_ks.png` (three-panel: d_KSL / d_KS3D / Hellinger,
   consecutive pairs χ=10→12→14→17, calibrated at N=10^4 and N=10^6).

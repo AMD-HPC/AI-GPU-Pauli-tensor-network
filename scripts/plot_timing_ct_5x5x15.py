@@ -66,10 +66,10 @@ ax1.set_xlabel("Trotter step $t$", fontsize=12)
 ax1.set_ylabel("Wall time per step (s)", fontsize=11, color="#333333")
 ax1.set_ylim(0, 220)
 ax1.tick_params(axis="y", labelcolor="#333333")
-ax1.legend(loc="center left", fontsize=8, framealpha=0.9)
+ax1.legend(loc="upper left", fontsize=8, framealpha=0.9)
 ax1.grid(True, axis="y", lw=0.3, alpha=0.5)
 
-# |C(t)| on right axis (gesvd only — gram64 agrees to 4 sig figs)
+# |C(t)| on right axis (gesvd only — gram64 agrees within 0.05%)
 ax2 = ax1.twinx()
 ax2.plot(steps, data["gesvd"][3], "o-", color="#cc3311", lw=2, ms=5,
          label=r"$|C(t)|$")
