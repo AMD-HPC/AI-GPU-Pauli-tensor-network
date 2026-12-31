@@ -43,15 +43,13 @@ ct    = np.array(ct)
 
 fig, ax1 = plt.subplots(figsize=(7, 4.5))
 
-# timing bars
-width = 0.4
-ax1.bar(steps - width/2, gates, width, color="#4477aa", label="Gates")
-ax1.bar(steps - width/2, ctbp,  width, bottom=gates, color="#66aadd", label="$C(t)$ BP")
+ax1.plot(steps, gates, "s-", color="#4477aa", lw=2, ms=5, label="Gates")
+ax1.plot(steps, ctbp,  "^-", color="#66aadd", lw=2, ms=5, label="$C(t)$ BP")
 ax1.set_xlabel("Trotter step $t$", fontsize=12)
 ax1.set_ylabel("Wall time per step (s)", fontsize=11, color="#333333")
-ax1.set_ylim(0, 360)
+ax1.set_ylim(0, 220)
 ax1.tick_params(axis="y", labelcolor="#333333")
-ax1.legend(loc="upper left", fontsize=9, framealpha=0.9)
+ax1.legend(loc="center left", fontsize=9, framealpha=0.9)
 ax1.grid(True, axis="y", lw=0.3, alpha=0.5)
 
 # |C(t)| on right axis
