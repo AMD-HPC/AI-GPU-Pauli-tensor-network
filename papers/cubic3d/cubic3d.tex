@@ -256,7 +256,8 @@ The two variants agree on $C(t)$ to four significant figures at every step.
 The three-GPU $5\times5\times15$ run reports $C(1)=-0.895583$ at every $\chi$,
 within $2\times10^{-6}$ of the exact value~\eqref{eq:ct1}.
 The one-GPU reference runs on $5\times5\times6$ and $5\times5\times9$ report
-$-0.896086$, a relative deviation of $0.06\%$ whose origin we have not yet identified;
+$-0.896086$, a relative deviation of $0.06\%$ that depends on the SVD routine and not on $\chi$ or the cutoff;
+we attribute it to the gauge freedom of a degenerate pair of Schmidt values, to which the diagonal BP is sensitive;
 it is far below the differences between bond dimensions discussed here.
 
 Figure~\ref{fig:ct} shows $|C(t)|$ for $\chi \in \{10,12,14,17\}$.
@@ -274,8 +275,6 @@ Here $C(t)$ keeps decaying for $\chi=14$ and $\chi=17$, but the two curves
 differ by $\sim12\%$ at $t=15$, showing that $\chi=14$ has not converged and giving
 no evidence that $\chi=17$ has.
 Table~\ref{tab:ct} records selected values.
-The $\chi=17$ run used an SVD cutoff of $10^{-3}$ and the others $10^{-10}$, so the
-comparison $14\to17$ contains the effect of the cutoff as well as that of $\chi$.
 
 \begin{figure}[H]
   \centering
@@ -367,16 +366,12 @@ The spatial arrangement of Pauli weight continues to change with every $\chi$ in
 
 \emph{Magnitude non-convergence ($d_\mathrm{KSL}$):}
 $10\to12$ exceeds the $N=10^4$ band from $t=13$; $12\to14$ stays below it.
-The level KS also shows a transient spike at $t=3$--$5$ for $14\to17$:
-it appears in this pair only, the one whose two runs differ in SVD cutoff.
-The larger cutoff removes small weights at the front of the wave, to which this
-distance is sensitive; a run at equal cutoff is needed to confirm the cause.
+$12\to14$ and $14\to17$ stay below significance at all steps.
 
 \emph{Hellinger ($d_H$):}
 $d_H$ remains below the $N=10^4$ band for all pairs and all steps,
 but qualitatively tracks $d_\mathrm{KS}$: both grow monotonically in the asymptotic
-regime with the same ordering $10\to12 > 12\to14 > 14\to17$, and neither shows
-the early spike of $d_\mathrm{KSL}$.
+regime with the same ordering $10\to12 > 12\to14 > 14\to17$.
 The square-root transform compresses the magnitude differences that $d_\mathrm{KSL}$
 detects, requiring larger shot budgets to reach significance.
 
@@ -404,7 +399,7 @@ accessible and moves the horizon to steps 8--22, while here memory stops at $\ch
 
 The horizon compares shapes only.
 The size $S(t)=\sum_{\mathbf v}n(\mathbf v,t)$ shows the lack of convergence more
-directly: at $t=15$ it is $12.0$, $18.4$, $25.4$ and $30.4$ for $\chi=10,12,14,17$,
+directly: at $t=15$ it is $12.0$, $18.4$, $25.4$ and $30.5$ for $\chi=10,12,14,17$,
 still growing by $20\%$ at the last increment, and $C(t)$ changes by $12\%$ there.
 Maps that shot noise cannot separate in shape can still be far from converged in size.
 
@@ -421,8 +416,8 @@ Maps that shot noise cannot separate in shape can still be far from converged in
            upper edge to the optimistic ($n_e=N\cdot S(t)$) lower edge.
            $d_\mathrm{KS}$ detects $10\to12$ from $t=8$ and $12\to14$ and $14\to17$ from
            $t=9$ at $N=10^4$ ($n_e=N$).
-           $d_\mathrm{KSL}$ detects $10\to12$ at late steps ($t\geq13$) but shows
-           an early spike for $14\to17$ at $t=3$--$5$ (runs with different SVD cutoffs).
+           $d_\mathrm{KSL}$ detects $10\to12$ at late steps ($t\geq13$); $12\to14$ and
+           $14\to17$ stay below significance.
            $d_H$ tracks $d_\mathrm{KS}$ qualitatively but stays below $N=10^4$
            significance; all three metrics are consistent.
            \label{fig:adequacy}}

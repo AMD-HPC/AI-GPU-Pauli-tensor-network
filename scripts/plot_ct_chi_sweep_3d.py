@@ -23,7 +23,7 @@ RUNS = [
     (10, "logs/zslab_5x5x15_k3_chi10_c188.log", "#4477aa"),
     (12, "logs/zslab_5x5x15_k3_chi12_c188.log", "#66aadd"),
     (14, "logs/zslab_5x5x15_k3_chi14_c188.log", "#ee8833"),
-    (17, "logs/zslab_5x5x15_k3_chi17_c188.log", "#cc3311"),
+    (17, "logs/zslab_5x5x15_k3_chi17_cut1e-10_gram64_c188.log", "#cc3311"),
 ]
 
 CT1_EXACT = -0.895581  # cos(0.9 pi) cos(0.1)^12, exact for a 6-neighbour site

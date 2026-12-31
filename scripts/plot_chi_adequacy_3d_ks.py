@@ -31,7 +31,7 @@ RUNS = {
     10: "logs/zslab_5x5x15_k3_chi10_c188.log",
     12: "logs/zslab_5x5x15_k3_chi12_c188.log",
     14: "logs/zslab_5x5x15_k3_chi14_c188.log",
-    17: "logs/zslab_5x5x15_k3_chi17_c188.log",
+    17: "logs/zslab_5x5x15_k3_chi17_cut1e-10_gram64_c188.log",
 }
 CHI_REF = 17
 NX, NY, NZ = 5, 5, 15   # 5×5×15 cubic lattice
