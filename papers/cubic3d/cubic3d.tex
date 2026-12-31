@@ -29,7 +29,7 @@ We extend our GPU-native tensor network framework to three-dimensional
 lattices and present a complexity and quality study for 3D real-time
 operator dynamics.
 Using the kicked XXZ model on a $5\times5\times15$ cubic lattice across
-up to three AMD MI100 GPUs, we find that three dimensions impose a
+up to three AMD 32\,GB GPUs, we find that three dimensions impose a
 qualitatively harder challenge than two.
 Gate time scales as $\chi^{3.7}$, fast enough to reach $\chi=17$ on three
 32\,GB cards but insufficient to escape the memory ceiling that limits
@@ -91,7 +91,7 @@ In this work we:
         (\S\ref{sec:zslab}), the three-dimensional analog of the $k$-strip split
         used for two-dimensional rectangles~\cite{dalberto2026review}.
   \item Measure timing and $\chi$ scaling on a $5\times5\times15$ cubic lattice
-        with up to three AMD MI100 GPUs (\S\ref{sec:timing}).
+        with up to three AMD 32\,GB GPUs (\S\ref{sec:timing}).
   \item Study the autocorrelation $C(t)$ and its convergence with $\chi$
         (\S\ref{sec:ct}).
   \item Apply the statistical-distance framework of~\cite{dalberto2026distances}
@@ -169,7 +169,7 @@ the three slabs cover layers $0$--$4$, $5$--$8$, and $9$--$14$,
 holding $5\times5\times5$, $5\times5\times4$, and $5\times5\times6$ sites
 respectively plus one ghost layer at each exposed boundary;
 at $\chi=17$ each slab requires approximately $22$~GB, fitting within the
-$32$~GB of an AMD MI100.
+$32$~GB available per card.
 
 We validate in three steps: the $k=1$ generated binary is bit-identical to the
 hand-written one-GPU program; the $k=2$ binary matches $k=1$ to FP32 rounding
@@ -188,7 +188,7 @@ All gate contractions and SVD updates run in single precision (float32);
 the belief-propagation scratch for $C(t)$ uses float64.
 The bond-matrix SVD is the dominant operation within each gate step.
 Table~\ref{tab:timing} reports the mean per-step wall times for the
-$5\times5\times15$ chi-sweep on three MI100 GPUs.
+$5\times5\times15$ chi-sweep on three 32\,GB GPUs.
 Gate time dominates at every $\chi$; the belief-propagation pass for $C(t)$
 contributes less than $7\%$ of the total at $\chi=10$ and $11\%$ at $\chi=17$.
 Fitting a power law to the gate times gives an empirical exponent of $\chi^{3.7}$
@@ -200,7 +200,7 @@ well beyond the hardware ceiling.
 \begin{table}[h]
 \centering
 \caption{Mean per-step wall time (seconds), $5\times5\times15$ lattice,
-         three AMD MI100 GPUs.
+         three AMD 32\,GB GPUs.
          Gates includes all bond-gate contractions and SVD updates;
          $C(t)$ BP is the belief-propagation pass for the autocorrelation;
          Total includes $n(\mathbf{v},t)$ accumulation and I/O.
@@ -219,10 +219,10 @@ $\chi$ & Gates (s) & $C(t)$ BP (s) & Total (s) \\
 
 The per-GPU memory consists of psi tensors ($O(\chi^4)$ per bond) and
 workspace plus BP scratch ($O(\chi^6)$ per bond).
-At $\chi=17$ each slab requires $22$~GB on a $32$~GB MI100 (68\%);
+At $\chi=17$ each slab requires $22$~GB per card ($68\%$ of $32$~GB);
 $\chi=18$ requires $32$~GB and runs out of memory.
-Chi~$=17$ is the hard ceiling for this geometry on AMD MI100;
-an AMD MI355X (288~GB) would raise it to $\chi\approx26$.
+Chi~$=17$ is the hard ceiling for this geometry on 32\,GB cards;
+an AMD 288\,GB GPU would raise it to $\chi\approx26$.
 
 Figure~\ref{fig:timing} shows the per-step gate and BP wall times at $\chi=17$
 for two SVD variants.
@@ -239,7 +239,7 @@ The two variants agree on $C(t)$ to four significant figures at every step.
   \centering
   \includegraphics[width=0.8\textwidth]{../../figs/timing_ct_5x5x15.png}
   \caption{Gate and $C(t)$ BP wall time per step for $5\times5\times15$, $\chi=17$,
-           three AMD MI100 GPUs (left axis), and $|C(t)|$ (right axis, red).
+           three AMD 32\,GB GPUs (left axis), and $|C(t)|$ (right axis, red).
            Solid lines: float32 \texttt{gesvd}; dashed lines: mixed-precision
            Gram--Cholesky SVD.
            From step $5$ onward the mixed-precision variant runs at $95$~s per
@@ -415,11 +415,11 @@ window at $N=10^4$--$10^6$; no such window exists here.
 
 We have extended the multi-GPU tensor network framework to the simple cubic lattice
 and demonstrated, for the first time, systematic real-time operator dynamics
-on a three-dimensional cubic volume using three AMD MI100 GPUs.
+on a three-dimensional cubic volume using three AMD 32\,GB GPUs.
 The central finding is not a converged result but a quantitative measure
 of how far current hardware falls short of convergence.
 
-Chi~$=17$ is both the hardware ceiling on three MI100 GPUs and a demonstrably
+Chi~$=17$ is both the hardware ceiling on three 32\,GB GPUs and a demonstrably
 inadequate bond dimension for the $5\times5\times15$ lattice.
 The $C(t)$ sweep shows $\chi=14$ and $\chi=17$ differ by $12\%$ at $t=15$;
 the adequacy horizon shows that consecutive $\chi$ pairs remain
@@ -441,8 +441,8 @@ and allocating compute on future systems.
 
 Memory scales as $O(\chi^4)$ for psi tensors and $O(\chi^6)$ for workspace;
 both grow rapidly with $\chi$.
-On a single AMD MI355X (288~GB), the ceiling rises to $\chi\approx26$,
-a gain of $+9$ over MI100.
+On a single AMD 288\,GB GPU, the ceiling rises to $\chi\approx26$,
+a gain of $+9$ over the 32\,GB card.
 This would narrow the chi-gap visible in Figure~\ref{fig:ct} and Figure~\ref{fig:adequacy}
 but, given the chi-dependence observed here, is unlikely to open a convergence window.
 Our memory model estimates that $\chi=40$ --- a plausible target for convergence
@@ -450,7 +450,7 @@ in this geometry --- demands approximately $4$~TB per GPU slab,
 far beyond any available hardware.
 A smaller $3\times3\times9$ lattice would lower the psi-tensor cost
 while preserving the full $\chi^6$ workspace term,
-raising the accessible ceiling to $\chi\approx30$ on MI355X ---
+raising the accessible ceiling to $\chi\approx30$ on the 288\,GB GPU ---
 a path worth exploring if appropriate hardware becomes available.
 
 The alternating state-operator compression method~\cite{chi2026classicalsimulationlongtimequench}
@@ -468,7 +468,7 @@ on the lack of it.
 % ----------------------------------------------------------------
 
 Developed in active collaboration with Claude (Anthropic).
-Computations performed on AMD MI100 GPUs.
+Computations performed on AMD 32\,GB GPUs.
 
 % ----------------------------------------------------------------
 \bibliographystyle{unsrt}
