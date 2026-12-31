@@ -126,9 +126,9 @@ python3 scripts/cubic_nvt_compare.py logs/my_run.log --nx 5 --ny 5
 python3 scripts/plot_nvt_plane_ct.py
 ```
 
-**Exact anchor**: C(1) = **−0.896086** for any bulk 6-bond site. Check this first
-on any new run. A 3-GPU 5×5×15 run reports −0.895583 (0.06% step-1 ct_bp
-artifact — documented, not a bug).
+**Exact anchor**: C(1) = cos(0.9π)·cos¹²(0.1) = **−0.895581** for any 6-bond site. Check
+this first on any new run. The 3-GPU 5×5×15 run reports −0.895583. The 1-GPU golden runs
+report −0.896086 (0.06% off, cause open: `NOTES/NOTES_20261231_cf_cubic3d_review.md`).
 
 ---
 

@@ -34,20 +34,17 @@ qualitatively harder challenge than two.
 Gate time scales as $\chi^{3.7}$, fast enough to reach $\chi=17$ on three
 32\,GB cards but insufficient to escape the memory ceiling that limits
 3D convergence.
-The critical finding is about quality: applying statistical-distance measures
-to Pauli-weight maps, we find no adequacy window at $\chi\leq17$.
-In two dimensions, there exist steps where a lower-$\chi$ simulation is
-statistically indistinguishable from a higher-$\chi$ reference within realistic
-shot budgets --- a certificate of convergence.
-In three dimensions no such window exists: consecutive $\chi$ pairs remain
-spatially distinguishable at $N=10^4$ shots throughout the asymptotic regime,
-and $C(t)$ differs by $12\%$ between $\chi=14$ and $\chi=17$ at $t=15$,
-a large physical error.
-Chi~$=17$ is the hardware frontier, not a converged result.
-Even the largest GPUs currently available to us raise the ceiling only to
-$\chi\approx26$, leaving the convergence question open.
-The 3D case is not merely harder: on a three-GPU system using 32\,GB cards,
-a certified answer is out of reach.
+The quality study applies statistical-distance measures to the Pauli-weight maps.
+At $N=10^4$ shots, consecutive bond dimensions become distinguishable between
+steps~3 and~9 for $\chi=10\to12$, $12\to14$ and $14\to17$, depending on how the
+samples of a shot are counted, which is comparable to two-dimensional pairs of similar $\chi$.
+In two dimensions the window is extended by raising $\chi$ to $40$--$60$; in three
+dimensions memory stops at $\chi=17$.
+The simulation is not converged there: at $t=15$ the operator size $S$ still grows
+from $25$ to $30$ between $\chi=14$ and $\chi=17$, and $C(t)$ changes by $12\%$.
+$\chi=17$ is the hardware frontier, not a converged result, and our memory model
+puts the ceiling of a 288\,GB GPU at $\chi\approx26$, leaving the convergence
+question open.
 \end{abstract}
 
 % ----------------------------------------------------------------
@@ -95,7 +92,7 @@ In this work we:
   \item Study the autocorrelation $C(t)$ and its convergence with $\chi$
         (\S\ref{sec:ct}).
   \item Apply the statistical-distance framework of~\cite{dalberto2026distances}
-        to three-dimensional Pauli-weight maps and identify the converged $\chi$ regime
+        to three-dimensional Pauli-weight maps and locate the adequacy horizon
         (\S\ref{sec:distances}).
 \end{enumerate}
 
@@ -105,8 +102,7 @@ In this work we:
 % ----------------------------------------------------------------
 
 We simulate the \emph{kicked XXZ model} on the $L_x\times L_y\times L_z$
-simple cubic lattice with periodic boundary conditions in $x$ and $y$
-and open boundaries in $z$.
+simple cubic lattice with open boundaries in all three directions.
 Each Trotter step applies a two-body unitary
 \begin{equation}
   U_b = e^{i(\varepsilon J/2)(X_aX_{b'}+Y_aY_{b'})} \, e^{i(J/2)Z_aZ_{b'}}
@@ -126,15 +122,16 @@ The primary observable is the \emph{non-identity Pauli weight}
 \end{equation}
 the probability that the evolved operator $O(t) = U^t O U^{-t}$ acts
 non-trivially at site $\mathbf{v}$ after $t$ Trotter cycles.
-The autocorrelation $C(t) = 1 - 2\,n(\mathbf{0},t)$ measures how much of the
-original operator survives at the source; $C(0)=1$ and $C(t)\to 0$ as the
-operator delocalizes.
-For any bulk site the exact one-step value
+The autocorrelation $C(t) = 2^{-N}\,\mathrm{Tr}[O(t)\,O]$, with $N$ the number of
+sites, is the amplitude of the original operator $Z_{\mathbf{0}}$ in $O(t)$; $C(0)=1$
+and $|C(t)|$ decays as the operator delocalizes.
+For any site with six neighbors the one-step value is exact: each bond gate
+multiplies the amplitude by $\cos^2\varepsilon$ and the kick by $\cos(0.9\pi)$, so
 \begin{equation}
-  C(1) = -0.896086
+  C(1) = \cos(0.9\pi)\,\cos^{12}(0.1) = -0.895581 .
   \label{eq:ct1}
 \end{equation}
-is computable by direct contraction and serves as a validation anchor:
+It serves as a validation anchor:
 every production run is verified against~\eqref{eq:ct1} before analysis proceeds.
 
 % ----------------------------------------------------------------
@@ -173,16 +170,13 @@ $32$~GB available per card.
 
 We validate in three steps: the $k=1$ generated binary is bit-identical to the
 hand-written one-GPU program; the $k=2$ binary matches $k=1$ to FP32 rounding
-on all $C(t)$ and $n(\mathbf{v},t)$ values; and the $k=3$ run reproduces the
-exact anchor $C(1)=-0.896086$ to $0.06\%$, a step-one BP-exchange artifact
-analyzed in \S\ref{sec:ct}.
+on all $C(t)$ and $n(\mathbf{v},t)$ values; and the $k=3$ run on $5\times5\times15$
+reproduces the exact anchor~\eqref{eq:ct1} to $2\times10^{-6}$ (\S\ref{sec:ct}).
 
 % ----------------------------------------------------------------
 \section{Timing and $\chi$ scaling}
 \label{sec:timing}
 % ----------------------------------------------------------------
-
-% TODO: fill in after chi-sweep (chi=10,12,14,17) logs are in hand
 
 All gate contractions and SVD updates run in single precision (float32);
 the belief-propagation scratch for $C(t)$ uses float64.
@@ -190,12 +184,11 @@ The bond-matrix SVD is the dominant operation within each gate step.
 Table~\ref{tab:timing} reports the mean per-step wall times for the
 $5\times5\times15$ chi-sweep on three 32\,GB GPUs.
 Gate time dominates at every $\chi$; the belief-propagation pass for $C(t)$
-contributes less than $7\%$ of the total at $\chi=10$ and $11\%$ at $\chi=17$.
+contributes $4\%$ of the total at $\chi=10$ and $7\%$ at $\chi=17$.
 Fitting a power law to the gate times gives an empirical exponent of $\chi^{3.7}$
-across the range $\chi=10$--$17$, below the asymptotic $\chi^6$ because
-psi-tensor operations ($O(\chi^4)$) dominate workspace contractions ($O(\chi^6)$)
-at accessible bond dimensions; the $\chi^6$ term becomes dominant only
-well beyond the hardware ceiling.
+across the range $\chi=10$--$17$, below the growth of the tensors themselves
+($\chi^6$ entries at a site with six neighbors); the exponent rises with $\chi$ and
+is $4.2$ between $\chi=14$ and $17$.
 
 \begin{table}[h]
 \centering
@@ -217,8 +210,9 @@ $\chi$ & Gates (s) & $C(t)$ BP (s) & Total (s) \\
 \end{tabular}
 \end{table}
 
-The per-GPU memory consists of psi tensors ($O(\chi^4)$ per bond) and
-workspace plus BP scratch ($O(\chi^6)$ per bond).
+The per-GPU memory consists of the site tensors ($4\chi^6$ entries at a site with six
+neighbors, $19$~GB per slab at $\chi=17$) and of workspace plus BP scratch
+(also $O(\chi^6)$, but a fixed number of buffers: $3$~GB).
 At $\chi=17$ each slab requires $22$~GB per card ($68\%$ of $32$~GB);
 $\chi=18$ requires $32$~GB and runs out of memory.
 Chi~$=17$ is the hard ceiling for this geometry on 32\,GB cards;
@@ -252,16 +246,11 @@ The two variants agree on $C(t)$ to four significant figures at every step.
 \label{sec:ct}
 % ----------------------------------------------------------------
 
-% TODO: table of C(t) for chi=10,12,14,17 side by side, once chi-sweep done
-
-The three-GPU $5\times5\times15$ run reports $C(1)=-0.895583$,
-a $0.06\%$ discrepancy from the exact value~\eqref{eq:ct1}.
-The center site lies two layers from the nearest cut; the inter-slab
-BP exchange runs for five iterations at step one, insufficient to converge
-the messages at this distance.
-Steps $t\geq2$ show no such artifact: the center is well within its slab
-and the exchange has converged by the second cycle.
-This is a known, bounded limitation of the slab exchange, not a programming error.
+The three-GPU $5\times5\times15$ run reports $C(1)=-0.895583$ at every $\chi$,
+within $2\times10^{-6}$ of the exact value~\eqref{eq:ct1}.
+The one-GPU reference runs on $5\times5\times6$ and $5\times5\times9$ report
+$-0.896086$, a relative deviation of $0.06\%$ whose origin we have not yet identified;
+it is far below the differences between bond dimensions discussed here.
 
 Figure~\ref{fig:ct} shows $|C(t)|$ for $\chi \in \{10,12,14,17\}$.
 Two regimes are visible.
@@ -275,15 +264,18 @@ $\chi=12$ walls near $|C|\approx0.44$.
 
 \emph{Phase 2 ($t \geq 5$):} the asymptotic regime.
 Here $C(t)$ keeps decaying for $\chi=14$ and $\chi=17$, but the two curves
-differ by $\sim12\%$ at $t=15$, showing that neither has converged.
+differ by $\sim12\%$ at $t=15$, showing that $\chi=14$ has not converged and giving
+no evidence that $\chi=17$ has.
 Table~\ref{tab:ct} records selected values.
+The $\chi=17$ run used an SVD cutoff of $10^{-3}$ and the others $10^{-10}$, so the
+comparison $14\to17$ contains the effect of the cutoff as well as that of $\chi$.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.72\textwidth]{../../figs/ct_chi_sweep_5x5x15.png}
   \caption{Autocorrelation $|C(t)|$ for $\chi=10,12,14,17$ on the
            $5\times5\times15$ cubic lattice.
-           The dashed line marks the exact one-step anchor $|C(1)|=0.896086$.
+           The dashed line marks the exact one-step anchor $|C(1)|=0.895581$.
            $\chi=10$ and $\chi=12$ each reach a truncation wall and plateau;
            $\chi=14$ and $\chi=17$ continue to decay but differ by $12\%$ at $t=15$.
            \label{fig:ct}}
@@ -316,11 +308,12 @@ $t$ & $\chi=10$ & $\chi=12$ & $\chi=14$ & $\chi=17$ \\
 
 Figure~\ref{fig:nvt} shows $n(x,y,z{=}4,t)$ on the receiver plane $z=4$
 at selected Trotter times $t=2,6,8,10,12,14$, all at $\chi=17$.
-At $t=2$ the weight is concentrated near the in-plane source projection;
-by $t=6$ it has spread across the full $5\times5$ plane.
-From $t=8$ onward the distribution is nearly uniform across the plane,
-consistent with the autocorrelation $C(t)$ approaching a slow asymptotic decay.
-The periodic $x$-$y$ boundaries are visible as the fourfold symmetry of the pattern.
+The plane is three layers from the source: at $t=2$ the weight there is at most
+$3\times10^{-3}$; by $t=6$ it has reached every site of the plane.
+It keeps growing and stays peaked at the in-plane projection of the source: at $t=14$
+it is $0.13$ there and $0.005$ at the corners.
+The fourfold symmetry of the pattern is that of the square cross-section with the
+source on its axis.
 
 \begin{figure}[H]
   \centering
@@ -340,7 +333,9 @@ Rather than comparing each $\chi$ against a fixed reference $\chi'=17$, we use
 if the bond dimension is sufficient, successive increments should be
 statistically indistinguishable.
 The \emph{level} KS distance $d_\mathrm{KSL}$ sorts all $375$ site values into a
-one-dimensional CDF and reports their maximum deviation; it is sensitive to shifts
+one-dimensional CDF and reports their maximum deviation (it differs from the
+$d_\mathrm{KSL}$ of~\cite{dalberto2026distances}, which accumulates weight by lattice
+level); it is sensitive to shifts
 in the overall value distribution but blind to spatial arrangement.
 The \emph{3D CDF} KS distance $d_\mathrm{KS}$ computes the maximum deviation of
 the three-dimensional cumulative distribution $F(x,y,z) = \sum_{x'\leq x,y'\leq y,z'\leq z}p(\mathbf{v})$,
@@ -356,37 +351,52 @@ Each band spans the pessimistic ($n_e = N$) upper edge to the optimistic
 ($n_e = N\cdot S(t)$) lower edge.
 
 Figure~\ref{fig:adequacy} shows the three metrics side by side.
-Two qualitative regimes are visible in the asymptotic range ($t \geq 5$).
+We first read it against the upper edge of the bands ($n_e=N$).
 
 \emph{Spatial non-convergence ($d_\mathrm{KS}$):}
-the $10\to12$ pair exceeds the $N=10^4$ band from $t=6$ onward;
-$12\to14$ exceeds it from $t=8$.
+the $10\to12$ pair exceeds the $N=10^4$ band from $t=8$ onward;
+$12\to14$ and $14\to17$ exceed it from $t=9$, the last by a small margin.
 The spatial arrangement of Pauli weight continues to change with every $\chi$ increment.
-$14\to17$ remains inside the $N=10^4$ band throughout.
 
 \emph{Magnitude non-convergence ($d_\mathrm{KSL}$):}
 $10\to12$ exceeds the $N=10^4$ band from $t=13$; $12\to14$ stays below it.
-The level KS also shows a transient spike at $t=3$--$4$ for $14\to17$:
-this is a ramp artefact (the lower-$\chi$ bond dimension saturates before the
-higher, so shapes diverge briefly during the fill phase) and disappears once
-both runs are in the asymptotic regime.
+The level KS also shows a transient spike at $t=3$--$5$ for $14\to17$:
+it appears in this pair only, the one whose two runs differ in SVD cutoff.
+The larger cutoff removes small weights at the front of the wave, to which this
+distance is sensitive; a run at equal cutoff is needed to confirm the cause.
 
 \emph{Hellinger ($d_H$):}
 $d_H$ remains below the $N=10^4$ band for all pairs and all steps,
 but qualitatively tracks $d_\mathrm{KS}$: both grow monotonically in the asymptotic
 regime with the same ordering $10\to12 > 12\to14 > 14\to17$, and neither shows
-the ramp artefact of $d_\mathrm{KSL}$.
+the early spike of $d_\mathrm{KSL}$.
 The square-root transform compresses the magnitude differences that $d_\mathrm{KSL}$
 detects, requiring larger shot budgets to reach significance.
 
-Taken together, all three metrics tell the same story: each $\chi$ increment makes
-a detectable or near-detectable difference in the Pauli-weight maps.
-$d_\mathrm{KS}$ alone certifies that $10\to12$ and $12\to14$ are distinguishable
-at $N=10^4$ in the asymptotic regime; combined with $C(t)$ showing a $12\%$
-difference between $\chi=14$ and $\chi=17$ at $t=15$, there is no adequacy window
-at any $\chi \leq 17$.
-In two dimensions, Figure~3 of~\cite{dalberto2026distances} shows a wide adequacy
-window at $N=10^4$--$10^6$; no such window exists here.
+The adequacy horizon of~\cite{dalberto2026distances} is the first step at which
+$d_\mathrm{KS}$ exceeds the threshold, given as a range from $n_e=N\cdot S$ to $n_e=N$:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+pair $\chi\to\chi'$ & $10\to12$ & $12\to14$ & $14\to17$ \\
+\midrule
+$N=10^4$ & 3--8 & 3--9 & 4--9 \\
+$N=10^6$ & 2 & 3 & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+On the $21\times21$ lattice the pairs of similar bond dimension give 3--4
+($8\to12$) and 4--5 ($12\to20$) at $N=10^4$~\cite{dalberto2026distances}.
+At equal $\chi$ the three-dimensional horizon is therefore comparable to the
+two-dimensional one.
+The difference is what can be done about it: in two dimensions $\chi=40$--$60$ is
+accessible and moves the horizon to steps 8--22, while here memory stops at $\chi=17$.
+
+The horizon compares shapes only.
+The size $S(t)=\sum_{\mathbf v}n(\mathbf v,t)$ shows the lack of convergence more
+directly: at $t=15$ it is $12.0$, $18.4$, $25.4$ and $30.4$ for $\chi=10,12,14,17$,
+still growing by $20\%$ at the last increment, and $C(t)$ changes by $12\%$ there.
+Maps that shot noise cannot separate in shape can still be far from converged in size.
 
 \begin{figure}[H]
   \centering
@@ -399,10 +409,10 @@ window at $N=10^4$--$10^6$; no such window exists here.
            Gray bands: $5\%$ significance threshold at $N=10^4$ (dark) and $N=10^6$
            (light), calibrated by resampling; each band spans the pessimistic ($n_e=N$)
            upper edge to the optimistic ($n_e=N\cdot S(t)$) lower edge.
-           $d_\mathrm{KS}$ detects $10\to12$ from $t=6$ and $12\to14$ from $t=8$
-           at $N=10^4$.
+           $d_\mathrm{KS}$ detects $10\to12$ from $t=8$ and $12\to14$ and $14\to17$ from
+           $t=9$ at $N=10^4$ ($n_e=N$).
            $d_\mathrm{KSL}$ detects $10\to12$ at late steps ($t\geq13$) but shows
-           a ramp artefact for $14\to17$ at $t=3$--$4$.
+           an early spike for $14\to17$ at $t=3$--$5$ (runs with different SVD cutoffs).
            $d_H$ tracks $d_\mathrm{KS}$ qualitatively but stays below $N=10^4$
            significance; all three metrics are consistent.
            \label{fig:adequacy}}
@@ -419,37 +429,27 @@ on a three-dimensional cubic volume using three AMD 32\,GB GPUs.
 The central finding is not a converged result but a quantitative measure
 of how far current hardware falls short of convergence.
 
-Chi~$=17$ is both the hardware ceiling on three 32\,GB GPUs and a demonstrably
-inadequate bond dimension for the $5\times5\times15$ lattice.
-The $C(t)$ sweep shows $\chi=14$ and $\chi=17$ differ by $12\%$ at $t=15$;
-the adequacy horizon shows that consecutive $\chi$ pairs remain
-spatially distinguishable at $N=10^4$ shots throughout the asymptotic regime,
-with the $14\to17$ step corroborated by $C(t)$ even where the statistical test
-lacks power.
-There is no convergence window: 3D cubic dynamics at accessible $\chi$
-are firmly in the unvalidated frontier.
-
-This is itself a scientific contribution.
-In two dimensions, convergence horizons have been located and exploited
-to certify simulation quality~\cite{dalberto2026distances}.
-In three dimensions we show, for the first time, that the same certification
-fails at every bond dimension available on a three-GPU system: the truncation
-errors are too large to hide.
-Knowing \emph{where} the frontier lies --- and that it is out of reach
-for current hardware --- is a prerequisite for designing experiments
+$\chi=17$ is the hardware ceiling on three 32\,GB GPUs, and it is not converged on the
+$5\times5\times15$ lattice: from $\chi=14$ to $\chi=17$ the size $S$ grows by $20\%$
+and $C(t)$ changes by $12\%$ at $t=15$.
+At $10^4$ shots the shape of the map is adequate for the first few steps, as it is in
+two dimensions at the same bond dimension, and no longer.
+In two dimensions the horizon has been extended by raising
+$\chi$~\cite{dalberto2026distances}; in three dimensions the $\chi^6$ site tensors
+close that route on the GPUs used here.
+Knowing \emph{where} this frontier lies is a prerequisite for designing experiments
 and allocating compute on future systems.
 
-Memory scales as $O(\chi^4)$ for psi tensors and $O(\chi^6)$ for workspace;
-both grow rapidly with $\chi$.
+Memory scales as $O(\chi^6)$, for the site tensors and for the workspace.
 On a single AMD 288\,GB GPU, the ceiling rises to $\chi\approx26$,
 a gain of $+9$ over the 32\,GB card.
 This would narrow the chi-gap visible in Figure~\ref{fig:ct} and Figure~\ref{fig:adequacy}
-but, given the chi-dependence observed here, is unlikely to open a convergence window.
+but, given the $\chi$-dependence observed here, may not be enough for convergence.
 Our memory model estimates that $\chi=40$ --- a plausible target for convergence
 in this geometry --- demands approximately $4$~TB per GPU slab,
 far beyond any available hardware.
-A smaller $3\times3\times9$ lattice would lower the psi-tensor cost
-while preserving the full $\chi^6$ workspace term,
+A smaller $3\times3\times9$ lattice has one site with six neighbors per layer instead
+of nine, which lowers the site-tensor cost while leaving the workspace unchanged,
 raising the accessible ceiling to $\chi\approx30$ on the 288\,GB GPU ---
 a path worth exploring if appropriate hardware becomes available.
 
@@ -460,8 +460,7 @@ extension to three dimensions is not feasible.
 The present work is the only approach demonstrated for systematic
 operator dynamics on three-dimensional cubic lattices,
 and the adequacy-horizon framework is the only tool that places
-a statistical certificate on the quality of the result --- or, in this case,
-on the lack of it.
+a statistical certificate on the quality of the result, and on its limits.
 
 % ----------------------------------------------------------------
 \section*{Acknowledgments}

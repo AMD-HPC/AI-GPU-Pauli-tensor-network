@@ -269,11 +269,15 @@ The \emph{$\chi\times\chi$ BP} keeps the whole table --- it is the natural estim
 for the doubled network.
 The \emph{$\chi$ BP} keeps only its diagonal; in a canonical (Vidal) gauge, diagonal
 messages are an exact fixed point of the $\chi\times\chi$ BP, so the two agree.
-As the wave spreads, loops pull the gauge away from canonical and the off-diagonal
-entries of the environment grow; on a square lattice, operator paths split and
+As the wave spreads, the stored gauge moves away from canonical, the off-diagonal
+entries of the environment grow, and the two estimators separate.
+Neither accounts for loops: on a square lattice, operator paths split and
 recombine after just four edges (the shortest loop has length~4), so this
-self-interference begins at steps~2--3 and accumulates with every additional layer;
-the $\chi$ BP then accumulates error while the $\chi\times\chi$ BP does not.
+self-interference begins at steps~2--3 and accumulates with every additional layer,
+and both estimators accumulate the resulting error.
+Keeping the whole table makes the result independent of the gauge, not more accurate:
+against an exact contraction the $\chi$ BP is the closer of the two
+(Section~\ref{sec:accuracy}).
 The diagonal approximation is cheaper by a factor of order $\chi$ per update
 and was used in~\cite{dalberto2026review}.
 More fundamentally, any overlap between \emph{different} states,
@@ -645,18 +649,22 @@ Quality of the whole wave & CDF: $d_{\mathrm{KS}}$, $d_{\mathrm{KSL}}$ & classic
 \section{Discussion and open directions}
 \label{sec:discussion}
 
-Where the loop-correction literature improves BP accuracy, this work measures when
-BP accuracy is sufficient.
-The adequacy horizon can be understood in the language of loop expansions: Midha
+Where the loop-correction literature improves BP accuracy, this work measures it
+against a shot budget (Section~\ref{sec:accuracy}), next to the effect of the bond
+dimension (Section~\ref{sec:chi}).
+The BP error can be understood in the language of loop expansions: Midha
 et al.~\cite{midha2026bp} prove that BP on a tensor network is accurate whenever
 loop contributions decay exponentially --- a condition equivalent to exponential
 decay of connected correlations.
 As the operator wave spreads and entanglement saturates the bond dimension, loop
-contributions accumulate; this is directly visible as the growing gap between the
-$\chi$ BP and the $\chi\times\chi$ BP in Table~\ref{tab:twobp}, which measures
-the effect of off-diagonal loop corrections at each step.
-The adequacy horizon marks the cycle where this condition begins to fail for the
-given $\chi$.
+contributions accumulate, and Table~\ref{tab:acc} measures the error they leave in
+both estimators.
+The gap between the $\chi$ BP and the $\chi\times\chi$ BP in Table~\ref{tab:twobp} is
+not a loop correction, since neither includes loops: it is the effect of the
+off-diagonal entries, and it warns that at least one of the two has moved away from
+the exact value.
+The adequacy horizon is a separate question: it marks the step where the truncation
+to $\chi$ becomes visible.
 The measures introduced here move the question of bond dimension and cycle count
 from a matter of convention to a matter of measurement.
 The standard default --- maximum $\chi$, double precision, as many cycles as

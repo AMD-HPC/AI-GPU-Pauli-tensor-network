@@ -26,7 +26,7 @@ RUNS = [
     (17, "logs/zslab_5x5x15_k3_chi17_c188.log", "#cc3311"),
 ]
 
-CT1_EXACT = -0.896086
+CT1_EXACT = -0.895581  # cos(0.9 pi) cos(0.1)^12, exact for a 6-neighbour site
 
 
 def parse_ct(path):
@@ -54,7 +54,7 @@ ax.axhline(abs(CT1_EXACT), color="gray", lw=0.8, ls="--", alpha=0.6,
 
 ax.set_xlabel("Trotter step $t$", fontsize=12)
 ax.set_ylabel(r"$|C(t)|$", fontsize=12)
-ax.set_title(r"$5\times5\times15$ cubic lattice, $Z$-slab (3 MI100 GPUs)", fontsize=11)
+ax.set_title(r"$5\times5\times15$ cubic lattice, $Z$-slab (three 32 GB GPUs)", fontsize=11)
 ax.legend(fontsize=10, framealpha=0.9)
 ax.set_xlim(1, 15)
 ax.set_ylim(0, 1.05)

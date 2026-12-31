@@ -258,7 +258,8 @@ steps, matched to float precision against 1-GPU reference). Both analyses are do
 
 - **Statistical distances**: three metrics (d_KSL, d_KS3D, Hellinger) applied
   to consecutive chi pairs (10→12, 12→14, 14→17). d_KS3D detects 10→12 from
-  t=6 and 12→14 from t=8 at N=10^4; no adequacy window in the asymptotic regime.
+  t=8, 12→14 and 14→17 from t=9 at N=10^4 (n_e = N), comparable to 2D at similar χ; the size
+  S(t) and C(t) are not converged.
   χ=17 is the hardware frontier, not a converged result.
 
 **χ×χ BP across the z-cut.** The current z-slab exchange ships χ-vectors (the

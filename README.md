@@ -183,7 +183,7 @@ See `REVIEW.md` for a full guide to reproducing the tomography results.
 |--------|-------|
 | Step time (saturated, χ=17) | ~310 s/step (gates 180 s, BP 130 s) |
 | χ saturation step | 4 |
-| C(1) | −0.895583 (exact: −0.896086; 0.06% step-1 ct_bp artifact) |
+| C(1) | −0.895583 (exact: −0.895581) |
 | Consecutive d_KS | 0.22 (t=1→2) → 0.007 (t=14→15), knee at t≈4 |
 | Multi-GPU agreement | 2-GPU and 3-GPU match 1-GPU to float precision (|ΔC| < 5×10⁻⁵) |
 

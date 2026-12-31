@@ -110,15 +110,17 @@ Paper `papers/cubic3d/` submitted for AMD publication review (RFP 9662, 2026-12-
   CAVEAT: 5×5×9 χ=17 n(v,t) steps 6–8 corrupted (restart bug); use
   `logs/golden_1gpu/bpfix/*_keep.log` or compare C(t) only.
 - **Payoff run**: `logs/zslab_5x5x15_k3_chi17_c188.log` — 5×5×15, χ=17, 3 cards, 15 steps.
-  C(1)=−0.895583 (exact −0.896086; 0.06% step-1 ct_bp artifact, not a bug).
-- **Exact anchor**: C(1) = **−0.896086** for any bulk 6-bond site in this model.
+  C(1)=−0.895583 (exact −0.895581). CAVEAT: SVD cutoff 1e-3; the χ=10,12,14 runs used 1e-10.
+- **Exact anchor**: C(1) = cos(0.9π)·cos¹²(0.1) = **−0.895581** for any 6-bond site.
+  The 1-GPU golden runs give −0.896086 (0.06% off, cause open; NOTES_20261231_cf_cubic3d_review.md).
 - **Mixed precision**: `--svd=gram64 --qr=cholesky64` gives 1.9× speedup at χ=17;
   C(t) agrees to 4 sig figs. Log: `logs/zslab_5x5x15_k3_chi17_gram64_c188.log`.
 - **Figures**: `figs/timing_ct_5x5x15.png`, `figs/nvt_plane_z4_ct.png`,
   `figs/chi_adequacy_3d_ks.png` (three-panel: d_KSL / d_KS3D / Hellinger,
   consecutive pairs χ=10→12→14→17, calibrated at N=10^4 and N=10^6).
-- **Adequacy result**: d_KS3D detects 10→12 from t=6, 12→14 from t=8 at N=10^4.
-  No adequacy window in the asymptotic regime. χ=17 is the hardware frontier,
+- **Adequacy result**: d_KS3D detects 10→12 from t=8, 12→14 and 14→17 from t=9 at N=10^4 (n_e=N).
+  Horizons at 10^4 shots: 3–8, 3–9, 4–9 (10→12, 12→14, 14→17), comparable to 2D at
+  similar χ. S(t) and C(t) are not converged. χ=17 is the hardware frontier,
   not a converged result.
 
 **What's next:** wait for RFP 9662 approval, then arXiv submission.
@@ -147,7 +149,7 @@ the statistical distances paper arXiv submission.
 **χ scaling**: 2D degree-4 sites → gate O(χ^4), BP O(χ^2).
 3D degree-6 sites → gate O(χ^6), BP O(χ^3). Gates dominate at saturated χ.
 
-**C(1) = −0.896086**: universal exact value for any bulk 6-bond site in the
+**C(1) = −0.895581** = cos(0.9π)·cos¹²(0.1): exact value for any 6-bond site in the
 3D XXZ model (ε=0.1, kick Rx(0.9π)). Use as the correctness anchor for any
 new 3D run.
 

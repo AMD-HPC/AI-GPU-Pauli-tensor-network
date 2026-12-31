@@ -78,8 +78,9 @@ def _cdf3d(p):
 
 def d_ks3d(a, b):
     """3D CDF KS: max over 8 corner orientations of |F_A - F_B|."""
-    a = shape_norm(a).reshape(NX, NY, NZ)
-    b = shape_norm(b).reshape(NX, NY, NZ)
+    # site id = z*NX*NY + y*NX + x (x fastest), so the array is [z, y, x]
+    a = shape_norm(a).reshape(NZ, NY, NX)
+    b = shape_norm(b).reshape(NZ, NY, NX)
     best = 0.0
     for fx in (slice(None), slice(None, None, -1)):
         for fy in (slice(None), slice(None, None, -1)):
