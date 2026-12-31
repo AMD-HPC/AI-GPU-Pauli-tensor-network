@@ -10,7 +10,7 @@
 CppSim is a GPU tensor network simulator for real-time quantum dynamics on 2D
 and 3D lattices. It simulates the kicked Heisenberg (XXZ) model in the Heisenberg
 picture using Pauli transfer matrices (PTMs) and belief propagation (BP).
-It runs on AMD GPUs (MI60, MI100, MI355X) in float32, achieves 9–10× speedup
+It runs on AMD GPUs in float32, achieves 9–10× speedup
 over reference Julia implementations at saturated bond dimension, and has been
 validated across multiple topologies and noise models.
 
@@ -163,13 +163,11 @@ carries the richest information about the expensive part.**
 
 ## 6. Hardware
 
-Results have been produced on:
-
-- **AMD MI60**: tight memory, validates pre-allocation design and float32 choice
-- **AMD MI100**: primary workhorse; production chi sweeps, MPF experiments,
-  wavemap measurements; 10× speedup over Julia at saturated $\chi$
-- **AMD MI355X**: latest generation; 3–5.6× speedup matches independently
-  reported numbers from the L-MPF paper, providing cross-validation
+Results have been produced across three generations of AMD GPU (16 GB, 32 GB, and
+288 GB variants). The 32 GB card is the primary workhorse for production chi sweeps,
+MPF experiments, and wavemap measurements (10× speedup over Julia at saturated χ).
+The 288 GB card validates the same code at higher χ; speedups match independently
+reported numbers from the L-MPF paper.
 
 The portability is real: the same C++/HIP code runs across all three
 generations without modification. This is a direct consequence of the
@@ -250,21 +248,18 @@ by enabling larger chi inside the lightcone within the same memory budget.
 
 ## 9. What comes next
 
-**3D cubic operator dynamics** is the active frontier. The 3D z-slab multi-GPU
-split is working (5×5×15, 3×MI100, 15 Trotter steps, matched to float precision
-against 1-GPU reference). The first systematic 3D cubic study at these sizes is
-the stated goal — the same two analyses done in 2D, now in 3D:
+**3D cubic operator dynamics** — COMPLETE (Dec 2026). Paper in AMD review
+(RFP 9662). The 3D z-slab multi-GPU split is working (5×5×15, 3 cards, 15 Trotter
+steps, matched to float precision against 1-GPU reference). Both analyses are done:
 
-- **Timing and scaling**: χ^6 gate scaling (degree-6 cubic sites) is confirmed.
+- **Timing and scaling**: χ^6 gate scaling (degree-6 cubic sites) confirmed.
+  Mixed-precision SVD (gram64+cholesky64) gives 1.9× speedup at χ=17.
   Scaling from 1 to 3 cards demonstrated on a single node.
 
-- **Statistical distances**: n(v,t) distances (W₁, radial KS, stochastic
-  resampling) need to be lifted from 2D to 3D. The 2D tooling exists in
-  `scripts/map_distances.py` and `scripts/nvt_resample.py`; the 3D CDF backbone
-  is in `scripts/cubic_nvt_compare.py`. The stochastic layer — effective sample
-  count n_e, Bell-sampling shot budget, KS detection threshold — is the key
-  result that turns "two 3D maps differ" into "a device with N shots can or
-  cannot resolve the difference."
+- **Statistical distances**: three metrics (d_KSL, d_KS3D, Hellinger) applied
+  to consecutive chi pairs (10→12, 12→14, 14→17). d_KS3D detects 10→12 from
+  t=6 and 12→14 from t=8 at N=10^4; no adequacy window in the asymptotic regime.
+  χ=17 is the hardware frontier, not a converged result.
 
 **χ×χ BP across the z-cut.** The current z-slab exchange ships χ-vectors (the
 diagonal BP approximation). The full χ×χ update across the cut plane is the one

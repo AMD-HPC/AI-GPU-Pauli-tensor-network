@@ -12,7 +12,7 @@ on the Bethe lattice, designed on the philosophy of Physics to Compute.
 ![Pauli weight n(v,t) spreading — 4×4 to 11×11](logs/wavefront_scaling.gif)
 
 *Non-identity Pauli weight n(v,t) spreading outward from the center site across
-four lattice sizes (4×4 → 7×7 → 10×10 → 11×11), simulated on AMD MI100 and MI355X GPUs.
+four lattice sizes (4×4 → 7×7 → 10×10 → 11×11), simulated on AMD GPUs.
 Color encodes log₁₀ n(v,t); white = below threshold. The wavefront is the leading
 edge of quantum entanglement propagation.*
 
@@ -55,6 +55,7 @@ at any useful bond dimension.
 | QIML 2026: The Pauli Lightcone Frontier as a Space-Time Observable | `papers/frontier/aaai/` | AAAI QIML 2026 (accepted) |
 | Red-Blue Hamiltonian Tomography via the Operator Lightcone Wavemap | `papers/tomography/` | [![arXiv](https://img.shields.io/badge/arXiv-2611.17555-b31b1b.svg)](https://arxiv.org/abs/2611.17555) |
 | Statistical Distances for Pauli Weight Maps | `papers/distances/` | (in review) |
+| A Multi-GPU Study of 3D Operator Dynamics: Scaling, Autocorrelation, and Statistical Distances | `papers/cubic3d/` | (AMD review, RFP 9662) |
 
 ## Repository Structure
 
@@ -104,6 +105,7 @@ CppSim/
     ├── frontier/         # arXiv:2608.25254 + AAAI QIML 2026
     ├── review/           # arXiv:2612.27778  (2D multi-GPU study)
     ├── distances/        # Statistical distances for Pauli weight (in review)
+    ├── cubic3d/          # 3D cubic multi-GPU study (AMD review)
     └── tomography/       # arXiv:2611.17555
 ```
 
@@ -175,7 +177,7 @@ See `REVIEW.md` for a full guide to reproducing the tomography results.
 
 ## Key Results
 
-### 3D cubic 5×5×15 (375 sites, 3×MI100, χ=17)
+### 3D cubic 5×5×15 (375 sites, 3× AMD 32 GB GPUs, χ=17)
 
 | Metric | Value |
 |--------|-------|
@@ -188,7 +190,7 @@ See `REVIEW.md` for a full guide to reproducing the tomography results.
 Gate time scales as χ^6 (degree-6 cubic sites); BP scales as χ^3.
 At saturated χ, gates dominate by ~1.4×.
 
-### 2D rectangular 11×11 (121 sites, 2×MI100, χ=70)
+### 2D rectangular 11×11 (121 sites, 2× AMD 32 GB GPUs, χ=70)
 
 | Metric | Value |
 |--------|-------|

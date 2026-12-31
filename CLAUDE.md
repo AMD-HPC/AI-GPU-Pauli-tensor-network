@@ -40,7 +40,7 @@ docker exec recursing_gould bash    # container name on this machine
 # Working directory: /scratch/MPF/CppSim
 ```
 
-GPU: 3× AMD MI100 (32 GB each). Check with `rocm-smi`.
+GPU: 3× AMD 32 GB GPUs. Check with `rocm-smi`.
 
 ## Build
 
@@ -100,9 +100,10 @@ PAULI_NLOC <step>  <w_0> ... <w_{n_sites-1}>   # flat, z-consecutive for z-slab
 - figs/ and large .hpp data files must also be force-added.
 - `/tmp` is NOT shared between host and docker. Use `/scratch/` to pass files.
 
-## 3D cubic: current state (Dec 2026)
+## 3D cubic: current state (Dec 2026) — COMPLETE
 
 Branch `fix-permute-degree6-cubic3d` merged to main (PR #1, 2026-12-29).
+Paper `papers/cubic3d/` submitted for AMD publication review (RFP 9662, 2026-12-30).
 
 - **z-slab split** (`include/zslabs.hpp`): 1→2→3 GPU, validated to FP32 vs golden.
 - **Golden 1-GPU set**: `logs/golden_1gpu/` — 5×5×6 χ=18, 5×5×9 χ=17 (see README there).
@@ -111,12 +112,18 @@ Branch `fix-permute-degree6-cubic3d` merged to main (PR #1, 2026-12-29).
 - **Payoff run**: `logs/zslab_5x5x15_k3_chi17_c188.log` — 5×5×15, χ=17, 3 cards, 15 steps.
   C(1)=−0.895583 (exact −0.896086; 0.06% step-1 ct_bp artifact, not a bug).
 - **Exact anchor**: C(1) = **−0.896086** for any bulk 6-bond site in this model.
-- **Figures**: `figs/timing_ct_5x5x15.png`, `figs/dks_consecutive_5x5x15.png`,
-  `figs/nvt_plane_z4_ct.png`.
+- **Mixed precision**: `--svd=gram64 --qr=cholesky64` gives 1.9× speedup at χ=17;
+  C(t) agrees to 4 sig figs. Log: `logs/zslab_5x5x15_k3_chi17_gram64_c188.log`.
+- **Figures**: `figs/timing_ct_5x5x15.png`, `figs/nvt_plane_z4_ct.png`,
+  `figs/chi_adequacy_3d_ks.png` (three-panel: d_KSL / d_KS3D / Hellinger,
+  consecutive pairs χ=10→12→14→17, calibrated at N=10^4 and N=10^6).
+- **Adequacy result**: d_KS3D detects 10→12 from t=6, 12→14 from t=8 at N=10^4.
+  No adequacy window in the asymptotic regime. χ=17 is the hardware frontier,
+  not a converged result.
 
-**What's next (the goal):** reproduce in 3D the two 2D analyses — timing/scaling
-AND statistical distances. The stochastic-distance layer (3D lift of
-`scripts/nvt_resample.py`) hasn't been started yet.
+**What's next:** wait for RFP 9662 approval, then arXiv submission.
+Longer term: larger 3D lattices (3×3×9 at χ=30 on 288 GB GPUs), or
+the statistical distances paper arXiv submission.
 
 ## Key files
 
@@ -162,6 +169,7 @@ The 2.5–3% fork between them is real physics, not a bug.
 | 2612.27778 | 2D multi-GPU study (review) |
 | — | Statistical distances (in review) |
 | — | AAAI QIML 2026 (accepted) |
+| — | 3D cubic multi-GPU study (AMD review, RFP 9662) |
 
 ## What NOT to do
 

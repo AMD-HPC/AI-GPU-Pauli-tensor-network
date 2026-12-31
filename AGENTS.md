@@ -5,23 +5,23 @@ repository. Read it before touching any code or running any commands.
 
 ---
 
-## For the incoming agent (2026-12-30)
+## For the incoming agent (2026-12-31)
 
-**Read `NOTES/NOTES_20261230_handoff.md` first.**
-It was written at the end of the Dec 29–30 session that completed the first
-systematic 3D cubic multi-GPU study (5×5×15 payoff, 3 GPUs, figures, PR merged).
+**Read `NOTES/NOTES_20261230_cubic3d_final.md` first.**
+It was written at the end of the Dec 30–31 session that completed the cubic 3D paper
+and submitted it for AMD publication review (RFP 9662).
 
 **Then read (most recent first):**
-- `NOTES/NOTES_20261229_payoff_5x5x15.md` — payoff run results, C(1) discrepancy explained
-- `NOTES/NOTES_20261229_harden_timing.md` — 2/3-GPU harden + timing table
-- `logs/golden_1gpu/README.md` — golden reference set, caveats, fast path
+- `NOTES/NOTES_20261231_dks_comparison.md` — d_KSL vs d_KS3D vs Hellinger results
+- `NOTES/NOTES_20261230_adequacy_horizon_3d.md` — adequacy figure design
+- `NOTES/NOTES_20261230_chisweep_3d.md` — chi sweep (10/12/14/17) logs
 
 **Current state of the work:**
-- 3D cubic z-slab (1→2→3 GPU) working, merged to main
-- Payoff run done: 5×5×15 χ=17 3 cards, 15 steps
-- Three paper-quality figures committed
-- README, PHILOSOPHY, CLAUDE.md all updated
-- **Next**: stochastic-distance layer lifted from 2D to 3D (`nvt_resample.py`)
+- 3D cubic paper `papers/cubic3d/` complete and in AMD review (RFP 9662)
+- Three-panel adequacy figure: d_KSL / d_KS3D / Hellinger, consecutive pairs
+- Mixed-precision gram64+cholesky64: 1.9× speedup at χ=17, committed
+- No specific GPU product names in any paper (generic "AMD 32 GB GPU")
+- **Next**: wait for RFP 9662 approval, then arXiv. Meanwhile: distances paper arXiv.
 
 **The one thing to get right:**
 Never say "it is not A — it is B." Say "it is B."
@@ -53,7 +53,7 @@ docker exec recursing_gould bash          # enter Docker (GPU access)
 # working directory: /scratch/MPF/CppSim
 ```
 
-GPU: 3× AMD MI100 (32 GB each). `rocm-smi` to check.
+GPU: 3× AMD 32 GB GPUs. `rocm-smi` to check.
 
 **File sharing host↔docker**: always use `/scratch/` — docker has its own `/tmp`.
 

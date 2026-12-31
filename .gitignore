@@ -52,6 +52,12 @@ broken.json
 out2
 test.sh
 
+# Scratch compiled binaries (names starting with _)
+_*
+
+# AI workspace cache
+.codex/
+
 # Misc
 Thumbs.db
 out.err
